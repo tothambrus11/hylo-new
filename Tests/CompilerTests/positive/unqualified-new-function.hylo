@@ -1,0 +1,24 @@
+//! no-std stage:typing
+
+// A bare `new` is resolved like any other name, so it can refer to a user declaration named `new`,
+// including inside a type with initializers.
+
+struct A {
+  public memberwise init
+
+  public fun f() -> Void {
+    new(())
+  }
+}
+
+fun new() {}
+
+fun new(x: Void) -> Void { x }
+
+fun check<T>(x: T) {}
+
+public fun main() {
+  new()
+  check<Void>(new(()))
+  check<Void>(A().f())
+}
