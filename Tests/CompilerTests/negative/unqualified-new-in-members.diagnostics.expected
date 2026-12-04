@@ -1,0 +1,9 @@
+negative/unqualified-new-in-members.hylo:12.13-16: error: undefined symbol 'new'
+    &self = new(x: other.x)
+            ~~~
+negative/unqualified-new-in-members.hylo:16.5-8: error: undefined symbol 'new'
+    new(x: self.x)
+    ~~~
+negative/unqualified-new-in-members.hylo:20.5-8: error: undefined symbol 'new'
+    new
+    ~~~

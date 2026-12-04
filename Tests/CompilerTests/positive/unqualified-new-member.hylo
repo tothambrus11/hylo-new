@@ -1,0 +1,24 @@
+//! no-std stage:typing
+
+// Inside a type, a bare `new` can refer to a static member named `new`, while `.new` and `Self.new`
+// still refer to the type's constructors.
+
+struct A {
+  public memberwise init
+
+  public static fun new(x: Void) -> Void { x }
+
+  public static fun f() -> Void { new(()) }
+
+  public static fun g() -> A { .new() }
+
+  public static fun h() -> A { Self.new() }
+}
+
+fun check<T>(x: T) {}
+
+public fun main() {
+  check<Void>(A.f())
+  check<A>(A.g())
+  check<A>(A.h())
+}
