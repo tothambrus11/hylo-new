@@ -248,6 +248,24 @@ final class ProgramTests: XCTestCase {
     XCTAssertNil(p.type(maybeAssignedTo: e))
   }
 
+  func testNewOnIllTypedQualificationHasErrorType() async throws {
+    var p = Program(forTesting: true)
+    let m = p.demandModule("Main")
+    _ = p[m].addSource("fun f() { let a = Undefined.new() ; let b = .new }")
+
+    await p.assignScopes(m)
+    p.assignTypes(m, loggingInferenceWhere: { _, _ in false })
+
+    // Both `new` expressions and the initializer references they contain have the error type.
+    let es = p.select(.tag(New.self))
+    XCTAssertEqual(es.count, 2)
+    for e in es {
+      let n = try XCTUnwrap(p.cast(e, to: New.self))
+      XCTAssertEqual(p.type(maybeAssignedTo: n), .error)
+      XCTAssertEqual(p.type(maybeAssignedTo: p[n].target), .error)
+    }
+  }
+
   func testExternCName() async throws {
     var p = Program(forTesting: true)
     let m = p.demandModule("Main")

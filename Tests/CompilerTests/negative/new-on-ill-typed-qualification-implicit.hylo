@@ -1,0 +1,11 @@
+//! no-std stage:typing
+
+// Checks that an uncalled `.new` without context is diagnosed only for the missing context, and
+// not again as a lookup of `init` in the error type.
+
+public fun main() {
+  let a = .new
+  _ = .new
+  let b = (.new).new
+  let c = fun[]() { .new }
+}

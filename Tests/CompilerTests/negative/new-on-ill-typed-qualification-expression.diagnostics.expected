@@ -1,0 +1,21 @@
+negative/new-on-ill-typed-qualification-expression.hylo:12.13-18: error: type 'A' has no static member 'Inner'
+  let a = A.Inner.new()
+            ~~~~~
+negative/new-on-ill-typed-qualification-expression.hylo:13.13-18: error: type 'A' has no static member 'Inner'
+  let b = A.Inner.new
+            ~~~~~
+negative/new-on-ill-typed-qualification-expression.hylo:14.11-20: error: undefined symbol 'undefined'
+  let c = undefined().new()
+          ~~~~~~~~~
+negative/new-on-ill-typed-qualification-expression.hylo:15.13-22: error: undefined symbol 'Undefined'
+  let d = B<Undefined>.new()
+            ~~~~~~~~~
+negative/new-on-ill-typed-qualification-expression.hylo:16.12-21: error: undefined symbol 'Undefined'
+  let e = (Undefined.new).new()
+           ~~~~~~~~~
+negative/new-on-ill-typed-qualification-expression.hylo:17.28-37: error: undefined symbol 'Undefined'
+  let f = fun[](x: Void) { Undefined.new(x: x) }
+                           ~~~~~~~~~
+negative/new-on-ill-typed-qualification-expression.hylo:20.11-20: error: type '[Void]() let -> A' has no member 'init'
+  let g = A.new.new
+          ~~~~~~~~~

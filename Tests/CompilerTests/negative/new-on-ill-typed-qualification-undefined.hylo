@@ -1,0 +1,13 @@
+//! no-std stage:typing
+
+// Checks that `new` qualified by an undefined type is diagnosed only for the undefined symbol,
+// and not again as a lookup of `init` in the error type.
+
+public fun main() {
+  let a = Undefined.new()
+  let b = Undefined.new
+  let c = Undefined.new(x: ())
+
+  // The arguments of a call whose callee is ill-typed are not checked, as in `undefined(Other)`.
+  let d = Undefined.new(Other.new)
+}

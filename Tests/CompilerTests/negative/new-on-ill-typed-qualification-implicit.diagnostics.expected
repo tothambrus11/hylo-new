@@ -1,0 +1,12 @@
+negative/new-on-ill-typed-qualification-implicit.hylo:7.11-12: error: no context to resolve implicit qualification
+  let a = .new
+          ^
+negative/new-on-ill-typed-qualification-implicit.hylo:8.7-8: error: no context to resolve implicit qualification
+  _ = .new
+      ^
+negative/new-on-ill-typed-qualification-implicit.hylo:9.12-13: error: no context to resolve implicit qualification
+  let b = (.new).new
+           ^
+negative/new-on-ill-typed-qualification-implicit.hylo:10.21-22: error: no context to resolve implicit qualification
+  let c = fun[]() { .new }
+                    ^

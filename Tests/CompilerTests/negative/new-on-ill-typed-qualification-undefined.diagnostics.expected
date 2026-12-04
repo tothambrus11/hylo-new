@@ -1,0 +1,12 @@
+negative/new-on-ill-typed-qualification-undefined.hylo:7.11-20: error: undefined symbol 'Undefined'
+  let a = Undefined.new()
+          ~~~~~~~~~
+negative/new-on-ill-typed-qualification-undefined.hylo:8.11-20: error: undefined symbol 'Undefined'
+  let b = Undefined.new
+          ~~~~~~~~~
+negative/new-on-ill-typed-qualification-undefined.hylo:9.11-20: error: undefined symbol 'Undefined'
+  let c = Undefined.new(x: ())
+          ~~~~~~~~~
+negative/new-on-ill-typed-qualification-undefined.hylo:12.11-20: error: undefined symbol 'Undefined'
+  let d = Undefined.new(Other.new)
+          ~~~~~~~~~
