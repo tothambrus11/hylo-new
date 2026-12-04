@@ -424,6 +424,10 @@ public struct Program: Sendable {
   }
 
   /// Returns `true` iff `n` declares a static member entity.
+  ///
+  /// A variable is static iff it is a member introduced by a static binding declaration.
+  ///
+  /// - Requires: The module containing `n` is scoped if `n` is a variable declaration.
   public func isStatic<T: SyntaxIdentity>(_ n: T) -> Bool {
     // Note: the following relies on the fact that non-member declarations can't be `static`, which
     // is an invariant of syntactically well-formed ASTs.
@@ -436,6 +440,14 @@ public struct Program: Sendable {
       return self[castUnchecked(n, to: FunctionBundleDeclaration.self)].is(.static)
     case FunctionDeclaration.self:
       return self[castUnchecked(n, to: FunctionDeclaration.self)].is(.static)
+    case VariableDeclaration.self:
+      // The binding containing a variable that is not a member, such as one bound in a match case
+      // of a static binding's initializer, may be static.
+      guard
+        let m = parent(containing: n).node, isTypeDeclaration(m) || isTypeExtendingDeclaration(m),
+        let b = bindingDeclaration(containing: castUnchecked(n, to: VariableDeclaration.self))
+      else { return false }
+      return self[b].is(.static)
     default:
       return false
     }
