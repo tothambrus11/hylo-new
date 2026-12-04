@@ -1,0 +1,32 @@
+//! stage:typing
+
+// Checks that an implicitly qualified name that is not called is resolved from the type of its use
+// in the branches of an `if` expression and in the operand of an operator defined by a given.
+
+struct A is Deinitializable {
+  public memberwise init
+  public static let k: A = A()
+}
+
+enum E is Deinitializable {
+  case a
+  case b
+}
+
+given E is Equatable {
+  public fun infix== (other: Self) -> Bool { true }
+}
+
+fun f(x: A) {}
+fun g(x: E) {}
+
+public fun main() {
+  f(if true { .k } else { A() })
+  g(if true { .a } else { .b })
+  let y = if true { A() } else { .k }
+  f(y)
+
+  let x = E.a
+  _ = x == .a
+  _ = x != .b
+}

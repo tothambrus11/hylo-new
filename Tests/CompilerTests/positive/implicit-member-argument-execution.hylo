@@ -1,0 +1,20 @@
+//! exit-status:42
+
+// Checks that a program passing an implicitly qualified enum case that is not called as an
+// argument runs, and that the case selects the overload whose parameter has its type.
+
+enum E is Deinitializable {
+  case a
+  case b
+}
+
+enum F is Deinitializable {
+  case c
+}
+
+fun status(of e: E) -> Int32 { 42 }
+fun status(of e: F) -> Int32 { 2 }
+
+public fun main() -> Int32 {
+  status(of: .b)
+}
