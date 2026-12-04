@@ -1,0 +1,22 @@
+//! no-std stage:typing
+
+// Inside a type, a bare `new` does not implicitly refer to the type's constructors: `Self.new` or
+// `.new` must be written.
+
+struct A {
+  public let x: Void
+
+  public memberwise init
+
+  public init(copying other: A) {
+    &self = new(x: other.x)
+  }
+
+  public fun copy() -> A {
+    new(x: self.x)
+  }
+
+  public static fun make() -> A {
+    new
+  }
+}

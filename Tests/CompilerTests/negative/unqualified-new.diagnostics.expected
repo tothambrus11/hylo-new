@@ -1,0 +1,6 @@
+negative/unqualified-new.hylo:9.11-14: error: undefined symbol 'new'
+  let _ = new
+          ~~~
+negative/unqualified-new.hylo:10.14-17: error: undefined symbol 'new'
+  let _: A = new
+             ~~~

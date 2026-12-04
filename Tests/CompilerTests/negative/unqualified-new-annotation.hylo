@@ -1,0 +1,6 @@
+//! no-std stage:typing
+
+// A bare `new` in type position is an ordinary name and, with no declaration named `new` in scope,
+// an undefined one.
+
+fun f(x: new) {}
