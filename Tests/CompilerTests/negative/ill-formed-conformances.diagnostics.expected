@@ -1,0 +1,18 @@
+negative/ill-formed-conformances.hylo:9.1-6: error: no implementation of associated type requirement 'X'
+given Void is P { fun f() {} }
+~~~~~
+negative/ill-formed-conformances.hylo:12.17-18: error: undefined symbol 'Q'
+given {Void} is Q { fun f() {} }
+                ^
+negative/ill-formed-conformances.hylo:15.1-6: error: abstract givens can only be declared in a trait
+given {Void, Void} is P
+~~~~~
+negative/ill-formed-conformances.hylo:20.1-6: error: no implementation of 'k'
+given Void is R { fun h() {} }
+~~~~~
+negative/ill-formed-conformances.hylo:23.13-14: error: no implementation of 'h'
+struct B is R { fun h(x: Void) {}; fun k() {} }
+            ^
+negative/ill-formed-conformances.hylo:28.1-6: error: no implementation of associated type requirement 'X'
+given <T> => C<T> is P { fun f() {} }
+~~~~~
