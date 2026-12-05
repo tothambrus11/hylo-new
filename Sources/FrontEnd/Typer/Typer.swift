@@ -2947,9 +2947,12 @@ public struct Typer {
 
   /// Returns `true` iff `n` is a name expression of the form  `.new` or `q.new`, where `q` is any
   /// arbitrary qualification.
+  ///
+  /// A bare `new` is not a constructor reference, as it does not denote a type to construct. It is
+  /// resolved like any other name.
   private func isUnelaboratedConstructorReference(_ n: NameExpression.ID) -> Bool {
     if let m = program.cast(n, to: NameExpression.self) {
-      return program[m].name.value.identifier == "new"
+      return (program[m].qualification != nil) && (program[m].name.value.identifier == "new")
     } else {
       return false
     }

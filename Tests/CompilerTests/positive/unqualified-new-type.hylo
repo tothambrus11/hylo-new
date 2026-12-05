@@ -1,0 +1,15 @@
+//! no-std stage:typing
+
+// A type can be named `new`, and a bare `new` then refers to it, in term and in type position.
+
+struct new { public memberwise init }
+
+fun check<T>(x: T) {}
+
+public fun main() {
+  let a = new()
+  let b: new = .new()
+  check<new>(a)
+  check<new>(b)
+  check<new>(new.new())
+}
