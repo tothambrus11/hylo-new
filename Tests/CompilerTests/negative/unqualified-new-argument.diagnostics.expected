@@ -1,0 +1,12 @@
+negative/unqualified-new-argument.hylo:11.5-8: error: cannot pass value of type '#!' to parameter 'A'
+  f(new)
+    ~~~
+negative/unqualified-new-argument.hylo:11.5-8: error: undefined symbol 'new'
+  f(new)
+    ~~~
+negative/unqualified-new-argument.hylo:12.5-10: error: cannot pass value of type '#!' to parameter 'A'
+  f(new())
+    ~~~~~
+negative/unqualified-new-argument.hylo:12.5-8: error: undefined symbol 'new'
+  f(new())
+    ~~~
