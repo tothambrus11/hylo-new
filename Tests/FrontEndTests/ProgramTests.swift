@@ -135,6 +135,45 @@ final class ProgramTests: XCTestCase {
     }
   }
 
+  func testIsStaticVariable() async throws {
+    var p = Program(forTesting: true)
+    let m = p.demandModule("Main")
+    _ = p[m].addSource(
+      """
+      enum O {
+        case one
+        case two(x: Void)
+        static let s: Void = match O.one { case .one { () } case .two(sink let a) { a } }
+        static fun f() { let l: Void = () }
+      }
+      struct A { let i: Void }
+      extension A { static var e: Void = () }
+      """)
+    await p.assignScopes(m)
+
+    /// Returns the variable declared with name `n` in `m`.
+    func variable(_ n: String) throws -> AnySyntaxIdentity {
+      let v = p.select(from: m, .and(.tag(VariableDeclaration.self), .name(.init(identifier: n))))
+      return try XCTUnwrap(v.uniqueElement)
+    }
+
+    // Members introduced by static bindings are static, and therefore not members.
+    for n in ["s", "e"] {
+      XCTAssert(p.isStatic(try variable(n)), n)
+      XCTAssertFalse(p.isMember(try variable(n)), n)
+    }
+
+    // Members introduced by non-static bindings are members.
+    XCTAssertFalse(p.isStatic(try variable("i")))
+    XCTAssert(p.isMember(try variable("i")))
+
+    // Variables that are not members are not static, even in the initializer of a static binding.
+    for n in ["a", "l"] {
+      XCTAssertFalse(p.isStatic(try variable(n)), n)
+      XCTAssertFalse(p.isMember(try variable(n)), n)
+    }
+  }
+
   func testQuerySourceFileWithName() throws {
     var p = Program(forTesting: true)
 
