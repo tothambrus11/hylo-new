@@ -1,0 +1,28 @@
+//! exit-status:42
+
+// The variant selected in a bundle declared in an extension is the one that runs.
+
+struct A {
+  public var n: Int32
+  public memberwise init
+}
+
+extension A {
+  public fun add(k: Int32) auto -> Int32 {
+    let { (A(n: self.n + k), self.n + k) }
+    inout {
+      &self.n = self.n + k
+      return self.n
+    }
+  }
+}
+
+given A is Deinitializable {}
+
+public fun main() -> Int32 {
+  var a = A(n: 12 as Int32)
+  _ = a.add@inout(10 as Int32)
+  _ = (&a).add@inout(10 as Int32)
+  _ = A.add@inout(self: &a, 10 as Int32)
+  return a.n.copy()
+}

@@ -4346,8 +4346,8 @@ public struct Typer {
     return resolve(n, declaredIn: es, applyingTo: q, in: scopeOfUse, statically: selectionIsStatic)
   }
 
-  /// For each declaration in `es` that applies to `q`, adds to `result` the members of that
-  /// declaration that are named `n`.
+  /// Returns candidates for resolving `n` as a member of the declarations in `extensions` that
+  /// apply to `q`, refined by `n`'s labels, notation, and introducer as other lookups are.
   private mutating func resolve<S: Sequence<ExtensionDeclaration.ID>>(
     _ n: Name,
     declaredIn extensions: S, applyingTo q: AnyTypeIdentity, in scopeOfUse: ScopeIdentity,
@@ -4359,7 +4359,7 @@ public struct Typer {
         let w = program.types.reify(
           a.witness, applying: a.substitutions, withVariables: .substitutedByError)
 
-        for m in declarations(lexicallyIn: .init(node: e))[n.identifier] ?? [] {
+        for m in lookup(n, lexicallyIn: .init(node: e)) {
           if !resolvableWithQualification(m) { continue }
           if !isSelectable(m, statically: selectionIsStatic) { continue }
           var member = typeOfName(referringTo: m, statically: selectionIsStatic)

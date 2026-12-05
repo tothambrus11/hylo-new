@@ -1,0 +1,53 @@
+//! no-std
+
+// Selecting a variant that a member declared in an extension doesn't have is an error, exactly as
+// for a member declared in the type's body.
+
+struct A { public memberwise init }
+struct B { public memberwise init }
+
+extension A {
+  public fun f() auto -> B {
+    let { (A(), B()) }
+    inout { B() }
+  }
+  public fun g() -> B { B() }
+  public subscript s() auto -> B {
+    let { yield B() }
+    inout { var b = B(); yield &b }
+  }
+}
+
+struct C {
+  public memberwise init
+  public fun f() auto -> B {
+    let { (C(), B()) }
+    inout { B() }
+  }
+  public fun g() -> B { B() }
+  public subscript s() auto -> B {
+    let { yield B() }
+    inout { var b = B(); yield &b }
+  }
+}
+
+public fun main() {
+  var a = A()
+  var c = C()
+
+  // The bundle has no such variant.
+  let x1 = a.f@sink
+  let x2 = c.f@sink
+  let x3 = A.f@set
+  let x4 = C.f@set
+
+  // The member isn't a bundle.
+  let x5 = a.g@inout
+  let x6 = c.g@inout
+  let x7 = A.g@let
+  let x8 = C.g@let
+
+  // The subscript bundle has no such variant.
+  let x9 = a.s@sink
+  let x10 = c.s@sink
+}
