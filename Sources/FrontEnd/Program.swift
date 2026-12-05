@@ -1,3 +1,4 @@
+import Algorithms
 import Archivist
 import OrderedCollections
 import Utilities
@@ -84,6 +85,14 @@ public struct Program: Sendable {
     await Scoper().visit(m, of: &self)
   }
 
+  /// Computes the scoping relationships in `m` on the calling thread.
+  ///
+  /// Use this method rather than `assignScopes(_:)` when no executor can run tasks, as in a
+  /// WebAssembly module whose host calls its exported functions.
+  public mutating func assignScopesSerially(_ m: Module.ID) {
+    Scoper().visitSerially(m, of: &self)
+  }
+
   /// Re-compute the scoping relationships of `n`'s immediate children.
   public mutating func reassignScopes<T: SyntaxIdentity>(childrenOf n: T) {
     for c in children(n) {
@@ -96,10 +105,59 @@ public struct Program: Sendable {
     _ m: Module.ID,
     loggingInferenceWhere isLoggingEnabled: ((AnySyntaxIdentity, Program) -> Bool)?
   ) {
+    typing(m, loggingInferenceWhere: isLoggingEnabled, { (t) in t.apply() })
+  }
+
+  /// Assigns types to the syntax trees of the module containing `call` and returns the types
+  /// expected of argument `i` of `call`, i.e., the types of the parameters to which it is passed
+  /// in each well-typed choice of overloads.
+  ///
+  /// The result contains the type of argument `i` in each typing without error of the expression
+  /// in which `call` is checked, where argument `i` is assumed to have an unknown type, and all
+  /// the choices of the overloaded names in that expression (e.g., the callee of `call`) are
+  /// considered rather than the preferred ones. Hence the overloads of the callee are pruned by
+  /// the labels and the other arguments of `call`, by default arguments, and by the context of
+  /// `call` (e.g., its expected type or the parameter to which it is passed), as by type checking.
+  /// For example, if `f` is declared as `fun f(x a: A)`, `fun f(x b: B)`, and `fun f(y c: C)`,
+  /// the result for the argument of `f(x: .m)` contains `A` and `B`.
+  ///
+  /// A type is included even if several choices accept it, i.e., even if an argument of that type
+  /// would be ambiguous. A type that the expression does not determine (e.g., a generic parameter
+  /// of the callee that only argument `i` constrains) is not included, and neither is a type for
+  /// which the type checker fails to infer the type of another part of the expression. The result
+  /// is empty if the expression is ill-typed whatever the type of argument `i` (e.g., if another
+  /// argument of `call` is ill-typed or if `call` lacks arguments for parameters without default
+  /// values). The order of the result is unspecified.
+  ///
+  /// Argument `i` is type checked on its own, without any expected type, and the expression in
+  /// which `call` is checked is typed and diagnosed as if argument `i` had an unknown type. The
+  /// other syntax trees of the module are typed as by `assignTypes(_:loggingInferenceWhere:)`.
+  ///
+  /// - Requires: `i` is the position of an argument of `call`, which is as parsed. The module
+  ///   containing `call` has been scoped but not type checked; its dependencies have been type
+  ///   checked.
+  /// - Complexity: One type check of the module containing `call`.
+  public mutating func assignTypes(
+    inferringTypesOfArgument i: Int, of call: Call.ID,
+    loggingInferenceWhere isLoggingEnabled: ((AnySyntaxIdentity, Program) -> Bool)? = nil
+  ) -> [AnyTypeIdentity] {
+    precondition(self[call].arguments.indices.contains(i), "no argument at position \(i)")
+    return typing(call.module, loggingInferenceWhere: isLoggingEnabled) { (t) in
+      t.apply(inferringTypesOfArgument: i, of: call)
+    }
+  }
+
+  /// Returns the result of `action` applied to a type checker assigning types to the syntax trees
+  /// of `m`, logging a trace of inference for the trees satisfying `isLoggingEnabled`.
+  private mutating func typing<T>(
+    _ m: Module.ID,
+    loggingInferenceWhere isLoggingEnabled: ((AnySyntaxIdentity, Program) -> Bool)?,
+    _ action: (inout Typer) -> T
+  ) -> T {
     types.reserveCapacity(max(types.underestimatedCount << 1, 10000))
     var typer = Typer(typing: m, of: consume self, loggingInferenceWhere: isLoggingEnabled)
-    typer.apply()
-    self = typer.release()
+    defer { self = typer.release() }
+    return action(&typer)
   }
 
   /// Lowers the contents of `m` to IR.
@@ -424,6 +482,10 @@ public struct Program: Sendable {
   }
 
   /// Returns `true` iff `n` declares a static member entity.
+  ///
+  /// A variable is static iff it is a member introduced by a static binding declaration.
+  ///
+  /// - Requires: The module containing `n` is scoped if `n` is a variable declaration.
   public func isStatic<T: SyntaxIdentity>(_ n: T) -> Bool {
     // Note: the following relies on the fact that non-member declarations can't be `static`, which
     // is an invariant of syntactically well-formed ASTs.
@@ -436,6 +498,14 @@ public struct Program: Sendable {
       return self[castUnchecked(n, to: FunctionBundleDeclaration.self)].is(.static)
     case FunctionDeclaration.self:
       return self[castUnchecked(n, to: FunctionDeclaration.self)].is(.static)
+    case VariableDeclaration.self:
+      // The binding containing a variable that is not a member, such as one bound in a match case
+      // of a static binding's initializer, may be static.
+      guard
+        let m = parent(containing: n).node, isTypeDeclaration(m) || isTypeExtendingDeclaration(m),
+        let b = bindingDeclaration(containing: castUnchecked(n, to: VariableDeclaration.self))
+      else { return false }
+      return self[b].is(.static)
     default:
       return false
     }
@@ -995,9 +1065,20 @@ public struct Program: Sendable {
 
   /// Returns the witness table defined by `d`.
   ///
-  /// - Requires: The module containing `d` is typed.
+  /// - Requires: The module containing `d` is typed and `d` defines a witness table (see
+  ///   `implementations(maybeDefinedBy:)`).
   public func implementations(definedBy d: ConformanceDeclaration.ID) -> WitnessTable {
     self[d.module].implementations(definedBy: d) ?? unreachable("untyped node at \(self[d].site)")
+  }
+
+  /// Returns the witness table defined by `d`, if any.
+  ///
+  /// The result is `nil` if the type checker has stored no table for `d`. That is the case if the
+  /// module containing `d` is not typed, if `d` is a requirement, if `d` is still being checked, or
+  /// if the type checker rejected `d` before determining the implementations of its requirements
+  /// (e.g., because `d` does not implement an associated type).
+  public func implementations(maybeDefinedBy d: ConformanceDeclaration.ID) -> WitnessTable? {
+    self[d.module].implementations(definedBy: d)
   }
 
   /// If `n` is a requirement, returns the traits that introduces it. Otherwise, returns `nil`.
@@ -2252,6 +2333,48 @@ extension Program {
     withTyper(typing: m, { (t) in
       t.givens(visibleFrom: scopeOfUse).flatMap({ $0 })
     })
+  }
+
+  /// Returns the members that can be selected on an instance of `q` in `scopeOfUse`.
+  ///
+  /// `q` is the type of a qualification as assigned by the type checker. If `q` is `Metatype<T>`,
+  /// the result contains the static members of `T` and its non-static members, unbound. If `q` is
+  /// the namespace of a module, the result contains the names visible at the top level of that
+  /// module. Otherwise, the result contains the non-static members of `q`, bound, or of its
+  /// projectee if `q` is a remote type. In each case, the result contains each entity to which
+  /// some name `n` may refer in a selection `x.n` where `x` has type `q`, with the type of `x.n`.
+  ///
+  /// The result is empty if `q` is `.error` or the namespace of the built-in module, whose members
+  /// are recognized by their names. Tuple elements and the `Self` of an enclosing trait are not
+  /// members and are not included. Neither are variables whose identifiers were synthesized by the
+  /// parser (e.g., the variable of an anonymous given), even though name resolution finds them if
+  /// their identifiers are written as quoted identifiers.
+  ///
+  /// - Requires: `q` has no unification variable. The module containing `scopeOfUse` has been
+  ///   type checked.
+  public mutating func members(
+    of q: AnyTypeIdentity, visibleFrom scopeOfUse: ScopeIdentity
+  ) -> [VisibleName] {
+    precondition(!q[.hasVariable], "qualification has unification variables")
+    return withTyper(typing: scopeOfUse.file.module) { (t) in
+      t.members(of: q, visibleFrom: scopeOfUse)
+    }
+  }
+
+  /// Returns the names visible from `scopeOfUse`, each paired with an entity that it may denote
+  /// without qualification there.
+  ///
+  /// The result contains each entity to which some name `n` may refer in `scopeOfUse`, including
+  /// the predefined names that are not shadowed by declarations (e.g., `Self` or `Void`), with the
+  /// type of `n`. Variables whose identifiers were synthesized by the parser (e.g., the variable of
+  /// an anonymous given) are not included, even though name resolution finds them if their
+  /// identifiers are written as quoted identifiers.
+  ///
+  /// - Requires: The module containing `scopeOfUse` has been type checked.
+  public mutating func names(visibleFrom scopeOfUse: ScopeIdentity) -> [VisibleName] {
+    withTyper(typing: scopeOfUse.file.module) { (t) in
+      t.names(visibleFrom: scopeOfUse)
+    }
   }
 
 }

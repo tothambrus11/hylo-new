@@ -12,6 +12,13 @@ let commonSwiftSettings: [SwiftSetting] = [
   .unsafeFlags(["-warnings-as-errors"])
 ]
 
+/// Settings of the Swift targets that a WebAssembly build of the front end links.
+///
+/// Member import visibility stops a file from using members of Foundation that another file of
+/// its module imports, which would otherwise go unnoticed until a build linking only
+/// FoundationEssentials fails.
+let frontEndSwiftSettings = commonSwiftSettings + [.enableUpcomingFeature("MemberImportVisibility")]
+
 let package = Package(
   name: "Hylo",
   platforms: [
@@ -75,10 +82,16 @@ let package = Package(
     .executableTarget(
       name: "frontend-smoke-test",
       dependencies: [
-        .target(name: "FrontEnd"),
-        .target(name: "StandardLibrary"),
+        .target(name: "FrontEnd")
       ],
-      swiftSettings: commonSwiftSettings),
+      swiftSettings: commonSwiftSettings,
+      linkerSettings: [
+        // The front end recurses deeply and the default stack of a WebAssembly module (128 KiB)
+        // is too small for a debug build. Overflowing it silently corrupts static data.
+        .unsafeFlags(
+          ["-Xlinker", "-z", "-Xlinker", "stack-size=8388608"],
+          .when(platforms: [.wasi]))
+      ]),
 
     .executableTarget(
       name: "hc-generate-stdlib",
@@ -123,14 +136,14 @@ let package = Package(
         .product(name: "Collections", package: "swift-collections"),
         .product(name: "BigInt", package: "BigInt"),
       ],
-      swiftSettings: commonSwiftSettings),
+      swiftSettings: frontEndSwiftSettings),
 
     .target(
       name: "StableCollections",
       dependencies: [
         .target(name: "Utilities")
       ],
-      swiftSettings: commonSwiftSettings),
+      swiftSettings: frontEndSwiftSettings),
 
     .target(
       name: "StandardLibrary",
@@ -145,7 +158,7 @@ let package = Package(
         .product(name: "Algorithms", package: "swift-algorithms"),
         .product(name: "Collections", package: "swift-collections"),
       ],
-      swiftSettings: commonSwiftSettings),
+      swiftSettings: frontEndSwiftSettings),
 
     .target(
       name: "HostUtilities",
@@ -193,6 +206,7 @@ let package = Package(
       dependencies: [
         .target(name: "FrontEnd"),
         .target(name: "StandardLibrary"),
+        .target(name: "Utilities"),
       ],
       swiftSettings: commonSwiftSettings),
 

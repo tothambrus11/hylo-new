@@ -1,0 +1,14 @@
+//! no-std stage:typing
+
+// A bare `new` used as a callee, with or without arguments, is an undefined name rather than a
+// constructor reference, even where the call's type is known.
+
+struct A {
+  public let x: Void
+  public memberwise init
+}
+
+fun main() {
+  new()
+  let _: A = new(x: ())
+}

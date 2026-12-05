@@ -23,6 +23,10 @@ public struct Typer {
   /// The maximum depth of a derivation during implicit search.
   private let maxImplicitDepth = 10
 
+  /// The argument whose types are inferred by `apply(inferringTypesOfArgument:of:)`, identified by
+  /// its call and position, with the types inferred so far, if any.
+  private var probedArgument: (call: Call.ID, index: Int, types: [AnyTypeIdentity])?
+
   /// Creates an instance assigning types to syntax trees in `m`, which is a module in `p`.
   public init(
     typing m: Module.ID, of p: consuming Program,
@@ -41,6 +45,19 @@ public struct Typer {
       program.initializeStandardLibraryCaches()
     }
     for d in program[module].topLevelDeclarations { check(d) }
+  }
+
+  /// Type checks the top-level declarations of `self.module`, which contains `call`, and returns
+  /// the types expected of argument `i` of `call` in each well-typed choice of overloads.
+  ///
+  /// See `Program.assignTypes(inferringTypesOfArgument:of:loggingInferenceWhere:)`.
+  internal mutating func apply(
+    inferringTypesOfArgument i: Int, of call: Call.ID
+  ) -> [AnyTypeIdentity] {
+    probedArgument = (call, i, [])
+    defer { probedArgument = nil }
+    apply()
+    return probedArgument!.types
   }
 
   /// Returns the resources held by this instance.
@@ -2130,8 +2147,15 @@ public struct Typer {
     }
 
     var i: [CallConstraint.Argument] = []
-    for a in program[e].arguments {
-      let t = context.withSubcontext { (ctx) in inferredType(of: a.value, in: &ctx) }
+    for (j, a) in program[e].arguments.enumerated() {
+      let t: AnyTypeIdentity
+      if (probedArgument?.call == e) && (probedArgument?.index == j) {
+        // The probed argument is checked on its own; its type in `e` is inferred from the call.
+        check(a.value)
+        t = fresh().erased
+      } else {
+        t = context.withSubcontext { (ctx) in inferredType(of: a.value, in: &ctx) }
+      }
       i.append(.init(label: a.label?.value, type: t))
     }
 
@@ -2188,9 +2212,7 @@ public struct Typer {
     // expected type so that `f` in a call of the form `.f(x)` can be resolved as a member of the
     // call's expected type. The callee itself has no expected type; only its qualification.
     if let q = program.implicitQualification(of: callee) {
-      let t =
-        context.expectedType ?? context.obligations.assume(e, hasType: fresh().erased, at: site)
-      let u = program.types.demand(Metatype(inhabitant: t)).erased
+      let u = typeOfImplicitQualification(heading: e, at: site, in: &context)
       _ = context.withSubcontext(expectedType: u) { (ctx) in inferredType(of: q, in: &ctx) }
     }
 
@@ -2861,22 +2883,37 @@ public struct Typer {
     return context.obligations.assume(d, hasType: t, at: program[d].site)
   }
 
-  /// Returns the inferred type `q`, which is the qualification of some name expression occurring
-  /// in `context`.
+  /// Returns the inferred type of `q`, which is the qualification of `e` in `context`.
+  ///
+  /// If `q` is implicit, it is inferred as the metatype of the type of `e`. For example, `.k` in
+  /// `f(.k)` is resolved as `T.k`, where `T` is the type of the parameter to which `.k` is passed.
+  /// If `e` is a callee, the type of `q` has already been inferred from its call (see
+  /// `inferredType(calleeOf:in:)`).
   private mutating func inferredType(
-    of q: ExpressionIdentity, qualifyingNameOccurringIn context: inout InferenceContext
+    of q: ExpressionIdentity, qualifying e: NameExpression.ID,
+    in context: inout InferenceContext
   ) -> AnyTypeIdentity {
-    let expected = context.expectedType.flatMap { (t) in
-      if program.tag(of: q) == ImplicitQualification.self {
-        return program.types.demand(Metatype(inhabitant: t)).erased
-      } else {
-        return nil
-      }
-    }
+    let expected =
+      (program.tag(of: q) == ImplicitQualification.self)
+      ? typeOfImplicitQualification(
+        heading: e, at: program.spanForDiagnostic(about: e), in: &context)
+      : nil
 
     return context.withSubcontext(expectedType: expected) { (ctx) in
       inferredType(of: q, in: &ctx)
     }
+  }
+
+  /// Returns the type of an implicit qualification heading `e`, which occurs in `context` at
+  /// `site`.
+  ///
+  /// The returned type is `Metatype<T>`, where `T` is the expected type in `context` or, if there
+  /// is none, a fresh variable assigned to `e`.
+  private mutating func typeOfImplicitQualification<T: SyntaxIdentity>(
+    heading e: T, at site: SourceSpan, in context: inout InferenceContext
+  ) -> AnyTypeIdentity {
+    let t = context.expectedType ?? context.obligations.assume(e, hasType: fresh().erased, at: site)
+    return demand(Metatype(inhabitant: t)).erased
   }
 
   /// Returns the type tentatively assigned to `d`, if any.
@@ -2910,9 +2947,12 @@ public struct Typer {
 
   /// Returns `true` iff `n` is a name expression of the form  `.new` or `q.new`, where `q` is any
   /// arbitrary qualification.
+  ///
+  /// A bare `new` is not a constructor reference, as it does not denote a type to construct. It is
+  /// resolved like any other name.
   private func isUnelaboratedConstructorReference(_ n: NameExpression.ID) -> Bool {
     if let m = program.cast(n, to: NameExpression.self) {
-      return program[m].name.value.identifier == "new"
+      return (program[m].qualification != nil) && (program[m].name.value.identifier == "new")
     } else {
       return false
     }
@@ -3035,27 +3075,45 @@ public struct Typer {
         for c in o.constraints { print("- \(program.show(c))") }
       }
 
-      var solver = Solver(o, withLoggingEnabled: loggingIsEnabled)
+      let h = typeOfProbedArgument(in: o)
+      var solver = Solver(
+        o, withLoggingEnabled: loggingIsEnabled, collectingSolutionsWithoutError: h != nil)
       let s = solver.solution(using: &self)
+      if let t = h {
+        for x in solver.solutionsWithoutError!
+        where syntaxWithoutInferredType(in: o, by: x) == nil {
+          let u = program.types.reify(t, applying: x.substitutions, withVariables: .kept)
+          if !u[.hasVariable] && !u[.hasError] && !probedArgument!.types.contains(u) {
+            probedArgument!.types.append(u)
+          }
+        }
+      }
       commit(s, to: o)
       return s
     }
   }
 
+  /// Returns the type of the probed argument in the constraint of `o` on its call, if any.
+  private func typeOfProbedArgument(in o: Obligations) -> AnyTypeIdentity? {
+    guard let (call, i, _) = probedArgument else { return nil }
+    let k = o.constraints.lazy.compactMap({ (c) in c as? CallConstraint }).first { (c) in
+      c.origin == call
+    }
+    return k?.arguments[i].type
+  }
+
   /// Stores the assignments made in `s` to solve `o` into the program.
   private mutating func commit(_ s: Solution, to o: Obligations) {
+    for d in s.diagnostics.elements { report(d) }
+
     // Failures to assign unification variables are diagnosed only once and only if no other
     // diagnostic was reported by the solver.
-    var inferenceFailureDiagnosed = s.diagnostics.containsError
-
-    for d in s.diagnostics.elements { report(d) }
+    if !s.diagnostics.containsError, let n = syntaxWithoutInferredType(in: o, by: s) {
+      report(program.notEnoughContext(n))
+    }
 
     for (n, t) in o.syntaxToType {
       var u = program.types.reify(t, applying: s.substitutions, withVariables: .kept)
-      if u[.hasVariable] && !inferenceFailureDiagnosed {
-        report(program.notEnoughContext(n))
-        inferenceFailureDiagnosed = true
-      }
       u = program.types.substituteVariableForError(in: u)
       program[n.module].setType(u, for: n)
 
@@ -3069,11 +3127,6 @@ public struct Typer {
 
     for (n, e) in s.elaborations {
       var w = program.types.reify(e, applying: s.substitutions, withVariables: .kept)
-      if w.hasVariable && !inferenceFailureDiagnosed {
-        report(program.notEnoughContext(n.erased))
-        inferenceFailureDiagnosed = true
-      }
-
       let m = program[n.module].clone(n)
       if program.isScope(m) {
         program.reassignScopes(childrenOf: m)
@@ -3089,6 +3142,21 @@ public struct Typer {
       let arguments = e.elements.map({ (b) in elaborate(b, in: n) })
       program[n.module].replace(.init(n), with: program[n].replacing(arguments: arguments))
     }
+  }
+
+  /// Returns the first syntax tree typed or elaborated by `o` whose type still has a unification
+  /// variable once the assignments made in `s` are applied, if any.
+  private mutating func syntaxWithoutInferredType(
+    in o: Obligations, by s: Solution
+  ) -> AnySyntaxIdentity? {
+    let n = o.syntaxToType.first { (_, t) in
+      program.types.reify(t, applying: s.substitutions, withVariables: .kept)[.hasVariable]
+    }
+    if let (m, _) = n { return m }
+    let e = s.elaborations.first { (_, e) in
+      program.types.reify(e, applying: s.substitutions, withVariables: .kept).hasVariable
+    }
+    return e?.0.erased
   }
 
   /// Returns the elaboration of `b` which describes an argument in `n`.
@@ -4032,7 +4100,7 @@ public struct Typer {
 
     // Qualified case.
     if let m = program[e].qualification {
-      let q = inferredType(of: m, qualifyingNameOccurringIn: &context)
+      let q = inferredType(of: m, qualifying: e, in: &context)
 
       // Is the qualification a unification variable?
       if q.isVariable || program.types.isMetatype(q, of: \.isVariable) {
@@ -4129,7 +4197,7 @@ public struct Typer {
   }
 
   /// Returns candidates for resolving `n` without qualification in `scopeOfUse`.
-  private mutating func resolve(
+  internal mutating func resolve(
     _ n: Name, unqualifiedIn scopeOfUse: ScopeIdentity
   ) -> [NameResolutionCandidate] {
     var candidates: [NameResolutionCandidate] = []
@@ -4145,6 +4213,58 @@ public struct Typer {
     } else {
       return candidates
     }
+  }
+
+  /// Returns the names visible from `scopeOfUse`, each paired with an entity that it may denote
+  /// without qualification there, in no particular order.
+  ///
+  /// The result contains the candidates for resolving without qualification in `scopeOfUse` each
+  /// identifier that is predefined or declared in a scope visited by unqualified name lookup from
+  /// `scopeOfUse`. These candidates are computed by `resolve(_:unqualifiedIn:)`, so enumeration
+  /// and resolution agree on shadowing and on the types of names by construction.
+  ///
+  /// Candidates referring to variables whose identifiers were synthesized by the parser (e.g., the
+  /// variable of an anonymous given) are omitted. Unlike resolution, which finds these variables
+  /// when their identifiers are written as quoted identifiers, enumeration does not report them
+  /// because they have no name in source.
+  ///
+  /// - Complexity: O(i * s) table lookups, where i is the number of identifiers declared in the
+  ///   scopes visited by unqualified name lookup from `scopeOfUse` and s is the number of these
+  ///   scopes.
+  internal mutating func names(visibleFrom scopeOfUse: ScopeIdentity) -> [VisibleName] {
+    var result: [VisibleName] = []
+    for i in identifiers(visibleFrom: scopeOfUse) {
+      let n = Name(identifier: i)
+      for c in resolve(n, unqualifiedIn: scopeOfUse) where !isSynthesized(c.reference) {
+        let m = c.reference.target.map({ (d) in program.name(of: d)! }) ?? n
+        result.append(.init(name: m, declaration: c.reference, type: c.type))
+      }
+    }
+    return result
+  }
+
+  /// Returns the predefined identifiers and the identifiers declared in the scopes visited by
+  /// unqualified name lookup from `scopeOfUse`.
+  ///
+  /// The scopes visited are those visited by `lookup(_:unqualifiedIn:containedIn:)`: `scopeOfUse`
+  /// and its ancestors, the other source files of its module, and the imported modules.
+  private mutating func identifiers(visibleFrom scopeOfUse: ScopeIdentity) -> Set<String> {
+    var result = Set(Self.predefinedIdentifiers)
+    for s in program.scopes(from: scopeOfUse) {
+      result.formUnion(declarations(lexicallyIn: s).keys)
+    }
+
+    let f = scopeOfUse.file
+    for s in program[f.module].sourceFileIdentities where s != f {
+      result.formUnion(declarations(lexicallyIn: .init(file: s)).keys)
+    }
+
+    for m in imports(of: f) {
+      for d in program[m].topLevelDeclarations {
+        if let n = program.name(of: d) { result.insert(n.identifier) }
+      }
+    }
+    return result
   }
 
   /// Returns candidates for resolving `n` without qualification in `scopeOfUse`.
@@ -4193,6 +4313,11 @@ public struct Typer {
       return candidates
     }
   }
+
+  /// The identifiers of the names denoting built-in entities in any scope unless shadowed.
+  ///
+  /// - Note: Each element must be handled by `resolve(predefined:unqualifiedIn:)`.
+  internal static let predefinedIdentifiers = ["Self", "Metatype", "Never", "Void", "Builtin"]
 
   /// Resolves `n` as a predefined name unqualified in `scopeOfUse`.
   private mutating func resolve(
@@ -4289,6 +4414,94 @@ public struct Typer {
       contentsOf: resolve(n, inheritedMemberOf: r, visibleFrom: scopeOfUse, statically: s))
 
     return candidates
+  }
+
+  /// Returns the members that can be selected on an instance of `q` in `scopeOfUse`, in no
+  /// particular order.
+  ///
+  /// The result contains the candidates for resolving as a member of `q` in `scopeOfUse` each
+  /// identifier declared in the primary declaration of the type on which members of `q` are
+  /// selected, in an extension visible from `scopeOfUse`, or in a trait visible from `scopeOfUse`.
+  /// These candidates are computed by `resolve(_:memberOf:visibleFrom:)`, so enumeration and
+  /// resolution agree on which members are selectable and on their types by construction. A
+  /// declaration reachable in more than one way (e.g., through different witnesses of the same
+  /// conformance) occurs once. As in `names(visibleFrom:)`, members whose identifiers were
+  /// synthesized by the parser are omitted although resolution finds them. The result is empty if
+  /// `q` is `.error`, whose members are never resolved.
+  ///
+  /// - Requires: `q` is not a unification variable.
+  /// - Complexity: O(i * (e + t)) witness lookups, where i is the number of identifiers collected
+  ///   and e and t are the numbers of extensions and traits visible from `scopeOfUse`.
+  internal mutating func members(
+    of q: AnyTypeIdentity, visibleFrom scopeOfUse: ScopeIdentity
+  ) -> [VisibleName] {
+    if q == .error { return [] }
+    if let s = program.types.cast(q, to: Namespace.self) { return members(of: s) }
+
+    var result: [VisibleName] = []
+    var visited: Set<DeclarationIdentity> = []
+    for i in identifiers(ofMembersOf: q, visibleFrom: scopeOfUse) {
+      let cs = resolve(Name(identifier: i), memberOf: q, visibleFrom: scopeOfUse)
+      for c in cs where !isSynthesized(c.reference) {
+        let m = c.reference.target!
+        if visited.insert(m).inserted {
+          result.append(.init(name: program.name(of: m)!, declaration: c.reference, type: c.type))
+        }
+      }
+    }
+    return result
+  }
+
+  /// Returns the identifiers declared in the primary declaration of the type on which members of
+  /// `q` are selected, in the extensions visible from `scopeOfUse`, and in the traits visible from
+  /// `scopeOfUse`.
+  ///
+  /// - Requires: `q` is not a unification variable or a namespace.
+  private mutating func identifiers(
+    ofMembersOf q: AnyTypeIdentity, visibleFrom scopeOfUse: ScopeIdentity
+  ) -> Set<String> {
+    let r = qualificationForSelection(on: q).type
+    var result = Set(declarations(nativeMembersOf: r).keys)
+    for e in extensions(visibleFrom: scopeOfUse) {
+      result.formUnion(declarations(lexicallyIn: .init(node: e)).keys)
+    }
+    for t in traits(visibleFrom: scopeOfUse) {
+      result.formUnion(declarations(lexicallyIn: .init(node: t)).keys)
+    }
+    return result
+  }
+
+  /// Returns `true` iff `r` refers to a variable whose identifier was synthesized by the parser.
+  private func isSynthesized(_ r: DeclarationReference) -> Bool {
+    if let d = r.target, let v = program.cast(d, to: VariableDeclaration.self) {
+      return program[v].isSynthesized
+    } else {
+      return false
+    }
+  }
+
+  /// Returns the members of `q`, except if `q` is the built-in module.
+  ///
+  /// The members of the built-in module are recognized by their names and not enumerated. The
+  /// members of a module are the names visible at the top level of any of its source files.
+  ///
+  /// - Complexity: O(f * n) where f is the number of source files in `q` and n is the complexity
+  ///   of enumerating the names visible at the top level of a source file in `q`.
+  private mutating func members(of q: Namespace.ID) -> [VisibleName] {
+    switch program.types[q].identifier {
+    case .builtin:
+      return []
+
+    case .module(let m):
+      var result: [VisibleName] = []
+      var visited: Set<DeclarationReference> = []
+      for f in program[m].sourceFileIdentities {
+        for n in names(visibleFrom: .init(file: f)) where visited.insert(n.declaration).inserted {
+          result.append(n)
+        }
+      }
+      return result
+    }
   }
 
   /// Returns candidates for resolving `n` as a member of `q` in `scopeOfUse`.

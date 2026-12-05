@@ -1,0 +1,11 @@
+//! no-std stage:typing
+
+// A bare `new` has no qualification denoting a type to construct, so it is an ordinary name and,
+// with no declaration named `new` in scope, an undefined one, even where a type is expected.
+
+struct A { public memberwise init }
+
+fun main() {
+  let _ = new
+  let _: A = new
+}
