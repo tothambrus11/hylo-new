@@ -1065,9 +1065,20 @@ public struct Program: Sendable {
 
   /// Returns the witness table defined by `d`.
   ///
-  /// - Requires: The module containing `d` is typed.
+  /// - Requires: The module containing `d` is typed and `d` defines a witness table (see
+  ///   `implementations(maybeDefinedBy:)`).
   public func implementations(definedBy d: ConformanceDeclaration.ID) -> WitnessTable {
     self[d.module].implementations(definedBy: d) ?? unreachable("untyped node at \(self[d].site)")
+  }
+
+  /// Returns the witness table defined by `d`, if any.
+  ///
+  /// The result is `nil` if the type checker has stored no table for `d`. That is the case if the
+  /// module containing `d` is not typed, if `d` is a requirement, if `d` is still being checked, or
+  /// if the type checker rejected `d` before determining the implementations of its requirements
+  /// (e.g., because `d` does not implement an associated type).
+  public func implementations(maybeDefinedBy d: ConformanceDeclaration.ID) -> WitnessTable? {
+    self[d.module].implementations(definedBy: d)
   }
 
   /// If `n` is a requirement, returns the traits that introduces it. Otherwise, returns `nil`.
