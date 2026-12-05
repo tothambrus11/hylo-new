@@ -1,0 +1,40 @@
+//! exit-status:42
+
+// The variant of a bundle declared in an extension that implements a bundle requirement is the
+// one that runs, when called through a generic parameter and when called directly.
+
+struct A {
+  public var n: Int32
+  public memberwise init
+}
+
+given A is Deinitializable {}
+
+trait P {
+  fun add(k: Int32) auto -> Int32 {
+    let
+    inout
+  }
+}
+
+extension A {
+  public fun add(k: Int32) auto -> Int32 {
+    let { (A(n: self.n + k), self.n + k) }
+    inout {
+      &self.n = self.n + k
+      return self.n
+    }
+  }
+}
+
+given A is P {}
+
+fun add<T is P>(to x: inout T) -> Int32 { (&x).add@inout(10 as Int32) }
+
+public fun main() -> Int32 {
+  var a = A(n: 12 as Int32)
+  _ = add(to: &a)
+  _ = add(to: &a)
+  _ = (&a).add@inout(10 as Int32)
+  return a.n.copy()
+}

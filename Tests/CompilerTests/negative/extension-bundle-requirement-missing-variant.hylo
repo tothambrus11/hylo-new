@@ -1,0 +1,31 @@
+//! no-std
+
+// Only the variants of a bundle requirement that a bundle declared in an extension lacks are
+// reported missing, exactly as for a bundle declared in the type's body.
+
+struct A { public memberwise init }
+struct B { public memberwise init }
+
+trait P {
+  fun f() auto -> B {
+    let
+    inout
+  }
+}
+
+extension A {
+  public fun f() auto -> B {
+    let { (A(), B()) }
+  }
+}
+
+given A is P {}
+
+struct C {
+  public memberwise init
+  public fun f() auto -> B {
+    let { (C(), B()) }
+  }
+}
+
+given C is P {}

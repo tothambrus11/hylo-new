@@ -1,0 +1,48 @@
+//! stage:typing no-std
+
+// Selecting a variant of a bundle declared in an extension of a generic type, in a conditional
+// extension, and in an extension of every type satisfying a bound denotes that variant.
+
+struct A { public memberwise init }
+struct B { public memberwise init }
+
+trait P {}
+given A is P {}
+
+struct G<T> { public memberwise init }
+
+extension <T> G<T> {
+  public fun f(x: T) auto -> B {
+    let { (Self(), B()) }
+    inout { B() }
+  }
+}
+
+extension <T is P> G<T> {
+  public fun h() auto -> B {
+    let { (Self(), B()) }
+    inout { B() }
+  }
+}
+
+extension <T is P> T {
+  public fun k() auto -> B {
+    let { (self, B()) }
+    inout { B() }
+  }
+}
+
+fun check<T>(x: T) {}
+
+public fun main() {
+  var g = G<A>()
+  var a = A()
+
+  check<[let G<A>](A) let -> {G<A>, B}>(g.f@let)
+  check<[inout G<A>](A) inout -> B>(g.f@inout)
+  check<[Void](self: inout G<A>, A) inout -> B>(G<A>.f@inout)
+  check<[let G<A>]() let -> {G<A>, B}>(g.h@let)
+  check<[inout G<A>]() inout -> B>(g.h@inout)
+  check<[let A]() let -> {A, B}>(a.k@let)
+  check<[inout A]() inout -> B>(a.k@inout)
+}

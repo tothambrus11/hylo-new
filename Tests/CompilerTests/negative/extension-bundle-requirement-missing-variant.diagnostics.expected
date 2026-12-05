@@ -1,0 +1,6 @@
+negative/extension-bundle-requirement-missing-variant.hylo:22.1-6: error: no implementation of 'f@inout'
+given A is P {}
+~~~~~
+negative/extension-bundle-requirement-missing-variant.hylo:31.1-6: error: no implementation of 'f@inout'
+given C is P {}
+~~~~~
