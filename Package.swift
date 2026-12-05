@@ -84,7 +84,14 @@ let package = Package(
       dependencies: [
         .target(name: "FrontEnd")
       ],
-      swiftSettings: commonSwiftSettings),
+      swiftSettings: commonSwiftSettings,
+      linkerSettings: [
+        // The front end recurses deeply and the default stack of a WebAssembly module (128 KiB)
+        // is too small for a debug build. Overflowing it silently corrupts static data.
+        .unsafeFlags(
+          ["-Xlinker", "-z", "-Xlinker", "stack-size=8388608"],
+          .when(platforms: [.wasi]))
+      ]),
 
     .executableTarget(
       name: "hc-generate-stdlib",
