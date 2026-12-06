@@ -83,10 +83,15 @@ def swift_platform(url, work, registry):
     shutil.rmtree(d, ignore_errors=True)
     spi = spi_platforms(url) if registry else ""
     linux_spi = "Linux" in spi
+    spi_ok = registry and spi and not spi.startswith("error") and spi != "unavailable"
     if imports or (xc and not pkg):
-        need = "yes"
-    elif linux_spi or (pkg and sw):
-        need = "no"
+        need = "yes"            # Apple-only framework imported, or Xcode-only project
+    elif linux_spi:
+        need = "no"             # SPI's own Linux build succeeded
+    elif spi_ok:
+        need = "probably-yes"   # SPI built it, but not on Linux
+    elif pkg and sw:
+        need = "no?"            # SwiftPM package, no Apple-only import in scanned files; not built
     else:
         need = "unclear"
     rule71 = "linux" if (pkg or linux_spi or not imports) else "macos"

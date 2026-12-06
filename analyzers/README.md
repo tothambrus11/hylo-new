@@ -32,6 +32,44 @@ Rules that keep the ladder honest:
   definitions are recorded once; instantiations are recorded separately as the
   codebook prescribes.
 
+## Architecture: front ends and one shared engine
+
+Every analyzer is split in two.
+
+- A **front end**, specific to a language and a level, reports only facts it can see
+  (constructs, names, types where known, loop shapes, what happens to results) in the
+  site-facts format defined in `analyzers/common/ir.md`.
+- The **shared engine** (`analyzers/common/engine/`) applies the codebook to those
+  facts and emits records. It is the only implementation of the codebook. It uses the
+  machine-readable mapping tables in `spec/tables/`.
+
+A proxy therefore differs from the full analyzer only in which facts its front end
+could supply, and two languages differ only in their front ends and tables. Front
+ends must not make codebook decisions (required capability, operation mapping,
+canonicalisation); if the engine lacks a rule a front end needs, the fix goes into
+the engine and `analyzers/common/codebook-issues.md`, not into the front end.
+
+P0 is one lexical front end shared by all four languages (`analyzers/common/p0/`).
+P1 and P2 are syntax-tree front ends per language. P3 and F share one compiler-based
+front end per language and differ only in how it is driven (guessed flags and
+tolerated errors versus the project's own build).
+
+### Field tiers for the pilot
+
+The record is rich. For the pilot, fields are tiered so that accuracy figures are
+comparable and the scope is deliverable:
+
+- **Core** (every level reports them or reports `unknown`; headline accuracy is
+  computed on these): detection and anchor; `kind` and `kind_family`; the stage
+  operation sequence; per source `role`, `structure.class`, `provided` and `required`
+  on the axes passes, direction, access, size, position and mutation; `consumption`;
+  `early_exit`; `mutation`; `escapes`; `context` (`code_role`, `vendored`,
+  `generated`, generic definition).
+- **Extended** (expected from F, best effort below it; reported separately):
+  `required_min`, `used`, `inner_required`, `declared`, the axes stability, element
+  and order, `provided_traits`, `access_pattern`, `retraversal_group`, `idiom`,
+  instantiation records.
+
 ## Command-line interface
 
 Each analyzer is invoked the same way:
