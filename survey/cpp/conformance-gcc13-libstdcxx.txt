@@ -1,0 +1,48 @@
+type | input | forward | bidi | random | contig | sized | common | borrowed | view | const-iterable | true ref | copyable iter
+int[4] | Y | Y | Y | Y | Y | Y | Y | - | - | Y | Y | Y
+std::array<int,4> | Y | Y | Y | Y | Y | Y | Y | - | - | Y | Y | Y
+std::vector<int> | Y | Y | Y | Y | Y | Y | Y | - | - | Y | Y | Y
+std::vector<bool> | Y | Y | Y | Y | - | Y | Y | - | - | Y | - | Y
+std::deque<int> | Y | Y | Y | Y | - | Y | Y | - | - | Y | Y | Y
+std::list<int> | Y | Y | Y | - | - | Y | Y | - | - | Y | Y | Y
+std::forward_list<int> | Y | Y | - | - | - | - | Y | - | - | Y | Y | Y
+std::set<int> | Y | Y | Y | - | - | Y | Y | - | - | Y | Y | Y
+std::map<int,int> | Y | Y | Y | - | - | Y | Y | - | - | Y | Y | Y
+std::unordered_set<int> | Y | Y | - | - | - | Y | Y | - | - | Y | Y | Y
+std::unordered_map<int,int> | Y | Y | - | - | - | Y | Y | - | - | Y | Y | Y
+std::string | Y | Y | Y | Y | Y | Y | Y | - | - | Y | Y | Y
+std::string_view | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y
+std::span<int> | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y
+istream_view<int> | Y | - | - | - | - | - | - | - | Y | - | Y | -
+iota_view<int> (unbounded) | Y | Y | Y | Y | - | - | - | Y | Y | Y | - | Y
+iota_view<int,int> | Y | Y | Y | Y | - | Y | Y | Y | Y | Y | - | Y
+filter_view<vector> | Y | Y | Y | - | - | - | Y | - | Y | - | Y | Y
+transform_view<vector> | Y | Y | Y | Y | - | Y | Y | - | Y | Y | - | Y
+take_view<vector> | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y
+drop_view<vector> | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y
+drop_view<list> | Y | Y | Y | - | - | Y | Y | Y | Y | - | Y | Y
+drop_while_view<vector> | Y | Y | Y | Y | Y | Y | Y | Y | Y | - | Y | Y
+take_while_view<vector> | Y | Y | Y | Y | Y | - | - | - | Y | Y | Y | Y
+reverse_view<vector> | Y | Y | Y | Y | - | Y | Y | Y | Y | Y | Y | Y
+reverse_view<filter_view<vector>> | Y | Y | Y | - | - | - | Y | - | Y | - | Y | Y
+join_view<vector<vector>> | Y | Y | Y | - | - | - | Y | - | Y | Y | Y | Y
+join_view<prvalue inner> | Y | - | - | - | - | - | - | - | Y | - | Y | Y
+split_view<string> | Y | Y | - | - | - | - | Y | - | Y | - | - | Y
+lazy_split_view<string> | Y | Y | - | - | - | - | Y | - | Y | Y | - | Y
+chunk_view<vector> | Y | Y | Y | Y | - | Y | Y | Y | Y | Y | - | Y
+chunk_view<istream_view> | Y | - | - | - | - | - | - | - | Y | - | - | -
+slide_view<vector> | Y | Y | Y | Y | - | Y | Y | Y | Y | Y | - | Y
+slide_view<filter_view<vector>> | Y | Y | Y | - | - | - | Y | - | Y | - | - | Y
+chunk_by_view<vector> | Y | Y | Y | - | - | - | Y | - | Y | - | - | Y
+zip_view<vector,vector> | Y | Y | Y | Y | - | Y | Y | Y | Y | Y | - | Y
+stride_view<vector> | Y | Y | Y | Y | - | Y | Y | Y | Y | Y | Y | Y
+as_const_view<vector> | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y
+common_view(ref_view<vector>) | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y
+cartesian_product_view | Y | Y | Y | Y | - | Y | Y | - | Y | Y | - | Y
+join_with_view<vector<string>> | Y | Y | Y | - | - | - | Y | - | Y | Y | Y | Y
+enumerate_view<vector> | Y | Y | Y | Y | - | Y | Y | Y | Y | Y | - | Y
+__cpp_lib_ranges=202202
+# Produced by survey/cpp/conformance.cpp with g++ 13.3.0 (Ubuntu 24.04), libstdc++ 13, -std=c++23.
+# Syntactic concept satisfaction only. "const-iterable" = ranges::range<const T>.
+# "true ref" = iter_reference_t is a language reference. std::generator, cache_latest, as_input, concat
+# are absent from libstdc++ 13 and therefore not probed.
