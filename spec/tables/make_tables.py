@@ -166,6 +166,10 @@ cpp = {
         T(["std::ranges::iota_view<$T, $U>"], "integer_range",
           V("multi", "reverse_step", "random", "exact", "ordered", "none", "", "value", "sorted"),
           "S", S71 + " container table, row iota_view(a,b)", CPP_BASIS, traits={"distinct": True}),
+        T(["std::ranges::subrange<$...>"], "slice_view",
+          V("multi", "reverse_step", "contiguous", "exact", "ordered", "none", "", "reference", "sequenced"),
+          "U", "not in schema §7.1: a subrange of contiguous iterators (the element of chunk_view/slide_view over a vector) is a view of a slice; values follow the std::span row (const)",
+          CPP_BASIS, note="assumes contiguous iterators; a subrange over list iterators would differ"),
         T(["std::priority_queue<$T>", "std::stack<$T>", "std::queue<$T>"], "heap", None,
           "S", S71 + " container table, row std::priority_queue: not a range (no iteration)", CPP_BASIS,
           note="not a range; provided is unknown"),
@@ -201,6 +205,10 @@ cpp = {
         {"op": "zip", "provided": {"passes": "min", "direction": "min", "access": "min:random", "size": "min", "position": "min",
                                    "stability": "none", "mutation": ["swap"], "element": "proxy", "order": "sequenced"},
          "evaluation": "recompute", "status": "S", "source": S71 + " container table, row zip_view<...>"},
+        {"op": "group", "provided": {"passes": "as_base", "direction": "min:reverse_step", "access": "sequential", "size": "finite",
+                                     "position": "min:equality", "stability": "none", "mutation": [], "element": "value", "order": "sequenced"},
+         "provided_traits": {"costs": ["cached_first"]}, "evaluation": "recompute", "status": "S",
+         "source": S71 + " provided_traits.costs names chunk_by_view as caching (schema §4.2); not sized (U)"},
         {"op": "reverse", "provided": {"passes": "as_base", "direction": "as_base", "access": "as_base", "size": "as_base",
                                        "position": "as_base", "stability": "none", "mutation": "as_base", "element": "as_base", "order": "sequenced"},
          "provided_traits": {"costs": ["cached_first"]}, "evaluation": "recompute", "status": "S",
@@ -551,7 +559,7 @@ rust = {
         O(["chunks", "chunks_exact", "rchunks"], "chunk", "lazy", "unmarked", S76 + " chunk (chunks, chunks_exact)", syntax=["method"], k_arg=0),
         O(["chunk_by"], "group", "lazy", "corpus", "conformance rust/idioms.rs I36", syntax=["method"]),
         O(["split", "splitn", "rsplit", "split_whitespace", "lines"], "split", "lazy", "U", "schema §5.2 split", syntax=["method"],
-          text_op_if_string=True),
+          text_op_if_string=True, when={"receiver_class": ["string", "slice_view", "contiguous_growable", "fixed_array"]}),
         O(["keys", "values", "values_mut", "into_keys", "into_values"], "map", "lazy", "unmarked", S76 + " map (keys(), values())",
           syntax=["method"]),
         O(["intersection", "union", "difference", "symmetric_difference"], "merge", "lazy", "corpus",
@@ -1016,7 +1024,7 @@ HEADER = {"table_version": "1", "generated_by": "spec/tables/make_tables.py",
           "status_marks": {"V": "verified (schema)", "S": "secondary (schema)", "U": "unverified", "unmarked": "schema row without a mark",
                            "corpus": "attested by the conformance corpus and its expected records",
                            "V-table": "verified while writing this table (source given)"},
-          "pattern_syntax": "$X matches one balanced type argument; $... matches any argument list; matched against "
+          "pattern_syntax": "$X ($ + a capital letter and at most one more character: $T, $K, $A1) matches one balanced type argument; $... matches any argument list; a longer $Name is a literal (pseudo type); matched against "
                             "type.canonical, then type.spelled after removing the normalize regexes"}
 
 if __name__ == "__main__":

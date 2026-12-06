@@ -1,0 +1,5 @@
+# Python packages for the C++ front ends (pinned; installed into a virtual environment, see README.md).
+tree-sitter==0.27.0
+tree-sitter-cpp==0.23.4
+libclang==18.1.1
+jsonschema==4.26.0

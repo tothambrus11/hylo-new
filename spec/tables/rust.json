@@ -9,7 +9,7 @@
   "corpus": "attested by the conformance corpus and its expected records",
   "V-table": "verified while writing this table (source given)"
  },
- "pattern_syntax": "$X matches one balanced type argument; $... matches any argument list; matched against type.canonical, then type.spelled after removing the normalize regexes",
+ "pattern_syntax": "$X ($ + a capital letter and at most one more character: $T, $K, $A1) matches one balanced type argument; $... matches any argument list; a longer $Name is a literal (pseudo type); matched against type.canonical, then type.spelled after removing the normalize regexes",
  "language": "rust",
  "normalize": [
   "^\\s*&\\s*mut\\s+(?!\\[)",
@@ -1443,7 +1443,15 @@
    "syntax": [
     "method"
    ],
-   "text_op_if_string": true
+   "text_op_if_string": true,
+   "when": {
+    "receiver_class": [
+     "string",
+     "slice_view",
+     "contiguous_growable",
+     "fixed_array"
+    ]
+   }
   },
   {
    "names": [

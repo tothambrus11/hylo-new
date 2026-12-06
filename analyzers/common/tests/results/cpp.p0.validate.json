@@ -1,0 +1,143 @@
+{
+ "file": "/home/user/research/analyzers/common/tests/results/cpp.p0.records.jsonl",
+ "profile": "full",
+ "schema_checker": "jsonschema 4.26.0",
+ "lines": 153,
+ "records": 153,
+ "sites": 153,
+ "instantiations": 0,
+ "errors": 0,
+ "warnings": 10,
+ "by_code": {
+  "warning:RES-PARTLY-UNKNOWN": 10
+ },
+ "satisfaction_per_axis": {
+  "passes": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  },
+  "direction": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  },
+  "access": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  },
+  "size": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  },
+  "position": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  },
+  "stability": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  },
+  "mutation": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  },
+  "element": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  },
+  "order": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 153
+  }
+ },
+ "findings": [
+  {
+   "line": 45,
+   "anchor": "idioms.cpp:34:15",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 46,
+   "anchor": "idioms.cpp:38:15",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 54,
+   "anchor": "idioms.cpp:73:24",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 78,
+   "anchor": "idioms.cpp:174:37",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 82,
+   "anchor": "idioms.cpp:186:37",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 88,
+   "anchor": "idioms.cpp:210:24",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 109,
+   "anchor": "idioms.cpp:398:15",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 133,
+   "anchor": "idioms.cpp:481:23",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 137,
+   "anchor": "idioms.cpp:518:15",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 145,
+   "anchor": "idioms.cpp:572:15",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  }
+ ]
+}

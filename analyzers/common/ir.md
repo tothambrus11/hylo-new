@@ -11,7 +11,7 @@ entry keep working.
 | Date | Change |
 |---|---|
 | 2026-12-06 | IR 1, first complete version. |
-| 2026-12-06 | Added optional site field `instantiations` (F only: concrete type arguments seen for a generic site, §5.5), optional effect `rhs` value `index` (the update reads an induction variable or enumerate counter as a number, §7.6), optional `bound.from_size_of` (a bound variable computed from the size of a source, e.g. `rows = a.size() / cols`, §7.1), and the convention that a loop fact **without** `effects` means the body was not analysed (§7). |
+| 2026-12-06 | Added optional site field `instantiations` (F only: concrete type arguments seen for a generic site, §5.5), optional effect `rhs` value `index` (the update reads an induction variable or enumerate counter as a number, §7.6), optional `bound.from_size_of` (a bound variable computed from the size of a source, e.g. `rows = a.size() / cols`, §7.1), the `result.use` value `assignment_target` (§11: the construct, a subscript, is the target of an assignment, `v[k] = x`), optional `conditional` on body calls (§7.3: the call is under a condition in the body, needed by the `filter` idiom), and the convention that a loop fact **without** `effects` means the body was not analysed (§7). |
 
 ---
 
@@ -403,7 +403,7 @@ and `updates` as if the loop were written with a counter. Ranges over iterator p
 `{terms: [{i, 1}], const: 1}`), or `null`. `args_from_elements`: the inserted/appended value
 is computed from elements read by this loop. `result_to_ivar`: the call's result is assigned
 to that induction variable (`it = v.erase(it)`). `element_ref`: `kept` when the argument is a
-reference/address of an element (`out.push_back(&x)`).
+reference/address of an element (`out.push_back(&x)`). `conditional`: the call is under a condition in the body.
 
 ### 7.4 Index normal form (used by accesses, calls, `index` args, `derived`)
 
@@ -466,14 +466,14 @@ functions as spelled; `macro`: written with `@.`.
 ```json
 "recursion": {"param": "v0",
   "calls": [{"anchor": {...}, "derivation": {"kind": "drop_front", "k": 1}, "copies": false}],
-  "base_case": "empty", "combine": {"kind": "binop", "op": "+"}}
+  "base_case": "empty", "combine": {"shape": {"kind": "binop", "op": "+"}}}
 ```
 
 `param`: the sequence parameter (vid). `calls`: every recursive call, with `derivation` of
 the argument from the parameter: `drop_front` / `drop_back` (`k`), `split_first` /
 `split_second` (`at`: `midpoint` or `var`), `other`; `copies`: the derivation copies (Julia
 `v[2:end]` without `@view`). `base_case`: `empty`, `size_le_1`, `other`. `combine`: how the
-results are combined (closure-shape object). Reads of the head/first element and the size
+results are combined (a closure object of §6.3, e.g. `{"shape": {"kind": "binop", "op": "+"}}`). Reads of the head/first element and the size
 test belong to the recursion site and need no separate facts.
 
 ## 11. `result`: what happens to the value the construct produces
@@ -501,6 +501,7 @@ test belong to the recursion site and need no separate facts.
 | `ivar_init` | the value initialises an induction variable of loop `site` |
 | `index_expr` | the value is used inside an index or argument expression of candidate `site` (`c[c.size()/2]`, `v.begin() + v.size()/2`) |
 | `arg_with_raw_view` | the value is passed in the same argument list as a raw view of the same source (`f(v.data(), v.size())`): `site` = the raw-view fact |
+| `assignment_target` | the construct (a subscript or `at`) is the target of an assignment (`v[k] = x`) |
 | `collected_into` | the value initialises a container (`std::vector<int> out(a.size())`, `zeros(length(a))`): informative |
 | `unknown` | |
 
@@ -534,7 +535,7 @@ the candidate lies lexically inside the header of loop `site`).
 
 ## 13. Worked examples, one per site kind
 
-The facts below are abridged from `tests/oracle/` (which holds complete, machine-checked
+The facts below are abridged from `tests/oracle/` (line and column numbers illustrative) (which holds complete, machine-checked
 facts for the conformance corpus) and show what a level-F front end emits. A P0 front end
 emits the same `anchor`, `construct`, stage `name`s and loop `syntax`, and nothing else
 (`p0/`).
@@ -659,7 +660,7 @@ The engine merges them (`R-UNIT-2`, one use), drops `iter` (`R-CANON-0`), and em
  "values": [{"vid": "v0", "expr": "s", "types": [{"canonical": "&[i32]", "element": "i32", "via": "declaration", "lvl": "P2"}]}],
  "recursion": {"param": "v0", "lvl": "P1",
    "calls": [{"derivation": {"kind": "drop_front", "k": 1}}], "base_case": "empty",
-   "combine": {"kind": "binop", "op": "+"}},
+   "combine": {"shape": {"kind": "binop", "op": "+"}}},
  "result": {"use": "returned", "lvl": "P1"}}
 ```
 

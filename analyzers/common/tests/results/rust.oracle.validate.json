@@ -1,0 +1,71 @@
+{
+ "file": "/home/user/research/analyzers/common/tests/results/rust.oracle.records.jsonl",
+ "profile": "full",
+ "schema_checker": "jsonschema 4.26.0",
+ "lines": 106,
+ "records": 106,
+ "sites": 105,
+ "instantiations": 1,
+ "errors": 0,
+ "warnings": 1,
+ "by_code": {
+  "warning:RES-PARTLY-UNKNOWN": 1
+ },
+ "satisfaction_per_axis": {
+  "passes": {
+   "satisfied": 116,
+   "not_satisfied": 0,
+   "undecidable": 1
+  },
+  "direction": {
+   "satisfied": 116,
+   "not_satisfied": 0,
+   "undecidable": 1
+  },
+  "access": {
+   "satisfied": 116,
+   "not_satisfied": 0,
+   "undecidable": 1
+  },
+  "size": {
+   "satisfied": 115,
+   "not_satisfied": 1,
+   "undecidable": 1
+  },
+  "position": {
+   "satisfied": 116,
+   "not_satisfied": 0,
+   "undecidable": 1
+  },
+  "stability": {
+   "satisfied": 115,
+   "not_satisfied": 0,
+   "undecidable": 2
+  },
+  "mutation": {
+   "satisfied": 116,
+   "not_satisfied": 0,
+   "undecidable": 1
+  },
+  "element": {
+   "satisfied": 116,
+   "not_satisfied": 0,
+   "undecidable": 1
+  },
+  "order": {
+   "satisfied": 112,
+   "not_satisfied": 4,
+   "undecidable": 1
+  }
+ },
+ "findings": [
+  {
+   "line": 91,
+   "anchor": "idioms.rs:541:5",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].provided: partly unknown with resolution P1",
+   "rule": "schema.md 6 (interpretation A3)"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+[package]
+name = "rsfacts-driver"
+version = "0.1.0"
+edition = "2021"
+description = "rustc driver that writes compiler-resolved facts (types, method resolution, macro origin, generic call sites) for the Rust P3/F front end"
+publish = false
+
+# Built against the compiler-internal crates of the installed stable toolchain
+# (rustc 1.97.0, component rustc-dev) with RUSTC_BOOTSTRAP=1; see ../README.md.
+[package.metadata.rust-analyzer]
+rustc_private = true
+
+[dependencies]
+
+[profile.release]
+debug = false

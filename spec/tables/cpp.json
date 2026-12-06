@@ -9,7 +9,7 @@
   "corpus": "attested by the conformance corpus and its expected records",
   "V-table": "verified while writing this table (source given)"
  },
- "pattern_syntax": "$X matches one balanced type argument; $... matches any argument list; matched against type.canonical, then type.spelled after removing the normalize regexes",
+ "pattern_syntax": "$X ($ + a capital letter and at most one more character: $T, $K, $A1) matches one balanced type argument; $... matches any argument list; a longer $Name is a literal (pseudo type); matched against type.canonical, then type.spelled after removing the normalize regexes",
  "language": "cpp",
  "normalize": [
   "^\\s*const\\s+",
@@ -764,6 +764,38 @@
   },
   {
    "pattern": [
+    "std::ranges::subrange<$...>"
+   ],
+   "class": "slice_view",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "not in schema §7.1: a subrange of contiguous iterators (the element of chunk_view/slide_view over a vector) is a view of a slice; values follow the std::span row (const)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "note": "assumes contiguous iterators; a subrange over list iterators would differ"
+  },
+  {
+   "pattern": [
     "std::priority_queue<$T>",
     "std::stack<$T>",
     "std::queue<$T>"
@@ -985,6 +1017,28 @@
    "evaluation": "recompute",
    "status": "S",
    "source": "spec/schema.md §7.1 container table, row zip_view<...>"
+  },
+  {
+   "op": "group",
+   "provided": {
+    "passes": "as_base",
+    "direction": "min:reverse_step",
+    "access": "sequential",
+    "size": "finite",
+    "position": "min:equality",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "provided_traits": {
+    "costs": [
+     "cached_first"
+    ]
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.1 provided_traits.costs names chunk_by_view as caching (schema §4.2); not sized (U)"
   },
   {
    "op": "reverse",

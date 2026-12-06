@@ -1,4 +1,4 @@
-"""Check spec/tables/*.json against the enumerations of spec/record.schema.json.
+"""Check spec/tables/<lang>.json and <lang>.additions.json (if present) against the enumerations of spec/record.schema.json.
 
 Every structure class, capability value, basis value, provided trait, operation id, stage
 form and element unit used by a table must be a value the record schema admits (the
@@ -74,9 +74,19 @@ def check_marks(lang, where, e):
 
 
 def main():
+    files = []
     for lang in ("cpp", "rust", "swift", "julia"):
-        t = json.load(open(os.path.join(HERE, lang + ".json")))
-        if t.get("language") != lang:
+        files.append((lang, lang + ".json", False))
+        if os.path.exists(os.path.join(HERE, lang + ".additions.json")):
+            files.append((lang, lang + ".additions.json", True))
+    for lang, fname, is_add in files:
+        t = json.load(open(os.path.join(HERE, fname)))
+        if is_add:
+            lang = lang + " (additions)"
+            for k in ("types", "protocols", "adaptors", "operations", "collisions", "library_returns"):
+                t.setdefault(k, [])
+            t.setdefault("scalar_types", {"integer": [1], "boolean": [1], "float": [1]})
+        elif t.get("language") != lang:
             err(lang, "header", "language field mismatch")
         for b in t.get("default_basis", {}).values():
             if b not in BASIS:

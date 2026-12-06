@@ -1129,6 +1129,9 @@
       "$ref": "#/$defs/arg"
      }
     },
+    "conditional": {
+     "type": "boolean"
+    },
     "lvl": {
      "$ref": "#/$defs/lvl"
     }
@@ -1557,6 +1560,7 @@
       "index_expr",
       "arg_with_raw_view",
       "collected_into",
+      "assignment_target",
       "unknown"
      ]
     },

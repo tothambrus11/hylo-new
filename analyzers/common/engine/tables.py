@@ -33,7 +33,9 @@ def _balanced(s):
 
 
 def _tokenize_pattern(p):
-    parts = re.split(r"(\$\.\.\.|\$[A-Za-z][A-Za-z0-9]*)", _norm(p))
+    # variables: $... or $ + one capital letter and at most one more character ($T, $K, $A1); longer $Names
+    # (e.g. the Swift team's pseudo type $StandardInputLines) are literal type names
+    parts = re.split(r"(\$\.\.\.|\$[A-Z][A-Za-z0-9]?(?![A-Za-z0-9]))", _norm(p))
     return [x for x in parts if x != ""]
 
 
@@ -46,7 +48,7 @@ def match_pattern(pattern, text):
         if i == len(toks):
             return env if pos == len(text) else None
         t = toks[i]
-        if t.startswith("$"):
+        if t == "$..." or re.fullmatch(r"\$[A-Z][A-Za-z0-9]?", t):
             # try every end position
             for end in range(len(text), pos, -1):
                 cand = text[pos:end]
@@ -71,6 +73,11 @@ class Table:
         with open(path) as f:
             self.t = json.load(f)
         self.lang = lang
+        self.additions_log = []
+        add_path = os.path.join(TABLE_DIR, lang + ".additions.json")
+        if os.path.exists(add_path):
+            with open(add_path) as f:
+                self._merge_additions(json.load(f), add_path)
         self.norm_res = [re.compile(r) for r in self.t.get("normalize", [])]
         self.ops_by_name = {}
         for e in self.t["operations"]:
@@ -85,6 +92,34 @@ class Table:
         for k in ("integer", "boolean", "float"):
             for n in sc.get(k, []):
                 self.scalar_kind[n] = k
+
+    def _merge_additions(self, add, path):
+        """<lang>.additions.json (written by front-end teams): its entries are placed before the base
+        entries, so they win on conflict; every conflict is logged (self.additions_log, and stderr)."""
+        import sys
+        for key in ("types", "protocols", "adaptors", "operations", "collisions", "library_returns"):
+            new = add.get(key, [])
+            if not new:
+                continue
+            base = self.t.get(key, [])
+            for e in new:
+                names = set(e.get("pattern", e.get("names", [e.get("name") or e.get("op") or e.get("callee")])))
+                if isinstance(e.get("pattern"), str):
+                    names = {e["pattern"]}
+                for b in base:
+                    bn = set(b.get("pattern", b.get("names", [b.get("name") or b.get("op") or b.get("callee")])))
+                    if names & bn:
+                        msg = f"{os.path.basename(path)}: {key} entry {sorted(names & bn)} overrides the base table"
+                        self.additions_log.append(msg)
+                        print("engine: " + msg, file=sys.stderr)
+            self.t[key] = list(new) + base
+        for key in ("scalar_types",):
+            for k, v in (add.get(key) or {}).items():
+                self.t[key].setdefault(k, [])
+                self.t[key][k] = list(v) + self.t[key][k]
+        for key in ("optional_patterns", "parallel_markers", "async_markers", "test_attrs", "bench_attrs"):
+            if add.get(key):
+                self.t[key] = list(add[key]) + self.t.get(key, [])
 
     # ------------------------------------------------------------------ types
     def normalize(self, t):
@@ -160,7 +195,7 @@ class Table:
             return False
 
         for n in names:
-            n2 = re.sub(r"^\w+\s*:\s*", "", n)          # "C: RandomAccessCollection"
+            n2 = re.sub(r"^\w+\s*:(?!:)\s*", "", n)          # "C: RandomAccessCollection"
             n2 = re.sub(r"\s+\w+$", "", n2) if re.match(r"^[\w:]+\s+\w+$", n2) else n2   # "std::ranges::random_access_range R"
             n2 = re.sub(r"^\w+\s*::\s*(?=Abstract)", "", n2)   # Julia "xs::AbstractVector"
             add(n2.strip())

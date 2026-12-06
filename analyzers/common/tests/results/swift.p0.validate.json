@@ -1,0 +1,127 @@
+{
+ "file": "/home/user/research/analyzers/common/tests/results/swift.p0.records.jsonl",
+ "profile": "full",
+ "schema_checker": "jsonschema 4.26.0",
+ "lines": 151,
+ "records": 151,
+ "sites": 151,
+ "instantiations": 0,
+ "errors": 0,
+ "warnings": 8,
+ "by_code": {
+  "warning:RES-PARTLY-UNKNOWN": 8
+ },
+ "satisfaction_per_axis": {
+  "passes": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  },
+  "direction": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  },
+  "access": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  },
+  "size": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  },
+  "position": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  },
+  "stability": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  },
+  "mutation": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  },
+  "element": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  },
+  "order": {
+   "satisfied": 0,
+   "not_satisfied": 0,
+   "undecidable": 151
+  }
+ },
+ "findings": [
+  {
+   "line": 42,
+   "anchor": "idioms.swift:14:7",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 43,
+   "anchor": "idioms.swift:18:7",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 51,
+   "anchor": "idioms.swift:48:7",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 52,
+   "anchor": "idioms.swift:52:7",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 79,
+   "anchor": "idioms.swift:146:15",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 81,
+   "anchor": "idioms.swift:156:40",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "op: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 84,
+   "anchor": "idioms.swift:176:7",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 111,
+   "anchor": "idioms.swift:357:30",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  }
+ ]
+}

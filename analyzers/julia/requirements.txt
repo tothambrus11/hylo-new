@@ -1,0 +1,7 @@
+# Python dependencies of the Julia syntax front ends (P1, P2) and of the join step (P3, F).
+# Install into a virtual environment outside the repository, e.g.
+#   python3 -m venv /home/user/research-work/analyzers-julia/venv
+#   /home/user/research-work/analyzers-julia/venv/bin/pip install -r analyzers/julia/requirements.txt
+tree-sitter==0.27.0
+tree-sitter-julia==0.23.1
+jsonschema==4.26.0

@@ -1,0 +1,321 @@
+{
+ "table_version": "1",
+ "generated_by": "analyzers/julia (hand-written; same format as julia.json; loaded by the engine before the base table)",
+ "status_marks": {
+  "V": "verified (schema)",
+  "S": "secondary (schema)",
+  "U": "unverified",
+  "unmarked": "schema row without a mark",
+  "corpus": "attested by the conformance corpus and its expected records",
+  "V-table": "verified while writing this table (source given)"
+ },
+ "language": "julia",
+ "operations": [
+  {
+   "names": [
+    "for"
+   ],
+   "op": "map",
+   "form": "lazy",
+   "status": "corpus",
+   "syntax": [
+    "comprehension_clause"
+   ],
+   "source": "generator expression passed to a call (`sum(f(x) for x in v)`, `take((f(x) for x in it), k)`): the `for` clause is the element-wise stage of the pipeline (codebook R-UNIT-1 'comprehension clauses'; schema.md section 2.2 comprehension row; expected records I26 zip,map,fold and I30 map,take). A Base.Generator is lazy: Julia 1.13.4 `typeof(x^2 for x in 1:3) == Base.Generator{UnitRange{Int64}, ...}` (V-table, probe in analyzers/julia/tests/probes.jl)."
+  },
+  {
+   "names": [
+    "if"
+   ],
+   "op": "filter",
+   "form": "lazy",
+   "status": "corpus",
+   "syntax": [
+    "comprehension_clause"
+   ],
+   "source": "filter clause of a generator passed to a call: lowered to Iterators.filter (Julia 1.13.4 `typeof(x for x in 1:3 if isodd(x)) == Base.Generator{Base.Iterators.Filter{...}, ...}`, V-table, probe in analyzers/julia/tests/probes.jl); expected record I38 filter(lazy) for the bracketed form."
+  },
+  {
+   "names": [
+    "="
+   ],
+   "op": "swap_elements",
+   "form": "in_place",
+   "status": "corpus",
+   "syntax": [
+    "operator"
+   ],
+   "when": {
+    "args_subscripts_same_value": true
+   },
+   "source": "Julia tuple swap `v[i], v[j] = v[j], v[i]` (codebook R-CANON-8; conformance julia/idioms.jl I102). The front end reports the assignment operator as the stage with the two subscripts of the same array as index arguments, as the C++ table does for std::swap(a[i], a[j])."
+  },
+  {
+   "names": [
+    "setindex!"
+   ],
+   "op": "index_write",
+   "form": "in_place",
+   "status": "V-table",
+   "syntax": [
+    "call"
+   ],
+   "sink_arg": 0,
+   "source": "explicit `setindex!(a, x, i)`: the function `a[i] = x` lowers to (Julia manual, Indexing / Base.setindex!; Julia 1.13.4 `Meta.lower(Main, :(a[i] = x))` contains `Base.setindex!`, V-table, probe in analyzers/julia/tests/probes.jl)."
+  },
+  {
+   "names": [
+    "getindex"
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "V-table",
+   "syntax": [
+    "call"
+   ],
+   "source": "explicit `getindex(a, i)`, the function `a[i]` lowers to (Julia 1.13.4 `Meta.lower(Main, :(a[i]))`, V-table)."
+  },
+  {
+   "names": [
+    "popat!"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "V-table",
+   "syntax": [
+    "call"
+   ],
+   "sink_arg": 0,
+   "position_arg": 1,
+   "source": "Base.popat!(a, i) removes the item at index i (Julia 1.13.4 docstring `?popat!`, V-table)."
+  }
+ ],
+ "types": [
+  {
+   "pattern": [
+    "Base.Generator{$...}"
+   ],
+   "class": "lazy_adaptor",
+   "std": true,
+   "provided": {
+    "passes": "unknown",
+    "direction": "unknown",
+    "access": "sequential",
+    "size": "unknown",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "unknown",
+    "access": "doc",
+    "size": "unknown",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "status": "S",
+   "source": "spec/schema.md section 7.4 class table, row Base.Generator ('as base' columns cannot be filled from the type name alone: unknown here, the engine's adaptor rows give them when the base is known). Type name as printed by Julia 1.13.4 for a generator expression (V-table)."
+  },
+  {
+   "pattern": [
+    "Base.Iterators.Filter{$...}"
+   ],
+   "class": "lazy_adaptor",
+   "std": true,
+   "provided": {
+    "passes": "unknown",
+    "direction": "unknown",
+    "access": "sequential",
+    "size": "finite",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "unknown"
+   },
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "unknown",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "unknown"
+   },
+   "provided_traits": {
+    "costs": [
+     "linear_first"
+    ]
+   },
+   "status": "S",
+   "source": "spec/schema.md section 7.4 class table, row Iterators.Filter; printed name of `typeof(Iterators.filter(iseven, [1]))` in Julia 1.13.4 (V-table)."
+  },
+  {
+   "pattern": [
+    "Base.SkipMissing{$...}"
+   ],
+   "class": "lazy_adaptor",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "finite",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "status": "S",
+   "source": "spec/schema.md section 7.4 class table, row skipmissing(v::Vector); printed name of `typeof(skipmissing([1, missing]))` in Julia 1.13.4 (V-table). Only valid over a Vector base; other bases need the engine's adaptor rule."
+  },
+  {
+   "pattern": [
+    "StepRangeLen{$...}",
+    "LinRange{$...}"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "unknown"
+   },
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "status": "U",
+   "source": "floating-point ranges (`0:0.1:1`, `range(...)`, `LinRange`) are AbstractRange subtypes with O(1) getindex (Julia 1.13.4 `StepRangeLen <: AbstractRange`, `LinRange <: AbstractRange`: V-table for the subtyping; complexity from the AbstractArray assumption of schema section 7.4, U). Class integer_range is the nearest schema class (schema section 5.3 has no float-range class); order unknown because the step may be negative."
+  },
+  {
+   "pattern": [
+    "NTuple{$N, $T}"
+   ],
+   "class": "fixed_array",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "status": "S",
+   "source": "same row as julia.json NTuple{$N,$T}, with the spacing Julia 1.13.4 uses when printing (`NTuple{3, Int64}`), so that compiler type names match without relying on normalisation."
+  },
+  {
+   "pattern": [
+    "Base.KeySet{$...}"
+   ],
+   "class": "hash_set",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "none"
+   },
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "status": "U",
+   "source": "keys(::Dict) returns a Base.KeySet, an AbstractSet view of the Dict's keys (Julia 1.13.4 `typeof(keys(Dict(1=>2)))`, V-table for the type; order none as for Dict, schema section 7.4 row Dict, Set)."
+  },
+  {
+   "pattern": [
+    "Base.ValueIterator{$...}"
+   ],
+   "class": "lazy_adaptor",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "none"
+   },
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "status": "U",
+   "source": "values(::Dict) returns a Base.ValueIterator (Julia 1.13.4 `typeof(values(Dict(1=>2)))`, V-table for the type); iteration order is the Dict's (none)."
+  }
+ ]
+}

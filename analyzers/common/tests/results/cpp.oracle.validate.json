@@ -1,0 +1,71 @@
+{
+ "file": "/home/user/research/analyzers/common/tests/results/cpp.oracle.records.jsonl",
+ "profile": "full",
+ "schema_checker": "jsonschema 4.26.0",
+ "lines": 114,
+ "records": 114,
+ "sites": 113,
+ "instantiations": 1,
+ "errors": 0,
+ "warnings": 1,
+ "by_code": {
+  "warning:RES-PARTLY-UNKNOWN": 1
+ },
+ "satisfaction_per_axis": {
+  "passes": {
+   "satisfied": 124,
+   "not_satisfied": 0,
+   "undecidable": 3
+  },
+  "direction": {
+   "satisfied": 124,
+   "not_satisfied": 0,
+   "undecidable": 3
+  },
+  "access": {
+   "satisfied": 124,
+   "not_satisfied": 0,
+   "undecidable": 3
+  },
+  "size": {
+   "satisfied": 122,
+   "not_satisfied": 2,
+   "undecidable": 3
+  },
+  "position": {
+   "satisfied": 124,
+   "not_satisfied": 0,
+   "undecidable": 3
+  },
+  "stability": {
+   "satisfied": 123,
+   "not_satisfied": 0,
+   "undecidable": 4
+  },
+  "mutation": {
+   "satisfied": 123,
+   "not_satisfied": 0,
+   "undecidable": 4
+  },
+  "element": {
+   "satisfied": 123,
+   "not_satisfied": 0,
+   "undecidable": 4
+  },
+  "order": {
+   "satisfied": 117,
+   "not_satisfied": 6,
+   "undecidable": 4
+  }
+ },
+ "findings": [
+  {
+   "line": 96,
+   "anchor": "idioms.cpp:545:3",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].provided: partly unknown with resolution P1",
+   "rule": "schema.md 6 (interpretation A3)"
+  }
+ ]
+}

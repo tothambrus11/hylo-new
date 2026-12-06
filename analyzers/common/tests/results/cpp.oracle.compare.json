@@ -1,0 +1,2777 @@
+{
+ "mode": "conformance",
+ "language": "cpp",
+ "analyzer": {
+  "name": "oracle-cpp",
+  "version": "1",
+  "level": "F"
+ },
+ "counts": {
+  "expected_records": 114,
+  "expected_sites": 113,
+  "expected_instantiations": 1,
+  "traps": 3,
+  "found": 114,
+  "missing": 0,
+  "extra_on_site_lines": 0,
+  "nosite_violations": 0,
+  "helper_ignored": 0,
+  "unmarked": 0,
+  "markerless_expected": 0
+ },
+ "idioms_total": 105,
+ "idioms_passed": 88,
+ "field_order": [
+  "record_type",
+  "kind_family",
+  "kind",
+  "stages.ops",
+  "stages.forms",
+  "uses",
+  "sources",
+  "sources.count",
+  "sources.role",
+  "sources.class",
+  "sources.required",
+  "sources.required.passes",
+  "sources.required.direction",
+  "sources.required.access",
+  "sources.required.size",
+  "sources.required.position",
+  "sources.required.stability",
+  "sources.required.mutation",
+  "sources.required.element",
+  "sources.required.order",
+  "sources.required_min",
+  "sources.required_min.passes",
+  "sources.required_min.direction",
+  "sources.required_min.access",
+  "sources.required_min.size",
+  "sources.required_min.position",
+  "sources.required_min.stability",
+  "sources.required_min.mutation",
+  "sources.required_min.element",
+  "sources.required_min.order",
+  "consumption.mode",
+  "consumption.into",
+  "early_exit",
+  "mutation",
+  "execution",
+  "escapes",
+  "escape_kinds",
+  "idiom",
+  "nest_depth",
+  "joint",
+  "retraversal_group",
+  "context.code_role",
+  "context.macro",
+  "context.vendored",
+  "context.generated",
+  "sources.inner_required",
+  "context.text_op",
+  "sources.declared",
+  "context.generic",
+  "context.header"
+ ],
+ "fields": {
+  "record_type": {
+   "expected": 114,
+   "agree": 114,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 114,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "kind_family": {
+   "expected": 108,
+   "agree": 108,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 108,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "kind": {
+   "expected": 105,
+   "agree": 105,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 105,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "stages.ops": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "stages.forms": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "uses": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources": {
+   "expected": 114,
+   "agree": 100,
+   "disagree": 14,
+   "unknown": 0,
+   "absent": 0,
+   "present": 114,
+   "agreement_present": 0.8771929824561403,
+   "agreement_known": 0.8771929824561403,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.count": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.role": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.class": {
+   "expected": 128,
+   "agree": 128,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 128,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required": {
+   "expected": 127,
+   "agree": 118,
+   "disagree": 9,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 0.9291338582677166,
+   "agreement_known": 0.9291338582677166,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.passes": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.direction": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.access": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.size": {
+   "expected": 127,
+   "agree": 119,
+   "disagree": 8,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 0.937007874015748,
+   "agreement_known": 0.937007874015748,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.position": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.stability": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.mutation": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.element": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required.order": {
+   "expected": 127,
+   "agree": 126,
+   "disagree": 1,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 0.9921259842519685,
+   "agreement_known": 0.9921259842519685,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min": {
+   "expected": 127,
+   "agree": 119,
+   "disagree": 8,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 0.937007874015748,
+   "agreement_known": 0.937007874015748,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.passes": {
+   "expected": 127,
+   "agree": 126,
+   "disagree": 1,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 0.9921259842519685,
+   "agreement_known": 0.9921259842519685,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.direction": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.access": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.size": {
+   "expected": 127,
+   "agree": 121,
+   "disagree": 6,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 0.952755905511811,
+   "agreement_known": 0.952755905511811,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.position": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.stability": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.mutation": {
+   "expected": 127,
+   "agree": 126,
+   "disagree": 1,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 0.9921259842519685,
+   "agreement_known": 0.9921259842519685,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.element": {
+   "expected": 127,
+   "agree": 127,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.required_min.order": {
+   "expected": 127,
+   "agree": 125,
+   "disagree": 2,
+   "unknown": 0,
+   "absent": 0,
+   "present": 127,
+   "agreement_present": 0.984251968503937,
+   "agreement_known": 0.984251968503937,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "consumption.mode": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "consumption.into": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "early_exit": {
+   "expected": 113,
+   "agree": 111,
+   "disagree": 2,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 0.9823008849557522,
+   "agreement_known": 0.9823008849557522,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "mutation": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "execution": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "escapes": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "escape_kinds": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "idiom": {
+   "expected": 113,
+   "agree": 111,
+   "disagree": 2,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 0.9823008849557522,
+   "agreement_known": 0.9823008849557522,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "nest_depth": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "joint": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "retraversal_group": {
+   "expected": 113,
+   "agree": 111,
+   "disagree": 2,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 0.9823008849557522,
+   "agreement_known": 0.9823008849557522,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "context.code_role": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "context.macro": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "context.vendored": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "context.generated": {
+   "expected": 113,
+   "agree": 113,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 113,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.inner_required": {
+   "expected": 1,
+   "agree": 1,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 1,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "context.text_op": {
+   "expected": 2,
+   "agree": 2,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 2,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "sources.declared": {
+   "expected": 3,
+   "agree": 1,
+   "disagree": 2,
+   "unknown": 0,
+   "absent": 0,
+   "present": 3,
+   "agreement_present": 0.3333333333333333,
+   "agreement_known": 0.3333333333333333,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "context.generic": {
+   "expected": 3,
+   "agree": 3,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 3,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  },
+  "context.header": {
+   "expected": 1,
+   "agree": 1,
+   "disagree": 0,
+   "unknown": 0,
+   "absent": 0,
+   "present": 1,
+   "agreement_present": 1.0,
+   "agreement_known": 1.0,
+   "unknown_share": 0.0,
+   "absent_share": 0.0
+  }
+ },
+ "idioms": {
+  "I01": {
+   "pass": true,
+   "records": [
+    "I01.a"
+   ],
+   "failures": []
+  },
+  "I02": {
+   "pass": true,
+   "records": [
+    "I02.a"
+   ],
+   "failures": []
+  },
+  "I03": {
+   "pass": true,
+   "records": [
+    "I03.a"
+   ],
+   "failures": []
+  },
+  "I04": {
+   "pass": true,
+   "records": [
+    "I04.a"
+   ],
+   "failures": []
+  },
+  "I05": {
+   "pass": true,
+   "records": [
+    "I05.a"
+   ],
+   "failures": []
+  },
+  "I06": {
+   "pass": true,
+   "records": [
+    "I06.a",
+    "I06.b"
+   ],
+   "failures": []
+  },
+  "I07": {
+   "pass": true,
+   "records": [
+    "I07.a"
+   ],
+   "failures": []
+  },
+  "I08": {
+   "pass": true,
+   "records": [
+    "I08.a"
+   ],
+   "failures": []
+  },
+  "I09": {
+   "pass": true,
+   "records": [
+    "I09.a"
+   ],
+   "failures": []
+  },
+  "I10": {
+   "pass": true,
+   "records": [
+    "I10.a"
+   ],
+   "failures": []
+  },
+  "I11": {
+   "pass": false,
+   "records": [
+    "I11.a"
+   ],
+   "failures": [
+    "I11.a: sources, sources.required, sources.required.size"
+   ]
+  },
+  "I12": {
+   "pass": false,
+   "records": [
+    "I12.a"
+   ],
+   "failures": [
+    "I12.a: sources, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes"
+   ]
+  },
+  "I13": {
+   "pass": true,
+   "records": [
+    "I13.a"
+   ],
+   "failures": []
+  },
+  "I14": {
+   "pass": false,
+   "records": [
+    "I14.a"
+   ],
+   "failures": [
+    "I14.a: sources, sources.required_min, sources.required_min.size"
+   ]
+  },
+  "I15": {
+   "pass": false,
+   "records": [
+    "I15.a",
+    "I15.b"
+   ],
+   "failures": [
+    "I15.a: sources, sources.required_min, sources.required_min.size"
+   ]
+  },
+  "I16": {
+   "pass": true,
+   "records": [
+    "I16.a"
+   ],
+   "failures": []
+  },
+  "I17": {
+   "pass": true,
+   "records": [
+    "I17.a"
+   ],
+   "failures": []
+  },
+  "I18": {
+   "pass": true,
+   "records": [
+    "I18.a"
+   ],
+   "failures": []
+  },
+  "I19": {
+   "pass": true,
+   "records": [
+    "I19.a"
+   ],
+   "failures": []
+  },
+  "I20": {
+   "pass": true,
+   "records": [
+    "I20.a"
+   ],
+   "failures": []
+  },
+  "I21": {
+   "pass": true,
+   "records": [
+    "I21.a"
+   ],
+   "failures": []
+  },
+  "I22": {
+   "pass": true,
+   "records": [
+    "I22.a"
+   ],
+   "failures": []
+  },
+  "I23": {
+   "pass": true,
+   "records": [
+    "I23.a"
+   ],
+   "failures": []
+  },
+  "I24": {
+   "pass": true,
+   "records": [
+    "I24.a"
+   ],
+   "failures": []
+  },
+  "I25": {
+   "pass": true,
+   "records": [
+    "I25.a"
+   ],
+   "failures": []
+  },
+  "I26": {
+   "pass": true,
+   "records": [
+    "I26.a"
+   ],
+   "failures": []
+  },
+  "I27": {
+   "pass": true,
+   "records": [
+    "I27.a"
+   ],
+   "failures": []
+  },
+  "I28": {
+   "pass": false,
+   "records": [
+    "I28.a"
+   ],
+   "failures": [
+    "I28.a: sources, sources.required, sources.required.size"
+   ]
+  },
+  "I29": {
+   "pass": true,
+   "records": [
+    "I29.a"
+   ],
+   "failures": []
+  },
+  "I30": {
+   "pass": true,
+   "records": [
+    "I30.a"
+   ],
+   "failures": []
+  },
+  "I31": {
+   "pass": true,
+   "records": [
+    "I31.a"
+   ],
+   "failures": []
+  },
+  "I32": {
+   "pass": true,
+   "records": [
+    "I32.a",
+    "I32.b"
+   ],
+   "failures": []
+  },
+  "I33": {
+   "pass": true,
+   "records": [
+    "I33.a"
+   ],
+   "failures": []
+  },
+  "I34": {
+   "pass": true,
+   "records": [
+    "I34.a",
+    "I34.b"
+   ],
+   "failures": []
+  },
+  "I35": {
+   "pass": true,
+   "records": [
+    "I35.a"
+   ],
+   "failures": []
+  },
+  "I36": {
+   "pass": true,
+   "records": [
+    "I36.a"
+   ],
+   "failures": []
+  },
+  "I38": {
+   "pass": true,
+   "records": [
+    "I38.a"
+   ],
+   "failures": []
+  },
+  "I39": {
+   "pass": true,
+   "records": [
+    "I39.a"
+   ],
+   "failures": []
+  },
+  "I40": {
+   "pass": true,
+   "records": [
+    "I40.a"
+   ],
+   "failures": []
+  },
+  "I41": {
+   "pass": true,
+   "records": [
+    "I41.a"
+   ],
+   "failures": []
+  },
+  "I42": {
+   "pass": true,
+   "records": [
+    "I42.a"
+   ],
+   "failures": []
+  },
+  "I43": {
+   "pass": true,
+   "records": [
+    "I43.a"
+   ],
+   "failures": []
+  },
+  "I44": {
+   "pass": true,
+   "records": [
+    "I44.a"
+   ],
+   "failures": []
+  },
+  "I45": {
+   "pass": true,
+   "records": [
+    "I45.a"
+   ],
+   "failures": []
+  },
+  "I46": {
+   "pass": true,
+   "records": [
+    "I46.a"
+   ],
+   "failures": []
+  },
+  "I47": {
+   "pass": true,
+   "records": [
+    "I47.a"
+   ],
+   "failures": []
+  },
+  "I48": {
+   "pass": true,
+   "records": [
+    "I48.a"
+   ],
+   "failures": []
+  },
+  "I49": {
+   "pass": true,
+   "records": [
+    "I49.a"
+   ],
+   "failures": []
+  },
+  "I50": {
+   "pass": true,
+   "records": [
+    "I50.a"
+   ],
+   "failures": []
+  },
+  "I51": {
+   "pass": true,
+   "records": [
+    "I51.a"
+   ],
+   "failures": []
+  },
+  "I52": {
+   "pass": true,
+   "records": [
+    "I52.a"
+   ],
+   "failures": []
+  },
+  "I53": {
+   "pass": true,
+   "records": [
+    "I53.a"
+   ],
+   "failures": []
+  },
+  "I54": {
+   "pass": false,
+   "records": [
+    "I54.a"
+   ],
+   "failures": [
+    "I54.a: sources, sources.required_min, sources.required_min.size"
+   ]
+  },
+  "I55": {
+   "pass": true,
+   "records": [
+    "I55.a"
+   ],
+   "failures": []
+  },
+  "I56": {
+   "pass": true,
+   "records": [
+    "I56.a",
+    "I56.b"
+   ],
+   "failures": []
+  },
+  "I57": {
+   "pass": false,
+   "records": [
+    "I57.a"
+   ],
+   "failures": [
+    "I57.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size"
+   ]
+  },
+  "I58": {
+   "pass": false,
+   "records": [
+    "I58.a"
+   ],
+   "failures": [
+    "I58.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size"
+   ]
+  },
+  "I59": {
+   "pass": true,
+   "records": [
+    "I59.a"
+   ],
+   "failures": []
+  },
+  "I60": {
+   "pass": true,
+   "records": [
+    "I60.a"
+   ],
+   "failures": []
+  },
+  "I61": {
+   "pass": true,
+   "records": [
+    "I61.a"
+   ],
+   "failures": []
+  },
+  "I62": {
+   "pass": true,
+   "records": [
+    "I62.a",
+    "I62.b",
+    "I62.c"
+   ],
+   "failures": []
+  },
+  "I63": {
+   "pass": true,
+   "records": [
+    "I63.a"
+   ],
+   "failures": []
+  },
+  "I64": {
+   "pass": true,
+   "records": [
+    "I64.a"
+   ],
+   "failures": []
+  },
+  "I65": {
+   "pass": false,
+   "records": [
+    "I65.a"
+   ],
+   "failures": [
+    "I65.a: idiom"
+   ]
+  },
+  "I66": {
+   "pass": false,
+   "records": [
+    "I66.a"
+   ],
+   "failures": [
+    "I66.a: sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order"
+   ]
+  },
+  "I67": {
+   "pass": true,
+   "records": [
+    "I67.a"
+   ],
+   "failures": []
+  },
+  "I68": {
+   "pass": true,
+   "records": [
+    "I68.a",
+    "I68.b"
+   ],
+   "failures": []
+  },
+  "I69": {
+   "pass": false,
+   "records": [
+    "I69.a"
+   ],
+   "failures": [
+    "I69.a: sources, sources.required_min, sources.required_min.size"
+   ]
+  },
+  "I70": {
+   "pass": true,
+   "records": [
+    "I70.a"
+   ],
+   "failures": []
+  },
+  "I71": {
+   "pass": true,
+   "records": [
+    "I71.a"
+   ],
+   "failures": []
+  },
+  "I72": {
+   "pass": false,
+   "records": [
+    "I72.a",
+    "I72.b"
+   ],
+   "failures": [
+    "I72.a: retraversal_group",
+    "I72.b: retraversal_group"
+   ]
+  },
+  "I73": {
+   "pass": true,
+   "records": [
+    "I73.a"
+   ],
+   "failures": []
+  },
+  "I74": {
+   "pass": true,
+   "records": [
+    "I74.a"
+   ],
+   "failures": []
+  },
+  "I75": {
+   "pass": false,
+   "records": [
+    "I75.a"
+   ],
+   "failures": [
+    "I75.a: sources, sources.required, sources.required.size"
+   ]
+  },
+  "I77": {
+   "pass": true,
+   "records": [
+    "I77.a"
+   ],
+   "failures": []
+  },
+  "I78": {
+   "pass": false,
+   "records": [
+    "I78.a"
+   ],
+   "failures": [
+    "I78.a: sources, sources.required, sources.required.size"
+   ]
+  },
+  "I79": {
+   "pass": true,
+   "records": [
+    "I79.a"
+   ],
+   "failures": []
+  },
+  "I80": {
+   "pass": true,
+   "records": [
+    "I80.a"
+   ],
+   "failures": []
+  },
+  "I81": {
+   "pass": true,
+   "records": [
+    "I81.a"
+   ],
+   "failures": []
+  },
+  "I83": {
+   "pass": true,
+   "records": [
+    "I83 (trap)"
+   ],
+   "failures": []
+  },
+  "I85": {
+   "pass": true,
+   "records": [
+    "I85 (trap)"
+   ],
+   "failures": []
+  },
+  "I86": {
+   "pass": true,
+   "records": [
+    "I86 (trap)"
+   ],
+   "failures": []
+  },
+  "I87": {
+   "pass": true,
+   "records": [
+    "I87.a"
+   ],
+   "failures": []
+  },
+  "I88": {
+   "pass": true,
+   "records": [
+    "I88.a"
+   ],
+   "failures": []
+  },
+  "I89": {
+   "pass": true,
+   "records": [
+    "I89.a"
+   ],
+   "failures": []
+  },
+  "I90": {
+   "pass": true,
+   "records": [
+    "I90.a"
+   ],
+   "failures": []
+  },
+  "I91": {
+   "pass": false,
+   "records": [
+    "I91.a"
+   ],
+   "failures": [
+    "I91.a: idiom"
+   ]
+  },
+  "I92": {
+   "pass": true,
+   "records": [
+    "I92.a"
+   ],
+   "failures": []
+  },
+  "I93": {
+   "pass": true,
+   "records": [
+    "I93.a"
+   ],
+   "failures": []
+  },
+  "I94": {
+   "pass": true,
+   "records": [
+    "I94.a",
+    "I94.i"
+   ],
+   "failures": []
+  },
+  "I95": {
+   "pass": false,
+   "records": [
+    "I95.a"
+   ],
+   "failures": [
+    "I95.a: sources, sources.declared"
+   ]
+  },
+  "I96": {
+   "pass": false,
+   "records": [
+    "I96.a"
+   ],
+   "failures": [
+    "I96.a: sources, sources.declared, sources.required, sources.required.size"
+   ]
+  },
+  "I97": {
+   "pass": true,
+   "records": [
+    "I97.a"
+   ],
+   "failures": []
+  },
+  "I98": {
+   "pass": true,
+   "records": [
+    "I98.a"
+   ],
+   "failures": []
+  },
+  "I99": {
+   "pass": true,
+   "records": [
+    "I99.a"
+   ],
+   "failures": []
+  },
+  "I100": {
+   "pass": true,
+   "records": [
+    "I100.a"
+   ],
+   "failures": []
+  },
+  "I101": {
+   "pass": true,
+   "records": [
+    "I101.a"
+   ],
+   "failures": []
+  },
+  "I102": {
+   "pass": true,
+   "records": [
+    "I102.a"
+   ],
+   "failures": []
+  },
+  "I103": {
+   "pass": true,
+   "records": [
+    "I103.a"
+   ],
+   "failures": []
+  },
+  "I104": {
+   "pass": true,
+   "records": [
+    "I104.a"
+   ],
+   "failures": []
+  },
+  "I105": {
+   "pass": true,
+   "records": [
+    "I105.a",
+    "I105.b"
+   ],
+   "failures": []
+  },
+  "I106": {
+   "pass": true,
+   "records": [
+    "I106.a"
+   ],
+   "failures": []
+  },
+  "I107": {
+   "pass": true,
+   "records": [
+    "I107.a"
+   ],
+   "failures": []
+  },
+  "I109": {
+   "pass": true,
+   "records": [
+    "I109.a",
+    "I109.b"
+   ],
+   "failures": []
+  },
+  "I110": {
+   "pass": true,
+   "records": [
+    "I110.a"
+   ],
+   "failures": []
+  }
+ },
+ "unmarked": [],
+ "details": [
+  {
+   "record": "I01.a",
+   "line": "idioms.cpp:34",
+   "fields": []
+  },
+  {
+   "record": "I02.a",
+   "line": "idioms.cpp:38",
+   "fields": []
+  },
+  {
+   "record": "I03.a",
+   "line": "idioms.cpp:43",
+   "fields": []
+  },
+  {
+   "record": "I04.a",
+   "line": "idioms.cpp:47",
+   "fields": []
+  },
+  {
+   "record": "I05.a",
+   "line": "idioms.cpp:52",
+   "fields": []
+  },
+  {
+   "record": "I06.a",
+   "line": "idioms.cpp:56",
+   "fields": []
+  },
+  {
+   "record": "I06.b",
+   "line": "idioms.cpp:57",
+   "fields": []
+  },
+  {
+   "record": "I07.a",
+   "line": "idioms.cpp:61",
+   "fields": []
+  },
+  {
+   "record": "I08.a",
+   "line": "idioms.cpp:65",
+   "fields": []
+  },
+  {
+   "record": "I09.a",
+   "line": "idioms.cpp:69",
+   "fields": []
+  },
+  {
+   "record": "I10.a",
+   "line": "idioms.cpp:73",
+   "fields": []
+  },
+  {
+   "record": "I11.a",
+   "line": "idioms.cpp:77",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "multi",
+      "reverse_step",
+      "random",
+      "finite",
+      "none",
+      "none",
+      [
+       "swap"
+      ],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "multi",
+      "reverse_step",
+      "random",
+      "exact",
+      "none",
+      "none",
+      [
+       "swap"
+      ],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "exact"
+    }
+   ]
+  },
+  {
+   "record": "I12.a",
+   "line": "idioms.cpp:81",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [
+       "assign"
+      ],
+      "value",
+      "sequenced"
+     ],
+     "actual": [
+      "multi",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [
+       "swap"
+      ],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required_min.passes",
+     "status": "disagree",
+     "expected": "single",
+     "actual": "multi"
+    },
+    {
+     "field": "sources.required_min.mutation",
+     "status": "disagree",
+     "expected": [
+      "assign"
+     ],
+     "actual": [
+      "swap"
+     ]
+    },
+    {
+     "field": "sources.required_min.order",
+     "status": "disagree",
+     "expected": "sequenced",
+     "actual": "none"
+    }
+   ]
+  },
+  {
+   "record": "I13.a",
+   "line": "idioms.cpp:86",
+   "fields": []
+  },
+  {
+   "record": "I14.a",
+   "line": "idioms.cpp:91",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "sorted"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "sequential",
+      "none",
+      "none",
+      "none",
+      [],
+      "value",
+      "sorted"
+     ]
+    },
+    {
+     "field": "sources.required_min.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "none"
+    }
+   ]
+  },
+  {
+   "record": "I15.a",
+   "line": "idioms.cpp:95",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "multi",
+      "forward",
+      "sequential",
+      "finite",
+      "equality",
+      "none",
+      [],
+      "value",
+      "sorted"
+     ],
+     "actual": [
+      "multi",
+      "forward",
+      "sequential",
+      "none",
+      "equality",
+      "none",
+      [],
+      "value",
+      "sorted"
+     ]
+    },
+    {
+     "field": "sources.required_min.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "none"
+    }
+   ]
+  },
+  {
+   "record": "I15.b",
+   "line": "idioms.cpp:96",
+   "fields": []
+  },
+  {
+   "record": "I16.a",
+   "line": "idioms.cpp:100",
+   "fields": []
+  },
+  {
+   "record": "I17.a",
+   "line": "idioms.cpp:105",
+   "fields": []
+  },
+  {
+   "record": "I18.a",
+   "line": "idioms.cpp:110",
+   "fields": []
+  },
+  {
+   "record": "I19.a",
+   "line": "idioms.cpp:114",
+   "fields": []
+  },
+  {
+   "record": "I20.a",
+   "line": "idioms.cpp:118",
+   "fields": []
+  },
+  {
+   "record": "I21.a",
+   "line": "idioms.cpp:122",
+   "fields": []
+  },
+  {
+   "record": "I22.a",
+   "line": "idioms.cpp:126",
+   "fields": []
+  },
+  {
+   "record": "I23.a",
+   "line": "idioms.cpp:130",
+   "fields": []
+  },
+  {
+   "record": "I24.a",
+   "line": "idioms.cpp:134",
+   "fields": []
+  },
+  {
+   "record": "I25.a",
+   "line": "idioms.cpp:138",
+   "fields": []
+  },
+  {
+   "record": "I26.a",
+   "line": "idioms.cpp:142",
+   "fields": []
+  },
+  {
+   "record": "I27.a",
+   "line": "idioms.cpp:147",
+   "fields": []
+  },
+  {
+   "record": "I28.a",
+   "line": "idioms.cpp:152",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 2,
+     "actual": 2
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "reverse_only",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "sequenced"
+     ],
+     "actual": [
+      "single",
+      "reverse_only",
+      "sequential",
+      "exact",
+      "none",
+      "none",
+      [],
+      "value",
+      "sequenced"
+     ]
+    },
+    {
+     "field": "sources.required.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "exact"
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "reverse_only",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "sequenced"
+     ],
+     "actual": [
+      "single",
+      "reverse_only",
+      "sequential",
+      "exact",
+      "none",
+      "none",
+      [],
+      "value",
+      "sequenced"
+     ]
+    },
+    {
+     "field": "sources.required.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "exact"
+    }
+   ]
+  },
+  {
+   "record": "I29.a",
+   "line": "idioms.cpp:158",
+   "fields": []
+  },
+  {
+   "record": "I30.a",
+   "line": "idioms.cpp:165",
+   "fields": []
+  },
+  {
+   "record": "I31.a",
+   "line": "idioms.cpp:169",
+   "fields": []
+  },
+  {
+   "record": "I32.a",
+   "line": "idioms.cpp:176",
+   "fields": []
+  },
+  {
+   "record": "I32.b",
+   "line": "idioms.cpp:174",
+   "fields": []
+  },
+  {
+   "record": "I33.a",
+   "line": "idioms.cpp:181",
+   "fields": []
+  },
+  {
+   "record": "I34.a",
+   "line": "idioms.cpp:188",
+   "fields": []
+  },
+  {
+   "record": "I34.b",
+   "line": "idioms.cpp:186",
+   "fields": []
+  },
+  {
+   "record": "I35.a",
+   "line": "idioms.cpp:193",
+   "fields": []
+  },
+  {
+   "record": "I36.a",
+   "line": "idioms.cpp:197",
+   "fields": []
+  },
+  {
+   "record": "I38.a",
+   "line": "idioms.cpp:204",
+   "fields": []
+  },
+  {
+   "record": "I39.a",
+   "line": "idioms.cpp:208",
+   "fields": []
+  },
+  {
+   "record": "I40.a",
+   "line": "idioms.cpp:216",
+   "fields": []
+  },
+  {
+   "record": "I41.a",
+   "line": "idioms.cpp:221",
+   "fields": []
+  },
+  {
+   "record": "I42.a",
+   "line": "idioms.cpp:228",
+   "fields": []
+  },
+  {
+   "record": "I43.a",
+   "line": "idioms.cpp:233",
+   "fields": []
+  },
+  {
+   "record": "I44.a",
+   "line": "idioms.cpp:244",
+   "fields": []
+  },
+  {
+   "record": "I45.a",
+   "line": "idioms.cpp:248",
+   "fields": []
+  },
+  {
+   "record": "I46.a",
+   "line": "idioms.cpp:253",
+   "fields": []
+  },
+  {
+   "record": "I47.a",
+   "line": "idioms.cpp:259",
+   "fields": []
+  },
+  {
+   "record": "I48.a",
+   "line": "idioms.cpp:270",
+   "fields": []
+  },
+  {
+   "record": "I49.a",
+   "line": "idioms.cpp:275",
+   "fields": []
+  },
+  {
+   "record": "I50.a",
+   "line": "idioms.cpp:280",
+   "fields": []
+  },
+  {
+   "record": "I51.a",
+   "line": "idioms.cpp:285",
+   "fields": []
+  },
+  {
+   "record": "I52.a",
+   "line": "idioms.cpp:289",
+   "fields": []
+  },
+  {
+   "record": "I53.a",
+   "line": "idioms.cpp:295",
+   "fields": []
+  },
+  {
+   "record": "I54.a",
+   "line": "idioms.cpp:300",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "sorted"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "sequential",
+      "none",
+      "none",
+      "none",
+      [],
+      "value",
+      "sorted"
+     ]
+    },
+    {
+     "field": "sources.required_min.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "none"
+    }
+   ]
+  },
+  {
+   "record": "I55.a",
+   "line": "idioms.cpp:313",
+   "fields": []
+  },
+  {
+   "record": "I56.a",
+   "line": "idioms.cpp:320",
+   "fields": []
+  },
+  {
+   "record": "I56.b",
+   "line": "idioms.cpp:321",
+   "fields": []
+  },
+  {
+   "record": "I57.a",
+   "line": "idioms.cpp:329",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "sequential",
+      "none",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "none"
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "sequential",
+      "none",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required_min.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "none"
+    },
+    {
+     "field": "early_exit",
+     "status": "disagree",
+     "expected": "none",
+     "actual": "count"
+    }
+   ]
+  },
+  {
+   "record": "I58.a",
+   "line": "idioms.cpp:337",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "restartable",
+      "forward",
+      "random",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "restartable",
+      "forward",
+      "random",
+      "none",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "none"
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "sequential",
+      "none",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required_min.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "none"
+    },
+    {
+     "field": "early_exit",
+     "status": "disagree",
+     "expected": "none",
+     "actual": "count"
+    }
+   ]
+  },
+  {
+   "record": "I59.a",
+   "line": "idioms.cpp:343",
+   "fields": []
+  },
+  {
+   "record": "I60.a",
+   "line": "idioms.cpp:352",
+   "fields": []
+  },
+  {
+   "record": "I61.a",
+   "line": "idioms.cpp:361",
+   "fields": []
+  },
+  {
+   "record": "I62.a",
+   "line": "idioms.cpp:366",
+   "fields": []
+  },
+  {
+   "record": "I62.b",
+   "line": "idioms.cpp:368",
+   "fields": []
+  },
+  {
+   "record": "I62.c",
+   "line": "idioms.cpp:371",
+   "fields": []
+  },
+  {
+   "record": "I63.a",
+   "line": "idioms.cpp:378",
+   "fields": []
+  },
+  {
+   "record": "I64.a",
+   "line": "idioms.cpp:384",
+   "fields": []
+  },
+  {
+   "record": "I65.a",
+   "line": "idioms.cpp:390",
+   "fields": [
+    {
+     "field": "idiom",
+     "status": "disagree",
+     "expected": "count",
+     "actual": null
+    }
+   ]
+  },
+  {
+   "record": "I66.a",
+   "line": "idioms.cpp:398",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "sequenced"
+     ]
+    },
+    {
+     "field": "sources.required.order",
+     "status": "disagree",
+     "expected": "none",
+     "actual": "sequenced"
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "sequenced"
+     ]
+    },
+    {
+     "field": "sources.required_min.order",
+     "status": "disagree",
+     "expected": "none",
+     "actual": "sequenced"
+    }
+   ]
+  },
+  {
+   "record": "I67.a",
+   "line": "idioms.cpp:402",
+   "fields": []
+  },
+  {
+   "record": "I68.a",
+   "line": "idioms.cpp:406",
+   "fields": []
+  },
+  {
+   "record": "I68.b",
+   "line": "idioms.cpp:409",
+   "fields": []
+  },
+  {
+   "record": "I69.a",
+   "line": "idioms.cpp:424",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "contiguous",
+      "finite",
+      "none",
+      "none",
+      [],
+      "reference",
+      "none"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "contiguous",
+      "exact",
+      "none",
+      "none",
+      [],
+      "reference",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required_min.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "exact"
+    }
+   ]
+  },
+  {
+   "record": "I70.a",
+   "line": "idioms.cpp:429",
+   "fields": []
+  },
+  {
+   "record": "I71.a",
+   "line": "idioms.cpp:435",
+   "fields": []
+  },
+  {
+   "record": "I72.a",
+   "line": "idioms.cpp:439",
+   "fields": [
+    {
+     "field": "retraversal_group",
+     "status": "disagree",
+     "expected": false,
+     "actual": true
+    }
+   ]
+  },
+  {
+   "record": "I72.b",
+   "line": "idioms.cpp:439",
+   "fields": [
+    {
+     "field": "retraversal_group",
+     "status": "disagree",
+     "expected": false,
+     "actual": true
+    }
+   ]
+  },
+  {
+   "record": "I73.a",
+   "line": "idioms.cpp:443",
+   "fields": []
+  },
+  {
+   "record": "I74.a",
+   "line": "idioms.cpp:448",
+   "fields": []
+  },
+  {
+   "record": "I75.a",
+   "line": "idioms.cpp:453",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 2,
+     "actual": 2
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "multi",
+      "forward",
+      "random",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "multi",
+      "forward",
+      "random",
+      "exact",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "exact"
+    }
+   ]
+  },
+  {
+   "record": "I77.a",
+   "line": "idioms.cpp:459",
+   "fields": []
+  },
+  {
+   "record": "I78.a",
+   "line": "idioms.cpp:465",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "multi",
+      "forward",
+      "random",
+      "finite",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "multi",
+      "forward",
+      "random",
+      "exact",
+      "none",
+      "none",
+      [],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "exact"
+    }
+   ]
+  },
+  {
+   "record": "I79.a",
+   "line": "idioms.cpp:470",
+   "fields": []
+  },
+  {
+   "record": "I80.a",
+   "line": "idioms.cpp:475",
+   "fields": []
+  },
+  {
+   "record": "I81.a",
+   "line": "idioms.cpp:481",
+   "fields": []
+  },
+  {
+   "record": "I87.a",
+   "line": "idioms.cpp:502",
+   "fields": []
+  },
+  {
+   "record": "I88.a",
+   "line": "idioms.cpp:508",
+   "fields": []
+  },
+  {
+   "record": "I89.a",
+   "line": "idioms.cpp:514",
+   "fields": []
+  },
+  {
+   "record": "I90.a",
+   "line": "idioms.cpp:518",
+   "fields": []
+  },
+  {
+   "record": "I91.a",
+   "line": "idioms.cpp:524",
+   "fields": [
+    {
+     "field": "idiom",
+     "status": "disagree",
+     "expected": null,
+     "actual": "count"
+    }
+   ]
+  },
+  {
+   "record": "I92.a",
+   "line": "idioms.cpp:530",
+   "fields": []
+  },
+  {
+   "record": "I93.a",
+   "line": "idioms.cpp:533",
+   "fields": []
+  },
+  {
+   "record": "I94.a",
+   "line": "idioms.cpp:545",
+   "fields": []
+  },
+  {
+   "record": "I94.i",
+   "line": "idioms.cpp:550",
+   "fields": []
+  },
+  {
+   "record": "I95.a",
+   "line": "idioms.cpp:555",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.declared",
+     "status": "disagree",
+     "expected": null,
+     "actual": [
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown"
+     ]
+    }
+   ]
+  },
+  {
+   "record": "I96.a",
+   "line": "idioms.cpp:560",
+   "fields": [
+    {
+     "field": "sources",
+     "status": "disagree",
+     "expected": 1,
+     "actual": 1
+    },
+    {
+     "field": "sources.required",
+     "status": "disagree",
+     "expected": [
+      "multi",
+      "reverse_step",
+      "random",
+      "finite",
+      "none",
+      "none",
+      [
+       "swap"
+      ],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "multi",
+      "reverse_step",
+      "random",
+      "exact",
+      "none",
+      "none",
+      [
+       "swap"
+      ],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required.size",
+     "status": "disagree",
+     "expected": "finite",
+     "actual": "exact"
+    },
+    {
+     "field": "sources.declared",
+     "status": "disagree",
+     "expected": null,
+     "actual": [
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown"
+     ]
+    }
+   ]
+  },
+  {
+   "record": "I97.a",
+   "line": "test/test_idioms.cpp:6",
+   "fields": []
+  },
+  {
+   "record": "I98.a",
+   "line": "third_party/vendored.cpp:6",
+   "fields": []
+  },
+  {
+   "record": "I99.a",
+   "line": "gen/generated_sum.cpp:7",
+   "fields": []
+  },
+  {
+   "record": "I100.a",
+   "line": "header_site.h:8",
+   "fields": []
+  },
+  {
+   "record": "I101.a",
+   "line": "idioms.cpp:564",
+   "fields": []
+  },
+  {
+   "record": "I102.a",
+   "line": "idioms.cpp:568",
+   "fields": []
+  },
+  {
+   "record": "I103.a",
+   "line": "idioms.cpp:572",
+   "fields": []
+  },
+  {
+   "record": "I104.a",
+   "line": "idioms.cpp:576",
+   "fields": []
+  },
+  {
+   "record": "I105.a",
+   "line": "idioms.cpp:580",
+   "fields": []
+  },
+  {
+   "record": "I105.b",
+   "line": "idioms.cpp:581",
+   "fields": []
+  },
+  {
+   "record": "I106.a",
+   "line": "idioms.cpp:586",
+   "fields": []
+  },
+  {
+   "record": "I107.a",
+   "line": "idioms.cpp:590",
+   "fields": []
+  },
+  {
+   "record": "I109.a",
+   "line": "idioms.cpp:597",
+   "fields": []
+  },
+  {
+   "record": "I109.b",
+   "line": "idioms.cpp:598",
+   "fields": []
+  },
+  {
+   "record": "I110.a",
+   "line": "idioms.cpp:604",
+   "fields": []
+  }
+ ]
+}

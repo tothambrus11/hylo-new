@@ -1,0 +1,1782 @@
+"""Syntax-tree front end for Rust (levels P1 and P2), with compiler facts merged at P3 and F.
+
+The walker reads one file's concrete syntax tree (tree-sitter-rust) and emits the site facts
+of analyzers/common/ir.md: one `file` fact and one `site` fact per candidate (loops, method
+chains and calls whose names appear in the table, subscripts, structural recursion).
+
+Levels (ir.md section 3): everything read off the tree of one file is P1 (anchors, stage
+names, receivers, argument shapes, loop structure, induction variables, local bindings and
+their uses). P2 adds, in their own objects: declared types of parameters, locals and fields
+of the same file, `use` aliases, literal and constructor types, and the library return types
+of the table (rust.json + rust.additions.json `library_returns`). P3/F add compiler facts from
+the driver (types after inference, resolved method declarations, receivers that implement
+`Iterator`, instantiations of generic definitions). The walker never maps names to
+operations or decides anything the codebook decides; it reports what it sees.
+"""
+import json
+import os
+import re
+
+from . import rtypes
+from .scope import FnInfo, collect_assigns, collect_decls, pattern_idents, resolve
+from .ts import (MacroArgs, anchor, field, has_error, macro_name, macro_rule_bodies, named_children, parse, text,
+                 unparen, walk)
+
+LEVELS = ["P0", "P1", "P2", "P3", "F"]
+RANK = {l: i for i, l in enumerate(LEVELS)}
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+
+# Names from which a chain is a candidate: every name of the table's operations and collisions
+# (rust.json and rust.additions.json), read at start-up.
+
+
+def _load_table_names():
+    names, returns = set(), []
+    for fn in ("rust.json", "rust.additions.json"):
+        p = os.path.join(REPO, "spec", "tables", fn)
+        if not os.path.exists(p):
+            continue
+        with open(p) as f:
+            t = json.load(f)
+        for e in t.get("operations", []) + t.get("collisions", []):
+            names.update(e.get("names", []))
+        returns.extend(t.get("library_returns", []))
+    return names, returns
+
+
+TABLE_NAMES, LIB_RETURNS = _load_table_names()
+
+# Free functions that start an iterator chain (`std::iter::repeat(x).take(n)`): reported as a
+# stage of syntax `call` when they are the base of a chain.
+FREE_SEQ_FNS = {"repeat", "repeat_with", "once", "once_with", "empty", "from_fn", "successors", "zip"}
+
+# Methods whose call on a plain receiver inside a loop body is reported as a loop `call`
+# (ir.md 7.3) rather than as a chain of its own; this is a syntactic filter (table names).
+STD_COLLECTION_HEADS = {"Vec", "VecDeque", "LinkedList", "HashMap", "HashSet", "BTreeMap", "BTreeSet", "BinaryHeap",
+                        "String", "&str", "str", "[;]", "&[]", "[]", "Range", "RangeInclusive", "RangeFrom", "SmallVec"}
+
+COMPARISONS = {"<", "<=", ">", ">=", "==", "!="}
+STD_MACROS = {"assert", "assert_eq", "assert_ne", "debug_assert", "debug_assert_eq", "debug_assert_ne", "println",
+              "print", "eprintln", "eprint", "format", "write", "writeln", "panic", "vec", "dbg", "todo", "unreachable",
+              "format_args", "unimplemented"}
+
+
+def lvl_le(a, b):
+    return RANK[a] <= RANK[b]
+
+
+class Ctx:
+    """Context of an expression: enclosing function object, macro role, attributes."""
+
+    def __init__(self, fn, attrs, macro=None, closure=None):
+        self.fn, self.attrs, self.macro, self.closure = fn, attrs, macro, closure
+
+
+class FileWalker:
+    def __init__(self, repo_root, path, level, oracle=None, stats=None, is_submodule=False):
+        self.root = repo_root
+        self.path = path
+        self.level = level
+        self.oracle = oracle if level in ("P3", "F") else None
+        self.olvl = level if level in ("P3", "F") else None
+        with open(os.path.join(repo_root, path), "rb") as f:
+            self.src = f.read()
+        self.tree = parse(self.src)
+        self.stats = stats if stats is not None else {}
+        self.is_submodule = is_submodule
+        self.facts = []
+        self.nid = 0
+        self.uses_map = {}        # use aliases: local name -> full path
+        self.structs = {}         # struct name -> {field: type node}
+        self.aliases = {}         # type alias name -> type node
+        self.fn_names = set()     # free functions defined in this file
+        self.consumed = set()     # node ids reported as part of a loop
+        self.site_of_node = {}    # chain top node id -> fact id
+        self.pending_bindings = []  # (fact, decl, fn) for result.binding uses linking
+        self.macro_args = None
+        self.fact_spans = {}      # (start, end) of a chain top / loop node -> fact id
+        self.fact_by_id = {}
+
+    # ------------------------------------------------------------------ helpers
+    def want(self, lvl):
+        return lvl_le(lvl, self.level)
+
+    def new_id(self):
+        self.nid += 1
+        return "%s:%d" % (self.path, self.nid)
+
+    def a(self, n, tok=None):
+        return anchor(self.path, n, tok)
+
+    # ------------------------------------------------------------------ file
+    def run(self):
+        root = self.tree.root_node
+        heads = []
+        for n in root.children:
+            if n.type in ("line_comment", "block_comment") and n.start_point[0] < 20:
+                heads.append(text(n))
+            elif n.start_point[0] >= 20:
+                break
+        # comments that start within the first 20 lines anywhere (nested in items too)
+        heads = [text(n) for n in walk(root) if n.type in ("line_comment", "block_comment") and n.start_point[0] < 20]
+        ff = {"fact": "file", "path": self.path, "language": "rust", "lvl": "P0", "head_comments": heads,
+              "is_submodule": self.is_submodule}
+        if self.oracle is not None:
+            role = self.oracle.build_roles().get(self.path)
+            if role:
+                ff["build_role"] = {"value": role, "lvl": self.olvl}
+        self.facts.append(ff)
+        self.stats["parse_errors"] = self.stats.get("parse_errors", 0) + (1 if root.has_error else 0)
+        self._collect_file_decls(root)
+        self.macro_args = MacroArgs(self.src, self.tree, stats=self.stats)
+        for fn, ctx in self._functions(root):
+            self._function(fn, ctx)
+        for name, blk, metas, t in macro_rule_bodies(self.src, self.tree, self.stats):
+            fn = FnInfo(blk, "%s:macro:%s@%d" % (self.path, name, blk.start_point[0] + 1), name, "macro",
+                        macro_name=name + "!")
+            fn.body = blk
+            fn.metas = metas
+            ctx = Ctx(fn, [], macro={"role": "body", "name": name + "!", "defined_in_repo": True})
+            self._function(fn, ctx)
+        return self.facts
+
+    def _collect_file_decls(self, root):
+        for n in walk(root):
+            t = n.type
+            if t == "use_declaration":
+                arg = field(n, "argument")
+                self._use(arg, "")
+            elif t == "struct_item":
+                name = text(field(n, "name"))
+                body = field(n, "body")
+                fields = {}
+                if body is not None and body.type == "field_declaration_list":
+                    for fd in named_children(body):
+                        if fd.type == "field_declaration":
+                            fields[text(field(fd, "name"))] = field(fd, "type")
+                self.structs[name] = fields
+            elif t == "type_item":
+                self.aliases[text(field(n, "name"))] = field(n, "type")
+            elif t == "function_item":
+                self.fn_names.add(text(field(n, "name")))
+
+    def _use(self, arg, prefix):
+        if arg is None:
+            return
+        t = arg.type
+        if t in ("scoped_identifier", "identifier"):
+            full = prefix + text(arg)
+            self.uses_map[full.split("::")[-1]] = full
+        elif t == "use_as_clause":
+            full = prefix + text(field(arg, "path"))
+            self.uses_map[text(field(arg, "alias"))] = full
+        elif t == "scoped_use_list":
+            p = field(arg, "path")
+            pre = prefix + (text(p) + "::" if p is not None else "")
+            self._use(field(arg, "list"), pre)
+        elif t == "use_list":
+            for c in named_children(arg):
+                self._use(c, prefix)
+
+    def _attrs_of(self, item):
+        """Attributes written directly before an item, spelled without `#[`/`]`."""
+        out = []
+        p = item.prev_named_sibling
+        while p is not None and p.type in ("attribute_item", "line_comment", "block_comment"):
+            if p.type == "attribute_item":
+                at = named_children(p)
+                if at:
+                    out.insert(0, re.sub(r"\s+", "", text(at[0])))
+            p = p.prev_named_sibling
+        return out
+
+    def _functions(self, root):
+        """(FnInfo, Ctx) for every function item, with enclosing attributes."""
+        out = []
+
+        def rec(n, attrs, impl, prefix):
+            for c in n.children:
+                t = c.type
+                if t in ("mod_item", "impl_item", "trait_item"):
+                    a = attrs + self._attrs_of(c)
+                    body = field(c, "body")
+                    if body is None:
+                        continue
+                    if t == "mod_item":
+                        rec(body, a, None, prefix + text(field(c, "name")) + "::")
+                    else:
+                        ty = field(c, "type") if t == "impl_item" else field(c, "name")
+                        rec(body, a, c, prefix + rtypes.clean(text(ty)) + "::")
+                elif t == "function_item":
+                    a = attrs + self._attrs_of(c)
+                    name = text(field(c, "name"))
+                    fid = "%s:%s%s@%d" % (self.path, prefix, name, c.start_point[0] + 1)
+                    fn = FnInfo(c, fid, name, "method" if impl is not None else "function", prefix + name, impl)
+                    fn.attrs = a
+                    self._generics(fn, c, impl)
+                    out.append((fn, Ctx(fn, a)))
+                elif t in ("const_item", "static_item"):
+                    val = field(c, "value")
+                    if val is not None:
+                        name = text(field(c, "name"))
+                        fn = FnInfo(c, "%s:%s%s@%d" % (self.path, prefix, name, c.start_point[0] + 1), "<toplevel>",
+                                    "toplevel")
+                        fn.body = val
+                        out.append((fn, Ctx(fn, attrs + self._attrs_of(c))))
+                elif t in ("declaration_list", "source_file"):
+                    rec(c, attrs, impl, prefix)
+
+        rec(root, [], None, "")
+        return out
+
+    def _generics(self, fn, node, impl):
+        def add_tp(tps, where):
+            for tp in named_children(tps) if tps is not None else []:
+                if tp.type in ("type_parameter", "constrained_type_parameter", "optional_type_parameter"):
+                    nm = field(tp, "name") or (named_children(tp)[0] if named_children(tp) else None)
+                    if nm is None:
+                        continue
+                    bounds = field(tp, "bounds")
+                    cons = text(bounds).lstrip(":").strip() if bounds is not None else ""
+                    fn.generic_params.append({"name": text(nm), "constraint": cons or "unconstrained", "kind": "type"})
+                    fn.generic_names.add(text(nm))
+            if where is not None:
+                for wp in named_children(where):
+                    left = field(wp, "left")
+                    b = field(wp, "bounds")
+                    if left is None or b is None:
+                        continue
+                    for g in fn.generic_params:
+                        if g["name"] == text(left):
+                            extra = text(b).lstrip(":").strip()
+                            g["constraint"] = extra if g["constraint"] == "unconstrained" else g["constraint"] + " + " + extra
+
+        if impl is not None:
+            add_tp(field(impl, "type_parameters"), field(impl, "where_clause") if hasattr(impl, "child_by_field_name") else None)
+        add_tp(field(node, "type_parameters"), next((c for c in node.children if c.type == "where_clause"), None))
+        params = field(node, "parameters")
+        for prm in named_children(params) if params is not None else []:
+            if prm.type != "parameter":
+                continue
+            ty = field(prm, "type")
+            if ty is None:
+                continue
+            core = ty
+            while core is not None and core.type in ("reference_type",):
+                core = field(core, "type")
+            if core is not None and core.type == "abstract_type":
+                fn.generic_params.append({"name": text(field(prm, "pattern")), "kind": "impl_trait",
+                                          "constraint": text(core)[len("impl"):].strip()})
+            elif core is not None and core.type == "dynamic_type":
+                fn.generic_params.append({"name": text(field(prm, "pattern")), "kind": "dyn",
+                                          "constraint": text(core)[len("dyn"):].strip()})
+
+    # ------------------------------------------------------------------ per function
+    def _function(self, fn, ctx):
+        root = fn.body
+        if root is None:
+            return
+        fn.decls = collect_decls(fn, root)
+        fn.assigns = collect_assigns(fn, root, fn.decls)
+        self.fn = fn
+        self.ctx0 = ctx
+        self._closure_fns = {}
+        # 1. loops (outermost per function or closure)
+        self.loop_facts = []
+        for n, c in self._iter_exprs(root, ctx):
+            if n.type in ("for_expression", "while_expression", "loop_expression") and not self._in_loop(n, root, c):
+                self._loop_site(n, c)
+        # 2. chains and subscripts not consumed by loops
+        for n, c in self._iter_exprs(root, ctx):
+            if n.id in self.consumed:
+                continue
+            if n.type == "call_expression" and self._is_chain_top(n):
+                self._chain_site(n, c)
+            elif n.type == "index_expression" and self._is_free_subscript(n):
+                self._chain_site(n, c)
+        # 3. recursion
+        if fn.kind in ("function", "method"):
+            self._recursion(fn, ctx)
+        self._link_bindings(fn)
+
+    def _in_loop(self, n, root, ctx):
+        """Is `n` inside another loop of the same function body (not crossing a closure)?"""
+        p = n.parent
+        while p is not None and p.id != root.id:
+            if p.type in ("closure_expression",):
+                return False
+            if p.type in ("for_expression", "while_expression", "loop_expression"):
+                body = field(p, "body")
+                if body is not None and body.start_byte <= n.start_byte < body.end_byte:
+                    return True
+                return True   # loop header (e.g. a loop in a for-header block): count as inside
+            p = p.parent
+        return False
+
+    def _iter_exprs(self, root, ctx):
+        """Yield (node, ctx) for every node of the body, descending into re-parsed macro arguments
+        and giving closures their own function object (kind lambda)."""
+        stack = [(root, ctx)]
+        while stack:
+            n, c = stack.pop()
+            yield n, c
+            if n.type == "macro_invocation":
+                reg = self.macro_args.regions.get(n.start_byte) if self.macro_args else None
+                if reg is not None:
+                    delim, exprs, mname = reg
+                    mc = Ctx(c.fn, c.attrs, macro={"role": "argument", "name": mname + "!"}, closure=c.closure)
+                    for x in reversed(exprs):
+                        stack.append((x, mc))
+                continue
+            if n.type in ("function_item", "macro_definition"):
+                if n.id != root.id:
+                    continue
+            if n.type == "closure_expression":
+                cf = self._closure_fn(n, c)
+                cc = Ctx(cf, c.attrs, macro=c.macro, closure=n)
+                for ch in reversed(n.children):
+                    stack.append((ch, cc))
+                continue
+            for ch in reversed(n.children):
+                stack.append((ch, c))
+
+    def _closure_fn(self, n, c):
+        key = n.id
+        if key not in self._closure_fns:
+            f = FnInfo(n, "%s/closure@%d:%d" % (c.fn.fid, n.start_point[0] + 1, n.start_point[1] + 1), "<closure>",
+                       "lambda")
+            f.decls, f.assigns = c.fn.decls, c.fn.assigns
+            f.generic_params, f.generic_names = c.fn.generic_params, c.fn.generic_names
+            f.parent = c.fn
+            self._closure_fns[key] = f
+        return self._closure_fns[key]
+
+    def function_obj(self, fn):
+        o = {"id": fn.fid, "name": fn.name, "qualified": fn.qualified, "kind": fn.kind, "lvl": "P1"}
+        if fn.kind == "macro":
+            o["macro_name"] = fn.macro_name
+        if fn.generic_params:
+            o["generic_params"] = fn.generic_params
+        return o
+
+    def context_obj(self, ctx):
+        o = {"lvl": "P0", "in_doc_comment": False}
+        attrs = list(ctx.attrs)
+        if attrs:
+            o["enclosing_attrs"] = attrs
+        if ctx.macro:
+            o["macro"] = dict(ctx.macro)
+        else:
+            o["macro"] = {"role": "none"}
+        return o
+
+    # ------------------------------------------------------------------ values
+    def new_site(self, construct, anchor_node, ctx, tok=None):
+        f = {"fact": "site", "id": self.new_id(), "lvl": "P0", "anchor": self.a(anchor_node, tok), "construct": construct,
+             "function": self.function_obj(ctx.fn), "context": self.context_obj(ctx), "values": []}
+        f["_vals"] = {}
+        f["_ctx"] = ctx
+        return f
+
+    def is_meta(self, node, ctx):
+        """Identifier that is a `macro_rules!` metavariable (`$x` re-spelled `_x`)."""
+        fn = ctx.fn
+        metas = getattr(fn, "metas", None) or getattr(getattr(fn, "parent", None), "metas", None)
+        if not metas or node.type != "identifier":
+            return False
+        t = text(node)
+        return t.startswith("_") and t[1:] in metas
+
+    def vid(self, site, node, ctx):
+        """Value id for an expression node (deduplicated by spelling within the site)."""
+        node = unparen(node)
+        if node is None:
+            return None
+        while node.type in ("reference_expression",) and named_children(node):
+            node = named_children(node)[-1]
+        key = text(node)
+        if key in site["_vals"]:
+            return site["_vals"][key]
+        vid = "v%d" % len(site["values"])
+        site["_vals"][key] = vid
+        v = {"vid": vid, "expr": ("$" + key[1:]) if self.is_meta(node, ctx) else key, "lvl": "P1"}
+        site["values"].append(v)
+        self._fill_value(site, v, node, ctx)
+        return vid
+
+    def _fill_value(self, site, v, node, ctx):
+        fn = ctx.fn
+        meta = self.is_meta(node, ctx)
+        if node.type == "identifier" and not meta:
+            d = resolve(fn.decls, text(node), node.start_byte)
+            if d is not None:
+                v["_decl_start"] = d.node.start_byte
+                b = {"name": d.name, "id": d.id, "decl": d.kind, "lvl": "P1",
+                     "reassigned": self._reassigned(fn, d, node.start_byte)}
+                init = self._init_of(site, d, node, ctx)
+                if init:
+                    b["init"] = init
+                v["binding"] = b
+                types = self._decl_types(d, ctx)
+                if types:
+                    v["types"] = types
+            elif text(node) in ("self",):
+                pass
+            else:
+                # not a local: a static, const or a name from elsewhere (P1 sees nothing more)
+                v["binding"] = {"name": text(node), "id": "%s#%s" % (self.path, text(node)), "decl": "global",
+                                "lvl": "P1"}
+        elif node.type == "self":
+            v["binding"] = {"name": "self", "id": fn.fid + "#self", "decl": "param", "lvl": "P1"}
+        elif node.type == "field_expression":
+            base = unparen(field(node, "value"))
+            fname = text(field(node, "field"))
+            root = base
+            while root is not None and root.type == "field_expression":
+                root = unparen(field(root, "value"))
+            if root is not None and root.type in ("self", "identifier"):
+                v["binding"] = {"name": text(node), "id": "%s#%s" % (fn.fid, text(node)), "decl": "field", "lvl": "P1",
+                                "reassigned": False}
+            if base is not None and base.type == "self" and fn.impl is not None and self.want("P2"):
+                st = rtypes.clean(text(field(fn.impl, "type")))
+                st = re.sub(r"<.*", "", st)
+                fty = self.structs.get(st, {}).get(fname)
+                if fty is not None:
+                    v.setdefault("types", []).append(self._type_from_node(fty, "declaration", ctx))
+        elif node.type == "index_expression":
+            cs = named_children(node)
+            if len(cs) == 2:
+                bv = self.vid(site, cs[0], ctx)
+                v["derived"] = {"from": bv, "how": "index", "index": self.index_nf(cs[1], set(), {}, ctx)}
+        elif node.type in ("array_expression",):
+            if self.want("P2"):
+                cs = named_children(node)
+                el = None
+                if cs:
+                    el = rtypes.literal_type(text(cs[0])) if cs[0].type.endswith("literal") else None
+                n = len(cs)
+                semi = b";" in node.text
+                if semi and len(cs) == 2:
+                    sp = "[%s; %s]" % (el or "_", text(cs[1]))
+                else:
+                    sp = "[%s; %d]" % (el or "_", n)
+                v["types"] = [rtypes.type_fact(sp, "literal", "P2")]
+        elif node.type in ("string_literal", "raw_string_literal"):
+            if self.want("P2"):
+                v["types"] = [rtypes.type_fact("&str", "literal", "P2")]
+        elif node.type == "range_expression":
+            if self.want("P2"):
+                cs = named_children(node)
+                op = "..=" if b"..=" in node.text else ".."
+                lit = None
+                for c in cs:
+                    if c.type == "integer_literal":
+                        lit = rtypes.literal_type(text(c))
+                    elif c.type == "type_cast_expression":
+                        lit = text(field(c, "type"))
+                t = lit or "{integer}"
+                if len(cs) == 1 and node.text.rstrip().endswith(b".."):
+                    sp = "RangeFrom<%s>" % t
+                elif op == "..=":
+                    sp = "RangeInclusive<%s>" % t
+                else:
+                    sp = "Range<%s>" % t
+                v["types"] = [rtypes.type_fact(sp, "library_return", "P2")]
+        if node.type in ("integer_literal", "float_literal", "boolean_literal", "char_literal"):
+            v["is_scalar"] = True
+        # compiler type (P3/F); not for metavariables or nodes inside macro bodies
+        if self.oracle is not None and not meta and ctx.macro is None or (self.oracle is not None and ctx.macro and
+                                                                           ctx.macro.get("role") == "argument"):
+            t = self.oracle.expr_type(self.path, node)
+            if t and "{type error}" not in t:
+                gp = None
+                core = rtypes.strip_refs(t)
+                if core in fn.generic_names:
+                    gp = core
+                v.setdefault("types", []).append(rtypes.type_fact(t, "compiler", self.olvl, generic_param=gp))
+
+    def _reassigned(self, fn, d, pos):
+        for a in fn.assigns.get(d.id, []):
+            if d.start <= a.start_byte < pos:
+                return True
+        return False
+
+    def _type_from_node(self, tnode, via, ctx, depth=0):
+        sp = text(tnode)
+        fn = ctx.fn
+        core = tnode
+        while core is not None and core.type == "reference_type":
+            core = field(core, "type")
+        gp = None
+        if core is not None:
+            ct = text(core)
+            if ct in fn.generic_names:
+                gp = ct
+            elif core.type == "abstract_type":
+                gp = None
+            # same-file type alias
+            if ct in self.aliases and depth < 3:
+                inner = self._type_from_node(self.aliases[ct], via, ctx, depth + 1)
+                inner["spelled"] = sp
+                return inner
+            head = re.sub(r"<.*", "", ct)
+            if head in self.uses_map and "::" not in head:
+                full = self.uses_map[head]
+                if full.split("::")[-1] != head:          # `use x::HashMap as Map`
+                    sp = sp.replace(head, full.split("::")[-1], 1)
+        return rtypes.type_fact(sp, via, "P2", generic_param=gp)
+
+    def _decl_types(self, d, ctx):
+        """P2 types of a declaration (declared, literal, constructor) and P3/F compiler type."""
+        out = []
+        fn = ctx.fn
+        if self.want("P2"):
+            if d.type_node is not None and d.tuple_index in ((), None):
+                out.append(self._type_from_node(d.type_node, "declaration", ctx))
+            elif d.type_node is not None and d.type_node.type == "tuple_type" and d.tuple_index:
+                tn = named_children(d.type_node)
+                if d.tuple_index[0] < len(tn):
+                    out.append(self._type_from_node(tn[d.tuple_index[0]], "declaration", ctx))
+            elif d.init is not None:
+                init = unparen(d.init)
+                if d.tuple_index and init is not None and init.type == "tuple_expression":
+                    cs = named_children(init)
+                    init = cs[d.tuple_index[0]] if d.tuple_index[0] < len(cs) else None
+                t = self._init_type(init, ctx) if init is not None and not d.tuple_index or (
+                    init is not None and d.tuple_index and init.type != "tuple_expression") else None
+                if t:
+                    out.append(t)
+        if self.oracle is not None and not (ctx.macro and ctx.macro.get("role") == "body"):
+            t = self.oracle.local_type(self.path, d.node)
+            if t and "{type error}" not in t:
+                core = rtypes.strip_refs(t)
+                out.append(rtypes.type_fact(t, "compiler", self.olvl,
+                                            generic_param=core if core in fn.generic_names else None))
+        return out
+
+    def _init_type(self, init, ctx):
+        """Type of an initialiser visible in the file: literal, constructor, library return (P2)."""
+        if init is None:
+            return None
+        t = init.type
+        if t.endswith("_literal") or t == "boolean_literal":
+            lt = rtypes.literal_type(text(init))
+            if lt:
+                return rtypes.type_fact(lt, "literal", "P2")
+        if t == "macro_invocation" and macro_name(init) == "vec":
+            reg = self.macro_args.regions.get(init.start_byte) if self.macro_args else None
+            el = "_"
+            if reg:
+                arr = reg[1][0] if reg[1] else None
+                cs = named_children(arr) if arr is not None else []
+                if cs and cs[0].type.endswith("literal"):
+                    el = rtypes.literal_type(text(cs[0])) or "_"
+            return rtypes.type_fact("Vec<%s>" % el, "constructor", "P2")
+        if t == "array_expression":
+            cs = named_children(init)
+            el = rtypes.literal_type(text(cs[0])) if cs and cs[0].type.endswith("literal") else "_"
+            semi = b";" in init.text
+            n = text(cs[1]) if semi and len(cs) == 2 else str(len(cs))
+            return rtypes.type_fact("[%s; %s]" % (el or "_", n), "literal", "P2")
+        if t == "call_expression":
+            fnode = field(init, "function")
+            if fnode is not None and fnode.type in ("scoped_identifier", "generic_function"):
+                ft = text(fnode)
+                m = re.match(r"^(?:[A-Za-z_][\w:]*::)?([A-Z]\w*)(<[^:]*>)?::(new|with_capacity|default|from|from_iter|"
+                             r"with_hasher|new_in)$", re.sub(r"\s+", "", ft))
+                if m:
+                    head = m.group(1)
+                    targs = m.group(2) or ""
+                    if head in ("Vec", "VecDeque", "LinkedList", "HashMap", "HashSet", "BTreeMap", "BTreeSet",
+                                "BinaryHeap", "String", "SmallVec"):
+                        if not targs:
+                            targs = "" if head == "String" else ("<_, _>" if head in ("HashMap", "BTreeMap") else "<_>")
+                        return rtypes.type_fact(head + targs, "constructor", "P2")
+                    if head in self.structs:
+                        return rtypes.type_fact(head + targs, "constructor", "P2")
+                # library returns of the table (callee name)
+                last = ft.split("::")[-1]
+                for e in LIB_RETURNS:
+                    c = e.get("callee", "")
+                    if c.startswith("$"):
+                        continue
+                    if c == ft or c.split("::")[-1] == last and ("::" in ft):
+                        can = e.get("returns", {}).get("canonical")
+                        if can:
+                            return {"canonical": can.replace("$F", "_").replace("$T", "_").replace("$B", "_"),
+                                    "via": "library_return", "lvl": "P2"}
+        if t == "range_expression":
+            cs = named_children(init)
+            lit = next((rtypes.literal_type(text(c)) for c in cs if c.type == "integer_literal"), None) or "{integer}"
+            if len(cs) == 1 and init.text.rstrip().endswith(b".."):
+                return rtypes.type_fact("RangeFrom<%s>" % lit, "library_return", "P2")
+            return rtypes.type_fact(("RangeInclusive<%s>" if b"..=" in init.text else "Range<%s>") % lit,
+                                    "library_return", "P2")
+        if t == "struct_expression":
+            nm = text(field(init, "name"))
+            return rtypes.type_fact(nm, "constructor", "P2")
+        if t == "type_cast_expression":
+            return rtypes.type_fact(text(field(init, "type")), "declaration", "P2")
+        return None
+
+    def _init_of(self, site, d, use_node, ctx):
+        """binding.init (ir.md 5.3) for a local initialised in the same function."""
+        if d.kind != "local" or d.init is None:
+            return None
+        init = unparen(d.init)
+        if d.tuple_index:
+            if init is not None and init.type == "tuple_expression":
+                cs = named_children(init)
+                init = cs[d.tuple_index[0]] if d.tuple_index[0] < len(cs) else None
+            else:
+                return {"kind": "other", "lvl": "P1"}
+        if init is None:
+            return None
+        while init.type == "try_expression":
+            init = unparen(named_children(init)[0])
+        o = {"lvl": "P1"}
+        top = self._chain_top_of(init)
+        if top is not None and top.id in self.site_of_node:
+            o["kind"] = "site_result"
+            o["site"] = self.site_of_node[top.id]
+        if init.type == "call_expression":
+            fnode = field(init, "function")
+            if fnode is not None and fnode.type == "field_expression":
+                m = text(field(fnode, "field"))
+                recv = field(fnode, "value")
+                kinds = {"clone": "clone", "to_vec": "to_vec", "collect": "collect", "to_owned": "clone"}
+                if m in kinds:
+                    o["kind"] = kinds[m]
+                    if m in ("clone", "to_vec", "to_owned"):
+                        o["of"] = self.vid(site, recv, ctx)
+                    o["first_use_is_this_site"] = self._first_use(ctx.fn, d, use_node)
+                    if top is not None and top.id in self.site_of_node:
+                        o["site"] = self.site_of_node[top.id]
+                elif "kind" not in o:
+                    o["kind"] = "call"
+            elif "kind" not in o:
+                o["kind"] = "call"
+        elif init.type in ("integer_literal", "float_literal", "string_literal", "boolean_literal"):
+            o["kind"] = "literal"
+        elif init.type == "identifier":
+            o["kind"] = "copy"
+            o["of"] = self.vid(site, init, ctx)
+            o["first_use_is_this_site"] = self._first_use(ctx.fn, d, use_node)
+        elif init.type == "macro_invocation" and macro_name(init) == "vec":
+            o["kind"] = "literal" if b";" not in init.text else "sized"
+        elif "kind" not in o:
+            o["kind"] = "other"
+        return o
+
+    def _first_use(self, fn, d, use_node):
+        """Is `use_node` the first use of `d` after its declaration?"""
+        root = fn.body
+        first = None
+        for n in walk(root):
+            if n.type == "identifier" and text(n) == d.name and n.start_byte >= d.start and n.id != d.node.id:
+                if resolve(fn.decls, d.name, n.start_byte) is d:
+                    if first is None or n.start_byte < first.start_byte:
+                        first = n
+        return first is not None and first.start_byte == use_node.start_byte
+
+    # ------------------------------------------------------------------ chains
+    def _chain_top_of(self, n):
+        """The top node of the maximal chain whose base or result is `n` (n itself if a chain top)."""
+        n = unparen(n)
+        if n is None:
+            return None
+        if n.type in ("call_expression", "index_expression"):
+            return n
+        if n.type == "try_expression":
+            return self._chain_top_of(named_children(n)[0])
+        return None
+
+    def _is_chain_top(self, n):
+        """A call that is not the receiver of a further method call (maximal chain)."""
+        p = n.parent
+        while p is not None and p.type in ("parenthesized_expression", "try_expression"):
+            n, p = p, p.parent
+        if p is not None and p.type == "field_expression" and field(p, "value") is not None and \
+                field(p, "value").id == n.id:
+            gp = p.parent
+            if gp is not None and gp.type == "generic_function":
+                gp = gp.parent
+            if gp is not None and gp.type == "call_expression":
+                return False
+        return True
+
+    def _is_free_subscript(self, n):
+        """A subscript that is a site of its own (not a chain base, not inside another subscript base)."""
+        p = n.parent
+        while p is not None and p.type in ("parenthesized_expression",):
+            p = p.parent
+        if p is not None and p.type == "field_expression" and field(p, "value") is not None:
+            gp = p.parent
+            if gp is not None and gp.type in ("call_expression", "generic_function"):
+                return False   # `m[i].len()`, `v[1..].iter()`: base of a method chain
+        if p is not None and p.type == "index_expression" and named_children(p) and named_children(p)[0].id == n.id:
+            return False       # `m[i][j]`: the outer subscript is the site (value m[i] derived)
+        if p is not None and p.type == "reference_expression":
+            pp = p.parent
+            if pp is not None and pp.type == "field_expression":
+                return False
+        return True
+
+    def _stages(self, site, top, ctx):
+        """Stages of the chain rooted at `top`, in data-flow order (argument pipelines first)."""
+        stages = []
+        base_vid = self._collect(site, top, ctx, stages)
+        return stages, base_vid
+
+    def _method_parts(self, call):
+        f = field(call, "function")
+        targs = None
+        if f is not None and f.type == "generic_function":
+            targs = field(f, "type_arguments")
+            f = field(f, "function")
+        return f, targs
+
+    def _collect(self, site, n, ctx, stages):
+        """Append stages for expression n; return the receiver reference ('stage:k' or a vid)."""
+        n = unparen(n)
+        while n is not None and n.type == "try_expression":
+            n = unparen(named_children(n)[0])
+        if n is None:
+            return None
+        if n.type == "call_expression":
+            f, targs = self._method_parts(n)
+            if f is not None and f.type == "field_expression":
+                recv = self._collect(site, field(f, "value"), ctx, stages)
+                name_node = field(f, "field")
+                st = {"name": text(name_node), "spelled": text(name_node), "syntax": "method",
+                      "anchor": self.a(name_node), "receiver": recv, "lvl": "P1"}
+                args = field(n, "arguments")
+                st["args"] = self._args(site, args, ctx, stages)
+                st["arity"] = len([c for c in named_children(args) if c.type not in ("line_comment", "block_comment")]) \
+                    if args is not None else 0
+                if targs is not None:
+                    st["x_turbofish"] = text(targs)
+                self._stage_types(st, name_node, n, stages, recv, site, ctx)
+                stages.append(st)
+                return "stage:%d" % (len(stages) - 1)
+            if f is not None and f.type in ("scoped_identifier", "identifier"):
+                last = text(field(f, "name")) if f.type == "scoped_identifier" else text(f)
+                if last in FREE_SEQ_FNS and last in TABLE_NAMES | FREE_SEQ_FNS:
+                    name_node = field(f, "name") if f.type == "scoped_identifier" else f
+                    st = {"name": last, "spelled": text(f), "syntax": "call", "anchor": self.a(name_node),
+                          "lvl": "P1"}
+                    q = text(field(f, "path")) if f.type == "scoped_identifier" and field(f, "path") is not None else None
+                    if q:
+                        st["qualifier"] = q
+                    args = field(n, "arguments")
+                    st["args"] = self._args(site, args, ctx, stages)
+                    st["arity"] = len(named_children(args)) if args is not None else 0
+                    self._call_decl(st, n)
+                    stages.append(st)
+                    return "stage:%d" % (len(stages) - 1)
+            return self.vid(site, n, ctx)
+        if n.type == "index_expression":
+            cs = named_children(n)
+            if len(cs) == 2 and unparen(cs[1]).type == "range_expression":
+                recv = self._collect(site, cs[0], ctx, stages)
+                lb = self._bracket(n)
+                st = {"name": "[", "spelled": "[", "syntax": "subscript", "anchor": self.a(lb, "["),
+                      "receiver": recv, "lvl": "P1", "args": [self._range_arg(site, recv, unparen(cs[1]), cs[0], ctx)]}
+                stages.append(st)
+                return "stage:%d" % (len(stages) - 1)
+            return self.vid(site, n, ctx)
+        return self.vid(site, n, ctx)
+
+    def _bracket(self, idx):
+        for c in idx.children:
+            if c.type == "[":
+                return c
+        return idx
+
+    def _range_arg(self, site, recv, rng, base_node, ctx):
+        cs = [c for c in rng.children if c.is_named]
+        txt = rng.text
+        dots = b"..=" if b"..=" in txt else b".."
+        # which side is present
+        lo = hi = None
+        pos_dots = None
+        for c in rng.children:
+            if c.type in ("..", "..="):
+                pos_dots = c.start_byte
+        for c in cs:
+            if pos_dots is not None and c.end_byte <= pos_dots:
+                lo = c
+            elif pos_dots is not None and c.start_byte >= pos_dots:
+                hi = c
+        src_txt = text(unparen(base_node))
+        arg = {"kind": "range", "lvl": "P1"}
+        if isinstance(recv, str) and not recv.startswith("stage:"):
+            arg["value"] = recv
+        arg["lo"] = self._bound_spec(lo, src_txt, 0)
+        arg["hi"] = self._bound_spec(hi, src_txt, 1 if dots == b"..=" else 0)
+        return arg
+
+    def _bound_spec(self, e, src_txt, add):
+        if e is None:
+            return {"base": "absent"}
+        lin = self.linear(e, set(), {})
+        if lin is None:
+            return {"base": "var", "k": "variable"}
+        terms, const, base, of = lin
+        if terms:
+            return {"base": "var", "k": "variable"}
+        if base == "end" and of == src_txt:
+            return {"base": "end", "offset": const + add, "k": "literal"}
+        if base == "end":
+            return {"base": "var", "k": "variable"}
+        if lin[3] == "var":
+            return {"base": "var", "k": "variable"}
+        return {"base": "start", "offset": const + add, "k": "literal"}
+
+    def _args(self, site, args, ctx, stages):
+        out = []
+        if args is None:
+            return out
+        for c in named_children(args):
+            if c.type in ("line_comment", "block_comment", "attribute_item"):
+                continue
+            out.append(self._arg(site, c, ctx, stages))
+        return out
+
+    def _arg(self, site, c, ctx, stages):
+        u = unparen(c)
+        if u is None:
+            return {"kind": "other", "text": text(c), "lvl": "P1"}
+        t = u.type
+        if t == "closure_expression":
+            return {"kind": "closure", "closure": self._closure(site, u, ctx), "lvl": "P1"}
+        if t.endswith("_literal") or t == "boolean_literal":
+            return {"kind": "literal", "literal": text(u), "lvl": "P1"}
+        inner = u
+        while inner.type in ("reference_expression",) and named_children(inner):
+            inner = named_children(inner)[-1]
+        inner = unparen(inner)
+        if inner.type == "call_expression" and self._looks_like_pipeline(inner):
+            ref = self._collect(site, inner, ctx, stages)
+            self.consumed.add(inner.id)
+            if isinstance(ref, str) and ref.startswith("stage:"):
+                return {"kind": "stage", "stage": ref, "lvl": "P1"}
+            return {"kind": "value", "value": ref, "lvl": "P1"}
+        if inner.type == "identifier" and not self.is_meta(inner, ctx):
+            d = resolve(ctx.fn.decls, text(inner), inner.start_byte)
+            if d is None and text(inner)[:1].isupper():
+                return {"kind": "variable", "name": text(inner), "constant": True, "lvl": "P1"}
+            if d is not None and d.kind == "local" and not d.mutable and d.init is not None and \
+                    unparen(d.init) is not None and unparen(d.init).type == "integer_literal":
+                return {"kind": "variable", "name": text(inner), "constant": True, "lvl": "P1"}
+        if inner.type in ("identifier", "field_expression", "index_expression", "self", "array_expression",
+                          "range_expression", "macro_invocation", "call_expression", "tuple_expression",
+                          "string_literal"):
+            if inner.type == "identifier" or inner.type == "field_expression":
+                # an integer variable is still a value; the engine decides by type
+                return {"kind": "value", "value": self.vid(site, inner, ctx), "lvl": "P1"}
+            return {"kind": "value", "value": self.vid(site, inner, ctx), "lvl": "P1"}
+        if t in ("scoped_identifier",):
+            return {"kind": "function", "name": text(u), "lvl": "P1"}
+        return {"kind": "other", "text": text(u)[:80], "lvl": "P1"}
+
+    def _looks_like_pipeline(self, call):
+        """A call argument that is itself a method chain with a table name (inlined as stages)."""
+        names = []
+        n = call
+        while n is not None and n.type == "call_expression":
+            f, _ = self._method_parts(n)
+            if f is None or f.type != "field_expression":
+                if f is not None and f.type in ("scoped_identifier", "identifier"):
+                    last = text(field(f, "name")) if f.type == "scoped_identifier" else text(f)
+                    if last in FREE_SEQ_FNS:
+                        names.append(last)
+                break
+            names.append(text(field(f, "field")))
+            n = unparen(field(f, "value"))
+        return any(x in TABLE_NAMES for x in names)
+
+    def _closure(self, site, cl, ctx):
+        ps = field(cl, "parameters")
+        params = [c for c in named_children(ps)] if ps is not None else []
+        body = unparen(field(cl, "body"))
+        o = {"params": len(params), "lvl": "P1"}
+        names = []
+        for p in params:
+            pat = field(p, "pattern") if p.type == "parameter" else p
+            ids = pattern_idents(pat)
+            names.append([text(i[0]) for i in ids])
+        shape = {"kind": "other"}
+        b = body
+        if b is not None and b.type == "block":
+            cs = [c for c in named_children(b) if c.type not in ("line_comment", "block_comment")]
+            if len(cs) == 1 and cs[0].type == "expression_statement" and not b.text.rstrip(b"}").rstrip().endswith(b";"):
+                b = unparen(named_children(cs[0])[0])
+            elif len(cs) == 1 and cs[0].type != "expression_statement" and cs[0].type.endswith("expression"):
+                b = unparen(cs[0])
+        flat = [n for g in names for n in g]
+        if b is not None:
+            bt = b.type
+            single = [g[0] for g in names if len(g) == 1]
+            if bt == "binary_expression":
+                op = text(b.child_by_field_name("operator"))
+                l, r = unparen(field(b, "left")), unparen(field(b, "right"))
+                if op in COMPARISONS or op in ("&&", "||"):
+                    if len(params) == 2 and l is not None and r is not None and l.type == "field_expression" and \
+                            r.type == "field_expression" and text(field(l, "field")) == text(field(r, "field")):
+                        shape = {"kind": "key_compare"}
+                    else:
+                        shape = {"kind": "predicate"}
+                elif len(params) == 2 and len(single) == 2 and l is not None and r is not None and \
+                        self._strip_deref(l) == single[0] and self._strip_deref(r) == single[1]:
+                    shape = {"kind": "binop", "op": op}
+            elif bt == "unary_expression" and text(b).startswith("!"):
+                shape = {"kind": "predicate"}
+            elif bt == "identifier" and len(flat) == 1 and text(b) == flat[0]:
+                shape = {"kind": "identity"}
+            elif bt == "unary_expression" and text(b).startswith("*") and len(flat) == 1:
+                shape = {"kind": "deref"}
+            elif bt == "field_expression" and len(flat) == 1 and text(unparen(field(b, "value"))) in flat:
+                shape = {"kind": "projection"}
+            elif bt == "call_expression":
+                f = field(b, "function")
+                if f is not None and f.type == "field_expression" and text(unparen(field(f, "value"))) in flat:
+                    m = text(field(f, "field"))
+                    if m in ("is_some", "is_ok"):
+                        shape = {"kind": "has_value"}
+                    elif len(params) == 2 and m in ("max", "min") and len(single) == 2:
+                        shape = {"kind": "binop", "op": m}
+                    elif m.startswith("is_") or m in ("contains", "starts_with", "ends_with", "eq", "ne"):
+                        shape = {"kind": "predicate"}
+                    elif len(params) == 1 and not named_children(field(b, "arguments")):
+                        shape = {"kind": "projection"}
+                elif f is not None and text(f).split("::")[-1] in ("max", "min") and len(params) == 2:
+                    shape = {"kind": "binop", "op": text(f).split("::")[-1]}
+            elif bt == "macro_invocation" and macro_name(b) == "matches":
+                shape = {"kind": "predicate"}
+            elif bt == "boolean_literal":
+                shape = {"kind": "predicate"}
+        o["shape"] = shape
+        o["_closure_node"] = cl
+        return o
+
+    @staticmethod
+    def _strip_deref(n):
+        n = unparen(n)
+        while n is not None and n.type in ("unary_expression", "reference_expression") and named_children(n):
+            n = unparen(named_children(n)[-1])
+        return text(n) if n is not None else None
+
+    def _stage_types(self, st, name_node, call, stages, recv, site, ctx):
+        """P2 library returns of the table; P3/F compiler resolution of the method."""
+        nm = st["name"]
+        # P2: receiver is an iterator when the previous stage is a table iterator-producing
+        # method over a value of known std type (library_returns of the additions table)
+        if self.want("P2") and isinstance(recv, str):
+            info = self._p2_receiver(recv, stages, site)
+            if info is not None:
+                st["receiver_is_iterator"] = info
+                st["x_receiver_is_iterator_lvl"] = "P2"
+            rt = self._p2_return(nm, recv, stages, site)
+            if rt is not None:
+                st["result_type"] = rt
+        if self.oracle is not None and not (ctx.macro and ctx.macro.get("role") == "body"):
+            fs = self.oracle.method(self.path, name_node)
+            if fs:
+                def one(k):
+                    return self.oracle._one(fs, k)
+                d = one("def")
+                if d:
+                    origin = {"std": "std", "local": "repo", "dep": "dependency"}.get(one("origin"), "unknown")
+                    st["decl"] = {"qualified": d, "origin": origin, "lvl": self.olvl}
+                    if one("trait"):
+                        st["decl"]["x_trait"] = one("trait")
+                ty = one("ty")
+                if ty and "{type error}" not in ty:
+                    st["result_type"] = rtypes.type_fact(ty, "compiler", self.olvl)
+                ri = one("riter")
+                if ri is not None:
+                    st["receiver_is_iterator"] = bool(ri)
+                    st.pop("x_receiver_is_iterator_lvl", None)
+                    st["x_receiver_is_iterator_lvl"] = self.olvl
+                rty = one("rty")
+                if rty:
+                    st["x_receiver_type"] = {"spelled": rty, "canonical": rtypes.strip_refs(rty), "lvl": self.olvl}
+
+    def _call_decl(self, st, call):
+        if self.oracle is None:
+            return
+        fs = self.oracle.expr(self.path, call)
+        d = self.oracle._one(fs, "def")
+        if d:
+            origin = {"std": "std", "local": "repo", "dep": "dependency"}.get(self.oracle._one(fs, "origin"), "unknown")
+            st["decl"] = {"qualified": d, "origin": origin, "lvl": self.olvl}
+
+    def _known_seq_type(self, vid, site):
+        v = next((x for x in site["values"] if x["vid"] == vid), None)
+        if v is None:
+            return False
+        for t in v.get("types", []):
+            if t.get("lvl") != "P2":
+                continue
+            h, _ = rtypes.head_and_args(t.get("canonical") or "")
+            if h in STD_COLLECTION_HEADS:
+                return True
+        return False
+
+    def _p2_receiver(self, recv, stages, site):
+        if not recv.startswith("stage:"):
+            return None
+        k = int(recv.split(":")[1])
+        prev = stages[k]
+        # walk back to the chain base through stages known to yield iterators
+        j = k
+        while True:
+            s = stages[j]
+            if s["name"] in ITER_RETURNING and s.get("syntax") == "method":
+                r = s.get("receiver")
+                if isinstance(r, str) and r.startswith("stage:"):
+                    j = int(r.split(":")[1])
+                    if stages[j]["name"] in OPTION_RETURNING:
+                        return None
+                    continue
+                if isinstance(r, str) and self._known_seq_type(r, site):
+                    return True
+                return None
+            if s["name"] in OPTION_RETURNING and j == k:
+                r = s.get("receiver")
+                base_ok = False
+                jj = j
+                while isinstance(r, str):
+                    if r.startswith("stage:"):
+                        jj = int(r.split(":")[1])
+                        r = stages[jj].get("receiver")
+                        continue
+                    base_ok = self._known_seq_type(r, site)
+                    break
+                return False if base_ok else None
+            return None
+
+    def _p2_return(self, nm, recv, stages, site):
+        if nm in OPTION_RETURNING and self._p2_receiver_chain_known(recv, stages, site):
+            return {"canonical": "Option<_>" if nm not in ("binary_search", "binary_search_by", "binary_search_by_key")
+                    else "Result<usize, usize>", "via": "library_return", "lvl": "P2"}
+        return None
+
+    def _p2_receiver_chain_known(self, recv, stages, site):
+        r = recv
+        while isinstance(r, str):
+            if r.startswith("stage:"):
+                s = stages[int(r.split(":")[1])]
+                if s["name"] not in ITER_RETURNING:
+                    return False
+                r = s.get("receiver")
+                continue
+            return self._known_seq_type(r, site)
+        return False
+
+    def _chain_site(self, top, ctx):
+        """One chain site for the maximal chain at `top` (call or subscript)."""
+        if top.type == "index_expression":
+            cs = named_children(top)
+            if len(cs) != 2:
+                return
+            lb = self._bracket(top)
+            site = self.new_site("chain", lb, ctx, "[")
+            idx = unparen(cs[1])
+            if idx is not None and idx.type == "range_expression":
+                stages, _ = self._stages(site, top, ctx)
+            else:
+                recv = self.vid(site, cs[0], ctx)
+                st = {"name": "[", "spelled": "[", "syntax": "subscript", "anchor": self.a(lb, "["), "receiver": recv,
+                      "lvl": "P1", "args": [{"kind": "index", "index": self.index_nf(cs[1], set(), {}, ctx),
+                                             "lvl": "P1"}]}
+                stages = [st]
+        else:
+            # candidate only if a stage name is a table name
+            site = self.new_site("chain", top, ctx)
+            stages, base = self._stages(site, top, ctx)
+            if not stages or not any(s["name"] in TABLE_NAMES for s in stages):
+                return
+            last = stages[-1]
+            site["anchor"] = dict(last["anchor"])
+        site["chain"] = {"stages": stages, "lvl": "P1"}
+        self.site_of_node[top.id] = site["id"]
+        site["result"] = self._result(site, top, ctx)
+        self._closure_body_sites(site)
+        self._emit(site, top)
+
+    def _closure_body_sites(self, site):
+        """Fill closure.body_sites and element_of for closure parameters (done after all sites exist)."""
+        site["_closures"] = []
+        for i, st in enumerate(site.get("chain", {}).get("stages", [])):
+            for a in st.get("args", []) or []:
+                if a.get("kind") == "closure":
+                    site["_closures"].append((i, a["closure"]))
+
+    # ------------------------------------------------------------------ results
+    def _result(self, site, top, ctx):
+        n = top
+        p = n.parent
+        hops = 0
+        while p is not None and p.type in ("parenthesized_expression", "try_expression", "type_cast_expression",
+                                           "reference_expression"):
+            if p.type == "type_cast_expression":
+                hops += 1
+            n, p = p, p.parent
+        r = {"lvl": "P1"}
+        if p is None:
+            r["use"] = "unknown"
+            return r
+        t = p.type
+        loop = self._enclosing_loop_header(n)
+        if loop is not None:
+            r["in_loop_header"] = loop
+        if t == "let_declaration" and field(p, "value") is not None and field(p, "value").id == n.id:
+            pat = field(p, "pattern")
+            ids = pattern_idents(pat)
+            if len(ids) == 1 and ids[0][2] == ():
+                d = resolve(ctx.fn.decls, text(ids[0][0]), p.end_byte)
+                r["use"] = "bound"
+                if d is not None:
+                    r["binding"] = {"name": d.name, "id": d.id, "reassigned": bool(ctx.fn.assigns.get(d.id)),
+                                    "lvl": "P1", "uses": []}
+                    self.pending_bindings.append((site, d, ctx))
+            else:
+                r["use"] = "bound"
+                r["x_pattern"] = text(pat)
+                ivu = self._tuple_ivar_use(site, p, n, ctx)
+                if ivu:
+                    r["use"] = "ivar_init"
+                    r["site"] = ivu
+            return r
+        if t == "let_condition":
+            pat = field(p, "pattern")
+            ids = pattern_idents(pat)
+            r["use"] = "bound"
+            if len(ids) == 1:
+                d = resolve(ctx.fn.decls, text(ids[0][0]), ids[0][0].end_byte + 1)
+                if d is None:
+                    d = next((x for x in ctx.fn.decls if x.node.id == ids[0][0].id), None)
+                if d is not None:
+                    r["binding"] = {"name": d.name, "id": d.id, "reassigned": False, "lvl": "P1", "uses": []}
+                    self.pending_bindings.append((site, d, ctx))
+            r["x_pattern"] = text(pat)
+            return r
+        if t == "return_expression":
+            r["use"] = "returned"
+            return r
+        if t in ("block",) and self._is_tail(n, p):
+            if self._returns_from_fn(p, ctx):
+                r["use"] = "returned"
+                return r
+            r["use"] = "unknown"
+            return r
+        if t == "closure_expression":
+            r["use"] = "returned"
+            r["x_returned_from"] = "closure"
+            return r
+        if t == "expression_statement":
+            r["use"] = "discarded"
+            return r
+        if t == "arguments":
+            call = p.parent
+            f = field(call, "function") if call is not None else None
+            if call is not None and call.type == "call_expression" and f is not None:
+                if f.type == "field_expression":
+                    r["use"] = "passed"
+                    r["callee"] = {"name": text(field(f, "field")), "lvl": "P1"}
+                else:
+                    nm = text(f)
+                    r["use"] = "passed"
+                    r["callee"] = {"name": nm, "lvl": "P1"}
+                    self._callee_origin(r["callee"], call, nm)
+                    # macro wrapper of a re-parsed macro argument: `m(...)`
+                    if nm == "m" and ctx.macro and ctx.macro.get("role") == "argument":
+                        mn = ctx.macro["name"].rstrip("!")
+                        r["callee"] = {"name": ctx.macro["name"], "lvl": "P1"}
+                        if mn in STD_MACROS:
+                            r["callee"]["known_library"] = True
+                            r["callee"]["origin"] = "std"
+                            r["callee"]["lvl"] = "P2"
+                        if mn in ("assert", "debug_assert") and named_children(p) and named_children(p)[0].id == n.id:
+                            r = {"use": "condition", "lvl": "P1"}
+                        elif mn in ("assert_eq", "assert_ne", "debug_assert_eq", "debug_assert_ne"):
+                            r = {"use": "operand", "lvl": "P1"}
+            else:
+                r["use"] = "unknown"
+            return r
+        if t == "array_expression" and ctx.macro and ctx.macro.get("name") == "vec!":
+            cs = named_children(p)
+            if b";" in p.text and len(cs) == 2 and cs[1].id == n.id:
+                r["use"] = "collected_into"
+            else:
+                r["use"] = "stored"
+            return r
+        if t == "binary_expression":
+            op = text(p.child_by_field_name("operator"))
+            other = field(p, "right") if field(p, "left").id == n.id else field(p, "left")
+            if op in ("<", ">", "<=", ">="):
+                ot = self._chain_top_of(other)
+                r["use"] = "compared_order"
+                if ot is not None:
+                    r["x_compared_with_node"] = [ot.start_byte, ot.end_byte]
+                lp = self._loop_condition_of(p)
+                if lp is not None:
+                    r = {"use": "loop_bound", "site": lp, "lvl": "P1"}
+                    if loop:
+                        r["in_loop_header"] = loop
+                return r
+            if op in ("==", "!=") and unparen(other) is not None and text(unparen(other)) == "None":
+                r["use"] = "absence_test"
+                return r
+            if op in ("==", "!="):
+                r["use"] = "operand"
+                return r
+            r["use"] = "operand"
+            if hops:
+                r["x_cast"] = True
+            return r
+        if t in ("if_expression", "while_expression") and field(p, "condition") is not None and \
+                field(p, "condition").id == n.id:
+            r["use"] = "condition"
+            return r
+        if t == "unary_expression" and text(p).startswith("!"):
+            r["use"] = "condition"
+            return r
+        if t == "range_expression":
+            lp = self._enclosing_loop_header(p, direct=True)
+            if lp is not None:
+                return {"use": "loop_bound", "site": lp, "in_loop_header": lp, "lvl": "P1"}
+            r["use"] = "operand"
+            return r
+        if t == "assignment_expression" and field(p, "right") is not None and field(p, "right").id == n.id:
+            left = unparen(field(p, "left"))
+            if left is not None and left.type == "identifier":
+                d = resolve(ctx.fn.decls, text(left), left.start_byte)
+                r["use"] = "bound" if d is not None else "stored"
+                if d is not None:
+                    r["binding"] = {"name": d.name, "id": d.id, "reassigned": True, "lvl": "P1", "uses": []}
+            else:
+                r["use"] = "stored"
+            return r
+        if t == "assignment_expression" and field(p, "left") is not None and field(p, "left").id == n.id:
+            r["use"] = "unknown"
+            r["x_assignment_target"] = "="
+            return r
+        if t == "compound_assignment_expr" and field(p, "left") is not None and field(p, "left").id == n.id:
+            r["use"] = "unknown"
+            r["x_assignment_target"] = text(p.child_by_field_name("operator"))
+            return r
+        if t == "compound_assignment_expr":
+            r["use"] = "operand"
+            return r
+        if t in ("field_initializer", "shorthand_field_initializer", "array_expression", "tuple_expression"):
+            if t == "tuple_expression":
+                ivu = self._tuple_ivar_use(site, p.parent, n, ctx) if p.parent is not None else None
+                if ivu:
+                    return {"use": "ivar_init", "site": ivu, "lvl": "P1"}
+            r["use"] = "stored"
+            return r
+        if t == "index_expression":
+            r["use"] = "index_expr"
+            outer = p
+            r["x_index_of_node"] = [outer.start_byte, outer.end_byte]
+            return r
+        if t == "match_expression":
+            r["use"] = "unknown"
+            r["x_match_scrutinee"] = True
+            return r
+        if t == "for_expression":
+            r["use"] = "iterated"
+            return r
+        r["use"] = "unknown"
+        return r
+
+    def _callee_origin(self, callee, call, nm):
+        last = nm.split("::")[-1]
+        if self.want("P2"):
+            if "::" not in nm and last in self.fn_names:
+                callee["origin"] = "repo"
+                callee["known_library"] = False
+                callee["lvl"] = "P2"
+            elif nm.startswith(("std::", "core::", "alloc::")):
+                callee["origin"] = "std"
+                callee["known_library"] = True
+                callee["lvl"] = "P2"
+        if self.oracle is not None:
+            fs = self.oracle.expr(self.path, call)
+            o = self.oracle._one(fs, "origin")
+            if o:
+                callee["origin"] = {"std": "std", "local": "repo", "dep": "dependency"}[o]
+                callee["known_library"] = o == "std"
+                callee["lvl"] = self.olvl
+
+    def _is_tail(self, n, block):
+        cs = [c for c in block.children if c.is_named and c.type not in ("line_comment", "block_comment")]
+        return bool(cs) and cs[-1].id == n.id
+
+    def _returns_from_fn(self, block, ctx):
+        """Is `block`'s value the value of the enclosing function (through if/else/match/blocks)?"""
+        b = block
+        while True:
+            p = b.parent
+            if p is None:
+                return False
+            if p.type == "function_item":
+                return True
+            if p.type == "closure_expression":
+                return False
+            if p.type in ("if_expression", "else_clause", "match_arm", "match_block", "match_expression",
+                          "unsafe_block", "block", "expression_statement"):
+                if p.type == "block" and not self._is_tail(b, p):
+                    return False
+                if p.type == "expression_statement":
+                    q = p.parent
+                    if q is None or q.type != "block" or not self._is_tail(p, q):
+                        return False
+                b = p
+                continue
+            return False
+
+    def _enclosing_loop_header(self, n, direct=False):
+        """Id of the loop fact whose header contains n (P0/P1 `in_loop_header`)."""
+        p = n.parent
+        while p is not None:
+            if p.type == "for_expression":
+                v = field(p, "value")
+                if v is not None and v.start_byte <= n.start_byte < v.end_byte:
+                    return self._loop_fact_id.get(p.id) if hasattr(self, "_loop_fact_id") else None
+                return None
+            if p.type == "while_expression":
+                c = field(p, "condition")
+                if c is not None and c.start_byte <= n.start_byte < c.end_byte:
+                    return self._loop_fact_id.get(p.id) if hasattr(self, "_loop_fact_id") else None
+                return None
+            if p.type in ("block", "closure_expression", "function_item"):
+                return None
+            p = p.parent
+        return None
+
+    def _loop_condition_of(self, cmp):
+        p = cmp.parent
+        while p is not None and p.type in ("parenthesized_expression", "binary_expression"):
+            p = p.parent
+        if p is not None and p.type == "while_expression":
+            return self._loop_fact_id.get(p.id) if hasattr(self, "_loop_fact_id") else None
+        return None
+
+    def _tuple_ivar_use(self, site, let, tup, ctx):
+        """`let (mut i, mut j) = (0, a.len())` before a loop that uses j as an induction variable."""
+        if let is None or let.type != "let_declaration":
+            return None
+        pat = field(let, "pattern")
+        if pat is None or pat.type != "tuple_pattern":
+            return None
+        tv = unparen(field(let, "value"))
+        if tv is None or tv.type != "tuple_expression":
+            return None
+        idx = None
+        for i, c in enumerate(named_children(tv)):
+            if c.start_byte <= site_start(site, tup) < c.end_byte:
+                idx = i
+        ids = pattern_idents(pat)
+        names = [text(x[0]) for x in ids if x[2] == (idx,)]
+        if not names:
+            return None
+        for lid, ivnames in getattr(self, "_loop_ivars", {}).items():
+            if names[0] in ivnames.get("names", set()) and ivnames.get("fn") == ctx.fn.fid:
+                return lid
+        return None
+
+    # ------------------------------------------------------------------ linking of bound results
+    def _link_bindings(self, fn):
+        """Fill result.binding.uses for chains bound to locals (ir.md section 11)."""
+        todo = [x for x in self.pending_bindings if x[2].fn.fid == fn.fid or getattr(x[2].fn, "parent", None) is fn]
+        if not todo:
+            return
+        for site, d, ctx in todo:
+            uses = site["result"]["binding"]["uses"]
+            for n in walk(fn.body):
+                if n.type != "identifier" or text(n) != d.name or n.id == d.node.id:
+                    continue
+                if n.start_byte < d.start:
+                    continue
+                if resolve(fn.decls, d.name, n.start_byte) is not d:
+                    continue
+                u = self._use_kind(n, d, ctx)
+                if u:
+                    uses.append(u)
+        self.pending_bindings = [x for x in self.pending_bindings if x not in todo]
+
+    def _use_kind(self, n, d, ctx):
+        # Which site consumes this identifier occurrence?
+        fid = self._fact_using_node(n)
+        p = n.parent
+        while p is not None and p.type in ("parenthesized_expression", "reference_expression", "type_cast_expression"):
+            p = p.parent
+        if p is None:
+            return None
+        if fid is not None:
+            f = self.fact_by_id.get(fid)
+            kind = "source_of"
+            if f is not None and f.get("construct") == "chain":
+                # a position argument of another chain (`v.remove(i)`)
+                for st in f["chain"]["stages"]:
+                    for a in st.get("args", []) or []:
+                        if a.get("kind") in ("value", "variable", "index") and a.get("_node") == n.id:
+                            kind = "position_arg"
+                if p.type == "arguments":
+                    kind = "position_arg"
+                if p.type == "index_expression" and named_children(p) and named_children(p)[0].id != n.id:
+                    kind = "position_arg"
+            if f is not None and f.get("construct") == "loop":
+                lp = f.get("loop", {})
+                if lp.get("syntax") == "while_let" and any(iv.get("name") == d.name and iv.get("kind") == "iterator"
+                                                           for iv in lp.get("induction", [])):
+                    return {"kind": "source_of", "site": fid, "lvl": "P1"}
+                if self._node_in_loop_bound(n, f):
+                    return {"kind": "loop_bound", "site": fid, "lvl": "P1"}
+                if self._node_is_ivar_init(n, f):
+                    return {"kind": "ivar_init", "site": fid, "lvl": "P1"}
+                if p.type == "index_expression" and named_children(p) and named_children(p)[0].id != n.id:
+                    return {"kind": "index_expr", "site": fid, "lvl": "P1"}
+            return {"kind": kind, "site": fid, "lvl": "P1"}
+        if p.type == "return_expression":
+            return {"kind": "returned", "lvl": "P1"}
+        if p.type == "block" and self._is_tail(n if n.parent.id == p.id else n.parent, p) and self._returns_from_fn(p, ctx):
+            return {"kind": "returned", "lvl": "P1"}
+        if p.type == "arguments":
+            call = p.parent
+            f = field(call, "function") if call is not None else None
+            nm = text(field(f, "field")) if f is not None and f.type == "field_expression" else text(f)
+            if ctx.macro is None and nm == "m":
+                nm = "?"
+            c = {"name": nm, "lvl": "P1"}
+            if f is not None and f.type != "field_expression":
+                self._callee_origin(c, call, nm)
+            return {"kind": "passed", "callee": c, "lvl": "P1"}
+        if p.type in ("binary_expression", "compound_assignment_expr", "unary_expression"):
+            return {"kind": "operand", "lvl": "P1"}
+        if p.type in ("field_initializer", "shorthand_field_initializer", "assignment_expression"):
+            return {"kind": "stored", "lvl": "P1"}
+        if p.type in ("macro_invocation", "token_tree"):
+            return {"kind": "passed", "callee": {"name": "macro", "lvl": "P1"}, "lvl": "P1"}
+        return None
+
+    def _node_in_loop_bound(self, n, f):
+        ln = f.get("_node")
+        if ln is None:
+            return False
+        c = field(ln, "condition")
+        if c is not None and c.start_byte <= n.start_byte < c.end_byte:
+            return True
+        v = field(ln, "value")
+        if v is not None and v.start_byte <= n.start_byte < v.end_byte:
+            vv = unparen(v)
+            # range bound in `for i in 0..n`
+            for x in walk(v):
+                if x.type == "range_expression" and x.start_byte <= n.start_byte < x.end_byte:
+                    return True
+        return False
+
+    def _node_is_ivar_init(self, n, f):
+        return False
+
+    def _fact_using_node(self, n):
+        """Id of the site fact whose receiver/iterated values include identifier node n."""
+        best = None
+        for (s, e), fid in self.fact_spans.items():
+            if s <= n.start_byte and n.end_byte <= e:
+                f = self.fact_by_id[fid]
+                if f.get("construct") == "chain":
+                    # the identifier must be the base of the chain or an argument value
+                    if not self._ident_is_chain_input(f, n):
+                        continue
+                if best is None or (e - s) < (best[1] - best[0]):
+                    best = (s, e, fid)
+        return best[2] if best else None
+
+    def _ident_is_chain_input(self, f, n):
+        top = f.get("_node")
+        if top is None:
+            return False
+        # base of the chain
+        b = top
+        while b is not None:
+            b = unparen(b)
+            if b is None:
+                break
+            if b.type == "call_expression":
+                ff, _ = self._method_parts(b)
+                if ff is not None and ff.type == "field_expression":
+                    b = field(ff, "value")
+                    continue
+                args = field(b, "arguments")
+                if args is not None and any(unparen(c) is not None and unparen(c).id == n.id for c in named_children(args)):
+                    return True
+                break
+            if b.type == "index_expression":
+                cs = named_children(b)
+                if cs and unparen(cs[0]) is not None and unparen(cs[0]).id == n.id:
+                    return True
+                if len(cs) == 2 and cs[1].start_byte <= n.start_byte < cs[1].end_byte:
+                    return True
+                b = cs[0] if cs else None
+                continue
+            if b.type == "try_expression":
+                b = named_children(b)[0]
+                continue
+            break
+        if b is not None and b.id == n.id:
+            return True
+        # arguments of any stage (`v.remove(i)`, `a.iter().zip(b)`)
+        for x in walk(top):
+            if x.type == "arguments":
+                for c in named_children(x):
+                    u = unparen(c)
+                    while u is not None and u.type == "reference_expression" and named_children(u):
+                        u = unparen(named_children(u)[-1])
+                    if u is not None and u.id == n.id:
+                        # only arguments of the chain's own stages (not inside closures)
+                        q = x.parent
+                        inside_closure = False
+                        while q is not None and q.id != top.id:
+                            if q.type == "closure_expression":
+                                inside_closure = True
+                                break
+                            q = q.parent
+                        if not inside_closure:
+                            return True
+        return False
+
+    # ------------------------------------------------------------------ emission
+    def _emit(self, site, node):
+        site["_node"] = node
+        self.facts.append(site)
+        self.fact_spans[(node.start_byte, node.end_byte)] = site["id"]
+        self.fact_by_id[site["id"]] = site
+
+    def finish(self):
+        """Second pass: loop body_sites, closure body_sites and element_of links; strip private keys."""
+        sites = [f for f in self.facts if f.get("fact") == "site"]
+        chains = [f for f in sites if f.get("construct") == "chain" and f.get("_node") is not None]
+        for f in sites:
+            if f.get("construct") == "loop":
+                self._loop_body_sites(f["loop"], chains, f)
+        for f in chains:
+            for i, cl in f.get("_closures", []):
+                node = cl.get("_closure_node")
+                if node is None:
+                    continue
+                inner = [g for g in sites if g is not f and g.get("_node") is not None and
+                         node.start_byte <= g["_node"].start_byte < node.end_byte]
+                if inner:
+                    cl["body_sites"] = [g["id"] for g in inner]
+                ps = field(node, "parameters")
+                if ps is None:
+                    continue
+                for g in inner:
+                    for v in g.get("values", []):
+                        ds = v.get("_decl_start")
+                        if ds is not None and ps.start_byte <= ds < ps.end_byte:
+                            v["element_of"] = {"site": f["id"], "stage": i, "lvl": "P1"}
+        spans = {}
+        for f in chains:
+            spans[(f["_node"].start_byte, f["_node"].end_byte)] = f["id"]
+        for f in chains:
+            r = f.get("result") or {}
+            cw = r.pop("x_compared_with_node", None)
+            if cw and tuple(cw) in spans:
+                r["compared_with"] = spans[tuple(cw)]
+            io = r.pop("x_index_of_node", None)
+            if io and tuple(io) in spans:
+                r["site"] = spans[tuple(io)]
+        out = [_strip(f) for f in self.facts]
+        return out
+
+    def _loop_body_sites(self, lp, chains, fact):
+        body = lp.get("_body")
+        if body is None:
+            return
+        nested_bodies = [x.get("_body") for x in lp.get("loops", []) if x.get("_body") is not None]
+        ids = []
+        for g in chains:
+            s = g["_node"].start_byte
+            if body.start_byte <= s < body.end_byte and not any(b.start_byte <= s < b.end_byte for b in nested_bodies):
+                ids.append(g["id"])
+        if ids:
+            lp["body_sites"] = ids
+        for x in lp.get("loops", []):
+            self._loop_body_sites(x, chains, fact)
+
+    # ------------------------------------------------------------------ index normal form
+    def linear(self, e, ivars, midpoints, consts=None):
+        """Linear form of an index/bound expression: (terms{name: coef}, const, base, of) or None.
+
+        base is 'end' when the expression contains `X.len()` (then of = spelling of X); of is
+        'var' when it contains a variable that is not an induction variable.
+        """
+        e = unparen(e)
+        if e is None:
+            return None
+        t = e.type
+        if t == "integer_literal":
+            try:
+                return ({}, _int(text(e)), "start", None)
+            except ValueError:
+                return None
+        if t == "identifier":
+            nm = text(e)
+            if nm in ivars:
+                return ({nm: 1}, 0, "start", None)
+            if consts and nm in consts:
+                return ({}, consts[nm], "start", None)
+            return ({}, 0, "start", "var:" + nm)
+        if t == "type_cast_expression":
+            return self.linear(field(e, "value"), ivars, midpoints, consts)
+        if t == "call_expression":
+            f, _ = self._method_parts(e)
+            if f is not None and f.type == "field_expression" and text(field(f, "field")) == "len" and \
+                    not named_children(field(e, "arguments")):
+                return ({}, 0, "end", text(unparen(field(f, "value"))))
+            return None
+        if t == "binary_expression":
+            op = text(e.child_by_field_name("operator"))
+            l = self.linear(field(e, "left"), ivars, midpoints, consts)
+            r = self.linear(field(e, "right"), ivars, midpoints, consts)
+            if l is None or r is None:
+                return None
+            if op in ("+", "-"):
+                sign = 1 if op == "+" else -1
+                if r[2] == "end" and op == "-":
+                    return None
+                terms = dict(l[0])
+                for k, v in r[0].items():
+                    if isinstance(v, int) and isinstance(terms.get(k, 0), int):
+                        terms[k] = terms.get(k, 0) + sign * v
+                    else:
+                        terms[k] = "var"
+                base = "end" if "end" in (l[2], r[2]) else "start"
+                of = l[3] if l[3] is not None else r[3]
+                if l[3] and r[3] and l[3] != r[3]:
+                    of = "var"
+                terms = {k: v for k, v in terms.items() if v != 0}
+                return (terms, l[1] + sign * r[1], base, of)
+            if op == "*":
+                if not l[0] and l[3] is None and l[2] == "start":
+                    return ({k: (v * l[1] if isinstance(v, int) else "var") for k, v in r[0].items()}, l[1] * r[1],
+                            r[2], r[3]) if r[2] == "start" else None
+                if not r[0] and r[3] is None and r[2] == "start":
+                    return ({k: (v * r[1] if isinstance(v, int) else "var") for k, v in l[0].items()}, l[1] * r[1],
+                            l[2], l[3]) if l[2] == "start" else None
+                # i * cols: coefficient is a variable
+                if l[0] and not r[0]:
+                    return ({k: "var" for k in l[0]}, 0, "start", None)
+                if r[0] and not l[0]:
+                    return ({k: "var" for k in r[0]}, 0, "start", None)
+                return None
+            if op == "/":
+                if l[0] or r[0]:
+                    return None
+                return ({}, 0, "start", "var")
+            return None
+        if t == "unary_expression" and text(e).startswith("-"):
+            x = self.linear(named_children(e)[0], ivars, midpoints, consts)
+            if x is None:
+                return None
+            return ({k: (-v if isinstance(v, int) else v) for k, v in x[0].items()}, -x[1], x[2], x[3])
+        return None
+
+    def index_nf(self, e, ivars, midpoints, ctx, source_txt=None):
+        """Index normal form (ir.md 7.4) of a subscript index expression."""
+        e = unparen(e)
+        if e is None:
+            return {"unknown": True}
+        if e.type == "identifier" and text(e) in midpoints:
+            return {"midpoint": midpoints[text(e)]}
+        if e.type == "index_expression":
+            return {"indirect": True}
+        if e.type in ("call_expression",) and not (field(e, "function") is not None and
+                                                    field(e, "function").type == "field_expression" and
+                                                    text(field(field(e, "function"), "field")) == "len"):
+            return {"var": True} if not any(x.type == "identifier" and text(x) in ivars for x in walk(e)) else \
+                {"unknown": True}
+        consts = self._local_consts(e, ctx)
+        lin = self.linear(e, ivars, midpoints, consts)
+        if lin is None:
+            if any(x.type == "identifier" and text(x) in ivars for x in walk(e)):
+                if any(x.type == "index_expression" for x in walk(e)):
+                    return {"indirect": True}
+                return {"unknown": True}
+            return {"var": True}
+        terms, const, base, of = lin
+        if of is not None and (of == "var" or of.startswith("var:")):
+            if not terms:
+                return {"var": True}
+            # a non-induction variable added to an induction variable: offset unknown
+            return {"terms": [{"ivar": k, "coef": v} for k, v in terms.items()], "const": const, "base": base,
+                    "x_plus_variable": True} if False else {"unknown": True}
+        if base == "end" and source_txt is not None and of != source_txt:
+            return {"var": True} if not terms else {"unknown": True}
+        out = {"terms": [{"ivar": k, "coef": v} for k, v in terms.items()], "const": const}
+        if base == "end":
+            out["base"] = "end"
+        return out
+
+    def _local_consts(self, e, ctx):
+        """Immutable locals initialised with an integer literal, and SCREAMING_CASE constants
+        with a literal value in this file (compile-time constants visible in the tree)."""
+        out = {}
+        for x in walk(e):
+            if x.type != "identifier":
+                continue
+            nm = text(x)
+            d = resolve(ctx.fn.decls, nm, x.start_byte)
+            if d is not None and d.kind == "local" and not d.mutable and d.init is not None and \
+                    unparen(d.init) is not None and unparen(d.init).type == "integer_literal" and \
+                    not ctx.fn.assigns.get(d.id):
+                out[nm] = _int(text(unparen(d.init)))
+        return out
+
+
+
+def site_start(site, node):
+    return node.start_byte
+
+
+def _int(s):
+    s = s.replace("_", "")
+    m = re.match(r"^(0x[0-9a-fA-F]+|0o[0-7]+|0b[01]+|[0-9]+)", s)
+    if not m:
+        raise ValueError(s)
+    return int(m.group(1), 0)
+
+
+ITER_RETURNING = {"iter", "iter_mut", "into_iter", "drain", "chars", "bytes", "char_indices", "lines",
+                  "split_whitespace", "windows", "chunks", "chunks_exact", "rchunks", "chunk_by", "keys", "values",
+                  "values_mut", "into_keys", "into_values", "map", "filter", "filter_map", "flat_map", "flatten",
+                  "enumerate", "zip", "chain", "rev", "skip", "take", "step_by", "skip_while", "take_while",
+                  "map_while", "inspect", "peekable", "cloned", "copied", "cycle", "fuse", "scan", "by_ref"}
+OPTION_RETURNING = {"min", "max", "min_by_key", "max_by_key", "min_by", "max_by", "find", "find_map", "position",
+                    "rposition", "rfind", "last", "nth", "next", "next_back", "first", "get", "get_mut", "pop",
+                    "binary_search", "binary_search_by", "binary_search_by_key", "reduce"}
+
+
+def _strip(o):
+    if isinstance(o, dict):
+        return {k: _strip(v) for k, v in o.items() if not k.startswith("_")}
+    if isinstance(o, list):
+        return [_strip(x) for x in o]
+    return o
+
+
+from . import loops as _L  # noqa: E402
+
+for _name in ("_loop_site", "_loop_node", "_range_ivar", "_indexed_source", "_pos", "_while_ivars", "_updates",
+              "_extra_cursors",
+              "_body_scan", "_effect", "_var_type", "_recursion", "_derivation", "_header_is_chain",
+              "_local_names_in", "_expr_returned"):
+    setattr(FileWalker, _name, getattr(_L, _name))
