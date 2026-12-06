@@ -88,6 +88,37 @@
    "sink_arg": 0,
    "position_arg": 1,
    "source": "Base.popat!(a, i) removes the item at index i (Julia 1.13.4 docstring `?popat!`, V-table)."
+  },
+  {
+   "names": [
+    "findfirst",
+    "findnext"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "V-table",
+   "source": "spec/schema.md §7.6 find (findfirst, findnext); repeated from julia.json with text_op_if_string: findfirst/findlast with a string pattern search a String (Julia 1.13.4 `findfirst(\"ab\", \"xxab\") == 3:4`, V-table); codebook R-SCOPE-TEXT",
+   "syntax": [
+    "call"
+   ],
+   "position_result": true,
+   "subseq_if_literal_string": true,
+   "text_op_if_string": true
+  },
+  {
+   "names": [
+    "findlast",
+    "findprev"
+   ],
+   "op": "find_last",
+   "form": "terminal",
+   "status": "V-table",
+   "source": "spec/schema.md §7.6 find_last (findlast, findprev); repeated from julia.json with text_op_if_string: findfirst/findlast with a string pattern search a String (Julia 1.13.4 `findfirst(\"ab\", \"xxab\") == 3:4`, V-table); codebook R-SCOPE-TEXT",
+   "syntax": [
+    "call"
+   ],
+   "position_result": true,
+   "text_op_if_string": true
   }
  ],
  "types": [

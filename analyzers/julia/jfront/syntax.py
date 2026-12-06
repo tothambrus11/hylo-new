@@ -1581,6 +1581,16 @@ class FileAnalysis:
                     # used in the loop body
                     break
                 if s.construct == "chain":
+                    if a.type == "call_expression" and callee_parts(self.src, a)[0] in ("first", "last") and \
+                            a.parent is not None and a.parent.type == "binary_expression" and cst.op_text(self.src, a.parent)[0] in CMP_OPS:
+                        # `first(r1) < first(r2)`: the found range is compared by order (R-POS-2 observation)
+                        u = {"kind": "compared_order", "lvl": "P1"}
+                        other = [c for c in named(a.parent) if c != a and c.type != "operator"]
+                        if other:
+                            os_ = self.producing_site(other[0])
+                            if os_:
+                                u["site"] = os_
+                        return u
                     role = self.arg_role_in_chain(a, n)
                     if role == "position":
                         return {"kind": "position_arg", "site": s.id, "lvl": "P1"}
