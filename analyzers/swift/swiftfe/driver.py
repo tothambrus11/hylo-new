@@ -468,13 +468,19 @@ def full(repo, ffs, work, opts):
     t0 = time.time()
     stats["project_code_run"] = True   # build scripts, plugins and macros of the project run during the build
     builds = []
+    ios_like = bool(set(scan.get("apple_imports", [])) & {"UIKit", "WatchKit", "MessageUI", "CarPlay", "ARKit",
+                                                          "SafariServices", "WidgetKit"})
     if has_manifest:
         stats["build_system"] = "swiftpm"
         with open(os.path.join(pkg, "Package.swift"), errors="replace") as fh:
             stats["network_used"] = ".package(" in fh.read()
-        rc, secs, tests = swiftpm_build(pkg, work, opts, log_path)
+        if host == "macos" and ios_like:
+            # an iOS package: `swift build` would build it for macOS, where UIKit code is often compiled out
+            rc, secs, tests = 1, 0.0, False
+        else:
+            rc, secs, tests = swiftpm_build(pkg, work, opts, log_path)
+            builds.append({"system": "swiftpm", "rc": rc})
         stats["built_tests"] = tests
-        builds.append({"system": "swiftpm", "rc": rc})
         if rc != 0 and host == "macos" and rc != -9:
             # Apple-platform package: build it through xcodebuild in package mode (a root .xcodeproj in the
             # scratch copy would otherwise take precedence, so it is moved aside there)
@@ -496,6 +502,22 @@ def full(repo, ffs, work, opts):
         stats["build_outcome"] = "other"
         stats["first_error"] = "no Package.swift and not on macOS"
         return {}, stats, set()
+    if host == "macos" and has_manifest and rc != -9:
+        # example or demo apps of a package live in their own Xcode projects: build them too
+        nested = None
+        for root, dirs, files in os.walk(pkg):
+            dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("Pods", "Carthage", "DerivedData")]
+            if root == pkg:
+                continue
+            projs = sorted(d for d in dirs if d.endswith(".xcodeproj"))
+            if projs:
+                nested = ("-project", os.path.join(root, projs[0]))
+                break
+        spent = time.time() - t0
+        if nested and spent < opts.timeout * 0.6:
+            rc2, s2, info2 = xcode_build(pkg, work, opts, log_path, scan, nested, int(opts.timeout - spent))
+            stats["xcodebuild_nested"] = info2
+            builds.append({"system": "xcodebuild-nested", "rc": rc2})
     stats["builds"] = builds
     stats["build_seconds"] = round(time.time() - t0, 2)
     with open(log_path, errors="replace") as fh:
