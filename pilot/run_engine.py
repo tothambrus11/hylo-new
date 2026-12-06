@@ -34,7 +34,8 @@ def unit_table(lang):
     p = ROOT / "pilot" / "runs" / lang / "units-status.csv"
     with open(p, newline="") as f:
         for r in csv.DictReader(f):
-            commit = r.get("pinned_commit") or r.get("pinned_sha") or r.get("head_sha") or ""
+            commit = (r.get("pinned_commit") or r.get("pinned_sha") or r.get("head_sha")
+                      or r.get("commit") or "")
             rows[r["slug"]] = (r["unit_key"], commit or "unknown")
     return rows
 

@@ -73,3 +73,11 @@
 {"task_id": "Td991749f82e2", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "CartesianIndex[] is an empty typed array literal (construction from a literal)"}
 {"task_id": "Tf6ee145c88f3", "status": "labelled", "labels": 1, "minutes": 8}
 {"task_id": "T53989da3534a", "status": "labelled", "labels": 3, "minutes": 12, "notes": "Ref dereferences (locale[], err[]) and string building not treated as sites"}
+{"task_id": "Teefe31d31373", "status": "nosite", "minutes": 6, "notes": "conf=low; lines 1-50 are Symata DSL code inside @sym blocks (Mathematica-like language interpreted by the macro: For(...), Length(xi), xi[j] as list Part); the tokens do not carry Julia traversal semantics, so I record no sites; codebook gap (R-CTX-MACRO assumes macro arguments keep Julia semantics)"}
+{"task_id": "Tb5cca7d1ba73", "status": "nosite", "minutes": 3, "notes": "conf=low; sol[1][1][2] is inside a @sym block (Symata DSL, list Part of a Solve result), not Julia indexing; same reading as task Teefe31d31373"}
+{"task_id": "T5f430ee3ae85", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tb2aea8fea3a5", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-5"], "minutes": 4, "notes": "length(x) at 20 on an untyped x not shown to be a sequence (R-EXCL-7); vector == and hash of a tuple at 47/51 are whole-container library operations (R-EXCL-5); rest are type aliases and struct definitions"}
+{"task_id": "Ta5b13716cb0f", "status": "labelled", "labels": 2, "minutes": 10, "notes": "for z in (range, matrix) at 48 excluded (heterogeneous tuple, R-EXCL-4); pochhammer(3, 1:5) == [...] comparison excluded (R-EXCL-5)"}
+{"task_id": "Td301670b04ce", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T9c128685b20e", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "lines 1-50 return literal arrays (construction from literals) under if conditions; no traversal"}
+{"task_id": "T9dde10eef05c", "status": "labelled", "labels": 1, "minutes": 4}

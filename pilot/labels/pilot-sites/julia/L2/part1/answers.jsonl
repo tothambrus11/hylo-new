@@ -79,3 +79,19 @@
 {"task_id": "T6b065a56abb4", "status": "labelled", "labels": 1, "minutes": 7}
 {"task_id": "T8f59a15086cc", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "Ta8935fa81e81", "status": "labelled", "labels": 8, "minutes": 20, "notes": "length(dx): dx is not shown to be a sequence (used as a scalar in the matrix entries) -> not labelled (R-EXCL-7); matrix literals and products excluded (R-EXCL-3, R-EXCL-9)"}
+{"task_id": "Teb223e479db3", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "module header: using/import/export lines only"}
+{"task_id": "T00f1b8a1a275", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T78d031ea9ffd", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T30821c1eccf2", "status": "labelled", "labels": 10, "minutes": 18, "notes": "axes(v) destructuring is a shape query, not labelled; get(makie_seriestype_map, ...) keyed; commented-out code ignored"}
+{"task_id": "Tf0b505fd8940", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T43dd81e7c214", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T5db2b1298c67", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "index_nothing_call_count[] dereferences a Ref"}
+{"task_id": "T430df7373e12", "status": "labelled", "labels": 0, "minutes": 2, "notes": "same site (solver/solver.jl:76:5, for i in 1:nsamples) already labelled under task Ta53e9191704b; not duplicated to keep anchors unique in labels.jsonl"}
+{"task_id": "Tcb7607d9c14c", "status": "nosite", "rules": ["R-EXCL-4"], "minutes": 4, "notes": "_real.(args) broadcasts over args::Vararg{Any,N}, a tuple whose element types may differ (heterogeneous)"}
+{"task_id": "Tbaf22b9d4f4e", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "Tfb194834a3f8", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tfddcc156f700", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T34d153343a0b", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T8504e3196ab5", "status": "labelled", "labels": 5, "minutes": 14, "notes": "y .~ dist inside @model is GraphPPL DSL syntax rewritten by an external macro (not labelled); the loop at 231 iterates a heterogeneous tuple (R-EXCL-4); == comparisons R-EXCL-5; calls[] Ref"}
+{"task_id": "T4a5e36547f34", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T28105d9f39c7", "status": "labelled", "labels": 1, "minutes": 3}

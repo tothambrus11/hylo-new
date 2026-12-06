@@ -88,6 +88,22 @@
 {"task_id": "Tb438bb92721e", "status": "labelled", "labels": 1, "minutes": 2}
 {"task_id": "T67e9bbb59f05", "status": "labelled", "labels": 8, "minutes": 14}
 {"task_id": "T414dc87d8e7f", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "move(deltaPos): sf::Transformable::move of the ship (geometry), not a sequence operation.", "minutes": 2}
+{"task_id": "T69ac4c527586", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T6f2fd94e9db1", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tac88a11e6a8c", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tfa73d6b5d3e3", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "managed<bool> / optional numeric accessors (m_obj->get/set by column key): no sequence.", "minutes": 2}
+{"task_id": "Taefb41123059", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T2b26e42413fd", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T16cf141fb791", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "method declarations and doc comments.", "minutes": 1}
+{"task_id": "Tcc4a57812fc8", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tdf1f066c4cf9", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T377c7507f7a6", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "notes": "app[\"functions\"]: admin REST endpoint addressed by name (keyed), then .post(BSON document).", "minutes": 2}
 {"task_id": "Taa7649f9835d", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T5bef144e672f", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "Tc5c31efe7129", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "overlapCount[half2]: keyed subscript on unordered_map<Edge, BoundaryOverlapCount>.", "minutes": 2}
+{"task_id": "T8792d39eb9fb", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "state.counters[\"threads\"]: keyed (benchmark UserCounters map).", "minutes": 2}
+{"task_id": "Tb4b0330b8f85", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T9223d9539692", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "v1.empty() on boost::function.", "minutes": 1}
+{"task_id": "T41d4306f58d0", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "Windows console signal handlers; no sequence.", "minutes": 1}
 {"task_id": "T71506888b3bf", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "lines 351-400: register bit writes/reads (Adafruit_BusIO) and scalar arithmetic; no sequence.", "minutes": 3}
+{"task_id": "Taebd9813f71e", "status": "labelled", "labels": 1, "minutes": 3}
