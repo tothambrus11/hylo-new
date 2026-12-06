@@ -45,3 +45,5 @@
 {"task_id": "T8c0638dd0568", "status": "labelled", "sites": 2, "undetermined": 1, "minutes": 7}
 {"task_id": "Tf2f8d539624f", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
 {"task_id": "T7675979f85bb", "status": "nosite", "rules": [], "minutes": 1, "notes": "DeviceResume: a log call and a return; no sequence candidate"}
+{"task_id": "Taf1e7a962060", "status": "labelled", "sites": 12, "undetermined": 0, "minutes": 12}
+{"task_id": "Tabb2b7b0dffa", "status": "nosite", "rules": [], "minutes": 1, "notes": "required init?(coder:): super call only"}
