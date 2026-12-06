@@ -1,0 +1,38 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P2",
+ "repo": "https://github.com/meshtrade/protochain",
+ "commit": "dc499ff6a454c452c99edb0c39add10ec498ffee",
+ "facts": "/home/user/research-work/pilot-runs/rust/meshtrade__protochain/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/meshtrade__protochain/P2/records.jsonl.gz",
+ "file_facts": 92,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.161,
+ "sites_in": 421,
+ "records_out": 311,
+ "site_records": 311,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-CANON-5": 1,
+  "R-UNIT-5": 1,
+  "R-UNIT-2": 1
+ },
+ "rejected": {
+  "R-CANON-0": 87,
+  "R-EXCL-2": 16,
+  "no-sequence-operation": 25,
+  "R-EXCL-8": 4,
+  "R-EXCL-3": 8
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

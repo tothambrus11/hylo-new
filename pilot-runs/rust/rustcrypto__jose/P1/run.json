@@ -1,0 +1,65 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P1"
+ },
+ "level": "P1",
+ "repo": "https://github.com/rustcrypto/jose",
+ "commit": "0a9a98a973586d3761a8ad712d6fa94fd08e9460",
+ "checkout": "/home/user/research-work/pilot-units/rust/rustcrypto__jose",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T02:44:45+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "end": "2026-12-06T02:44:46+00:00",
+ "wall_seconds": 0.33,
+ "cpu_seconds": 0.33,
+ "peak_memory_mb": 31.4,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 36,
+ "files_analysed": 36,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 127,
+ "frontend_stats": {
+  "files_seen": 36,
+  "files_analysed": 36,
+  "files_failed": 0,
+  "sites": 127,
+  "parse_errors": 0,
+  "macro_regions": 79,
+  "macro_regions_failed": 0,
+  "seconds": 0.148
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 164,
+   "invalid": 0
+  }
+ }
+}

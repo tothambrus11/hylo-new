@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/trussed-dev/trussed-auth",
+ "commit": "ccf2ecb52e1c067d5104a1625ba5fcb48c27e81f",
+ "facts": "/home/user/research-work/pilot-runs/rust/trussed-dev__trussed-auth/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/trussed-dev__trussed-auth/P0/records.jsonl.gz",
+ "file_facts": 7,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.017,
+ "sites_in": 173,
+ "records_out": 83,
+ "site_records": 83,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-CANON-0": 69,
+  "no-sequence-operation": 19,
+  "R-EXCL-3": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

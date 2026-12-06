@@ -1,0 +1,35 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P3",
+ "repo": "https://github.com/zakarumych/gpu-descriptor",
+ "commit": "21e6b7526642ebf9abd48548434ba4599bf2190f",
+ "facts": "/home/user/research-work/pilot-runs/rust/zakarumych__gpu-descriptor/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/zakarumych__gpu-descriptor/P3/records.jsonl.gz",
+ "file_facts": 7,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.135,
+ "sites_in": 117,
+ "records_out": 95,
+ "site_records": 95,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 2
+ },
+ "rejected": {
+  "R-EXCL-7": 1,
+  "no-sequence-operation": 16,
+  "R-CANON-0": 4,
+  "R-EXCL-1": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

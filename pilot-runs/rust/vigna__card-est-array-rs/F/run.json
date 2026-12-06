@@ -1,0 +1,107 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/vigna/card-est-array-rs",
+ "commit": "f454d4731980b9112f6a3147b0981a4ed6ebb2bd",
+ "checkout": "/home/user/research-work/pilot-units/rust/vigna__card-est-array-rs",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:13:58+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": true,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "cargo_check_rc": 0,
+  "artifacts": 73,
+  "build_scripts_run": 14,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 0,
+   "seconds": 1.19,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T03:14:34+00:00",
+ "wall_seconds": 36.1,
+ "cpu_seconds": 25.42,
+ "peak_memory_mb": 369.6,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 13,
+ "files_analysed": 13,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 143,
+ "frontend_stats": {
+  "files_seen": 13,
+  "files_analysed": 13,
+  "files_failed": 0,
+  "sites": 143,
+  "parse_errors": 0,
+  "macro_regions": 111,
+  "macro_regions_failed": 0,
+  "macro_bodies": 2,
+  "seconds": 0.221,
+  "oracle_crates": 6,
+  "oracle_files": 14,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.83,
+   "stderr_tail": "    Updating crates.io index\n     Locking 72 packages to latest Rust 1.85 compatible versions\n      Adding criterion v0.5.1 (available: v0.7.0)\n      Adding num-primitive v0.2.1 (available: v0.2.4, requires Rust 1.87)\n"
+  },
+  {
+   "step": "cargo-check",
+   "rc": 0,
+   "seconds": 32.21,
+   "timed_out": false,
+   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling crossbeam-utils v0.8.23\n   Compiling serde_core v1.0.229\n   Compiling zerocopy v0.8.66\n   Compiling crossbeam-epoch v0.9.21\n   Compiling syn v2.0.119\n   Compiling syn v3.0.10\n   Compiling zerocopy-derive v0.8.66\n   Compiling zmij v1.0.23\n   Compiling crossbeam-deque v0.8.8\n   Compiling autocfg v1.5.1\n   Compiling serde v1.0.229\n   Compiling num-traits v0.2.19\n   Compiling serde_derive v1.0.229\n    Checking cfg-if v1.0.5\n   Compiling rayon-core v1.13.0\n   Compiling serde_json v1.0.154\n    Checking either v1.19.0\n   Compiling libc v0.2.191\n    Checking half v2.7.1\n    Checking ciborium-io v0.2.2\n    Checking regex-syntax v0.8.12\n    Checking plotters-backend v0.3.7\n    Checking memchr v2.8.4\n    Checking clap_lex v1.1.2\n    Checking anstyle v1.0.15\n    Checking itoa v1.0.19\n    Checking regex-automata v0.4.19\n    Checking clap_builder v4.6.10\n    Checking plotters-svg v0.3.7\n    Checking ciborium-ll v0.2.2\n    Checking itertools v0.10.5\n    Checking cast v0.3.0\n   Compiling anyhow v1.0.105\n    Checking same-file v1.0.6\n    Checking walkdir v2.5.1\n    Checking is-terminal v0.4.17\n    Checking criterion-plot v0.5.0\n    Checking rayon v1.12.0\n    Checking clap v4.6.10\n    Checking plotters v0.3.7\n    Checking ciborium v0.2.2\n    Checking regex v1.13.2\n    Checking tinytemplate v1.2.1\n    Checking num-primitive v0.2.1\n    Checking anes v0.1.6\n    Checking sync-cell-slice v0.9.14\n    Checking once_cell v1.21.4\n    Checking oorandom v11.1.5\n    Checking criterion v0.5.1\n    Checking xxhash-rust v0.8.21\n    Checking card-est-array v0.6.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_vigna_card-est-array-rs-F-20761/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.15s\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 0,
+   "seconds": 1.19,
+   "timed_out": false,
+   "stderr_tail": "    Checking card-est-array v0.6.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_vigna_card-est-array-rs-F-20761/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.09s\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 157,
+   "invalid": 0
+  }
+ }
+}

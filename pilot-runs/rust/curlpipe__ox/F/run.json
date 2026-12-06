@@ -1,0 +1,107 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/curlpipe/ox",
+ "commit": "6cb11e7dbb0817d3590e4db8098b4b42c366b278",
+ "checkout": "/home/user/research-work/pilot-units/rust/curlpipe__ox",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:24:51+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": true,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "cargo_check_rc": 0,
+  "artifacts": 94,
+  "build_scripts_run": 11,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 101,
+   "seconds": 4.5,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T03:25:49+00:00",
+ "wall_seconds": 57.91,
+ "cpu_seconds": 35.03,
+ "peak_memory_mb": 304.1,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 38,
+ "files_analysed": 38,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 1160,
+ "frontend_stats": {
+  "files_seen": 38,
+  "files_analysed": 38,
+  "files_failed": 0,
+  "sites": 1160,
+  "parse_errors": 0,
+  "macro_regions": 904,
+  "macro_regions_failed": 6,
+  "macro_bodies": 18,
+  "seconds": 2.029,
+  "oracle_crates": 5,
+  "oracle_files": 51,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.19,
+   "stderr_tail": ""
+  },
+  {
+   "step": "cargo-check",
+   "rc": 0,
+   "seconds": 45.93,
+   "timed_out": false,
+   "stderr_tail": "   Compiling libc v0.2.169\n   Compiling autocfg v1.4.0\n   Compiling proc-macro2 v1.0.92\n    Checking cfg-if v1.0.0\n   Compiling unicode-ident v1.0.14\n   Compiling quote v1.0.37\n   Compiling syn v2.0.91\n    Checking memchr v2.7.4\n    Checking smallvec v1.13.2\n   Compiling rustix v0.38.42\n   Compiling linux-raw-sys v0.4.14\n   Compiling shlex v1.3.0\n   Compiling bitflags v2.6.0\n   Compiling cc v1.2.5\n    Checking aho-corasick v1.1.3\n    Checking regex-syntax v0.8.5\n   Compiling either v1.13.0\n   Compiling home v0.5.11\n   Compiling which v6.0.3\n   Compiling lock_api v0.4.12\n   Compiling indices v0.3.6\n   Compiling parking_lot_core v0.9.10\n   Compiling error_set_impl v0.7.0\n    Checking regex-automata v0.4.9\n   Compiling luajit-src v210.5.11+97813fb\n   Compiling lua-src v547.0.0\n   Compiling zerocopy-derive v0.7.35\n   Compiling memoffset v0.7.1\n   Compiling signal-hook v0.3.17\n    Checking str_indices v0.4.4\n   Compiling pkg-config v0.3.31\n    Checking regex v1.11.1\n    Checking scopeguard v1.2.0\n    Checking unicode-width v0.2.0\n    Checking byteorder v1.5.0\n    Checking zerocopy v0.7.35\n   Compiling mlua-sys v0.6.6\n    Checking ropey v1.6.1\n    Checking error_set v0.7.0\n    Checking getrandom v0.2.15\n    Checking signal-hook-registry v1.4.2\n   Compiling num-traits v0.2.19\n   Compiling cfg_aliases v0.2.1\n    Checking log v0.4.22\n    Checking option-ext v0.2.0\n    Checking dirs-sys v0.4.1\n    Checking mio v1.0.3\n   Compiling nix v0.29.0\n    Checking rand_core v0.6.4\n    Checking parking_lot v0.12.3\n    Checking ppv-lite86 v0.2.20\n    Checking pin-utils v0.1.0\n    Checking bitflags v1.3.2\n    Checking nix v0.26.4\n    Checking rand_chacha v0.3.1\n    Checking signal-hook-mio v0.2.4\n    Checking dirs v5.0.1\n    Checking kaolinite v0.10.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_curlpipe_ox-F-31817/src/kaolinite)\n    Checking bstr v1.11.1\n    Checking nohash-hasher v0.2.0\n    Checking if_chain v1.0.2\n    Checking rustc-hash v2.1.0\n    Checking char_index v0.1.4\n    Checking unicode-width v0.1.14\n    Checking alinio v0.2.1\n    Checking synoptic v2.2.9\n    Checking shellexpand v3.1.0\n    Checking crossterm v0.28.1\n    Checking rand v0.8.5\n    Checking ptyprocess v0.4.1\n    Checking sugars v3.0.1\n    Checking base64 v0.22.1\n    Checking jargon-args v0.2.7\n    Checking mlua v0.10.2\n    Checking ox v0.7.7 (/home/user/research-work/analyzers-rust/runs/https___github.com_curlpipe_ox-F-31817/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.85s\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 101,
+   "seconds": 4.5,
+   "timed_out": false,
+   "stderr_tail": "    Checking kaolinite v0.10.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_curlpipe_ox-F-31817/src/kaolinite)\n    Checking ox v0.7.7 (/home/user/research-work/analyzers-rust/runs/https___github.com_curlpipe_ox-F-31817/src)\nerror: could not compile `kaolinite` (test \"test\") due to 1 previous error; 47 warnings emitted\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 1199,
+   "invalid": 0
+  }
+ }
+}

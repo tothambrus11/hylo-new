@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/dtolnay/linkme",
+ "commit": "2a63c08e8a3794a0922bc88db4b816cb0ddb4588",
+ "facts": "/home/user/research-work/pilot-runs/rust/dtolnay__linkme/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/dtolnay__linkme/P0/records.jsonl.gz",
+ "file_facts": 33,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.034,
+ "sites_in": 135,
+ "records_out": 89,
+ "site_records": 89,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 49,
+  "R-CANON-0": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

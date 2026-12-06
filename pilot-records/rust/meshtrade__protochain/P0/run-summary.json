@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/meshtrade/protochain",
+ "commit": "dc499ff6a454c452c99edb0c39add10ec498ffee",
+ "facts": "/home/user/research-work/pilot-runs/rust/meshtrade__protochain/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/meshtrade__protochain/P0/records.jsonl.gz",
+ "file_facts": 92,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.145,
+ "sites_in": 588,
+ "records_out": 438,
+ "site_records": 438,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 54,
+  "R-CANON-0": 21,
+  "R-EXCL-3": 115
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

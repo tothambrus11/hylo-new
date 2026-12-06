@@ -1,0 +1,1017 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/fanjia1024/bpm-engine",
+ "commit": "e9e2a493a3fb69fb38c2d9d086647f43ca8042b1",
+ "checkout": "/home/user/research-work/pilot-units/rust/fanjia1024__bpm-engine",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:15:05+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "partial",
+  "first_error": "unresolved import `serde`",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "crates/core/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 169,
+    "seconds": 0.42,
+    "timed_out": false
+   },
+   {
+    "root": "crates/core/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 254,
+    "seconds": 0.71,
+    "timed_out": false
+   },
+   {
+    "root": "crates/storage/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 139,
+    "seconds": 0.35,
+    "timed_out": false
+   },
+   {
+    "root": "crates/storage/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 139,
+    "seconds": 0.35,
+    "timed_out": false
+   },
+   {
+    "root": "crates/runtime/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 96,
+    "seconds": 0.22,
+    "timed_out": false
+   },
+   {
+    "root": "crates/runtime/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 141,
+    "seconds": 0.33,
+    "timed_out": false
+   },
+   {
+    "root": "crates/runtime/benches/event_pump_bench.rs",
+    "kind": "bench",
+    "test": true,
+    "rc": 1,
+    "errors": 14,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "crates/adapters/memory/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 140,
+    "seconds": 0.43,
+    "timed_out": false
+   },
+   {
+    "root": "crates/adapters/memory/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 321,
+    "seconds": 0.94,
+    "timed_out": false
+   },
+   {
+    "root": "crates/adapters/postgres/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 190,
+    "seconds": 0.48,
+    "timed_out": false
+   },
+   {
+    "root": "crates/adapters/postgres/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 191,
+    "seconds": 0.49,
+    "timed_out": false
+   },
+   {
+    "root": "crates/adapters/postgres/tests/integration.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 57,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   {
+    "root": "crates/adapters/postgres/tests/migrations.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 19,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "crates/bpmn/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 54,
+    "seconds": 0.36,
+    "timed_out": false
+   },
+   {
+    "root": "crates/bpmn/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 94,
+    "seconds": 0.69,
+    "timed_out": false
+   },
+   {
+    "root": "crates/bpmn/tests/builder.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 8,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "crates/bpmn/benches/parse_compile_bench.rs",
+    "kind": "bench",
+    "test": true,
+    "rc": 1,
+    "errors": 22,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 36,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 36,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/examples/dump_schema.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/examples/simple_dsl.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/tests/compile_errors.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/tests/compile_happy.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/tests/flow_templates.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/tests/parity_bpmn.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "crates/dsl/tests/schema_lockstep.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 8,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 352,
+    "seconds": 0.94,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 441,
+    "seconds": 1.16,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/src/main.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/examples/dump_capabilities.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/examples/mint_jwt.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/ai_task_envelope.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 102,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/api_contract.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 103,
+    "seconds": 0.3,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/approval_semantics.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 144,
+    "seconds": 0.41,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/audit_retention.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 83,
+    "seconds": 0.24,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/auth_rate_limit.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 19,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/openapi_contract.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 33,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/rbac.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 80,
+    "seconds": 0.2,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/recovery_postgres.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 50,
+    "seconds": 0.21,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/scheduler_workers.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 45,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/scheduler_workers_postgres.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 45,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/step_trace.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 72,
+    "seconds": 0.18,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/storage_memory_mode.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 26,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/storage_postgres_mode.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 21,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/validation_dry_run.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 88,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/variable_contract.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 74,
+    "seconds": 0.2,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/variable_contract_postgres.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 25,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "crates/server/rest/tests/worker_context.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 69,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 8,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 8,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "src/main.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "examples/ai_flow.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "examples/basic_order.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "examples/builder_process.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "examples/scenario_payment_retry.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 12,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "examples/simple_process.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/agent_recipes.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 28,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "tests/api_surface.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 14,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "tests/bpmn_conformance.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 18,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "tests/builder_execution.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 16,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/builder_parity.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 5,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "tests/concurrent_fetch_and_lock.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/crash_recovery.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 12,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "tests/dead_letter_integration.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 14,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/dsl_execution.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 16,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/e2e_smoke.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 30,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "tests/event_inbox_fault_matrix.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "tests/external_task_multi_worker.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/integration_bpmn_validation.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 5,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "tests/integration_concurrent_token.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/integration_recovery.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "tests/invariant_external_task.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "tests/invariant_join.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "tests/invariant_token.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/multi_tenant.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 12,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "tests/n6_eval_baseline.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 33,
+    "seconds": 0.1,
+    "timed_out": false
+   },
+   {
+    "root": "tests/outbox_replay.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 12,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   {
+    "root": "tests/parallel_join_semantics.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 11,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "tests/replay_api.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 40,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "tests/saga_compensation.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "tests/smoke.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "tests/timer_integration.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 24,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "tests/token_idempotency.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 11,
+    "seconds": 0.16,
+    "timed_out": false
+   },
+   {
+    "root": "crates/worker-sdk/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 99,
+    "seconds": 0.26,
+    "timed_out": false
+   },
+   {
+    "root": "crates/worker-sdk/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 168,
+    "seconds": 0.56,
+    "timed_out": false
+   },
+   {
+    "root": "crates/worker-sdk/examples/duplicate_workers.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.14,
+    "timed_out": false
+   },
+   {
+    "root": "crates/worker-sdk/examples/graceful_shutdown.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 13,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   {
+    "root": "crates/worker-sdk/examples/idempotency.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 12,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "crates/worker-sdk/examples/payment.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "crates/ai-reference/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 64,
+    "seconds": 0.27,
+    "timed_out": false
+   },
+   {
+    "root": "crates/ai-reference/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 145,
+    "seconds": 0.4,
+    "timed_out": false
+   },
+   {
+    "root": "crates/ai-reference/examples/regression_eval.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 11,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "crates/ai-reference/tests/reference_flows.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 24,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "crates/ai-reference/tests/regression_eval.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 18,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 66,
+    "seconds": 0.18,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 69,
+    "seconds": 0.2,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/src/main.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 15,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/tests/catalog_lockstep.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/tests/end_to_end.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 22,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/tests/env_config.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/tests/http_transport.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 21,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/tests/protocol.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 38,
+    "seconds": 0.1,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/tests/stdio.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 33,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "crates/mcp-server/tests/stdio_process.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 23,
+    "seconds": 0.08,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T03:15:35+00:00",
+ "wall_seconds": 29.7,
+ "cpu_seconds": 22.5,
+ "peak_memory_mb": 290.9,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 215,
+ "files_analysed": 215,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 7319,
+ "frontend_stats": {
+  "files_seen": 215,
+  "files_analysed": 215,
+  "files_failed": 0,
+  "sites": 7319,
+  "parse_errors": 0,
+  "macro_regions": 5709,
+  "macro_regions_failed": 129,
+  "macro_bodies": 3,
+  "seconds": 6.585,
+  "oracle_crates": 104,
+  "oracle_files": 227,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-metadata-no-deps",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 7535,
+   "invalid": 0
+  }
+ }
+}

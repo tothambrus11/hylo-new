@@ -1,0 +1,107 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/zrzka/anes-rs",
+ "commit": "0ec7d42fbd631199b0735702553ec3b2eda1f844",
+ "checkout": "/home/user/research-work/pilot-units/rust/zrzka__anes-rs",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:36:08+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": true,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "cargo_check_rc": 0,
+  "artifacts": 96,
+  "build_scripts_run": 13,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 0,
+   "seconds": 2.56,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T03:36:49+00:00",
+ "wall_seconds": 40.99,
+ "cpu_seconds": 24.33,
+ "peak_memory_mb": 247.9,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 35,
+ "files_analysed": 35,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 96,
+ "frontend_stats": {
+  "files_seen": 35,
+  "files_analysed": 35,
+  "files_failed": 0,
+  "sites": 96,
+  "parse_errors": 0,
+  "macro_regions": 225,
+  "macro_regions_failed": 38,
+  "macro_bodies": 12,
+  "seconds": 0.2,
+  "oracle_crates": 14,
+  "oracle_files": 35,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.17,
+   "stderr_tail": ""
+  },
+  {
+   "step": "cargo-check",
+   "rc": 0,
+   "seconds": 35.29,
+   "timed_out": false,
+   "stderr_tail": "   Compiling proc-macro2 v1.0.95\n   Compiling unicode-ident v1.0.18\n   Compiling libc v0.2.174\n   Compiling quote v1.0.40\n   Compiling autocfg v1.5.0\n   Compiling syn v2.0.104\n    Checking cfg-if v1.0.1\n    Checking bitflags v2.9.1\n   Compiling crossbeam-utils v0.8.21\n   Compiling serde v1.0.219\n    Checking either v1.15.0\n    Checking crossbeam-epoch v0.9.18\n   Compiling num-traits v0.2.19\n   Compiling serde_json v1.0.140\n   Compiling rayon-core v1.12.1\n    Checking crossbeam-deque v0.8.6\n    Checking anes v0.2.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_zrzka_anes-rs-F-13261/src/anes)\n    Checking half v2.6.0\n   Compiling serde_derive v1.0.219\n    Checking memchr v2.7.5\n    Checking ciborium-io v0.2.2\n    Checking itoa v1.0.15\n    Checking clap_lex v0.7.5\n    Checking plotters-backend v0.3.7\n    Checking anstyle v1.0.11\n    Checking ryu v1.0.20\n    Checking regex-syntax v0.8.5\n    Checking regex-automata v0.4.9\n    Checking clap_builder v4.5.40\n    Checking plotters-svg v0.3.7\n    Checking ciborium-ll v0.2.2\n    Checking itertools v0.10.5\n    Checking cast v0.3.0\n    Checking same-file v1.0.6\n    Checking walkdir v2.5.0\n    Checking tinytemplate v1.2.1\n    Checking plotters v0.3.7\n    Checking criterion-plot v0.5.0\n    Checking ciborium v0.2.2\n    Checking rayon v1.10.0\n    Checking clap v4.5.40\n    Checking regex v1.11.1\n    Checking itertools v0.13.0\n    Checking oorandom v11.1.5\n    Checking anes v0.1.6\n   Compiling lock_api v0.4.13\n   Compiling signal-hook v0.3.18\n    Checking criterion v0.6.0\n   Compiling unicode-segmentation v1.12.0\n   Compiling semver v1.0.26\n   Compiling parking_lot_core v0.9.11\n   Compiling convert_case v0.7.1\n    Checking signal-hook-registry v1.4.5\n   Compiling home v0.5.11\n    Checking smallvec v1.15.1\n    Checking log v0.4.27\n   Compiling rustix v1.0.7\n    Checking scopeguard v1.2.0\n    Checking mio v1.0.4\n   Compiling afl v0.15.19\n   Compiling derive_more-impl v2.0.1\n   Compiling litrs v0.4.1\n    Checking linux-raw-sys v0.9.4\n   Compiling document-features v0.2.11\n    Checking derive_more v2.0.1\n    Checking rustc_version v0.4.1\n    Checking signal-hook-mio v0.2.4\n    Checking parking_lot v0.12.4\n    Checking xdg v3.0.0\n    Checking crossterm v0.29.0\n    Checking anes-fuzzers v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_zrzka_anes-rs-F-13261/src/fuzzer)\n    Checking interactive-test v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_zrzka_anes-rs-F-13261/src/interactive-test)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 35.22s\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 0,
+   "seconds": 2.56,
+   "timed_out": false,
+   "stderr_tail": "    Checking anes v0.2.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_zrzka_anes-rs-F-13261/src/anes)\n    Checking interactive-test v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_zrzka_anes-rs-F-13261/src/interactive-test)\n    Checking anes-fuzzers v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_zrzka_anes-rs-F-13261/src/fuzzer)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.42s\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 132,
+   "invalid": 0
+  }
+ }
+}

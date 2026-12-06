@@ -1,0 +1,41 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P2",
+ "repo": "https://github.com/panbanda/higgs",
+ "commit": "57ede87345d45de79fa89ccd0b1aac7288d9b9bf",
+ "facts": "/home/user/research-work/pilot-runs/rust/panbanda__higgs/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/panbanda__higgs/P2/records.jsonl.gz",
+ "file_facts": 243,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 6.375,
+ "sites_in": 14635,
+ "records_out": 7764,
+ "site_records": 7764,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 167,
+  "R-CANON-5": 226,
+  "R-UNIT-4": 2,
+  "R-UNIT-5": 33
+ },
+ "rejected": {
+  "R-EXCL-2": 418,
+  "R-EXCL-3": 1145,
+  "R-CANON-0": 973,
+  "no-sequence-operation": 4511,
+  "R-EXCL-8": 49,
+  "R-EXCL-1": 45,
+  "R-EXCL-7": 38
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

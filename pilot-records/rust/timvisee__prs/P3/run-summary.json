@@ -1,0 +1,40 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P3",
+ "repo": "https://github.com/timvisee/prs",
+ "commit": "584cf7cbddd4dfd5530652870cd0350608d0ab6f",
+ "facts": "/home/user/research-work/pilot-runs/rust/timvisee__prs/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/timvisee__prs/P3/records.jsonl.gz",
+ "file_facts": 215,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.635,
+ "sites_in": 943,
+ "records_out": 574,
+ "site_records": 574,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-CANON-5": 14,
+  "R-REC": 2,
+  "R-UNIT-2": 7,
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "no-sequence-operation": 283,
+  "R-CANON-0": 53,
+  "R-EXCL-8": 7,
+  "R-EXCL-2": 16,
+  "R-EXCL-1": 7,
+  "R-EXCL-3": 6
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

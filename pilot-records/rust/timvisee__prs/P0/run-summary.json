@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/timvisee/prs",
+ "commit": "584cf7cbddd4dfd5530652870cd0350608d0ab6f",
+ "facts": "/home/user/research-work/pilot-runs/rust/timvisee__prs/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/timvisee__prs/P0/records.jsonl.gz",
+ "file_facts": 215,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.244,
+ "sites_in": 1348,
+ "records_out": 724,
+ "site_records": 724,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 564,
+  "R-CANON-0": 52,
+  "R-EXCL-3": 15
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/bassrehab/red-queen",
+ "commit": "7a96a90262e6fa5d039eb2dd6f38f32a11028c17",
+ "facts": "/home/user/research-work/pilot-runs/rust/bassrehab__red-queen/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/bassrehab__red-queen/P0/records.jsonl.gz",
+ "file_facts": 18,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.133,
+ "sites_in": 459,
+ "records_out": 351,
+ "site_records": 351,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-CANON-0": 25,
+  "R-EXCL-3": 28,
+  "no-sequence-operation": 59
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

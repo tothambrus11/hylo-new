@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/curlpipe/ox",
+ "commit": "6cb11e7dbb0817d3590e4db8098b4b42c366b278",
+ "facts": "/home/user/research-work/pilot-runs/rust/curlpipe__ox/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/curlpipe__ox/P0/records.jsonl.gz",
+ "file_facts": 38,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.162,
+ "sites_in": 1455,
+ "records_out": 958,
+ "site_records": 958,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 3
+ },
+ "rejected": {
+  "R-EXCL-3": 116,
+  "R-CANON-0": 109,
+  "no-sequence-operation": 286
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,36 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P1",
+ "repo": "https://github.com/sile/erl_parse",
+ "commit": "46ddbb82f844e43acdc30e0828444f715ebc2012",
+ "facts": "/home/user/research-work/pilot-runs/rust/sile__erl_parse/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/sile__erl_parse/P1/records.jsonl.gz",
+ "file_facts": 39,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.254,
+ "sites_in": 858,
+ "records_out": 780,
+ "site_records": 780,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 20,
+  "R-CANON-5": 9,
+  "R-UNIT-5": 3
+ },
+ "rejected": {
+  "no-sequence-operation": 63,
+  "R-CANON-0": 11,
+  "R-EXCL-8": 25
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

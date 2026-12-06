@@ -1,0 +1,279 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/panbanda/higgs",
+ "commit": "57ede87345d45de79fa89ccd0b1aac7288d9b9bf",
+ "checkout": "/home/user/research-work/pilot-units/rust/panbanda__higgs",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:29:17+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "other",
+  "first_error": "environment variable `CARGO_PKG_VERSION` not defined at compile time",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "crates/higgs/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 1377,
+    "seconds": 6.58,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2511,
+    "seconds": 17.03,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs/src/main.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 49,
+    "seconds": 0.32,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs/tests/integration_tests.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 290,
+    "seconds": 0.99,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs/benches/sse_serialize.rs",
+    "kind": "bench",
+    "test": true,
+    "rc": 1,
+    "errors": 5,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 91,
+    "seconds": 0.53,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 114,
+    "seconds": 0.71,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/src/bin/bench_compare.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 29,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/src/bin/bench_decode.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 38,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/src/bin/bench_frontier.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 33,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/src/bin/bench_speculative.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 38,
+    "seconds": 0.18,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/src/bin/bench_summarize.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 16,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/src/bin/quality_gate.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 37,
+    "seconds": 0.16,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/tests/mock_server.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 32,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-bench/tests/quality_gate.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-engine/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 338,
+    "seconds": 1.74,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-engine/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 568,
+    "seconds": 3.38,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-models/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 1197,
+    "seconds": 6.27,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-models/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 1693,
+    "seconds": 13.9,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-models/examples/sdpa_mla_smoke.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-models/tests/adapter_registry.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 21,
+    "seconds": 0.16,
+    "timed_out": false
+   },
+   {
+    "root": "crates/higgs-models/benches/sample_filtered.rs",
+    "kind": "bench",
+    "test": true,
+    "rc": 1,
+    "errors": 5,
+    "seconds": 0.07,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T03:30:55+00:00",
+ "wall_seconds": 97.77,
+ "cpu_seconds": 63.22,
+ "peak_memory_mb": 681.6,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 243,
+ "files_analysed": 243,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 14635,
+ "frontend_stats": {
+  "files_seen": 243,
+  "files_analysed": 243,
+  "files_failed": 0,
+  "sites": 14635,
+  "parse_errors": 0,
+  "macro_regions": 8033,
+  "macro_regions_failed": 108,
+  "macro_bodies": 1,
+  "seconds": 24.559,
+  "oracle_crates": 22,
+  "oracle_files": 236,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-metadata-no-deps",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 14879,
+   "invalid": 0
+  }
+ }
+}

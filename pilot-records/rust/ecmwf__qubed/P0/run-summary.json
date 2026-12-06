@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/ecmwf/qubed",
+ "commit": "c4a309f5bc1256e84454a76c32567ed5e904c513",
+ "facts": "/home/user/research-work/pilot-runs/rust/ecmwf__qubed/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/ecmwf__qubed/P0/records.jsonl.gz",
+ "file_facts": 56,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.508,
+ "sites_in": 3057,
+ "records_out": 2208,
+ "site_records": 2208,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 5
+ },
+ "rejected": {
+  "R-CANON-0": 191,
+  "no-sequence-operation": 717,
+  "R-EXCL-3": 47
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

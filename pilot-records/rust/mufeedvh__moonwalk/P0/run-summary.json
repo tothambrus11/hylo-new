@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/mufeedvh/moonwalk",
+ "commit": "68d5be14be7ebbab6c4b91adc8d7fc46d9430bc9",
+ "facts": "/home/user/research-work/pilot-runs/rust/mufeedvh__moonwalk/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/mufeedvh__moonwalk/P0/records.jsonl.gz",
+ "file_facts": 10,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.018,
+ "sites_in": 42,
+ "records_out": 38,
+ "site_records": 38,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-CANON-0": 4,
+  "no-sequence-operation": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

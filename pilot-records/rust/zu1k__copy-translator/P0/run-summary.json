@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/zu1k/copy-translator",
+ "commit": "9e608e82eef9852eccb7dc5d30269c09b8c42235",
+ "facts": "/home/user/research-work/pilot-runs/rust/zu1k__copy-translator/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/zu1k__copy-translator/P0/records.jsonl.gz",
+ "file_facts": 9,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.016,
+ "sites_in": 82,
+ "records_out": 15,
+ "site_records": 15,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 50,
+  "R-EXCL-3": 6,
+  "R-CANON-0": 13
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/appflowy-io/appflowy",
+ "commit": "8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93",
+ "facts": "/home/user/research-work/pilot-runs/rust/appflowy-io__appflowy/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/appflowy-io__appflowy/P0/records.jsonl.gz",
+ "file_facts": 745,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.897,
+ "sites_in": 9295,
+ "records_out": 5685,
+ "site_records": 5685,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "R-EXCL-3": 1070,
+  "R-CANON-0": 927,
+  "no-sequence-operation": 1710
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

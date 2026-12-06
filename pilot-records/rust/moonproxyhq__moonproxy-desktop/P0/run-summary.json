@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/moonproxyhq/moonproxy-desktop",
+ "commit": "1fef2296f6983e7d14a220b39719fed04930789a",
+ "facts": "/home/user/research-work/pilot-runs/rust/moonproxyhq__moonproxy-desktop/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/moonproxyhq__moonproxy-desktop/P0/records.jsonl.gz",
+ "file_facts": 15,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.022,
+ "sites_in": 159,
+ "records_out": 114,
+ "site_records": 114,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "R-CANON-0": 30,
+  "no-sequence-operation": 13,
+  "R-EXCL-3": 5
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

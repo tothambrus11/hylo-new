@@ -1,0 +1,36 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P3",
+ "repo": "https://github.com/ms-jpq/sad",
+ "commit": "e3c319d5afd88866f7aea1425ee251895feb3bc2",
+ "facts": "/home/user/research-work/pilot-runs/rust/ms-jpq__sad/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/ms-jpq__sad/P3/records.jsonl.gz",
+ "file_facts": 11,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.187,
+ "sites_in": 144,
+ "records_out": 98,
+ "site_records": 98,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "R-EXCL-2": 4,
+  "no-sequence-operation": 15,
+  "R-EXCL-3": 28,
+  "R-CANON-0": 14,
+  "R-EXCL-8": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

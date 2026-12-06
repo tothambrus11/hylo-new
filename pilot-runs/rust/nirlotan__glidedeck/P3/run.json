@@ -1,0 +1,152 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/nirlotan/glidedeck",
+ "commit": "156510d14e28b6c78f056a204680c1a8ef471d70",
+ "checkout": "/home/user/research-work/pilot-units/rust/nirlotan__glidedeck",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:35:14+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "dependency-failure",
+  "first_error": "unresolved import `glam`",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "crates/glide-core/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 114,
+    "seconds": 0.34,
+    "timed_out": false
+   },
+   {
+    "root": "crates/glide-core/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 124,
+    "seconds": 0.39,
+    "timed_out": false
+   },
+   {
+    "root": "crates/glide-render/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 292,
+    "seconds": 1.18,
+    "timed_out": false
+   },
+   {
+    "root": "crates/glide-render/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 295,
+    "seconds": 1.24,
+    "timed_out": false
+   },
+   {
+    "root": "crates/glide-pptx/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 38,
+    "seconds": 0.32,
+    "timed_out": false
+   },
+   {
+    "root": "crates/glide-pptx/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 45,
+    "seconds": 0.18,
+    "timed_out": false
+   },
+   {
+    "root": "crates/glidedeck/src/main.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 469,
+    "seconds": 2.73,
+    "timed_out": false
+   },
+   {
+    "root": "crates/glidedeck/examples/make_icon.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 1,
+    "errors": 13,
+    "seconds": 0.19,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T03:35:30+00:00",
+ "wall_seconds": 16.11,
+ "cpu_seconds": 11.13,
+ "peak_memory_mb": 217.9,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 59,
+ "files_analysed": 59,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 4034,
+ "frontend_stats": {
+  "files_seen": 59,
+  "files_analysed": 59,
+  "files_failed": 0,
+  "sites": 4034,
+  "parse_errors": 0,
+  "macro_regions": 1285,
+  "macro_regions_failed": 3,
+  "seconds": 5.519,
+  "oracle_crates": 8,
+  "oracle_files": 65,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-metadata-no-deps",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 4094,
+   "invalid": 0
+  }
+ }
+}

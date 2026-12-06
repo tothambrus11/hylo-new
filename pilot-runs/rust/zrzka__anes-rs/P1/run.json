@@ -1,0 +1,66 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P1"
+ },
+ "level": "P1",
+ "repo": "https://github.com/zrzka/anes-rs",
+ "commit": "0ec7d42fbd631199b0735702553ec3b2eda1f844",
+ "checkout": "/home/user/research-work/pilot-units/rust/zrzka__anes-rs",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:08:56+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "end": "2026-12-06T03:08:57+00:00",
+ "wall_seconds": 0.6,
+ "cpu_seconds": 0.32,
+ "peak_memory_mb": 33.0,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 35,
+ "files_analysed": 35,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 96,
+ "frontend_stats": {
+  "files_seen": 35,
+  "files_analysed": 35,
+  "files_failed": 0,
+  "sites": 96,
+  "parse_errors": 0,
+  "macro_regions": 225,
+  "macro_regions_failed": 38,
+  "macro_bodies": 12,
+  "seconds": 0.14
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 132,
+   "invalid": 0
+  }
+ }
+}

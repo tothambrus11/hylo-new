@@ -1,0 +1,38 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P1",
+ "repo": "https://github.com/nirlotan/glidedeck",
+ "commit": "156510d14e28b6c78f056a204680c1a8ef471d70",
+ "facts": "/home/user/research-work/pilot-runs/rust/nirlotan__glidedeck/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/nirlotan__glidedeck/P1/records.jsonl.gz",
+ "file_facts": 59,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.231,
+ "sites_in": 4034,
+ "records_out": 3264,
+ "site_records": 3264,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-CANON-5": 77,
+  "R-UNIT-2": 91,
+  "R-UNIT-4": 4,
+  "R-UNIT-5": 13
+ },
+ "rejected": {
+  "no-sequence-operation": 579,
+  "R-CANON-0": 331,
+  "R-EXCL-8": 8,
+  "R-EXCL-7": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,1215 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/rustdesk/rustdesk",
+ "commit": "3996bcf11eaeb778d0648ebe50fa77bc497166eb",
+ "checkout": "/home/user/research-work/pilot-units/rust/rustdesk__rustdesk",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:23:16+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "partial",
+  "first_error": "cannot find module or crate `cc` in this scope",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "examples/ipc.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "examples/ipc.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.14,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.1,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/examples/system_message.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/examples/system_message.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/src/fs/tests/android_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 59,
+    "seconds": 0.32,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/src/fs/tests/android_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 61,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/src/fs/tests/android_write_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 36,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/src/fs/tests/android_write_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 36,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 186,
+    "seconds": 0.52,
+    "timed_out": false
+   },
+   {
+    "root": "libs/base/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 259,
+    "seconds": 0.89,
+    "timed_out": false
+   },
+   {
+    "root": "libs/clipboard/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/clipboard/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "libs/clipboard/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 22,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "libs/clipboard/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 22,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/dsl.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/dsl.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/key.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/key.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/keyboard.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/keyboard.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/mouse.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/mouse.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/timer.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/examples/timer.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 18,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "libs/enigo/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 18,
+    "seconds": 0.1,
+    "timed_out": false
+   },
+   {
+    "root": "libs/libxdo-sys-stub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "libs/libxdo-sys-stub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "libs/portable/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/portable/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/portable/src/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "libs/portable/src/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.1,
+    "timed_out": false
+   },
+   {
+    "root": "libs/remote_printer/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/remote_printer/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/benchmark.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/benchmark.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/capture_mag.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/capture_mag.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/ffplay.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/ffplay.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/list.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/list.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/record-screen.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/record-screen.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/screenshot.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/examples/screenshot.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 33,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "libs/scrap/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 33,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/dylib/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/dylib/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/dylib/examples/idd_controller.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/dylib/examples/idd_controller.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/dylib/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/dylib/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/examples/virtual_display_1.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/examples/virtual_display_1.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "libs/virtual_display/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/audio_playback_startup.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/audio_playback_startup.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/audio_playback_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/audio_playback_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 13,
+    "seconds": 0.24,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/tests/audio_playback_recovery_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 34,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/tests/audio_playback_recovery_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 68,
+    "seconds": 0.24,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/tests/audio_state_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/tests/audio_state_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/tests/trusted_devices_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 40,
+    "seconds": 0.17,
+    "timed_out": false
+   },
+   {
+    "root": "src/client/tests/trusted_devices_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 40,
+    "seconds": 0.17,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/auth.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/auth.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/drm.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 160,
+    "seconds": 0.47,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/drm.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 177,
+    "seconds": 0.84,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/fs.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 66,
+    "seconds": 0.3,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/fs.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 66,
+    "seconds": 0.44,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/windows.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 12,
+    "seconds": 0.18,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/windows.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 19,
+    "seconds": 0.22,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/windows_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.2,
+    "timed_out": false
+   },
+   {
+    "root": "src/ipc/windows_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.2,
+    "timed_out": false
+   },
+   {
+    "root": "src/lang/template.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "src/lang/template.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 693,
+    "seconds": 11.22,
+    "timed_out": false
+   },
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 770,
+    "seconds": 15.08,
+    "timed_out": false
+   },
+   {
+    "root": "src/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "src/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "src/naming.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 13,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "src/naming.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 13,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "src/platform/mobile_wheel.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "src/platform/mobile_wheel.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "src/platform/windows/installer_handoff/directory/tests/security.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.1,
+    "timed_out": false
+   },
+   {
+    "root": "src/platform/windows/installer_handoff/directory/tests/security.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 23,
+    "seconds": 0.22,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/audio_service/audio_capture_encoder.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.14,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/audio_service/audio_capture_encoder.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.2,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/audio_service/audio_capture_encoder_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/audio_service/audio_capture_encoder_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.2,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/audio_service/audio_capture_queue_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/audio_service/audio_capture_queue_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/drm_cursor_theme.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/drm_cursor_theme.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/adaptation.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 8,
+    "seconds": 0.17,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/adaptation.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.18,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/baseline.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/baseline.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/jitter.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/jitter.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 19,
+    "seconds": 0.18,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/recovery.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/recovery.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/sim.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.36,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/sim.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.29,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/smoke.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 8,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/smoke.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.17,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/startup.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "src/server/video_qos/tests/startup.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 9,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "src/service.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "src/service.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.08,
+    "timed_out": false
+   },
+   {
+    "root": "src/update_metadata/offline_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 14,
+    "seconds": 0.14,
+    "timed_out": false
+   },
+   {
+    "root": "src/update_metadata/offline_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 31,
+    "seconds": 0.21,
+    "timed_out": false
+   },
+   {
+    "root": "src/update_metadata_tests.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 27,
+    "seconds": 0.19,
+    "timed_out": false
+   },
+   {
+    "root": "src/update_metadata_tests.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 34,
+    "seconds": 0.25,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T03:24:30+00:00",
+ "wall_seconds": 74.51,
+ "cpu_seconds": 40.61,
+ "peak_memory_mb": 290.2,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 347,
+ "files_analysed": 347,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 11014,
+ "frontend_stats": {
+  "files_seen": 347,
+  "files_analysed": 347,
+  "files_failed": 0,
+  "sites": 11014,
+  "parse_errors": 0,
+  "macro_regions": 6561,
+  "macro_regions_failed": 46,
+  "macro_bodies": 10,
+  "seconds": 20.286,
+  "oracle_crates": 112,
+  "oracle_files": 212,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-metadata-no-deps",
+   "rc": 101,
+   "stderr_tail": "error: failed to load manifest for workspace member `/home/user/research-work/analyzers-rust/runs/https___github.com_rustdesk_rustdesk-P3-30810/src/libs/scrap`\nreferenced by workspace at `/home/user/research-work/analyzers-rust/runs/https___github.com_rustdesk_rustdesk-P3-30810/src/Cargo.toml`\n\nCaused by:\n  failed to load manifest for dependency `base`\n\nCaused by:\n  failed to load manifest for dependency `hbb_common`\n\nCaused by:\n  failed to read `/home/user/research-work/analyzers-rust/runs/https___github.com_rustdesk_rustdesk-P3-30810/src/libs/hbb_common/Cargo.toml`\n\nCaused by:\n  No such file or directory (os error 2)\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 11362,
+   "invalid": 0
+  }
+ }
+}

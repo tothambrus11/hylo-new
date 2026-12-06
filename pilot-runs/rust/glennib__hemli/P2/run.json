@@ -1,0 +1,65 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P2"
+ },
+ "level": "P2",
+ "repo": "https://github.com/glennib/hemli",
+ "commit": "a7c82bcbb75b6a4adef79cb69dc7b99a118a5cdf",
+ "checkout": "/home/user/research-work/pilot-units/rust/glennib__hemli",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T02:51:29+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "end": "2026-12-06T02:51:29+00:00",
+ "wall_seconds": 0.25,
+ "cpu_seconds": 0.25,
+ "peak_memory_mb": 32.7,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 8,
+ "files_analysed": 8,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 118,
+ "frontend_stats": {
+  "files_seen": 8,
+  "files_analysed": 8,
+  "files_failed": 0,
+  "sites": 118,
+  "parse_errors": 0,
+  "macro_regions": 124,
+  "macro_regions_failed": 1,
+  "seconds": 0.063
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 127,
+   "invalid": 0
+  }
+ }
+}

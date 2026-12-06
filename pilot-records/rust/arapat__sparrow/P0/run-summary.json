@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/arapat/sparrow",
+ "commit": "7a717c53ebb90f95dcae3ba113eb25713c52ca12",
+ "facts": "/home/user/research-work/pilot-runs/rust/arapat__sparrow/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/arapat__sparrow/P0/records.jsonl.gz",
+ "file_facts": 38,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.13,
+ "sites_in": 775,
+ "records_out": 426,
+ "site_records": 426,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 5
+ },
+ "rejected": {
+  "no-sequence-operation": 198,
+  "R-EXCL-3": 63,
+  "R-CANON-0": 112
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

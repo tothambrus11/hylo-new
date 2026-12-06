@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/zrzka/anes-rs",
+ "commit": "0ec7d42fbd631199b0735702553ec3b2eda1f844",
+ "facts": "/home/user/research-work/pilot-runs/rust/zrzka__anes-rs/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/zrzka__anes-rs/P0/records.jsonl.gz",
+ "file_facts": 35,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.029,
+ "sites_in": 126,
+ "records_out": 104,
+ "site_records": 104,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-CANON-0": 4,
+  "no-sequence-operation": 20,
+  "R-EXCL-3": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

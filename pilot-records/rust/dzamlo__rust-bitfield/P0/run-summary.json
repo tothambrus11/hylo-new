@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/dzamlo/rust-bitfield",
+ "commit": "61ab07f58cfc282b617a524ef5a9b313f37b5f52",
+ "facts": "/home/user/research-work/pilot-runs/rust/dzamlo__rust-bitfield/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/dzamlo__rust-bitfield/P0/records.jsonl.gz",
+ "file_facts": 6,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.04,
+ "sites_in": 128,
+ "records_out": 131,
+ "site_records": 131,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 2,
+  "R-CANON-0": 8,
+  "R-EXCL-3": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

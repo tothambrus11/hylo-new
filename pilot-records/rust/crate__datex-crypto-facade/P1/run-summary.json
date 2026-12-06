@@ -1,0 +1,30 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P1",
+ "repo": "crate:datex-crypto-facade",
+ "commit": "datex-crypto-facade@0.0.4;sha256=337cd47bb87f8282ac74f393eb249a064ea11ad9d31d2687714dd871db76b437",
+ "facts": "/home/user/research-work/pilot-runs/rust/crate__datex-crypto-facade/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/crate__datex-crypto-facade/P1/records.jsonl.gz",
+ "file_facts": 3,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.005,
+ "sites_in": 9,
+ "records_out": 6,
+ "site_records": 6,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 3
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

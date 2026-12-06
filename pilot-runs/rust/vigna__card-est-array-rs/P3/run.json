@@ -1,0 +1,135 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/vigna/card-est-array-rs",
+ "commit": "f454d4731980b9112f6a3147b0981a4ed6ebb2bd",
+ "checkout": "/home/user/research-work/pilot-units/rust/vigna__card-est-array-rs",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:13:56+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "other",
+  "first_error": "environment variable `CARGO_MANIFEST_DIR` not defined at compile time",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 5,
+    "seconds": 0.2,
+    "timed_out": false
+   },
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.25,
+    "timed_out": false
+   },
+   {
+    "root": "tests/test_hyperloglog8_counter.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "tests/test_hyperloglog_counter.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "benches/bench_add_merge.rs",
+    "kind": "bench",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "benches/bench_estimate.rs",
+    "kind": "bench",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.07,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T03:13:58+00:00",
+ "wall_seconds": 1.86,
+ "cpu_seconds": 0.92,
+ "peak_memory_mb": 123.7,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 13,
+ "files_analysed": 13,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 143,
+ "frontend_stats": {
+  "files_seen": 13,
+  "files_analysed": 13,
+  "files_failed": 0,
+  "sites": 143,
+  "parse_errors": 0,
+  "macro_regions": 111,
+  "macro_regions_failed": 0,
+  "macro_bodies": 2,
+  "seconds": 0.172,
+  "oracle_crates": 6,
+  "oracle_files": 13,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-metadata-no-deps",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 157,
+   "invalid": 0
+  }
+ }
+}

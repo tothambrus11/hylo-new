@@ -1,0 +1,1157 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/appflowy-io/appflowy",
+ "commit": "8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93",
+ "checkout": "/home/user/research-work/pilot-units/rust/appflowy-io__appflowy",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:21:33+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "partial",
+  "first_error": "can't find crate for `syn`",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "frontend/rust-lib/build-tool/flowy-ast/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/build-tool/flowy-ast/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/build-tool/flowy-codegen/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/build-tool/flowy-codegen/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/build-tool/flowy-derive/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 23,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/build-tool/flowy-derive/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 19,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/collab-integrate/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 56,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/collab-integrate/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 56,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/covtest.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/covtest.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/dart-ffi/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/dart-ffi/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/dart-ffi/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 38,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/dart-ffi/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 38,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 285,
+    "seconds": 0.55,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 285,
+    "seconds": 0.46,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/chat/local_chat_test.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/chat/local_chat_test.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/database/af_cloud/summarize_row_test.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/database/af_cloud/summarize_row_test.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/database/af_cloud/translate_row_test.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/database/af_cloud/translate_row_test.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/document/local_test/snapshot_test.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/document/local_test/snapshot_test.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 457,
+    "seconds": 0.86,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/event-integration-test/tests/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 457,
+    "seconds": 1.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai-pub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 64,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai-pub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 64,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 588,
+    "seconds": 1.14,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 610,
+    "seconds": 1.17,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai/src/mcp/mod.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai/src/mcp/mod.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai/tests/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 70,
+    "seconds": 0.14,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-ai/tests/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 70,
+    "seconds": 0.14,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-core/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 399,
+    "seconds": 0.37,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-core/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 399,
+    "seconds": 0.55,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database-pub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database-pub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database2/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database2/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database2/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 1412,
+    "seconds": 4.19,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database2/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 1428,
+    "seconds": 4.55,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database2/src/services/field/type_options/media_type_option/media_file.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database2/src/services/field/type_options/media_type_option/media_file.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 4,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database2/tests/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 339,
+    "seconds": 0.98,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-database2/tests/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 339,
+    "seconds": 0.95,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-date/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-date/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-date/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-date/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 17,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document-pub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document-pub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 6,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 220,
+    "seconds": 0.48,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 220,
+    "seconds": 0.46,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document/tests/file_storage.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document/tests/file_storage.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document/tests/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 66,
+    "seconds": 0.21,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-document/tests/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 70,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-error/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-error/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-error/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 151,
+    "seconds": 0.25,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-error/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 151,
+    "seconds": 0.26,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-folder-pub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 48,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-folder-pub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 48,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-folder/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-folder/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-folder/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 440,
+    "seconds": 0.61,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-folder/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 440,
+    "seconds": 0.58,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-notification/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-notification/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-notification/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 27,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-notification/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 27,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-search-pub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 39,
+    "seconds": 0.1,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-search-pub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 39,
+    "seconds": 0.25,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-search/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-search/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-search/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 100,
+    "seconds": 0.14,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-search/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 100,
+    "seconds": 0.14,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-search/tests/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 5,
+    "seconds": 0.02,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-search/tests/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-server-pub/src/af_cloud_config.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-server-pub/src/af_cloud_config.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 3,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-server-pub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-server-pub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-server/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 315,
+    "seconds": 0.38,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-server/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 315,
+    "seconds": 0.32,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-sqlite-vec/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 26,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-sqlite-vec/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 26,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-sqlite-vec/tests/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 16,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-sqlite-vec/tests/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 16,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-sqlite/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 11,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-sqlite/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 13,
+    "seconds": 0.03,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-storage-pub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 19,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-storage-pub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 40,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-storage/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-storage/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-storage/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 68,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-storage/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 68,
+    "seconds": 0.24,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-storage/tests/multiple_part_upload_test.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 19,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-storage/tests/multiple_part_upload_test.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 19,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-user-pub/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 96,
+    "seconds": 0.29,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-user-pub/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 96,
+    "seconds": 0.24,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-user/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-user/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.01,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-user/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 610,
+    "seconds": 1.13,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/flowy-user/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 615,
+    "seconds": 1.14,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-dispatch/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 62,
+    "seconds": 0.16,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-dispatch/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 62,
+    "seconds": 0.16,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-dispatch/tests/api/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-dispatch/tests/api/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 10,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-infra/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 54,
+    "seconds": 0.15,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-infra/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 54,
+    "seconds": 0.16,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-infra/tests/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 27,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-infra/tests/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 27,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-log/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 43,
+    "seconds": 0.09,
+    "timed_out": false
+   },
+   {
+    "root": "frontend/rust-lib/lib-log/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 43,
+    "seconds": 0.1,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T03:22:40+00:00",
+ "wall_seconds": 66.65,
+ "cpu_seconds": 34.33,
+ "peak_memory_mb": 313.1,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 745,
+ "files_analysed": 745,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 7419,
+ "frontend_stats": {
+  "files_seen": 745,
+  "files_analysed": 745,
+  "files_failed": 0,
+  "sites": 7419,
+  "parse_errors": 0,
+  "macro_regions": 3436,
+  "macro_regions_failed": 41,
+  "macro_bodies": 20,
+  "macro_bodies_failed": 1,
+  "seconds": 6.489,
+  "oracle_crates": 114,
+  "oracle_files": 730,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 8165,
+   "invalid": 0
+  }
+ }
+}

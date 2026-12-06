@@ -1,0 +1,106 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/dtolnay/linkme",
+ "commit": "2a63c08e8a3794a0922bc88db4b816cb0ddb4588",
+ "checkout": "/home/user/research-work/pilot-units/rust/dtolnay__linkme",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:12:37+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": true,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "partial",
+  "first_error": "error: `#[panic_handler]` function required, but not found",
+  "cargo_check_rc": 101,
+  "artifacts": 67,
+  "build_scripts_run": 16,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 101,
+   "seconds": 2.84,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T03:13:09+00:00",
+ "wall_seconds": 31.52,
+ "cpu_seconds": 22.16,
+ "peak_memory_mb": 314.8,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 33,
+ "files_analysed": 33,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 58,
+ "frontend_stats": {
+  "files_seen": 33,
+  "files_analysed": 33,
+  "files_failed": 0,
+  "sites": 58,
+  "parse_errors": 0,
+  "macro_regions": 91,
+  "macro_regions_failed": 18,
+  "seconds": 0.091,
+  "oracle_crates": 7,
+  "oracle_files": 16,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.73,
+   "stderr_tail": "warning: /home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src/Cargo.toml: `edition` is set on test `module_2015` which is deprecated\n    Updating crates.io index\n     Locking 50 packages to latest compatible versions\n"
+  },
+  {
+   "step": "cargo-check",
+   "rc": 101,
+   "seconds": 26.47,
+   "timed_out": false,
+   "stderr_tail": "warning: /home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src/Cargo.toml: `edition` is set on test `module_2015` which is deprecated\n   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling linkme-impl v0.3.38 (/home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src/impl)\n   Compiling serde_core v1.0.229\n   Compiling syn v3.0.10\n   Compiling linkme v0.3.38 (/home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src)\n   Compiling zmij v1.0.23\n   Compiling serde_json v1.0.154\n   Compiling serde v1.0.229\n   Compiling target-tuple v1.0.2\n    Checking winnow v1.0.5\n    Checking toml_parser v1.1.7+spec-1.1.0\n    Checking toml_datetime v1.1.3+spec-1.1.0\n    Checking serde_spanned v1.1.3\n    Checking itoa v1.0.19\n   Compiling rustversion v1.0.23\n    Checking toml_writer v1.2.0+spec-1.1.0\n    Checking memchr v2.8.4\n    Checking toml v1.2.3+spec-1.1.0\n   Compiling serde_derive v1.0.229\n    Checking glob v0.3.4\n    Checking termcolor v1.4.1\n    Checking dissimilar v1.0.11\n    Checking once_cell v1.21.4\n   Compiling semver-parser v0.7.0\n   Compiling semver v0.9.0\n   Compiling rustc_version v0.2.3\n   Compiling bare-metal v0.2.5\n    Checking nb v1.1.0\n   Compiling cortex-m-macros v0.7.8\n   Compiling cortex-m v0.7.10\n    Checking trybuild v1.0.126\n    Checking nb v0.1.3\n   Compiling syn v2.0.119\n    Checking vcell v0.1.3\n    Checking critical-section v1.2.0\n   Compiling cortex-m-semihosting v0.6.0\n   Compiling cortex-m-rt v0.7.7\n    Checking void v1.0.2\n    Checking embedded-hal v0.2.7\n    Checking volatile-register v0.2.2\n    Checking bitfield v0.13.2\n    Checking embedded-hal v1.0.0\n   Compiling cortex-m-rt-macros v0.7.7\n   Compiling cortex-m-linkme-test v0.0.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src/tests/cortex)\n    Checking panic-semihosting v0.7.0\nerror: could not compile `cortex-m-linkme-test` (bin \"cortex-m-linkme-test\") due to 2 previous errors\nwarning: build failed, waiting for other jobs to finish...\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 101,
+   "seconds": 2.84,
+   "timed_out": false,
+   "stderr_tail": "warning: /home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src/Cargo.toml: `edition` is set on test `module_2015` which is deprecated\n   Compiling linkme-impl v0.3.38 (/home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src/impl)\n   Compiling linkme v0.3.38 (/home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src)\n   Compiling cortex-m-linkme-test v0.0.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src/tests/cortex)\n    Checking linkme_test v0.0.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dtolnay_linkme-F-18496/src/tests/crate)\nerror: could not compile `cortex-m-linkme-test` (bin \"cortex-m-linkme-test\") due to 2 previous errors\nwarning: build failed, waiting for other jobs to finish...\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 92,
+   "invalid": 0
+  }
+ }
+}

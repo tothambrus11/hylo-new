@@ -1,0 +1,35 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P2",
+ "repo": "https://github.com/vigna/card-est-array-rs",
+ "commit": "f454d4731980b9112f6a3147b0981a4ed6ebb2bd",
+ "facts": "/home/user/research-work/pilot-runs/rust/vigna__card-est-array-rs/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/vigna__card-est-array-rs/P2/records.jsonl.gz",
+ "file_facts": 13,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.053,
+ "sites_in": 143,
+ "records_out": 96,
+ "site_records": 96,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 2
+ },
+ "rejected": {
+  "no-sequence-operation": 21,
+  "R-CANON-0": 36,
+  "R-EXCL-3": 2,
+  "R-EXCL-8": 4
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

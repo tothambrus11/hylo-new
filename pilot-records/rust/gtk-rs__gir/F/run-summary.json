@@ -1,0 +1,40 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "F",
+ "repo": "https://github.com/gtk-rs/gir",
+ "commit": "14e107b79df8394f04ad75b86dbc58a1955a9950",
+ "facts": "/home/user/research-work/pilot-runs/rust/gtk-rs__gir/F/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/gtk-rs__gir/F/records.jsonl.gz",
+ "file_facts": 126,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 3.576,
+ "sites_in": 2456,
+ "records_out": 1454,
+ "site_records": 1450,
+ "instantiation_records": 4,
+ "absorbed": {
+  "R-CANON-5": 24,
+  "R-UNIT-4": 2,
+  "R-UNIT-2": 8,
+  "R-UNIT-5": 2
+ },
+ "rejected": {
+  "R-EXCL-2": 337,
+  "no-sequence-operation": 341,
+  "R-EXCL-3": 397,
+  "R-CANON-0": 27,
+  "R-EXCL-8": 3,
+  "R-EXCL-1": 93
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/orsetii/walnut",
+ "commit": "d6647116fa398a0f1988ae55bf644cf8149faea6",
+ "facts": "/home/user/research-work/pilot-runs/rust/orsetii__walnut/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/orsetii__walnut/P0/records.jsonl.gz",
+ "file_facts": 29,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.04,
+ "sites_in": 175,
+ "records_out": 122,
+ "site_records": 122,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 53,
+  "R-CANON-0": 3,
+  "R-EXCL-3": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

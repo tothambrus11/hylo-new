@@ -1,0 +1,107 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/arapat/sparrow",
+ "commit": "7a717c53ebb90f95dcae3ba113eb25713c52ca12",
+ "checkout": "/home/user/research-work/pilot-units/rust/arapat__sparrow",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:36:53+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "dependency-failure",
+  "first_error": "error: failed to get `metricslib` as a dependency of package `sparrow v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/src)`",
+  "cargo_check_rc": 101,
+  "artifacts": 0,
+  "build_scripts_run": 0,
+  "fetch_rc": 101,
+  "clippy_info": {
+   "ran": true,
+   "rc": 101,
+   "seconds": 0.36,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T03:36:55+00:00",
+ "wall_seconds": 2.1,
+ "cpu_seconds": 0.85,
+ "peak_memory_mb": 37.0,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 38,
+ "files_analysed": 38,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 680,
+ "frontend_stats": {
+  "files_seen": 38,
+  "files_analysed": 38,
+  "files_failed": 0,
+  "sites": 680,
+  "parse_errors": 0,
+  "macro_regions": 248,
+  "macro_regions_failed": 0,
+  "seconds": 0.482,
+  "oracle_crates": 0,
+  "oracle_files": 0,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 101,
+   "seconds": 0.17,
+   "stderr_tail": "warning: `package.edition` is unspecified, defaulting to `2015` while the latest is `2024`\n    Updating crates.io index\nerror: failed to get `metricslib` as a dependency of package `sparrow v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/src)`\n\nCaused by:\n  failed to load source for dependency `metricslib`\n\nCaused by:\n  unable to update /home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/metricslib\n\nCaused by:\n  failed to read `/home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/metricslib/Cargo.toml`\n\nCaused by:\n  No such file or directory (os error 2)\n"
+  },
+  {
+   "step": "cargo-check",
+   "rc": 101,
+   "seconds": 0.22,
+   "timed_out": false,
+   "stderr_tail": "warning: `package.edition` is unspecified, defaulting to `2015` while the latest is `2024`\n    Updating crates.io index\nerror: failed to get `metricslib` as a dependency of package `sparrow v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/src)`\n\nCaused by:\n  failed to load source for dependency `metricslib`\n\nCaused by:\n  unable to update /home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/metricslib\n\nCaused by:\n  failed to read `/home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/metricslib/Cargo.toml`\n\nCaused by:\n  No such file or directory (os error 2)\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 101,
+   "seconds": 0.36,
+   "timed_out": false,
+   "stderr_tail": "warning: `package.edition` is unspecified, defaulting to `2015` while the latest is `2024`\n    Updating crates.io index\nerror: failed to get `metricslib` as a dependency of package `sparrow v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/src)`\n\nCaused by:\n  failed to load source for dependency `metricslib`\n\nCaused by:\n  unable to update /home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/metricslib\n\nCaused by:\n  failed to read `/home/user/research-work/analyzers-rust/runs/https___github.com_arapat_sparrow-F-14383/metricslib/Cargo.toml`\n\nCaused by:\n  No such file or directory (os error 2)\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": null,
+ "partial_facts_file": "partial-facts.jsonl.gz",
+ "ir_validation": {
+  "partial-facts.jsonl.gz": {
+   "facts": 719,
+   "invalid": 0
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/vigna/card-est-array-rs",
+ "commit": "f454d4731980b9112f6a3147b0981a4ed6ebb2bd",
+ "facts": "/home/user/research-work/pilot-runs/rust/vigna__card-est-array-rs/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/vigna__card-est-array-rs/P0/records.jsonl.gz",
+ "file_facts": 13,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.033,
+ "sites_in": 216,
+ "records_out": 207,
+ "site_records": 207,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 26,
+  "R-CANON-0": 21,
+  "R-EXCL-3": 8
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

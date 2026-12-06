@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/basro/stylance-rs",
+ "commit": "b61171f707f60997aae8b20ca9dfb2af77316a75",
+ "facts": "/home/user/research-work/pilot-runs/rust/basro__stylance-rs/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/basro__stylance-rs/P0/records.jsonl.gz",
+ "file_facts": 14,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.069,
+ "sites_in": 228,
+ "records_out": 170,
+ "site_records": 170,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-EXCL-3": 4,
+  "R-CANON-0": 20,
+  "no-sequence-operation": 40
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

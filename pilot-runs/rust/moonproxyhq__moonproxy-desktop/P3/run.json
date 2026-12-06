@@ -1,0 +1,129 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/moonproxyhq/moonproxy-desktop",
+ "commit": "1fef2296f6983e7d14a220b39719fed04930789a",
+ "checkout": "/home/user/research-work/pilot-units/rust/moonproxyhq__moonproxy-desktop",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:35:35+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "dependency-failure",
+  "first_error": "cannot find module or crate `tauri_build` in this scope",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "src-tauri/build.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.12,
+    "timed_out": false
+   },
+   {
+    "root": "src-tauri/build.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.07,
+    "timed_out": false
+   },
+   {
+    "root": "src-tauri/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 137,
+    "seconds": 0.56,
+    "timed_out": false
+   },
+   {
+    "root": "src-tauri/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 137,
+    "seconds": 0.39,
+    "timed_out": false
+   },
+   {
+    "root": "src-tauri/src/main.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "src-tauri/src/main.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 1,
+    "errors": 2,
+    "seconds": 0.04,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T03:35:37+00:00",
+ "wall_seconds": 2.45,
+ "cpu_seconds": 1.34,
+ "peak_memory_mb": 135.5,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 15,
+ "files_analysed": 15,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 138,
+ "frontend_stats": {
+  "files_seen": 15,
+  "files_analysed": 15,
+  "files_failed": 0,
+  "sites": 138,
+  "parse_errors": 0,
+  "macro_regions": 85,
+  "macro_regions_failed": 0,
+  "seconds": 0.226,
+  "oracle_crates": 6,
+  "oracle_files": 16,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 154,
+   "invalid": 0
+  }
+ }
+}

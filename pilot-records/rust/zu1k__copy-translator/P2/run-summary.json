@@ -1,0 +1,36 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P2",
+ "repo": "https://github.com/zu1k/copy-translator",
+ "commit": "9e608e82eef9852eccb7dc5d30269c09b8c42235",
+ "facts": "/home/user/research-work/pilot-runs/rust/zu1k__copy-translator/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/zu1k__copy-translator/P2/records.jsonl.gz",
+ "file_facts": 9,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.029,
+ "sites_in": 82,
+ "records_out": 6,
+ "site_records": 6,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 2,
+  "R-CANON-5": 2
+ },
+ "rejected": {
+  "no-sequence-operation": 50,
+  "R-EXCL-3": 3,
+  "R-CANON-0": 14,
+  "R-EXCL-8": 5
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

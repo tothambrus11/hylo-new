@@ -1,0 +1,106 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/fky2015/multithread-cgi-server",
+ "commit": "b84117cb4d1933c5c58f8e433f189bf7bc8b7e03",
+ "checkout": "/home/user/research-work/pilot-units/rust/fky2015__multithread-cgi-server",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:37:02+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": true,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "partial",
+  "first_error": "error[E0308]: mismatched types",
+  "cargo_check_rc": 101,
+  "artifacts": 19,
+  "build_scripts_run": 6,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 101,
+   "seconds": 0.54,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T03:37:11+00:00",
+ "wall_seconds": 9.29,
+ "cpu_seconds": 5.26,
+ "peak_memory_mb": 270.3,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 5,
+ "files_analysed": 5,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 84,
+ "frontend_stats": {
+  "files_seen": 5,
+  "files_analysed": 5,
+  "files_failed": 0,
+  "sites": 84,
+  "parse_errors": 0,
+  "macro_regions": 42,
+  "macro_regions_failed": 0,
+  "seconds": 0.077,
+  "oracle_crates": 2,
+  "oracle_files": 5,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.24,
+   "stderr_tail": ""
+  },
+  {
+   "step": "cargo-check",
+   "rc": 101,
+   "seconds": 7.56,
+   "timed_out": false,
+   "stderr_tail": "   Compiling autocfg v1.0.1\n   Compiling libc v0.2.79\n   Compiling num-traits v0.2.12\n   Compiling bitflags v1.2.1\n   Compiling num-integer v0.1.43\n   Compiling nix v0.18.0\n   Compiling httparse v1.3.4\n    Checking cfg-if v0.1.10\n    Checking time v0.1.44\n    Checking chrono v0.4.19\n    Checking dotenv v0.15.0\n    Checking ctrlc v3.1.7\n    Checking multithread-cgi-server v0.1.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fky2015_multithread-cgi-server-F-14638/src)\nerror: could not compile `multithread-cgi-server` (bin \"multithread-cgi-server\" test) due to 9 previous errors; 10 warnings emitted\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 101,
+   "seconds": 0.54,
+   "timed_out": false,
+   "stderr_tail": "    Checking multithread-cgi-server v0.1.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fky2015_multithread-cgi-server-F-14638/src)\nerror: could not compile `multithread-cgi-server` (bin \"multithread-cgi-server\") due to 2 previous errors; 38 warnings emitted\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `multithread-cgi-server` (bin \"multithread-cgi-server\" test) due to 9 previous errors; 22 warnings emitted\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 90,
+   "invalid": 0
+  }
+ }
+}

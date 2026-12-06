@@ -1,0 +1,40 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "F",
+ "repo": "https://github.com/fanjia1024/bpm-engine",
+ "commit": "e9e2a493a3fb69fb38c2d9d086647f43ca8042b1",
+ "facts": "/home/user/research-work/pilot-runs/rust/fanjia1024__bpm-engine/F/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/fanjia1024__bpm-engine/F/records.jsonl.gz",
+ "file_facts": 215,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 13.935,
+ "sites_in": 7319,
+ "records_out": 4126,
+ "site_records": 4126,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-CANON-5": 125,
+  "R-UNIT-2": 9,
+  "R-UNIT-5": 2
+ },
+ "rejected": {
+  "no-sequence-operation": 1532,
+  "R-EXCL-3": 919,
+  "R-EXCL-7": 10,
+  "R-EXCL-2": 401,
+  "R-CANON-0": 50,
+  "R-EXCL-1": 412,
+  "R-EXCL-8": 21
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

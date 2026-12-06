@@ -1,0 +1,117 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/dsprenkels/sss-cli",
+ "commit": "839c095785f416af55915a62a1708dd112e79cfc",
+ "checkout": "/home/user/research-work/pilot-units/rust/dsprenkels__sss-cli",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:25:51+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "partial",
+  "first_error": "can't find crate for `atty`",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 0,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "src/bin/combine.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.06,
+    "timed_out": false
+   },
+   {
+    "root": "src/bin/split.rs",
+    "kind": "bin",
+    "test": false,
+    "rc": 1,
+    "errors": 7,
+    "seconds": 0.05,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T03:25:52+00:00",
+ "wall_seconds": 1.07,
+ "cpu_seconds": 0.5,
+ "peak_memory_mb": 86.2,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 3,
+ "files_analysed": 3,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 64,
+ "frontend_stats": {
+  "files_seen": 3,
+  "files_analysed": 3,
+  "files_failed": 0,
+  "sites": 64,
+  "parse_errors": 0,
+  "macro_regions": 89,
+  "macro_regions_failed": 0,
+  "macro_bodies": 6,
+  "seconds": 0.071,
+  "oracle_crates": 2,
+  "oracle_files": 1,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-metadata-no-deps",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 68,
+   "invalid": 0
+  }
+ }
+}

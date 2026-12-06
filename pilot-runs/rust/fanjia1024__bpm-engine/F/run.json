@@ -1,0 +1,107 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/fanjia1024/bpm-engine",
+ "commit": "e9e2a493a3fb69fb38c2d9d086647f43ca8042b1",
+ "checkout": "/home/user/research-work/pilot-units/rust/fanjia1024__bpm-engine",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:15:41+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": true,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "cargo_check_rc": 0,
+  "artifacts": 475,
+  "build_scripts_run": 34,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 0,
+   "seconds": 39.1,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T03:19:58+00:00",
+ "wall_seconds": 257.23,
+ "cpu_seconds": 184.28,
+ "peak_memory_mb": 559.4,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 215,
+ "files_analysed": 215,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 7319,
+ "frontend_stats": {
+  "files_seen": 215,
+  "files_analysed": 215,
+  "files_failed": 0,
+  "sites": 7319,
+  "parse_errors": 0,
+  "macro_regions": 5709,
+  "macro_regions_failed": 129,
+  "macro_bodies": 3,
+  "seconds": 7.912,
+  "oracle_crates": 107,
+  "oracle_files": 227,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.35,
+   "stderr_tail": ""
+  },
+  {
+   "step": "cargo-check",
+   "rc": 0,
+   "seconds": 181.43,
+   "timed_out": false,
+   "stderr_tail": "rker-sdk v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/worker-sdk)\n    Checking bpm-engine-server-rest v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/server/rest)\n   Compiling crossbeam-utils v0.8.21\n    Checking crossbeam-epoch v0.9.18\n    Checking either v1.16.0\n   Compiling rayon-core v1.13.0\n    Checking crossbeam-deque v0.8.6\n    Checking half v2.7.1\n    Checking ciborium-io v0.2.2\n    Checking plotters-backend v0.3.7\n    Checking clap_lex v1.1.0\n    Checking anstyle v1.0.14\n    Checking clap_builder v4.6.0\n    Checking plotters-svg v0.3.7\n    Checking ciborium-ll v0.2.2\n    Checking itertools v0.10.5\n    Checking cast v0.3.0\n    Checking same-file v1.0.6\n    Checking walkdir v2.5.0\n    Checking rayon v1.12.0\n    Checking criterion-plot v0.5.0\n    Checking ciborium v0.2.2\n    Checking plotters v0.3.7\n    Checking clap v4.6.1\n    Checking regex v1.12.3\n    Checking tinytemplate v1.2.1\n    Checking is-terminal v0.4.17\n    Checking anes v0.1.6\n    Checking oorandom v11.1.5\n    Checking http v0.2.12\n    Checking criterion v0.5.1\n    Checking http-body v0.4.6\n    Checking h2 v0.3.27\n    Checking bpm-engine-ai-reference v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/ai-reference)\n    Checking socket2 v0.5.10\n    Checking rustls-pemfile v1.0.4\n    Checking sync_wrapper v0.1.2\n    Checking bpm-engine v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src)\n   Compiling syn v1.0.109\n    Checking hyper v0.14.32\n    Checking hyper-tls v0.5.0\n    Checking reqwest v0.11.27\n   Compiling strsim v0.10.0\n   Compiling ident_case v1.0.1\n   Compiling darling_core v0.13.4\n    Checking futures-executor v0.3.31\n    Checking futures v0.3.31\n    Checking hmac v0.12.1\n    Checking hex v0.4.3\n    Checking unsafe-libyaml v0.2.11\n    Checking serde_yaml v0.9.34+deprecated\n    Checking tokio-stream v0.1.18\n    Checking bpm-engine-mcp-server v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/mcp-server)\n   Compiling darling_macro v0.13.4\n   Compiling rustix v1.1.3\n   Compiling darling v0.13.4\n   Compiling serde_with_macros v1.5.2\n    Checking rand_core v0.9.5\n    Checking linux-raw-sys v0.11.0\n    Checking serde_with v1.14.0\n    Checking fastrand v2.3.0\n    Checking bollard-stubs v1.42.0-rc.3\n    Checking tempfile v3.24.0\n    Checking wait-timeout v0.2.1\n    Checking bit-vec v0.8.0\n    Checking quick-error v1.2.3\n    Checking rusty-fork v0.3.1\n    Checking bit-set v0.8.0\n    Checking rand_chacha v0.9.0\n    Checking rand_xorshift v0.4.0\n    Checking rand v0.9.4\n    Checking unarray v0.1.4\n    Checking proptest v1.11.0\n    Checking testcontainers v0.15.0\n    Checking testcontainers-modules v0.3.7\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 01s\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 0,
+   "seconds": 39.1,
+   "timed_out": false,
+   "stderr_tail": "/crates/bpmn)\n    Checking bpm-engine-storage v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/storage)\n    Checking bpm-engine-dsl v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/dsl)\n    Checking bpm-engine-adapter-memory v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/adapters/memory)\n    Checking bpm-engine-runtime v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/runtime)\n    Checking bpm-engine-adapter-postgres v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/adapters/postgres)\n    Checking bpm-engine-worker-sdk v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/worker-sdk)\n    Checking bpm-engine-ai-reference v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/ai-reference)\n    Checking bpm-engine-server-rest v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src/crates/server/rest)\n    Checking bpm-engine v0.2.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_fanjia1024_bpm-engine-F-22597/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 38.94s\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": "facts.jsonl.gz",
+ "ir_validation": {
+  "facts.jsonl.gz": {
+   "facts": 7535,
+   "invalid": 0
+  }
+ }
+}

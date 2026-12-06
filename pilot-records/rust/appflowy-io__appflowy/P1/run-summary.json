@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P1",
+ "repo": "https://github.com/appflowy-io/appflowy",
+ "commit": "8fcee27d9bd93aad4ee0191d5d8d915d6a9a4e93",
+ "facts": "/home/user/research-work/pilot-runs/rust/appflowy-io__appflowy/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/appflowy-io__appflowy/P1/records.jsonl.gz",
+ "file_facts": 745,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.623,
+ "sites_in": 7419,
+ "records_out": 3889,
+ "site_records": 3889,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 122,
+  "R-CANON-5": 56,
+  "R-UNIT-5": 14,
+  "R-UNIT-4": 2
+ },
+ "rejected": {
+  "R-CANON-0": 1878,
+  "no-sequence-operation": 1585,
+  "R-EXCL-8": 55
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/glennib/hemli",
+ "commit": "a7c82bcbb75b6a4adef79cb69dc7b99a118a5cdf",
+ "facts": "/home/user/research-work/pilot-runs/rust/glennib__hemli/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/glennib__hemli/P0/records.jsonl.gz",
+ "file_facts": 8,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.014,
+ "sites_in": 127,
+ "records_out": 39,
+ "site_records": 39,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 84,
+  "R-CANON-0": 4
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

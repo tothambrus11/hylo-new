@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P1",
+ "repo": "https://github.com/basro/stylance-rs",
+ "commit": "b61171f707f60997aae8b20ca9dfb2af77316a75",
+ "facts": "/home/user/research-work/pilot-runs/rust/basro__stylance-rs/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/basro__stylance-rs/P1/records.jsonl.gz",
+ "file_facts": 14,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.086,
+ "sites_in": 199,
+ "records_out": 147,
+ "site_records": 147,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 8
+ },
+ "rejected": {
+  "no-sequence-operation": 36,
+  "R-CANON-0": 17,
+  "R-EXCL-2": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/ms-jpq/sad",
+ "commit": "e3c319d5afd88866f7aea1425ee251895feb3bc2",
+ "facts": "/home/user/research-work/pilot-runs/rust/ms-jpq__sad/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/ms-jpq__sad/P0/records.jsonl.gz",
+ "file_facts": 11,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.047,
+ "sites_in": 161,
+ "records_out": 115,
+ "site_records": 115,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "no-sequence-operation": 21,
+  "R-EXCL-3": 17,
+  "R-CANON-0": 18
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

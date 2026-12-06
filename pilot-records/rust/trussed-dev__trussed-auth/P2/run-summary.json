@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P2",
+ "repo": "https://github.com/trussed-dev/trussed-auth",
+ "commit": "ccf2ecb52e1c067d5104a1625ba5fcb48c27e81f",
+ "facts": "/home/user/research-work/pilot-runs/rust/trussed-dev__trussed-auth/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/trussed-dev__trussed-auth/P2/records.jsonl.gz",
+ "file_facts": 7,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.032,
+ "sites_in": 117,
+ "records_out": 21,
+ "site_records": 21,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-EXCL-2": 4,
+  "R-CANON-0": 70,
+  "no-sequence-operation": 19,
+  "R-EXCL-8": 3
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,55 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/datahighway-dhx/node",
+ "commit": "ec5e3136740395ab99e1c4eb6a0c7ab15bfbfa35",
+ "checkout": "/home/user/research-work/pilot-units/rust/datahighway-dhx__node",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:36:02+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "declared_toolchain": {
+  "file": "rust-toolchain",
+  "channel": "nightly-2021-03-10"
+ },
+ "build": {
+  "outcome": "toolchain-mismatch",
+  "first_error": "rust-toolchain declares channel nightly-2021-03-10; the driver is built on stable 1.97.0",
+  "attempted": false,
+  "mode": "not built: toolchain rule (build-env.md)"
+ },
+ "end": "2026-12-06T03:36:03+00:00",
+ "wall_seconds": 0.83,
+ "cpu_seconds": 0.26,
+ "peak_memory_mb": 33.0,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": null,
+ "files_analysed": null,
+ "files_failed": null,
+ "files_failed_list": [],
+ "candidate_facts": null,
+ "frontend_stats": {},
+ "records": null,
+ "log": [],
+ "facts_file": null,
+ "partial_facts_file": null
+}

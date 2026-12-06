@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P2",
+ "repo": "https://github.com/rustcrypto/jose",
+ "commit": "0a9a98a973586d3761a8ad712d6fa94fd08e9460",
+ "facts": "/home/user/research-work/pilot-runs/rust/rustcrypto__jose/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/rustcrypto__jose/P2/records.jsonl.gz",
+ "file_facts": 36,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.039,
+ "sites_in": 127,
+ "records_out": 54,
+ "site_records": 54,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-CANON-0": 11,
+  "no-sequence-operation": 62,
+  "R-EXCL-2": 3
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

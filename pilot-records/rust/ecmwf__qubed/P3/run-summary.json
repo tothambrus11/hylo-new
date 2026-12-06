@@ -1,0 +1,40 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P3",
+ "repo": "https://github.com/ecmwf/qubed",
+ "commit": "c4a309f5bc1256e84454a76c32567ed5e904c513",
+ "facts": "/home/user/research-work/pilot-runs/rust/ecmwf__qubed/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/ecmwf__qubed/P3/records.jsonl.gz",
+ "file_facts": 56,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 3.879,
+ "sites_in": 2578,
+ "records_out": 1821,
+ "site_records": 1821,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 36,
+  "R-CANON-5": 37,
+  "R-UNIT-5": 5
+ },
+ "rejected": {
+  "R-EXCL-2": 64,
+  "R-CANON-0": 98,
+  "no-sequence-operation": 587,
+  "R-EXCL-1": 57,
+  "R-EXCL-3": 131,
+  "R-EXCL-7": 2,
+  "R-EXCL-8": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,108 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/panbanda/higgs",
+ "commit": "57ede87345d45de79fa89ccd0b1aac7288d9b9bf",
+ "checkout": "/home/user/research-work/pilot-units/rust/panbanda__higgs",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T03:31:11+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": true,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "build-script-failure",
+  "first_error": "error: failed to run custom build command for `mlx-sys v0.7.0 (https://github.com/oxideai/mlx-rs.git?rev=adf439bf5361d8a02955de7aaf651b0c45900945#adf439bf)`",
+  "cargo_check_rc": 101,
+  "artifacts": 247,
+  "build_scripts_run": 34,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 101,
+   "seconds": 1.8,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T03:35:00+00:00",
+ "wall_seconds": 229.29,
+ "cpu_seconds": 133.8,
+ "peak_memory_mb": 387.1,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 243,
+ "files_analysed": 243,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 14635,
+ "frontend_stats": {
+  "files_seen": 243,
+  "files_analysed": 243,
+  "files_failed": 0,
+  "sites": 14635,
+  "parse_errors": 0,
+  "macro_regions": 8033,
+  "macro_regions_failed": 108,
+  "macro_bodies": 1,
+  "seconds": 17.145,
+  "oracle_crates": 0,
+  "oracle_files": 0,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": null,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.43,
+   "stderr_tail": ""
+  },
+  {
+   "step": "cargo-check",
+   "rc": 101,
+   "seconds": 195.88,
+   "timed_out": false,
+   "stderr_tail": "ke --help-policy CMP0126\" for policy details.  Use\n    the cmake_policy command to set the policy and suppress this warning.\n\n    For compatibility with older versions of CMake, normal variable\n    \"CMAKE_TAPI\" will be removed from the current scope.\n  Call Stack (most recent call first):\n    /usr/share/cmake-3.28/Modules/CMakeDetermineCCompiler.cmake:196 (include)\n    CMakeLists.txt:6 (project)\n  This warning is for project developers.  Use -Wno-dev to suppress it.\n\n     Called from: [3]\t/usr/share/cmake-3.28/Modules/CMakeFindBinUtils.cmake\n                  [2]\t/usr/share/cmake-3.28/Modules/CMakeDetermineCCompiler.cmake\n                  [1]\t/root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/src/mlx-c/CMakeLists.txt\n     Entering             /home/user/research-work/analyzers-rust/runs/https___github.com_panbanda_higgs-F-4923/target/debug/build/mlx-sys-6157456c9b6b7af0/out/build/_deps/mlx-src\n     Called from: [2]\t/usr/share/cmake-3.28/Modules/FetchContent.cmake\n                  [1]\t/root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/src/mlx-c/CMakeLists.txt\n  CMake Error at /root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/metallib.cmake:15 (execute_process):\n    execute_process error getting child return code: No such file or directory\n  Call Stack (most recent call first):\n    /home/user/research-work/analyzers-rust/runs/https___github.com_panbanda_higgs-F-4923/target/debug/build/mlx-sys-6157456c9b6b7af0/out/build/_deps/mlx-src/CMakeLists.txt:18 (project)\n\n\n     Called from: [2]\t/root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/metallib.cmake\n                  [1]\t/home/user/research-work/analyzers-rust/runs/https___github.com_panbanda_higgs-F-4923/target/debug/build/mlx-sys-6157456c9b6b7af0/out/build/_deps/mlx-src/CMakeLists.txt\n     Returning to         /root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/src/mlx-c\n     Called from: [2]\t/usr/share/cmake-3.28/Modules/FetchContent.cmake\n                  [1]\t/root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/src/mlx-c/CMakeLists.txt\n\n  thread 'main' (11004) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:\n\n  command did not execute successfully, got: exit status: 1\n\n  build script failed, must exit now\n  stack backtrace:\n     0: __rustc::rust_begin_unwind\n               at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5\n     1: core::panicking::panic_fmt\n               at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14\n     2: cmake::fail\n     3: cmake::run\n     4: <cmake::Config>::build\n     5: build_script_build::build_and_link_mlx_c\n     6: build_script_build::main\n     7: <fn() as core::ops::function::FnOnce<()>>::call_once\n  note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.\nwarning: build failed, waiting for other jobs to finish...\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 101,
+   "seconds": 1.8,
+   "timed_out": false,
+   "stderr_tail": "x-src/CMakeLists.txt:18 (project)\n\n\n     Called from: [2]\t/root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/metallib.cmake\n                  [1]\t/home/user/research-work/analyzers-rust/runs/https___github.com_panbanda_higgs-F-4923/target/debug/build/mlx-sys-6157456c9b6b7af0/out/build/_deps/mlx-src/CMakeLists.txt\n     Returning to         /root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/src/mlx-c\n     Called from: [2]\t/usr/share/cmake-3.28/Modules/FetchContent.cmake\n                  [1]\t/root/.cargo/git/checkouts/mlx-rs-bd0bcc073617c9c3/adf439b/mlx-sys/src/mlx-c/CMakeLists.txt\n\n  thread 'main' (11497) panicked at /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cmake-0.1.58/src/lib.rs:1132:5:\n\n  command did not execute successfully, got: exit status: 1\n\n  build script failed, must exit now\n  stack backtrace:\n     0: __rustc::rust_begin_unwind\n               at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/std/src/panicking.rs:689:5\n     1: core::panicking::panic_fmt\n               at /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/panicking.rs:80:14\n     2: cmake::fail\n     3: cmake::run\n     4: <cmake::Config>::build\n     5: build_script_build::build_and_link_mlx_c\n     6: build_script_build::main\n     7: <fn() as core::ops::function::FnOnce<()>>::call_once\n  note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.\nwarning: build failed, waiting for other jobs to finish...\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  }
+ ],
+ "facts_file": null,
+ "partial_facts_file": "partial-facts.jsonl.gz",
+ "ir_validation": {
+  "partial-facts.jsonl.gz": {
+   "facts": 14879,
+   "invalid": 0
+  }
+ }
+}

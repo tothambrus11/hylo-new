@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/gtk-rs/gir",
+ "commit": "14e107b79df8394f04ad75b86dbc58a1955a9950",
+ "facts": "/home/user/research-work/pilot-runs/rust/gtk-rs__gir/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/gtk-rs__gir/P0/records.jsonl.gz",
+ "file_facts": 126,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.67,
+ "sites_in": 2867,
+ "records_out": 2022,
+ "site_records": 2022,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 546,
+  "R-CANON-0": 138,
+  "R-EXCL-3": 204
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

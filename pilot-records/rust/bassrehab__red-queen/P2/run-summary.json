@@ -1,0 +1,40 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "rust-frontend",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P2",
+ "repo": "https://github.com/bassrehab/red-queen",
+ "commit": "7a96a90262e6fa5d039eb2dd6f38f32a11028c17",
+ "facts": "/home/user/research-work/pilot-runs/rust/bassrehab__red-queen/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/bassrehab__red-queen/P2/records.jsonl.gz",
+ "file_facts": 18,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.224,
+ "sites_in": 347,
+ "records_out": 214,
+ "site_records": 214,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-CANON-5": 7,
+  "R-UNIT-2": 1,
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "R-CANON-0": 54,
+  "R-EXCL-2": 3,
+  "no-sequence-operation": 60,
+  "R-EXCL-1": 5,
+  "R-EXCL-7": 4,
+  "R-EXCL-8": 3,
+  "R-EXCL-3": 3
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

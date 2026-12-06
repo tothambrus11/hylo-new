@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "rust",
+ "level": "P0",
+ "repo": "https://github.com/fky2015/multithread-cgi-server",
+ "commit": "b84117cb4d1933c5c58f8e433f189bf7bc8b7e03",
+ "facts": "/home/user/research-work/pilot-runs/rust/fky2015__multithread-cgi-server/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/rust/fky2015__multithread-cgi-server/P0/records.jsonl.gz",
+ "file_facts": 5,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.012,
+ "sites_in": 89,
+ "records_out": 37,
+ "site_records": 37,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "no-sequence-operation": 39,
+  "R-CANON-0": 6,
+  "R-EXCL-3": 6
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}
