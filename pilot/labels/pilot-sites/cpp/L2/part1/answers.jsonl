@@ -88,3 +88,23 @@
 {"task_id": "Ted5b622ef1cc", "status": "labelled", "labels": 3, "minutes": 7, "notes": "std::ifstream file{filename} passes the container; not a site"}
 {"task_id": "T695f173a45af", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "visited.insert(current) on std::unordered_set<size_t> (keyed insertion)"}
 {"task_id": "Tf662cb4702c4", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "this->display->resize(width, height) on a render target"}
+{"task_id": "T37c13e51de47", "status": "labelled", "labels": 3, "minutes": 8}
+{"task_id": "T4998000bbe3c", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T33f79fe7ef03", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T87cf2a15577d", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "isom.rotate(Eigen::Quaterniond(...)) on an Eigen::Isometry3d transform"}
+{"task_id": "T17636668e5bd", "status": "nosite", "minutes": 1, "notes": "class declaration and inline accessors"}
+{"task_id": "T26df30f421ed", "status": "nosite", "minutes": 1, "notes": "API prototypes and comments"}
+{"task_id": "Tc7c9098afd3f", "status": "nosite", "minutes": 1, "notes": "class declaration only"}
+{"task_id": "Tc302235c6b85", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tdb9a9a6f9249", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T66e36395f579", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tcffc30178b00", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T87cb8312b512", "status": "nosite", "minutes": 1, "notes": "ROS init/shutdown and printf only"}
+{"task_id": "T3a79d469ca66", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T41f86b4b71c9", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T4dd1860a98aa", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Taca1f9355ba9", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T535496de61c9", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T423bf66f2a4a", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T9d5fbb901533", "status": "labelled", "labels": 4, "minutes": 7}
+{"task_id": "T64385496925b", "status": "labelled", "labels": 1, "minutes": 2}

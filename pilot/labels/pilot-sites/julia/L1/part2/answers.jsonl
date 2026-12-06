@@ -58,3 +58,13 @@
 {"task_id": "Te55978d768ce", "status": "labelled", "labels": 1, "minutes": 6}
 {"task_id": "T9676d4a9f13f", "status": "labelled", "labels": 2, "minutes": 6}
 {"task_id": "T3d0b80baf50e", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-1"], "minutes": 3, "notes": "g::EGraph indexed by an e-class id: lookup on a user graph type, not a sequence"}
+{"task_id": "T069ccf925565", "status": "labelled", "labels": 3, "minutes": 8}
+{"task_id": "T4e434356b8af", "status": "nosite", "minutes": 2, "notes": "@dict_readable struct declarations only"}
+{"task_id": "T4a0d7216416e", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T69392e35fb4c", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "func_def is a Dict from splitdef; keyed lookup"}
+{"task_id": "T60cbf5289c30", "status": "labelled", "labels": 6, "minutes": 10}
+{"task_id": "Tbdcb618cf0eb", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tfc5a31838cb6", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 1, "notes": "teardown = CircuitGate[]: empty typed literal"}
+{"task_id": "T60c6cb3508ac", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T4c86da105e15", "status": "nosite", "rules": ["R-EXCL-4"], "minutes": 3, "notes": "nargs is the args tuple pushed by add_require(args...) (test/pkgs/NotifyMe): path string, Module, uuid string, name, Expr -> heterogeneous tuple"}
+{"task_id": "T9f7c0a9000b6", "status": "labelled", "labels": 3, "minutes": 12}
