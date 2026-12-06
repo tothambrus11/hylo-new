@@ -23,21 +23,21 @@ jobs:
       max-parallel: 5
       matrix:
         unit:
-          - {key: ronatory__nsurlsession, url: "https://github.com/ronatory/nsurlsession", sha: 24357cb62733c762586be9c522ba7db47f3acfa5}
-          - {key: anthonyh93__nhltracker, url: "https://github.com/anthonyh93/nhltracker", sha: 8aa3516d310dbd7182585a2e23ccf49ddf54d8a7}
-          - {key: gaelfoppolo__analyticem, url: "https://github.com/gaelfoppolo/analyticem", sha: e11d43f4a31457a3dfe08f3cca929d604a483cd7}
-          - {key: starsoft4u__servicelane_swift, url: "https://github.com/starsoft4u/servicelane_swift", sha: a424cbc1ae7e4636f3d2fd57e2cb6cd0bc0bf166}
-          - {key: combinecommunity__combinecocoa, url: "https://github.com/combinecommunity/combinecocoa", sha: 7300c75ff9e072aa7fd0fccefcc88f74aae9bf56}
-          - {key: zoetic-zephyr__pika-park, url: "https://github.com/zoetic-zephyr/pika-park", sha: 770a6e0b3faab61b2726c3b5e0504ffb67a8d656}
-          - {key: natashatherobot__watchconnectivityapplicationcontextdemo, url: "https://github.com/natashatherobot/watchconnectivityapplicationcontextdemo", sha: 8fa0238b21ecb68c51eba717694057fbed5e4889}
-          - {key: pointfreeco__xctest-dynamic-overlay, url: "https://github.com/pointfreeco/xctest-dynamic-overlay", sha: d9308ad679143c26a30dec52daefe82f54af2b82}
-          - {key: kodelit__userdefaultpropertywrapper, url: "https://github.com/kodelit/userdefaultpropertywrapper", sha: 5e64c71ce9993434122386660a0b40aaa88f1af2}
-          - {key: onekapisch__easy-write, url: "https://github.com/onekapisch/easy-write", sha: cdf63d4985b138a6a1fe39aaa77765817ff13294}
-          - {key: phimage__customsegue, url: "https://github.com/phimage/customsegue", sha: daccb44e1e5f10098421aaee5ac129a3746aa1cd}
-          - {key: masashi-sutou__formcell, url: "https://github.com/masashi-sutou/formcell", sha: a6d0ec2e381a42d7b87e87a448b391e3d3f034fd}
-          - {key: aaron-a__project-rainman, url: "https://github.com/aaron-a/project-rainman", sha: 3385addf6a565e01d034acaf21bc30563a605854}
-          - {key: stanfordspezi__spezifirebase, url: "https://github.com/stanfordspezi/spezifirebase", sha: c016500c9d8c1b1d0ed92d9f79b411bab740a320}
-          - {key: mateusmaso__classic-ui-kit, url: "https://github.com/mateusmaso/classic-ui-kit", sha: b86c4e9d3848f8c598e6519c8a0dd1715ab52c95}
+          - {key: coffellas-cto__ksnavigationcontroller, url: "https://github.com/coffellas-cto/ksnavigationcontroller", sha: 6b65d769b1f47a9ca8c45851f9b7e6ff11139b27}
+          - {key: mukeshydv__jsonparserswift, url: "https://github.com/mukeshydv/jsonparserswift", sha: 83d239880d2f3517df4cf931f41beb98373c0da1}
+          - {key: sixgod2017__kittenfeeding, url: "https://github.com/sixgod2017/kittenfeeding", sha: 1fdd871a61a2a48f486226d8bbeb9216771b5169}
+          - {key: mythkiven__ad_fastlane, url: "https://github.com/mythkiven/ad_fastlane", sha: d3e28c7421450a2edd60eae52a21cd862d131018}
+          - {key: ioscreator__ioscreator, url: "https://github.com/ioscreator/ioscreator", sha: 39e629978e28db8264e3300246b8ce783a81c1bc}
+          - {key: aginsquash__habit-track, url: "https://github.com/aginsquash/habit-track", sha: 90c2913e23e1d483e23f8967dad09845a1e4de0d}
+          - {key: ianyh__amethyst, url: "https://github.com/ianyh/amethyst", sha: 447338e93da3e3b45608ac3ea4cd205bba1fe86f}
+          - {key: bertant__swiftuiconfettioverlay, url: "https://github.com/bertant/swiftuiconfettioverlay", sha: 6767ea3051af65c827400ed759fc719922d2d08e}
+          - {key: misyobun__metarod, url: "https://github.com/misyobun/metarod", sha: 5bc1185cfd256476c3d1b7fc445b387ca0c0eb85}
+          - {key: make-school-labs__loanerappcd-starter, url: "https://github.com/make-school-labs/loanerappcd-starter", sha: 13ec1e3e7c3d5df7040fe3719afef98979974b07}
+          - {key: swiftuiux__swiftui-loop-videoplayer, url: "https://github.com/swiftuiux/swiftui-loop-videoplayer", sha: d95fac31eaf800a3f6f6d9884dc2a85f66d9c6b4}
+          - {key: syyjay__qftv, url: "https://github.com/syyjay/qftv", sha: e52d2da38967f328d80cca7c1130975209fd408e}
+          - {key: mioke__kmreceivercell, url: "https://github.com/mioke/kmreceivercell", sha: ae3ed92bcefab160ad4acea1a75d7d871429437e}
+          - {key: ska106__virtualtourist, url: "https://github.com/ska106/virtualtourist", sha: 8a658b9ee1bb312f1c186505f501872111eecfe1}
+          - {key: wymany__coddinginterviewbyswift, url: "https://github.com/wymany/coddinginterviewbyswift", sha: 3dcb69b8939a9d039aeff11161ce9ac265bed40f}
     steps:
       - uses: actions/checkout@v7
       - name: F front end
