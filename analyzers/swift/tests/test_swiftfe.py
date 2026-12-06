@@ -109,8 +109,8 @@ class FactsTest(unittest.TestCase):
         self.assertEqual(iv["updates"], [{"delta": 1}])
         self.assertEqual(L["accesses"][0]["index"], {"terms": [{"ivar": "i", "coef": 1}], "const": 0})
         eff = L["effects"][0]
-        self.assertEqual((eff["kind"], eff["op"], eff["rhs"], eff.get("var_type"), eff.get("lvl")),
-                         ("update", "+", "element", "Int", "P2"))
+        self.assertEqual((eff["kind"], eff["op"], eff["rhs"], eff.get("var_type")),
+                         ("update", "+", "element", {"value": "Int", "lvl": "P2"}))
         self.assertEqual(loops[0]["anchor"]["token"], "for")
 
     def test_reverse_indices_and_converging_pair(self):

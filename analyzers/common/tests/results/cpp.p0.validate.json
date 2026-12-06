@@ -7,9 +7,9 @@
  "sites": 153,
  "instantiations": 0,
  "errors": 0,
- "warnings": 10,
+ "warnings": 4,
  "by_code": {
-  "warning:RES-PARTLY-UNKNOWN": 10
+  "warning:RES-PARTLY-UNKNOWN": 4
  },
  "satisfaction_per_axis": {
   "passes": {
@@ -60,30 +60,6 @@
  },
  "findings": [
   {
-   "line": 45,
-   "anchor": "idioms.cpp:34:15",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 46,
-   "anchor": "idioms.cpp:38:15",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 54,
-   "anchor": "idioms.cpp:73:24",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
    "line": 78,
    "anchor": "idioms.cpp:174:37",
    "code": "RES-PARTLY-UNKNOWN",
@@ -108,32 +84,8 @@
    "rule": "schema.md 6 (interpretation A3)"
   },
   {
-   "line": 109,
-   "anchor": "idioms.cpp:398:15",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
    "line": 133,
    "anchor": "idioms.cpp:481:23",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 137,
-   "anchor": "idioms.cpp:518:15",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 145,
-   "anchor": "idioms.cpp:572:15",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "sources[0].required: partly unknown with resolution P0",

@@ -3,7 +3,13 @@
 Facts that the Swift front ends can see, that the codebook needs, and that IR 1
 (`analyzers/common/ir.md`, `ir.schema.json`) cannot express. Each is emitted today as an
 optional `x_` field (allowed by the schema's `^x_` pattern properties) so that the engine
-owner can adopt it without a front-end change. Status 2026-12-06: none is read by the engine.
+owner can adopt it without a front-end change.
+
+**Status 2026-12-06 (later the same day):** R1–R5, R7 and the `var_type` request were adopted in
+ir.md's "spec v1 update" (stage `mode`, `optional_chain`, `implicit_self`, closure
+`passes_param_to`, `file.imports`, loop `header_filter`; `var_type` as a `{value, lvl}` box), with
+the `x_` spellings still accepted. The front end now emits `var_type` as a box; the other fields
+are still emitted under their `x_` names, which the engine accepts. R6 was not adopted (audit only).
 
 | # | Field emitted now | Where | What it says | Why the codebook needs it | Conformance effect today |
 |---|---|---|---|---|---|
@@ -21,8 +27,7 @@ owner can adopt it without a front-end change. Status 2026-12-06: none is read b
 `lvl: P2` (as ir.md §7.6 prescribes). At P1 the engine then sees a loop body without the update
 `s += x`, which is a wrong observation (the update is visible in the syntax tree; only its type
 is not). Requested: allow `var_type` to be a `{value, lvl}` box, or add `x_var_type`. The Swift
-front end follows ir.md today (the effect carries `lvl: P2` when the accumulator's declared or
-literal type is known), so the P1 records of fold loops lose `idiom` and the order rule.
+front end now emits `{"var_type": {"value": "Int", "lvl": "P2"}}`, so P1 keeps the effect.
 
 ## Other observations not yet emitted
 

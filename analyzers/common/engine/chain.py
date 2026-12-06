@@ -139,6 +139,16 @@ class Mapper:
                 res = None
 
         kind, ti = self.receiver_info(st, None)
+        if kind is None:
+            # free functions (Julia, C++ algorithms): the first sequence-like argument plays the receiver's part
+            for a in st.get("args") or []:
+                if a.get("kind") in ("value", "iter", "range") and a.get("value") in self.values:
+                    v = self.values[a["value"]]
+                    kind, ti = ("stage", None) if self.eng.value_is_pipeline(v) else ("value", self.vinfo(a["value"]))
+                    break
+                if a.get("kind") == "stage":
+                    kind, ti = "stage", None
+                    break
         for k, want in when.items():
             if k == "receiver_class" or k == "receiver_not_class":
                 if kind == "stage":
@@ -194,7 +204,14 @@ class Mapper:
                     ok = ge("direction", d, want)
                     comb(ok if k == "receiver_direction_min" else (None if ok is None else not ok))
             elif k == "container_class":
-                pass
+                vs = [a for a in st.get("args") or [] if a.get("kind") == "value" and a.get("value") in self.values]
+                if st.get("receiver") and st["receiver"] in self.values:
+                    vs.append({"value": st["receiver"]})
+                if not vs:
+                    comb(None)
+                else:
+                    cti = self.vinfo(vs[-1]["value"])
+                    comb(None if not cti.known else cti.cls in want)
             elif k == "syntax":
                 comb(st.get("syntax") in want if st.get("syntax") else None)
             elif k == "qualifiers":
@@ -205,21 +222,35 @@ class Mapper:
                 comb(None)
         return res
 
-    def receiver_direction(self, st):
+    def receiver_direction(self, st, depth=0):
+        """Provided direction of a stage's receiver, through adaptor rows (as_base, min:X) down to the base value."""
+        from .caps import ORDER
         r = st.get("receiver")
-        if r is None:
+        if r is None or depth > 20:
             return None
         if r.startswith("stage:"):
-            prev = self.eng._mapped_cache.get((self.site["id"], int(r.split(":")[1])))
-            if prev is None:
+            j = int(r.split(":")[1])
+            prev = self.eng._mapped_cache.get((self.site["id"], j))
+            raw = ((self.site.get("chain") or {}).get("stages") or [])
+            praw = raw[j] if j < len(raw) else None
+            if praw is None:
                 return None
+            base = self.receiver_direction(praw, depth + 1)
+            if prev is None or prev.op == "view":
+                return base
             a = self.table.adaptor(prev.op) if prev.op else None
             if a is None:
                 return None
             d = a["provided"]["direction"]
+            if d == "as_base":
+                return base
             if d.startswith("min:"):
-                return None
-            return d if d in ("forward", "reverse_only", "double_ended", "reverse_step") else None
+                cap = d[4:]
+                if base is None:
+                    return None
+                o = ORDER["direction"]
+                return base if o.index(base) <= o.index(cap) else cap
+            return d if d in ORDER["direction"] else None
         ti = self.vinfo(r)
         if ti.known and ti.prov:
             return ti.prov["direction"]

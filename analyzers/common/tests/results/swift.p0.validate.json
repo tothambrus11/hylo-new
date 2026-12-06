@@ -7,9 +7,9 @@
  "sites": 151,
  "instantiations": 0,
  "errors": 0,
- "warnings": 8,
+ "warnings": 9,
  "by_code": {
-  "warning:RES-PARTLY-UNKNOWN": 8
+  "warning:RES-PARTLY-UNKNOWN": 9
  },
  "satisfaction_per_axis": {
   "passes": {
@@ -76,16 +76,8 @@
    "rule": "schema.md 6 (interpretation A3)"
   },
   {
-   "line": 51,
-   "anchor": "idioms.swift:48:7",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 52,
-   "anchor": "idioms.swift:52:7",
+   "line": 68,
+   "anchor": "idioms.swift:96:31",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "sources[0].required: partly unknown with resolution P0",
@@ -116,8 +108,24 @@
    "rule": "schema.md 6 (interpretation A3)"
   },
   {
+   "line": 86,
+   "anchor": "idioms.swift:184:30",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
    "line": 111,
    "anchor": "idioms.swift:357:30",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].required: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 131,
+   "anchor": "idioms.swift:427:25",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "sources[0].required: partly unknown with resolution P0",

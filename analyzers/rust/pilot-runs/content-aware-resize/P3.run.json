@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:18:17+00:00",
+ "start": "2026-12-06T02:30:46+00:00",
  "network": {
   "used": false,
   "fetched_dependencies": false
@@ -38,7 +38,7 @@
     "test": false,
     "rc": 0,
     "errors": 3,
-    "seconds": 0.04,
+    "seconds": 0.01,
     "timed_out": false
    },
    {
@@ -47,14 +47,14 @@
     "test": true,
     "rc": 0,
     "errors": 3,
-    "seconds": 0.04,
+    "seconds": 0.01,
     "timed_out": false
    }
   ]
  },
- "end": "2026-12-06T02:18:18+00:00",
- "wall_seconds": 0.88,
- "cpu_seconds": 0.45,
+ "end": "2026-12-06T02:30:46+00:00",
+ "wall_seconds": 0.57,
+ "cpu_seconds": 0.42,
  "peak_memory_mb": 58.3,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 2,
@@ -70,12 +70,12 @@
   "parse_errors": 0,
   "macro_regions": 5,
   "macro_regions_failed": 0,
-  "seconds": 0.031,
+  "seconds": 0.028,
   "oracle_crates": 0,
   "oracle_files": 0,
   "clippy_needless_range_loop_hits": 0
  },
- "records": 13,
+ "records": 41,
  "log": [
   {
    "step": "cargo-metadata-no-deps",
@@ -90,7 +90,7 @@
   {
    "step": "engine",
    "rc": 0,
-   "stderr_tail": "engine: site src/lib.rs:10: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:12: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:14: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:28: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:44: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:61: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:77: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site window-resize/src/main.rs:1: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: 42 candidate facts -> 13 records (rust, level P3)\n"
+   "stderr_tail": "engine: 42 candidate facts -> 41 records (rust, level P3)\n"
   }
  ]
 }

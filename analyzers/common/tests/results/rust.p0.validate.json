@@ -7,9 +7,9 @@
  "sites": 144,
  "instantiations": 0,
  "errors": 0,
- "warnings": 11,
+ "warnings": 2,
  "by_code": {
-  "warning:RES-PARTLY-UNKNOWN": 11
+  "warning:RES-PARTLY-UNKNOWN": 2
  },
  "satisfaction_per_axis": {
   "passes": {
@@ -60,64 +60,8 @@
  },
  "findings": [
   {
-   "line": 41,
-   "anchor": "idioms.rs:20:14",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
    "line": 42,
    "anchor": "idioms.rs:24:14",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 50,
-   "anchor": "idioms.rs:54:20",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 71,
-   "anchor": "idioms.rs:149:25",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 83,
-   "anchor": "idioms.rs:191:20",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 87,
-   "anchor": "idioms.rs:217:8",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 89,
-   "anchor": "idioms.rs:225:34",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 109,
-   "anchor": "idioms.rs:431:14",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "sources[0].required: partly unknown with resolution P0",
@@ -129,22 +73,6 @@
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "op: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 125,
-   "anchor": "idioms.rs:481:24",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 131,
-   "anchor": "idioms.rs:513:14",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
    "rule": "schema.md 6 (interpretation A3)"
   }
  ]

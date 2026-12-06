@@ -148,6 +148,9 @@ def collect_decls(fn, root):
                                   pattern=pat, tuple_index=(() if some and tp == (0,) else tp)))
         elif t == "match_arm":
             pat = field(n, "pattern")
+            if pat is not None and pat.type == "match_pattern":
+                inner = named_children(pat)
+                pat = inner[0] if inner else None
             for idn, mut, tp in pattern_idents(pat):
                 decls.append(Decl(text(idn), "local", idn, idn.end_byte, n.end_byte, mutable=mut, pattern=pat,
                                   tuple_index=tp))

@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/aguilarpgc/timelapse",
  "commit": "3150a438d45ea056d72211e3f595197e095f673c",
- "start": "2026-12-06T02:18:46+00:00",
+ "start": "2026-12-06T02:30:19+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,22 +15,21 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.081,
- "engine_seconds": 0.051,
+ "front_end_seconds": 0.053,
+ "engine_seconds": 0.041,
  "engine_messages": [
-  "engine: site f2-1: AttributeError: 'Unit' object has no attribute 'pos_used'",
-  "engine: 4 candidate facts -> 3 records (swift, level P1)"
+  "engine: 4 candidate facts -> 4 records (swift, level P1)"
  ],
- "end": "2026-12-06T02:18:46+00:00",
- "wall_seconds": 0.133,
- "cpu_seconds": 0.13,
- "peak_memory_mb": 20.5,
+ "end": "2026-12-06T02:30:19+00:00",
+ "wall_seconds": 0.094,
+ "cpu_seconds": 0.128,
+ "peak_memory_mb": 20.6,
  "files_seen": 9,
  "files_analysed": 9,
  "files_failed": 0,
  "functions_failed": 0,
  "parse_errors": 0,
- "records": 3,
+ "records": 4,
  "facts": "../../../../../research-work/analyzers-swift/pilot/timelapse/P1.facts.jsonl",
  "network_used": false,
  "project_code_run": false

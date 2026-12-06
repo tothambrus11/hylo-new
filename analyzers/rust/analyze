@@ -273,6 +273,8 @@ def main(argv=None):
     t0, started = time.time(), now()
     self0 = resource.getrusage(resource.RUSAGE_SELF)
     repo = os.path.realpath(a.repo)
+    if os.path.exists(a.out):
+        os.remove(a.out)          # never report a stale records file
     repo_id, commit = detect_identity(repo, a.repo_id, a.commit)
     tag = re.sub(r"[^A-Za-z0-9_.-]", "_", repo_id)[-60:] + "-" + a.level + "-" + str(os.getpid())
     run_dir = os.path.join(a.work, "runs", tag)

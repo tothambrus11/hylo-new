@@ -111,25 +111,25 @@
   },
   "stages.ops": {
    "expected": 102,
-   "agree": 79,
-   "disagree": 23,
+   "agree": 78,
+   "disagree": 24,
    "unknown": 0,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.7745098039215687,
-   "agreement_known": 0.7745098039215687,
+   "agreement_present": 0.7647058823529411,
+   "agreement_known": 0.7647058823529411,
    "unknown_share": 0.0,
    "absent_share": 0.0
   },
   "stages.forms": {
    "expected": 102,
-   "agree": 87,
-   "disagree": 15,
+   "agree": 86,
+   "disagree": 16,
    "unknown": 0,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.8529411764705882,
-   "agreement_known": 0.8529411764705882,
+   "agreement_present": 0.8431372549019608,
+   "agreement_known": 0.8431372549019608,
    "unknown_share": 0.0,
    "absent_share": 0.0
   },
@@ -159,51 +159,51 @@
   },
   "sources.count": {
    "expected": 102,
-   "agree": 91,
-   "disagree": 11,
+   "agree": 89,
+   "disagree": 13,
    "unknown": 0,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.8921568627450981,
-   "agreement_known": 0.8921568627450981,
+   "agreement_present": 0.8725490196078431,
+   "agreement_known": 0.8725490196078431,
    "unknown_share": 0.0,
    "absent_share": 0.0
   },
   "sources.role": {
-   "expected": 115,
+   "expected": 117,
    "agree": 61,
    "disagree": 6,
    "unknown": 35,
-   "absent": 13,
+   "absent": 15,
    "present": 102,
    "agreement_present": 0.5980392156862745,
    "agreement_known": 0.9104477611940298,
-   "unknown_share": 0.30434782608695654,
-   "absent_share": 0.11304347826086956
+   "unknown_share": 0.29914529914529914,
+   "absent_share": 0.1282051282051282
   },
   "sources.class": {
-   "expected": 115,
+   "expected": 117,
    "agree": 4,
    "disagree": 0,
    "unknown": 98,
-   "absent": 13,
+   "absent": 15,
    "present": 102,
    "agreement_present": 0.0392156862745098,
    "agreement_known": 1.0,
-   "unknown_share": 0.8521739130434782,
-   "absent_share": 0.11304347826086956
+   "unknown_share": 0.8376068376068376,
+   "absent_share": 0.1282051282051282
   },
   "sources.required": {
-   "expected": 115,
-   "agree": 30,
+   "expected": 117,
+   "agree": 35,
    "disagree": 29,
-   "unknown": 43,
-   "absent": 13,
+   "unknown": 38,
+   "absent": 15,
    "present": 102,
-   "agreement_present": 0.29411764705882354,
-   "agreement_known": 0.5084745762711864,
-   "unknown_share": 0.3739130434782609,
-   "absent_share": 0.11304347826086956
+   "agreement_present": 0.3431372549019608,
+   "agreement_known": 0.546875,
+   "unknown_share": 0.3247863247863248,
+   "absent_share": 0.1282051282051282
   },
   "sources.required.passes": {
    "expected": 102,
@@ -243,25 +243,25 @@
   },
   "sources.required.size": {
    "expected": 102,
-   "agree": 53,
-   "disagree": 14,
+   "agree": 55,
+   "disagree": 12,
    "unknown": 35,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.5196078431372549,
-   "agreement_known": 0.7910447761194029,
+   "agreement_present": 0.5392156862745098,
+   "agreement_known": 0.8208955223880597,
    "unknown_share": 0.3431372549019608,
    "absent_share": 0.0
   },
   "sources.required.position": {
    "expected": 102,
-   "agree": 60,
-   "disagree": 7,
+   "agree": 62,
+   "disagree": 5,
    "unknown": 35,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.5882352941176471,
-   "agreement_known": 0.8955223880597015,
+   "agreement_present": 0.6078431372549019,
+   "agreement_known": 0.9253731343283582,
    "unknown_share": 0.3431372549019608,
    "absent_share": 0.0
   },
@@ -303,37 +303,37 @@
   },
   "sources.required.order": {
    "expected": 102,
-   "agree": 53,
-   "disagree": 5,
-   "unknown": 44,
+   "agree": 56,
+   "disagree": 8,
+   "unknown": 38,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.5196078431372549,
-   "agreement_known": 0.9137931034482759,
-   "unknown_share": 0.43137254901960786,
+   "agreement_present": 0.5490196078431373,
+   "agreement_known": 0.875,
+   "unknown_share": 0.37254901960784315,
    "absent_share": 0.0
   },
   "sources.required_min": {
-   "expected": 115,
-   "agree": 32,
-   "disagree": 27,
-   "unknown": 43,
-   "absent": 13,
+   "expected": 117,
+   "agree": 38,
+   "disagree": 26,
+   "unknown": 38,
+   "absent": 15,
    "present": 102,
-   "agreement_present": 0.3137254901960784,
-   "agreement_known": 0.5423728813559322,
-   "unknown_share": 0.3739130434782609,
-   "absent_share": 0.11304347826086956
+   "agreement_present": 0.37254901960784315,
+   "agreement_known": 0.59375,
+   "unknown_share": 0.3247863247863248,
+   "absent_share": 0.1282051282051282
   },
   "sources.required_min.passes": {
    "expected": 102,
-   "agree": 57,
-   "disagree": 10,
+   "agree": 59,
+   "disagree": 8,
    "unknown": 35,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.5588235294117647,
-   "agreement_known": 0.8507462686567164,
+   "agreement_present": 0.5784313725490197,
+   "agreement_known": 0.8805970149253731,
    "unknown_share": 0.3431372549019608,
    "absent_share": 0.0
   },
@@ -363,25 +363,25 @@
   },
   "sources.required_min.size": {
    "expected": 102,
-   "agree": 54,
-   "disagree": 13,
+   "agree": 56,
+   "disagree": 11,
    "unknown": 35,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.5294117647058824,
-   "agreement_known": 0.8059701492537313,
+   "agreement_present": 0.5490196078431373,
+   "agreement_known": 0.835820895522388,
    "unknown_share": 0.3431372549019608,
    "absent_share": 0.0
   },
   "sources.required_min.position": {
    "expected": 102,
-   "agree": 60,
-   "disagree": 7,
+   "agree": 62,
+   "disagree": 5,
    "unknown": 35,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.5882352941176471,
-   "agreement_known": 0.8955223880597015,
+   "agreement_present": 0.6078431372549019,
+   "agreement_known": 0.9253731343283582,
    "unknown_share": 0.3431372549019608,
    "absent_share": 0.0
   },
@@ -399,13 +399,13 @@
   },
   "sources.required_min.mutation": {
    "expected": 102,
-   "agree": 61,
-   "disagree": 6,
+   "agree": 62,
+   "disagree": 5,
    "unknown": 35,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.5980392156862745,
-   "agreement_known": 0.9104477611940298,
+   "agreement_present": 0.6078431372549019,
+   "agreement_known": 0.9253731343283582,
    "unknown_share": 0.3431372549019608,
    "absent_share": 0.0
   },
@@ -423,14 +423,14 @@
   },
   "sources.required_min.order": {
    "expected": 102,
-   "agree": 53,
-   "disagree": 5,
-   "unknown": 44,
+   "agree": 56,
+   "disagree": 8,
+   "unknown": 38,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.5196078431372549,
-   "agreement_known": 0.9137931034482759,
-   "unknown_share": 0.43137254901960786,
+   "agreement_present": 0.5490196078431373,
+   "agreement_known": 0.875,
+   "unknown_share": 0.37254901960784315,
    "absent_share": 0.0
   },
   "consumption.mode": {
@@ -447,13 +447,13 @@
   },
   "consumption.into": {
    "expected": 102,
-   "agree": 101,
-   "disagree": 1,
+   "agree": 100,
+   "disagree": 2,
    "unknown": 0,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.9901960784313726,
-   "agreement_known": 0.9901960784313726,
+   "agreement_present": 0.9803921568627451,
+   "agreement_known": 0.9803921568627451,
    "unknown_share": 0.0,
    "absent_share": 0.0
   },
@@ -555,13 +555,13 @@
   },
   "retraversal_group": {
    "expected": 102,
-   "agree": 96,
-   "disagree": 6,
+   "agree": 94,
+   "disagree": 8,
    "unknown": 0,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.9411764705882353,
-   "agreement_known": 0.9411764705882353,
+   "agreement_present": 0.9215686274509803,
+   "agreement_known": 0.9215686274509803,
    "unknown_share": 0.0,
    "absent_share": 0.0
   },
@@ -626,12 +626,12 @@
    "absent_share": 0.0
   },
   "sources.declared": {
-   "expected": 1,
+   "expected": 3,
    "agree": 0,
-   "disagree": 1,
+   "disagree": 3,
    "unknown": 0,
    "absent": 0,
-   "present": 1,
+   "present": 3,
    "agreement_present": 0.0,
    "agreement_known": 0.0,
    "unknown_share": 0.0,
@@ -678,7 +678,7 @@
     "I02.a"
    ],
    "failures": [
-    "I02.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order"
+    "I02.a: consumption.mode, escapes, sources, sources.class"
    ]
   },
   "I03": {
@@ -752,7 +752,7 @@
     "I10.a"
    ],
    "failures": [
-    "I10.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order"
+    "I10.a: consumption.mode, escapes, sources, sources.class"
    ]
   },
   "I11": {
@@ -761,7 +761,7 @@
     "I11.a"
    ],
    "failures": [
-    "I11.a: escapes, sources, sources.class, sources.required, sources.required.size"
+    "I11.a: escapes, sources, sources.class"
    ]
   },
   "I12": {
@@ -770,7 +770,7 @@
     "I12.a"
    ],
    "failures": [
-    "I12.a: escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes"
+    "I12.a: escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order"
    ]
   },
   "I13": {
@@ -788,7 +788,7 @@
     "I14.a"
    ],
    "failures": [
-    "I14.a: consumption.mode, escapes, sources, sources.class, sources.required_min, sources.required_min.size"
+    "I14.a: consumption.mode, escapes, sources, sources.class"
    ]
   },
   "I15": {
@@ -798,7 +798,7 @@
     "I15.b"
    ],
    "failures": [
-    "I15.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position, sources.required_min.size",
+    "I15.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position",
     "I15.b: escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position"
    ]
   },
@@ -1264,7 +1264,7 @@
     "I66.a"
    ],
    "failures": [
-    "I66.a: consumption.mode, escapes, kind, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.forms, stages.ops"
+    "I66.a: consumption.mode, escapes, kind, sources, sources.class, stages.forms, stages.ops"
    ]
   },
   "I67": {
@@ -1284,7 +1284,7 @@
    ],
    "failures": [
     "I68.a: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role",
-    "I68.b: consumption.mode, early_exit, escapes, kind, kind_family, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.role, stages.ops",
+    "I68.b: consumption.mode, early_exit, escapes, kind, kind_family, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.role, stages.ops",
     "extra site record at idioms.cpp:409"
    ]
   },
@@ -1294,7 +1294,7 @@
     "I69.a"
    ],
    "failures": [
-    "I69.a: consumption.mode, escape_kinds, escapes, sources, sources.class, sources.required_min, sources.required_min.size",
+    "I69.a: consumption.mode, escape_kinds, escapes, sources, sources.class",
     "extra site record at idioms.cpp:424"
    ]
   },
@@ -1323,8 +1323,8 @@
     "I72.b"
    ],
    "failures": [
-    "I72.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position, stages.ops",
-    "I72.b: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position, stages.ops"
+    "I72.a: consumption.mode, escapes, retraversal_group, sources, sources.class, sources.count, sources.required, sources.required.passes, sources.required_min, sources.role, stages.ops",
+    "I72.b: consumption.mode, escapes, retraversal_group, sources, sources.class, sources.count, sources.required, sources.required.passes, sources.required_min, sources.role, stages.ops"
    ]
   },
   "I73": {
@@ -1342,7 +1342,7 @@
     "I74.a"
    ],
    "failures": [
-    "I74.a: consumption.mode, escapes, mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role"
+    "I74.a: consumption.into, consumption.mode, escapes, mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role"
    ]
   },
   "I75": {
@@ -1351,7 +1351,7 @@
     "I75.a"
    ],
    "failures": [
-    "I75.a: escapes, execution, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.passes, sources.required.size, sources.required_min, sources.role"
+    "I75.a: escapes, execution, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, sources.role"
    ]
   },
   "I77": {
@@ -1372,7 +1372,7 @@
     "I78.a"
    ],
    "failures": [
-    "I78.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops",
+    "I78.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, stages.forms, stages.ops",
     "extra site record at idioms.cpp:465"
    ]
   },
@@ -1382,7 +1382,7 @@
     "I79.a"
    ],
    "failures": [
-    "I79.a: escapes, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role"
+    "I79.a: escapes, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops"
    ]
   },
   "I80": {
@@ -1508,7 +1508,7 @@
     "I95.a"
    ],
    "failures": [
-    "I95.a: consumption.mode, context.generic, escapes, sources, sources.required, sources.required.access, stages.ops",
+    "I95.a: consumption.mode, context.generic, escapes, sources, sources.declared, sources.required, sources.required.access, stages.ops",
     "extra site record at idioms.cpp:555"
    ]
   },
@@ -1518,7 +1518,7 @@
     "I96.a"
    ],
    "failures": [
-    "I96.a: context.generic, escapes, sources, sources.required, sources.required.size"
+    "I96.a: context.generic, escapes, sources, sources.declared"
    ]
   },
   "I97": {
@@ -1582,7 +1582,7 @@
     "I103.a"
    ],
    "failures": [
-    "I103.a: consumption.mode, early_exit, escapes, kind, sources, sources.class, sources.required, sources.required.access, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, stages.forms, stages.ops"
+    "I103.a: consumption.mode, early_exit, escapes, kind, sources, sources.class, sources.required, sources.required.access, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops"
    ]
   },
   "I104": {
@@ -1869,7 +1869,7 @@
     },
     {
      "field": "sources.required",
-     "status": "unknown",
+     "status": "disagree",
      "expected": [
       "single",
       "forward",
@@ -1890,18 +1890,18 @@
       "none",
       [],
       "value",
-      "unknown"
+      "sequenced"
      ]
     },
     {
      "field": "sources.required.order",
-     "status": "unknown",
+     "status": "disagree",
      "expected": "none",
-     "actual": "unknown"
+     "actual": "sequenced"
     },
     {
      "field": "sources.required_min",
-     "status": "unknown",
+     "status": "disagree",
      "expected": [
       "single",
       "forward",
@@ -1922,14 +1922,14 @@
       "none",
       [],
       "value",
-      "unknown"
+      "sequenced"
      ]
     },
     {
      "field": "sources.required_min.order",
-     "status": "unknown",
+     "status": "disagree",
      "expected": "none",
-     "actual": "unknown"
+     "actual": "sequenced"
     },
     {
      "field": "consumption.mode",
@@ -1959,70 +1959,6 @@
      "field": "sources.class",
      "status": "unknown",
      "expected": "contiguous_growable",
-     "actual": "unknown"
-    },
-    {
-     "field": "sources.required",
-     "status": "unknown",
-     "expected": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "sequenced"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "unknown"
-     ]
-    },
-    {
-     "field": "sources.required.order",
-     "status": "unknown",
-     "expected": "sequenced",
-     "actual": "unknown"
-    },
-    {
-     "field": "sources.required_min",
-     "status": "unknown",
-     "expected": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "sequenced"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "unknown"
-     ]
-    },
-    {
-     "field": "sources.required_min.order",
-     "status": "unknown",
-     "expected": "sequenced",
      "actual": "unknown"
     },
     {
@@ -2578,70 +2514,6 @@
      "actual": "unknown"
     },
     {
-     "field": "sources.required",
-     "status": "unknown",
-     "expected": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "sequenced"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "unknown"
-     ]
-    },
-    {
-     "field": "sources.required.order",
-     "status": "unknown",
-     "expected": "sequenced",
-     "actual": "unknown"
-    },
-    {
-     "field": "sources.required_min",
-     "status": "unknown",
-     "expected": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "sequenced"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "unknown"
-     ]
-    },
-    {
-     "field": "sources.required_min.order",
-     "status": "unknown",
-     "expected": "sequenced",
-     "actual": "unknown"
-    },
-    {
      "field": "consumption.mode",
      "status": "unknown",
      "expected": "scalar",
@@ -2670,42 +2542,6 @@
      "status": "unknown",
      "expected": "contiguous_growable",
      "actual": "unknown"
-    },
-    {
-     "field": "sources.required",
-     "status": "disagree",
-     "expected": [
-      "multi",
-      "reverse_step",
-      "random",
-      "finite",
-      "none",
-      "none",
-      [
-       "swap"
-      ],
-      "value",
-      "none"
-     ],
-     "actual": [
-      "multi",
-      "reverse_step",
-      "random",
-      "exact",
-      "none",
-      "none",
-      [
-       "swap"
-      ],
-      "value",
-      "none"
-     ]
-    },
-    {
-     "field": "sources.required.size",
-     "status": "disagree",
-     "expected": "finite",
-     "actual": "exact"
     },
     {
      "field": "escapes",
@@ -2771,14 +2607,14 @@
      "field": "sources.required_min",
      "status": "disagree",
      "expected": [
-      "single",
+      "multi",
       "forward",
       "sequential",
       "finite",
       "none",
       "none",
       [
-       "assign"
+       "swap"
       ],
       "value",
       "sequenced"
@@ -2795,22 +2631,6 @@
       ],
       "value",
       "none"
-     ]
-    },
-    {
-     "field": "sources.required_min.passes",
-     "status": "disagree",
-     "expected": "single",
-     "actual": "multi"
-    },
-    {
-     "field": "sources.required_min.mutation",
-     "status": "disagree",
-     "expected": [
-      "assign"
-     ],
-     "actual": [
-      "swap"
      ]
     },
     {
@@ -3004,38 +2824,6 @@
      "actual": "unknown"
     },
     {
-     "field": "sources.required_min",
-     "status": "disagree",
-     "expected": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "sorted"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "none",
-      "none",
-      "none",
-      [],
-      "value",
-      "sorted"
-     ]
-    },
-    {
-     "field": "sources.required_min.size",
-     "status": "disagree",
-     "expected": "finite",
-     "actual": "none"
-    },
-    {
      "field": "consumption.mode",
      "status": "unknown",
      "expected": "scalar",
@@ -3104,7 +2892,7 @@
       "multi",
       "forward",
       "sequential",
-      "finite",
+      "none",
       "equality",
       "none",
       [],
@@ -3128,12 +2916,6 @@
      "status": "disagree",
      "expected": "multi",
      "actual": "single"
-    },
-    {
-     "field": "sources.required_min.size",
-     "status": "disagree",
-     "expected": "finite",
-     "actual": "none"
     },
     {
      "field": "sources.required_min.position",
@@ -3960,7 +3742,7 @@
       "single",
       "reverse_only",
       "sequential",
-      "finite",
+      "exact",
       "none",
       "none",
       [],
@@ -3988,7 +3770,7 @@
     {
      "field": "sources.required.size",
      "status": "disagree",
-     "expected": "finite",
+     "expected": "exact",
      "actual": "none"
     },
     {
@@ -4217,7 +3999,7 @@
       "none",
       [],
       "value",
-      "none"
+      "sequenced"
      ],
      "actual": [
       "single",
@@ -4228,7 +4010,7 @@
       "none",
       [],
       "value",
-      "none"
+      "sequenced"
      ]
     },
     {
@@ -4249,7 +4031,7 @@
       "none",
       [],
       "value",
-      "none"
+      "sequenced"
      ],
      "actual": [
       "single",
@@ -4260,7 +4042,7 @@
       "none",
       [],
       "value",
-      "none"
+      "sequenced"
      ]
     },
     {
@@ -6959,7 +6741,7 @@
       "single",
       "forward",
       "sequential",
-      "finite",
+      "none",
       "none",
       "none",
       [],
@@ -6999,7 +6781,7 @@
     {
      "field": "sources.required_min.size",
      "status": "unknown",
-     "expected": "finite",
+     "expected": "none",
      "actual": "unknown"
     },
     {
@@ -7320,7 +7102,7 @@
       "none",
       [],
       "value",
-      "sequenced"
+      "none"
      ],
      "actual": [
       "unknown",
@@ -7385,7 +7167,7 @@
     {
      "field": "sources.required.order",
      "status": "unknown",
-     "expected": "sequenced",
+     "expected": "none",
      "actual": "unknown"
     },
     {
@@ -7400,7 +7182,7 @@
       "none",
       [],
       "value",
-      "sequenced"
+      "none"
      ],
      "actual": [
       "unknown",
@@ -7465,7 +7247,7 @@
     {
      "field": "sources.required_min.order",
      "status": "unknown",
-     "expected": "sequenced",
+     "expected": "none",
      "actual": "unknown"
     },
     {
@@ -9967,70 +9749,6 @@
      "actual": "unknown"
     },
     {
-     "field": "sources.required",
-     "status": "unknown",
-     "expected": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "none"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "unknown"
-     ]
-    },
-    {
-     "field": "sources.required.order",
-     "status": "unknown",
-     "expected": "none",
-     "actual": "unknown"
-    },
-    {
-     "field": "sources.required_min",
-     "status": "unknown",
-     "expected": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "none"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "finite",
-      "none",
-      "none",
-      [],
-      "value",
-      "unknown"
-     ]
-    },
-    {
-     "field": "sources.required_min.order",
-     "status": "unknown",
-     "expected": "none",
-     "actual": "unknown"
-    },
-    {
      "field": "consumption.mode",
      "status": "unknown",
      "expected": "scalar",
@@ -10402,7 +10120,7 @@
      "field": "sources.required_min",
      "status": "disagree",
      "expected": [
-      "single",
+      "restartable",
       "forward",
       "sequential",
       "none",
@@ -10425,6 +10143,12 @@
       "value",
       "none"
      ]
+    },
+    {
+     "field": "sources.required_min.passes",
+     "status": "disagree",
+     "expected": "restartable",
+     "actual": "single"
     },
     {
      "field": "sources.required_min.mutation",
@@ -10487,38 +10211,6 @@
      "status": "unknown",
      "expected": "contiguous_growable",
      "actual": "unknown"
-    },
-    {
-     "field": "sources.required_min",
-     "status": "disagree",
-     "expected": [
-      "single",
-      "forward",
-      "contiguous",
-      "finite",
-      "none",
-      "none",
-      [],
-      "reference",
-      "none"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "contiguous",
-      "exact",
-      "none",
-      "none",
-      [],
-      "reference",
-      "none"
-     ]
-    },
-    {
-     "field": "sources.required_min.size",
-     "status": "disagree",
-     "expected": "finite",
-     "actual": "exact"
     },
     {
      "field": "consumption.mode",
@@ -10827,7 +10519,13 @@
     {
      "field": "sources",
      "status": "disagree",
-     "expected": 1,
+     "expected": 2,
+     "actual": 1
+    },
+    {
+     "field": "sources.count",
+     "status": "disagree",
+     "expected": 2,
      "actual": 1
     },
     {
@@ -10844,7 +10542,7 @@
       "forward",
       "sequential",
       "none",
-      "ordered",
+      "none",
       "none",
       [],
       "value",
@@ -10869,53 +10567,33 @@
      "actual": "single"
     },
     {
-     "field": "sources.required.position",
-     "status": "disagree",
-     "expected": "ordered",
-     "actual": "none"
+     "field": "sources.role",
+     "status": "absent",
+     "expected": "(unpaired expected source)",
+     "actual": null
+    },
+    {
+     "field": "sources.class",
+     "status": "absent",
+     "expected": "(unpaired expected source)",
+     "actual": null
+    },
+    {
+     "field": "sources.required",
+     "status": "absent",
+     "expected": "(unpaired expected source)",
+     "actual": null
     },
     {
      "field": "sources.required_min",
-     "status": "disagree",
-     "expected": [
-      "multi",
-      "forward",
-      "sequential",
-      "none",
-      "ordered",
-      "none",
-      [],
-      "value",
-      "sequenced"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "none",
-      "none",
-      "none",
-      [],
-      "value",
-      "sequenced"
-     ]
-    },
-    {
-     "field": "sources.required_min.passes",
-     "status": "disagree",
-     "expected": "multi",
-     "actual": "single"
-    },
-    {
-     "field": "sources.required_min.position",
-     "status": "disagree",
-     "expected": "ordered",
-     "actual": "none"
+     "status": "absent",
+     "expected": "(unpaired expected source)",
+     "actual": null
     },
     {
      "field": "consumption.mode",
      "status": "unknown",
-     "expected": "position",
+     "expected": "scalar",
      "actual": "unknown"
     },
     {
@@ -10923,6 +10601,12 @@
      "status": "unknown",
      "expected": false,
      "actual": "unknown"
+    },
+    {
+     "field": "retraversal_group",
+     "status": "disagree",
+     "expected": true,
+     "actual": false
     }
    ]
   },
@@ -10943,7 +10627,13 @@
     {
      "field": "sources",
      "status": "disagree",
-     "expected": 1,
+     "expected": 2,
+     "actual": 1
+    },
+    {
+     "field": "sources.count",
+     "status": "disagree",
+     "expected": 2,
      "actual": 1
     },
     {
@@ -10960,7 +10650,7 @@
       "forward",
       "sequential",
       "none",
-      "ordered",
+      "none",
       "none",
       [],
       "value",
@@ -10985,53 +10675,33 @@
      "actual": "single"
     },
     {
-     "field": "sources.required.position",
-     "status": "disagree",
-     "expected": "ordered",
-     "actual": "none"
+     "field": "sources.role",
+     "status": "absent",
+     "expected": "(unpaired expected source)",
+     "actual": null
+    },
+    {
+     "field": "sources.class",
+     "status": "absent",
+     "expected": "(unpaired expected source)",
+     "actual": null
+    },
+    {
+     "field": "sources.required",
+     "status": "absent",
+     "expected": "(unpaired expected source)",
+     "actual": null
     },
     {
      "field": "sources.required_min",
-     "status": "disagree",
-     "expected": [
-      "multi",
-      "forward",
-      "sequential",
-      "none",
-      "ordered",
-      "none",
-      [],
-      "value",
-      "sequenced"
-     ],
-     "actual": [
-      "single",
-      "forward",
-      "sequential",
-      "none",
-      "none",
-      "none",
-      [],
-      "value",
-      "sequenced"
-     ]
-    },
-    {
-     "field": "sources.required_min.passes",
-     "status": "disagree",
-     "expected": "multi",
-     "actual": "single"
-    },
-    {
-     "field": "sources.required_min.position",
-     "status": "disagree",
-     "expected": "ordered",
-     "actual": "none"
+     "status": "absent",
+     "expected": "(unpaired expected source)",
+     "actual": null
     },
     {
      "field": "consumption.mode",
      "status": "unknown",
-     "expected": "position",
+     "expected": "scalar",
      "actual": "unknown"
     },
     {
@@ -11039,6 +10709,12 @@
      "status": "unknown",
      "expected": false,
      "actual": "unknown"
+    },
+    {
+     "field": "retraversal_group",
+     "status": "disagree",
+     "expected": true,
+     "actual": false
     }
    ]
   },
@@ -11219,8 +10895,14 @@
     {
      "field": "consumption.mode",
      "status": "unknown",
-     "expected": "in_place",
+     "expected": "materialize",
      "actual": "unknown"
+    },
+    {
+     "field": "consumption.into",
+     "status": "disagree",
+     "expected": "contiguous_growable",
+     "actual": null
     },
     {
      "field": "mutation",
@@ -11310,6 +10992,42 @@
      "field": "sources.required.size",
      "status": "disagree",
      "expected": "exact",
+     "actual": "finite"
+    },
+    {
+     "field": "sources.required_min",
+     "status": "disagree",
+     "expected": [
+      "single",
+      "forward",
+      "sequential",
+      "none",
+      "none",
+      "none",
+      [
+       "assign"
+      ],
+      "value",
+      "none"
+     ],
+     "actual": [
+      "single",
+      "forward",
+      "sequential",
+      "finite",
+      "none",
+      "none",
+      [
+       "assign"
+      ],
+      "value",
+      "none"
+     ]
+    },
+    {
+     "field": "sources.required_min.size",
+     "status": "disagree",
+     "expected": "none",
      "actual": "finite"
     },
     {
@@ -11527,7 +11245,7 @@
       "multi",
       "forward",
       "random",
-      "finite",
+      "exact",
       "none",
       "none",
       [],
@@ -11543,7 +11261,7 @@
       "none",
       [],
       "value",
-      "none"
+      "sequenced"
      ]
     },
     {
@@ -11555,8 +11273,14 @@
     {
      "field": "sources.required.size",
      "status": "disagree",
-     "expected": "finite",
+     "expected": "exact",
      "actual": "none"
+    },
+    {
+     "field": "sources.required.order",
+     "status": "disagree",
+     "expected": "none",
+     "actual": "sequenced"
     },
     {
      "field": "sources.required_min",
@@ -11581,7 +11305,7 @@
       "none",
       [],
       "value",
-      "none"
+      "sequenced"
      ]
     },
     {
@@ -11589,6 +11313,12 @@
      "status": "disagree",
      "expected": "finite",
      "actual": "none"
+    },
+    {
+     "field": "sources.required_min.order",
+     "status": "disagree",
+     "expected": "none",
+     "actual": "sequenced"
     },
     {
      "field": "consumption.mode",
@@ -11608,6 +11338,28 @@
    "record": "I79.a",
    "line": "idioms.cpp:470",
    "fields": [
+    {
+     "field": "stages.ops",
+     "status": "disagree",
+     "expected": [
+      "zip",
+      "map"
+     ],
+     "actual": [
+      "map"
+     ]
+    },
+    {
+     "field": "stages.forms",
+     "status": "disagree",
+     "expected": [
+      "lazy",
+      "in_place"
+     ],
+     "actual": [
+      "in_place"
+     ]
+    },
     {
      "field": "sources",
      "status": "disagree",
@@ -12042,7 +11794,7 @@
     },
     {
      "field": "sources.required",
-     "status": "unknown",
+     "status": "disagree",
      "expected": [
       "single",
       "forward",
@@ -12063,18 +11815,18 @@
       "none",
       [],
       "value",
-      "unknown"
+      "sequenced"
      ]
     },
     {
      "field": "sources.required.order",
-     "status": "unknown",
+     "status": "disagree",
      "expected": "none",
-     "actual": "unknown"
+     "actual": "sequenced"
     },
     {
      "field": "sources.required_min",
-     "status": "unknown",
+     "status": "disagree",
      "expected": [
       "single",
       "forward",
@@ -12095,14 +11847,14 @@
       "none",
       [],
       "value",
-      "unknown"
+      "sequenced"
      ]
     },
     {
      "field": "sources.required_min.order",
-     "status": "unknown",
+     "status": "disagree",
      "expected": "none",
-     "actual": "unknown"
+     "actual": "sequenced"
     },
     {
      "field": "consumption.mode",
@@ -12321,7 +12073,7 @@
     {
      "field": "idiom",
      "status": "unknown",
-     "expected": null,
+     "expected": "count",
      "actual": "unknown"
     }
    ]
@@ -12847,6 +12599,22 @@
      "actual": "sequential"
     },
     {
+     "field": "sources.declared",
+     "status": "disagree",
+     "expected": [
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown"
+     ],
+     "actual": null
+    },
+    {
      "field": "consumption.mode",
      "status": "unknown",
      "expected": "scalar",
@@ -12877,40 +12645,20 @@
      "actual": 1
     },
     {
-     "field": "sources.required",
+     "field": "sources.declared",
      "status": "disagree",
      "expected": [
-      "multi",
-      "reverse_step",
-      "random",
-      "finite",
-      "none",
-      "none",
-      [
-       "swap"
-      ],
-      "value",
-      "none"
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown",
+      "unknown"
      ],
-     "actual": [
-      "multi",
-      "reverse_step",
-      "random",
-      "exact",
-      "none",
-      "none",
-      [
-       "swap"
-      ],
-      "value",
-      "none"
-     ]
-    },
-    {
-     "field": "sources.required.size",
-     "status": "disagree",
-     "expected": "finite",
-     "actual": "exact"
+     "actual": null
     },
     {
      "field": "escapes",
@@ -14118,7 +13866,7 @@
       "none",
       [],
       "value",
-      "none"
+      "sequenced"
      ],
      "actual": [
       "single",
@@ -14129,7 +13877,7 @@
       "none",
       [],
       "value",
-      "unknown"
+      "sequenced"
      ]
     },
     {
@@ -14145,12 +13893,6 @@
      "actual": "finite"
     },
     {
-     "field": "sources.required.order",
-     "status": "unknown",
-     "expected": "none",
-     "actual": "unknown"
-    },
-    {
      "field": "sources.required_min",
      "status": "disagree",
      "expected": [
@@ -14162,7 +13904,7 @@
       "none",
       [],
       "value",
-      "none"
+      "sequenced"
      ],
      "actual": [
       "single",
@@ -14173,7 +13915,7 @@
       "none",
       [],
       "value",
-      "unknown"
+      "sequenced"
      ]
     },
     {
@@ -14181,12 +13923,6 @@
      "status": "disagree",
      "expected": "none",
      "actual": "finite"
-    },
-    {
-     "field": "sources.required_min.order",
-     "status": "unknown",
-     "expected": "none",
-     "actual": "unknown"
     },
     {
      "field": "consumption.mode",
@@ -14600,7 +14336,7 @@
       "none",
       [],
       "value",
-      "sequenced"
+      "none"
      ],
      "actual": [
       "unknown",
@@ -14665,7 +14401,7 @@
     {
      "field": "sources.required.order",
      "status": "unknown",
-     "expected": "sequenced",
+     "expected": "none",
      "actual": "unknown"
     },
     {
@@ -14680,7 +14416,7 @@
       "none",
       [],
       "value",
-      "sequenced"
+      "none"
      ],
      "actual": [
       "unknown",
@@ -14745,7 +14481,7 @@
     {
      "field": "sources.required_min.order",
      "status": "unknown",
-     "expected": "sequenced",
+     "expected": "none",
      "actual": "unknown"
     },
     {

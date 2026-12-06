@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:18:18+00:00",
+ "start": "2026-12-06T02:30:46+00:00",
  "network": {
   "used": true,
   "fetched_dependencies": true,
@@ -44,10 +44,10 @@
   },
   "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
  },
- "end": "2026-12-06T02:18:20+00:00",
- "wall_seconds": 1.97,
- "cpu_seconds": 0.69,
- "peak_memory_mb": 37.9,
+ "end": "2026-12-06T02:30:48+00:00",
+ "wall_seconds": 1.16,
+ "cpu_seconds": 0.66,
+ "peak_memory_mb": 37.6,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 2,
  "files_analysed": 2,
@@ -62,23 +62,23 @@
   "parse_errors": 0,
   "macro_regions": 5,
   "macro_regions_failed": 0,
-  "seconds": 0.03,
+  "seconds": 0.027,
   "oracle_crates": 0,
   "oracle_files": 0,
   "clippy_needless_range_loop_hits": 0
  },
- "records": 13,
+ "records": 41,
  "log": [
   {
    "step": "cargo-fetch",
    "rc": 101,
-   "seconds": 1.1,
+   "seconds": 0.58,
    "stderr_tail": "warning: `package.edition` is unspecified, defaulting to `2015` while the latest is `2024`\n    Updating crates.io index\n     Locking 59 packages to latest compatible versions\n      Adding image v0.12.4 (available: v0.25.10)\n      Adding imageproc v0.7.0 (available: v0.27.0)\n Downloading crates ...\nerror: failed to download `nalgebra v0.5.1`\n\nCaused by:\n  unable to get packages from source\n\nCaused by:\n  failed to parse manifest at `/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nalgebra-0.5.1/Cargo.toml`\n\nCaused by:\n  dependency (quickcheck) specified without providing a local path, Git repository, version, or workspace dependency to use\n"
   },
   {
    "step": "cargo-check",
    "rc": 101,
-   "seconds": 0.09,
+   "seconds": 0.11,
    "timed_out": false,
    "stderr_tail": "warning: `package.edition` is unspecified, defaulting to `2015` while the latest is `2024`\n Downloading crates ...\nerror: failed to download `nalgebra v0.5.1`\n\nCaused by:\n  unable to get packages from source\n\nCaused by:\n  failed to parse manifest at `/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nalgebra-0.5.1/Cargo.toml`\n\nCaused by:\n  dependency (quickcheck) specified without providing a local path, Git repository, version, or workspace dependency to use\n"
   },
@@ -98,7 +98,7 @@
   {
    "step": "engine",
    "rc": 0,
-   "stderr_tail": "engine: site src/lib.rs:10: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:12: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:14: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:28: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:44: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:61: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/lib.rs:77: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site window-resize/src/main.rs:1: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: 42 candidate facts -> 13 records (rust, level F)\n"
+   "stderr_tail": "engine: 42 candidate facts -> 41 records (rust, level F)\n"
   }
  ]
 }

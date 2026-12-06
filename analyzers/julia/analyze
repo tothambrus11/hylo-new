@@ -216,7 +216,11 @@ def main(argv=None):
     ap.add_argument("--depot", default=os.environ.get("JULIA_DEPOT_PATH", DEPOT_DEFAULT).split(os.pathsep)[0])
     ap.add_argument("--keep-work", action="store_true")
     ap.add_argument("--timeout", type=int, default=CYCLE_LIMIT)
+    ap.add_argument("--engine-only", action="store_true",
+                    help="re-run only the engine on the facts of an earlier run (same --work) and update run.json")
     a = ap.parse_args(argv)
+    if a.engine_only:
+        return engine_only(a)
 
     repo = os.path.abspath(a.repo)
     repo_id = a.repo_id or os.path.basename(repo.rstrip("/"))
@@ -286,6 +290,26 @@ def main(argv=None):
         with open(a.run_meta, "w") as f:
             json.dump(meta, f, indent=1, ensure_ascii=False)
     return 0 if os.path.exists(out) else 1
+
+
+def engine_only(a):
+    repo = os.path.abspath(a.repo)
+    repo_id = a.repo_id or os.path.basename(repo.rstrip("/"))
+    work = os.path.abspath(a.work or os.path.join(WORK_DEFAULT, f"{repo_id.replace('/', '_')}-{a.level}"))
+    facts = os.path.join(work, "facts.jsonl")
+    meta = json.load(open(a.run_meta)) if os.path.exists(a.run_meta) else {}
+    commit = a.commit or meta.get("commit") or read_commit(repo) or "0" * 40
+    t0 = time.time()
+    code, text = run_engine(facts, a.level, repo_id, commit, os.path.abspath(a.out))
+    meta["engine"] = {"exit": code, "message": (text or "").strip().splitlines()[-1:] or None, "rerun": True,
+                      "rerun_seconds": round(time.time() - t0, 2),
+                      "rerun_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
+    if code != 0:
+        meta["engine"]["error"] = first_error(text)
+    meta["records"] = count_lines(a.out)
+    with open(a.run_meta, "w") as f:
+        json.dump(meta, f, indent=1, ensure_ascii=False)
+    return 0 if code == 0 else 1
 
 
 def run_typed(a, repo, work, syn_facts, facts, log, meta):

@@ -1,0 +1,105 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/instant-solutions/istimeline",
+ "commit": "4c4b8ca7d15288cea38c31eb77e48226d1765a99",
+ "start": "2026-12-06T02:30:38+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.0,
+ "engine_seconds": 0.033,
+ "engine_messages": [
+  "engine: 11 candidate facts -> 13 records (swift, level F)"
+ ],
+ "end": "2026-12-06T02:30:38+00:00",
+ "wall_seconds": 33.241,
+ "cpu_seconds": 17.807,
+ "peak_memory_mb": 156.6,
+ "costs_note": "front end and build on the CI runner (front_end_run); engine locally; wall/cpu = runner + local engine; runner wall including setup in front_end_run",
+ "front_end_run": {
+  "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+  "tool_versions": {
+   "python": "3.15.2",
+   "os": "Darwin 25.6.0",
+   "tree-sitter": "0.27.0",
+   "tree-sitter-swift": "0.7.4"
+  },
+  "start": "2026-12-06T02:17:43+00:00",
+  "end": "2026-12-06T02:18:16+00:00",
+  "wall_seconds": 33.208,
+  "cpu_seconds": 17.727,
+  "peak_memory_mb": 156.6,
+  "runner_wall_seconds_incl_setup": 45
+ },
+ "files_seen": 5,
+ "files_analysed": 5,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 13,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/istimeline/ci-47597445176/F.facts.jsonl",
+ "build_outcome": "toolchain-mismatch",
+ "first_error": "error: SWIFT_VERSION '3.0' is unsupported, supported versions are: 4.0, 4.2, 5.0, 6.0. (in target 'ISTimeline' from project 'ISTimeline')",
+ "network_used": true,
+ "project_code_run": true,
+ "build_system": "xcodebuild",
+ "build_seconds": 29.11,
+ "dump_seconds": 0.0,
+ "files_typechecked": 0,
+ "dump_errors": 0,
+ "build_modules": [],
+ "toolchain": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "UIKit"
+  ],
+  "apple_import_files": 4,
+  "swift_files": 5,
+  "has_package_manifest": false,
+  "xcode_projects": [
+   "ISTimeline/ISTimeline.xcodeproj",
+   "ISTimeline/ISTimeline.xcodeproj/project.xcworkspace",
+   "ISTimelineDemo/ISTimelineDemo.xcodeproj",
+   "ISTimelineDemo/ISTimelineDemo.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "macos",
+ "xcodebuild": {
+  "container": "ISTimelineDemo/ISTimelineDemo.xcodeproj",
+  "schemes": [
+   "ISTimeline",
+   "ISTimelineDemo",
+   "ISTimelineTests"
+  ],
+  "attempts": [
+   {
+    "scheme": "ISTimeline",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 65
+   },
+   {
+    "scheme": "ISTimelineDemo",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 65
+   },
+   {
+    "scheme": "ISTimelineTests",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 70
+   }
+  ]
+ },
+ "dump_first_error": null
+}

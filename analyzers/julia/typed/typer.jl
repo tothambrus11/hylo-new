@@ -177,7 +177,7 @@ function line_of(ci, i)
     return string(l.file), Int(l.line)
 end
 
-function read_code(@nospecialize(tt), method)
+function read_code(@nospecialize(tt), method, mfile = string(method.file))
     res = try
         Base.code_typed_by_type(tt; optimize = false, debuginfo = :source)
     catch e
@@ -195,11 +195,12 @@ function read_code(@nospecialize(tt), method)
     end
     calls = Any[]
     lines = Set{Int}()
-    mfile = string(method.file)
     for i in 1:length(ci.code)
         f, ln = line_of(ci, i)
         (f === nothing || ln == 0) && continue
         under_root(f) == under_root(mfile) || continue
+        # statements attributed to lines before the definition come from macro expansions (e.g. `@view`)
+        ln >= method.line - 1 || method.line == 0 || continue
         push!(lines, ln)
         st = ci.code[i]
         if st isa Expr && (st.head === :call || st.head === :invoke)
@@ -333,24 +334,62 @@ function bounded_sig(m::Method)
     end
 end
 
+# file of a closure whose method has no file of its own (comprehension and generator bodies: `none:0`)
+const CLOSURE_FILE = Dict{Method,String}()
+
+function closure_file(m::Method)
+    for mi in Base.specializations(m)
+        mi isa Core.MethodInstance || continue
+        res = try
+            Base.code_typed_by_type(mi.specTypes; optimize = false, debuginfo = :source)
+        catch
+            continue
+        end
+        isempty(res) && continue
+        ci = res[1][1]
+        ci isa Core.CodeInfo || continue
+        for i in 1:length(ci.code)
+            f, ln = line_of(ci, i)
+            f !== nothing && under_root(f) !== nothing && return f
+        end
+    end
+    return nothing
+end
+
 function collect_methods(mode)
     meths = Method[]
+    mods = Set{Module}()
+    stray = Method[]
     Base.visit(Core.methodtable) do m
         m isa Method || return
         rel = under_root(m.file)
-        rel === nothing && return
+        if rel === nothing
+            startswith(string(m.name), "#") && push!(stray, m)
+            return
+        end
+        push!(meths, m)
+        push!(mods, m.module)
+    end
+    for m in stray
+        m.module in mods || continue
+        f = closure_file(m)
+        # comprehension/generator bodies carry no line information at all: emitted with file "?" and their
+        # closure type, which join.py locates through the call in the enclosing method that receives it
+        CLOSURE_FILE[m] = f === nothing ? "?" : f
         push!(meths, m)
     end
     nmi = 0
     nstatic = 0
     for m in meths
       try
-        rel = under_root(m.file)
+        mfile = get(CLOSURE_FILE, m, string(m.file))
+        rel = mfile == "?" ? "?" : under_root(mfile)
         names, decl, conc, generic = sig_info(m)
         key = string(rel, ":", m.line, ":", m.name, ":", hash(m.sig))
         emit(Dict("kind" => "method", "key" => key, "file" => rel, "line" => Int(m.line), "name" => string(m.name),
                   "module" => string(m.module), "argnames" => names, "decl" => decl, "concrete_args" => conc,
-                  "generic" => generic, "isva" => m.isva))
+                  "generic" => generic, "isva" => m.isva,
+                  "closure_type" => (startswith(string(m.name), "#") ? tstr(Base.unwrap_unionall(m.sig).parameters[1]) : nothing)))
         k = 0
         seen = false
         if mode == "f"
@@ -362,7 +401,7 @@ function collect_methods(mode)
                 tu = Base.unwrap_unionall(tt)
                 spec = tu isa DataType ? [tstr(p) for p in tu.parameters[2:end]] : String[]
                 specc = tu isa DataType ? all(p -> p isa Type && isconcretetype(p), tu.parameters[2:end]) : false
-                code, err = read_code(tt, m)
+                code, err = read_code(tt, m, mfile)
                 d = Dict{String,Any}("kind" => "mi", "method" => key, "spec" => spec, "spec_concrete" => specc && !(tt isa UnionAll),
                                      "source" => "trace")
                 if code !== nothing
@@ -382,7 +421,7 @@ function collect_methods(mode)
             # static inference: the declared signature (concrete methods: exact; generic methods at P3: upper bounds)
             tt = generic ? bounded_sig(m) : m.sig
             tt === nothing && continue
-            code, err = read_code(tt, m)
+            code, err = read_code(tt, m, mfile)
             tu = Base.unwrap_unionall(tt)
             spec = tu isa DataType ? [tstr(p) for p in tu.parameters[2:end]] : String[]
             d = Dict{String,Any}("kind" => "mi", "method" => key, "spec" => spec, "spec_concrete" => !generic,
@@ -612,7 +651,7 @@ function main()
             try
                 Core.eval(Main, Meta.parse("using $(PKG)"))
                 status["load"] = "ok"
-                push!(PKGMODS, getglobal(Main, Symbol(PKG)))
+                push!(PKGMODS, Base.invokelatest(getglobal, Main, Symbol(PKG)))
             catch e
                 status["load"] = "failed"
                 status["load_error"] = sprint(showerror, e)[1:min(end, 1000)]
@@ -652,12 +691,12 @@ function main()
         end
     end
     tc = time()
-    nm, nmi, nst = collect_methods(MODE)
+    nm, nmi, nst = Base.invokelatest(collect_methods, MODE)
     for (s, T) in TYPES_SEEN
         s in TYPEINFO_DONE && continue
         push!(TYPEINFO_DONE, s)
         try
-            emit(typeinfo(T))
+            emit(Base.invokelatest(typeinfo, T))
         catch
         end
     end

@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/dreymonde/time",
  "commit": "999a19b07607bdfc8f02ddba2275054f1b612984",
- "start": "2026-12-06T02:18:50+00:00",
+ "start": "2026-12-06T02:30:21+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,22 +15,21 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.131,
- "engine_seconds": 0.053,
+ "front_end_seconds": 0.059,
+ "engine_seconds": 0.047,
  "engine_messages": [
-  "engine: site f14-4: AttributeError: 'Unit' object has no attribute 'pos_used'",
-  "engine: 33 candidate facts -> 30 records (swift, level P2)"
+  "engine: 33 candidate facts -> 32 records (swift, level P2)"
  ],
- "end": "2026-12-06T02:18:50+00:00",
- "wall_seconds": 0.184,
- "cpu_seconds": 0.157,
+ "end": "2026-12-06T02:30:22+00:00",
+ "wall_seconds": 0.105,
+ "cpu_seconds": 0.14,
  "peak_memory_mb": 22.0,
  "files_seen": 15,
  "files_analysed": 15,
  "files_failed": 0,
  "functions_failed": 0,
  "parse_errors": 0,
- "records": 30,
+ "records": 32,
  "facts": "../../../../../research-work/analyzers-swift/pilot/time/P2.facts.jsonl",
  "network_used": false,
  "project_code_run": false

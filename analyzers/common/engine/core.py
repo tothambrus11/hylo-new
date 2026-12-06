@@ -92,8 +92,16 @@ class Engine:
             self._pipe_memo[sid] = (p.get("comprehension") or {}).get("bracket") == "("
             return self._pipe_memo[sid]
         ms = self.map_site(p)
-        ops = [m for m in ms if m[0] == "op"]
-        lazy = bool(ops) and all(e["form"] == "lazy" for _, e, _ in ops[-1:])
+        lazy, lazyseq = None, False
+        for k, e, st in ms:
+            if k != "op":
+                continue
+            if st.get("name") == "lazy":
+                lazyseq = True
+            elif e.get("lazy_if_lazy_receiver"):
+                lazyseq = lazyseq and True
+            lazy = e["form"] == "lazy" or bool(e.get("lazy_if_lazy_receiver") and lazyseq)
+        lazy = bool(lazy)
         self._pipe_memo[sid] = lazy
         return lazy
 
@@ -158,6 +166,36 @@ class Engine:
                     self.multi_uses[s["id"]] = cons
                     for c in cons:
                         self.absorbed[c] = "R-UNIT-2"
+        # a comprehension whose generator is the sole argument of a call is a stage of that call (schema 2.2)
+        for s in self.sites.values():
+            c = s.get("comprehension") or {}
+            if s.get("construct") == "comprehension" and (c.get("driver_call") or s.get("comprehension_of")):
+                if c.get("driver_call") in self.sites or s.get("comprehension_of"):
+                    self.absorbed.setdefault(s["id"], "R-UNIT-1")
+        # R-UNIT-4 exception: destructuring or constant-index access to a tuple-like element of window/zip/enumerate/chunk
+        for s in self.sites.values():
+            if s.get("construct") != "chain" or s["id"] in self.absorbed:
+                continue
+            stages = (s.get("chain") or {}).get("stages") or []
+            if len(stages) != 1 or stages[0].get("syntax") != "subscript":
+                continue
+            vals = values_by_vid(s)
+            v = vals.get(stages[0].get("receiver"))
+            eo = (v or {}).get("element_of") or {}
+            prod = self.sites.get(eo.get("site"))
+            if not prod:
+                continue
+            ix = [a.get("index") or {} for a in stages[0].get("args") or [] if a.get("kind") == "index"]
+            const = ix and all(not i.get("terms") and not i.get("var") and not i.get("unknown") and not i.get("midpoint")
+                               and not i.get("indirect") for i in ix)
+            pm = self.map_site(prod) if prod.get("construct") == "chain" else []
+            k = eo.get("stage", 0)
+            if const and k < len(pm) and pm[k][0] == "op":
+                e, pst = pm[k][1], pm[k][2]
+                literal = all(a.get("kind") == "literal" for a in (pst.get("args") or []) if a.get("kind") not in ("closure",)) \
+                    or (e.get("args") or {}).get("k") == "literal"
+                if e["op"] in ("zip", "enumerate") or (e["op"] in ("window", "chunk") and literal):
+                    self.absorbed[s["id"]] = "R-UNIT-4"
         # size queries absorbed (R-UNIT-5)
         for s in self.sites.values():
             if s.get("construct") != "chain" or s["id"] in self.absorbed:
@@ -322,6 +360,7 @@ class Engine:
             ms = self.map_site(seg)
         local = {}
         local_src = {}
+        local_lazy = set()      # raw stage indices whose output is lazy (for lazy_if_lazy_receiver)
         any_op = False
         for i, (kind, e, st) in enumerate(ms):
             if kind == "excl":
@@ -338,7 +377,12 @@ class Engine:
                 # source when the stage's result type is a sequence type of the table
                 r = st.get("receiver")
                 rt = st.get("result_type")
-                if rt and type_info({"types": [rt]}, self.table).cls not in (None, "not_a_sequence"):
+                rv = vals.get(r) if r and not r.startswith("stage:") else None
+                generic_recv = bool(rv and any(t.get("generic_param") for t in rv.get("types", []) or []))
+                rt_cls = type_info({"types": [rt]}, self.table).cls if rt else None
+                if generic_recv and rt_cls in ("io", "generator"):
+                    generic_recv = False   # a producer of a new sequence (reader.lines()): its class is its own
+                if rt and not generic_recv and rt_cls not in (None, "not_a_sequence"):
                     sv = {"vid": f"{seg['id']}:stage{i}", "expr": st.get("spelled") or st.get("name"), "types": [rt],
                           "_lvl": lv(rt)}
                     local_src[i] = self._src(u, seg, sv, Stage(None, None))
@@ -348,6 +392,8 @@ class Engine:
                     local_src[i] = local_src[int(r.split(":")[1])]
                 elif r and r in vals and not any_op:
                     local_src[i] = self._src(u, seg, vals[r], Stage(None, None))
+                elif r and r in vals and generic_recv:
+                    local_src[i] = self._src(u, seg, vals[r], Stage(None, None))
                 continue
             any_op = True
             if kind == "ambiguous":
@@ -356,16 +402,47 @@ class Engine:
             stg = Stage(e["op"], e["form"], raw=st, anchor=st.get("anchor"), native=st.get("spelled") or st.get("name"),
                         syntax=st.get("syntax"), entry=e)
             u.res.use("op", lv(st))
-            lits = [a for a in st.get("args") or [] if a.get("kind") == "literal"]
-            if e.get("subseq_if_literal_string") and any(str(a.get("literal", "")).startswith('"') for a in lits):
-                stg.op = "search_subseq"
-                u.rules.add("R-SCOPE-TEXT")
-            if e.get("find_char_is_find") and (any(str(a.get("literal", "")).startswith("'") for a in lits) or
-                                               any(a.get("kind") in ("variable", "closure") for a in st.get("args") or [])):
-                stg.op = "find"
-            if st.get("syntax") == "subscript" and (site_res := (seg.get("result") or {})).get("use") == "assignment_target" \
-                    and stg.op == "index_read":
+            # R-SCOPE-TEXT (v1): find vs search_subseq is decided by the argument's kind
+            pattern = None
+            if e["op"] in ("find", "search_subseq", "contains") and (e.get("subseq_if_literal_string") or
+                                                                   e.get("find_char_is_find") or e["op"] == "search_subseq"):
+                kind_ = None
+                for a in st.get("args") or []:
+                    k = a.get("kind")
+                    if k == "literal":
+                        lt = str(a.get("literal", ""))
+                        kind_ = "seq" if lt.startswith('"') else ("elem" if lt.startswith("'") else None)
+                        pattern = a if kind_ == "seq" else None
+                        break
+                    if k in ("closure", "function"):
+                        kind_ = "elem"
+                        break
+                    if k in ("value", "variable") and a.get("value") in vals:
+                        ti_ = type_info(vals[a["value"]], self.table)
+                        if ti_.known:
+                            kind_ = "seq" if ti_.cls == "string" else "elem"
+                            pattern = a if kind_ == "seq" else None
+                        break
+                    if k == "variable" and e.get("find_char_is_find"):
+                        kind_ = "elem"
+                        break
+                if kind_ == "seq" and e["op"] != "contains":
+                    stg.op = "search_subseq"
+                    u.rules.add("R-SCOPE-TEXT")
+                elif kind_ == "elem" and e["op"] == "search_subseq" and (e.get("find_char_is_find") or
+                                                                       e.get("subseq_if_literal_string")):
+                    stg.op = "find"
+                if stg.op != "search_subseq":
+                    pattern = None
+            mode = st.get("mode")
+            if st.get("syntax") == "subscript" and stg.op == "index_read" and (
+                    (seg.get("result") or {}).get("use") == "assignment_target" or mode in ("write", "readwrite")):
                 stg.op, stg.form = "index_write", "in_place"
+                if mode == "readwrite" or (seg.get("result") or {}).get("compound_op"):
+                    stg.flags["readwrite"] = True
+            r0 = st.get("receiver")
+            if e.get("lazy_if_lazy_receiver") and r0 and r0.startswith("stage:") and int(r0.split(":")[1]) in local_lazy:
+                stg.form = "lazy"
             stg.args.update(self._stage_args(e, st, u, seg))
             if e.get("text_op") or (e.get("text_op_if_string")):
                 stg.flags["text_op"] = e.get("text_op", False) or "if_string"
@@ -384,12 +461,20 @@ class Engine:
                     v = vals.get(r)
                     if v is not None and pbind and binding_id(v) == pbind and plast is not None:
                         inputs.append(("stage", plast))
+                    elif v is not None and v.get("literal_list"):
+                        for mv in v["literal_list"]:
+                            if mv in vals:
+                                inputs.append(("src", self._src(u, seg, vals[mv], stg)))
+                        stg.flags["literal_list"] = True
                     elif v is not None:
                         inputs.append(("src", self._src(u, seg, v, stg)))
             # arguments
             iters = []
             for a in st.get("args") or []:
                 k = a.get("kind")
+                if k == "range" and not a.get("value") and r and r in vals:
+                    a = dict(a, value=r)
+                    inputs = [x for x in inputs if x != ("src", binding_id(vals[r]) or f"{seg['id']}:{r}")]
                 if k == "stage" and a.get("stage"):
                     j = int(a["stage"].split(":")[1])
                     if j in local:
@@ -449,6 +534,16 @@ class Engine:
                         u.rules.add("R-PAR")
                 elif k == "literal" and e["op"] == "search_subseq":
                     pass
+            if pattern is not None:
+                if pattern.get("kind") == "literal":
+                    lt = self.table.t.get("string_literal_type")
+                    pv = {"vid": f"{seg['id']}:pattern{i}", "expr": pattern.get("literal"),
+                          "types": [{"canonical": lt, "via": "literal", "_lvl": lv(pattern)}] if lt else [], "_lvl": lv(pattern)}
+                else:
+                    pv = vals[pattern["value"]]
+                pk = self._src(u, seg, pv, stg)
+                u.sources[pk].flags["pattern"] = True
+                inputs = [x for x in inputs if x != ("src", pk)] + [("src", pk)]
             # iterator arguments: ranges [b, e) and lone output/position iterators
             used = set()
             for i1, a in enumerate(iters):
@@ -505,13 +600,19 @@ class Engine:
                     u.stages.append(p)
                     prevref = ("stage", len(u.stages) - 1)
                 inputs = [prevref] + [y for y in inputs if y != srcin]
-            if st.get("syntax") == "subscript" and pre and any(a.get("kind") == "range" for a in st.get("args") or []):
+            if (st.get("syntax") == "subscript" or stg.op == "slice") and pre and \
+                    any(a.get("kind") == "range" for a in st.get("args") or []):
                 seq = []     # v[a..b]: the slice itself is the implicit stages (R-CANON-7)
                 u.rules.add("R-CANON-7")
             for j, x in enumerate(seq):
                 x.inputs = inputs if j == 0 else [("stage", len(u.stages) - 1)]
                 u.stages.append(x)
             local[i] = len(u.stages) - 1
+            # Swift-style lazy sequences: `.lazy`, and the stages a lazy receiver made lazy (lazy_if_lazy_receiver)
+            if st.get("name") == "lazy" or (e.get("lazy_if_lazy_receiver") and u.stages[-1].form == "lazy") or \
+                    (r0 and r0.startswith("stage:") and int(r0.split(":")[1]) in local_lazy and u.stages[-1].form == "lazy"
+                     and e["op"] not in ("zip",)):
+                local_lazy.add(i)
         if not any_op:
             return None
         return len(u.stages) - 1
@@ -632,6 +733,12 @@ class Engine:
             x.flags.setdefault("outputs", []).append(key)
         if not b:
             x.op, x.form = "map", U
+        if len([k for k in x.inputs if k[0] == "src"]) > 1:
+            z = Stage("zip", "lazy", native="broadcast", syntax="broadcast")
+            z.lvl = x.lvl
+            z.inputs, x.inputs = x.inputs, [("stage", len(u.stages))]
+            u.stages.append(z)
+            u.rules.add("R-CANON-6")
         u.stages.append(x)
         return len(u.stages) - 1
 
@@ -885,7 +992,11 @@ class Engine:
                                                    for a in (last.raw or {}).get("args") or []))))
         if last.op in ("any_all", "contains") and "R-CANON-1" in u.rules:
             pos_result = False
-        lazy_result = last.form == "lazy" or last.op == "raw_view"
+        if pos_result and any(k == "src" and u.sources[x].ti.cls in ("hash_map", "sorted_map", "insertion_ordered_map")
+                              for k, x in last.inputs):
+            pos_result = False      # J19: a key of a map is a lookup value, not a position
+        lazy_result = last.form == "lazy" or (last.op == "raw_view" and not any(
+            a.get("kind") == "closure" for a in (last.raw or {}).get("args") or []))
         uses = (res.get("binding") or {}).get("uses", []) or []
         kinds = {x.get("kind") for x in uses}
         u.pos_used = False
@@ -899,8 +1010,17 @@ class Engine:
             if last.form == "in_place":
                 u.consumption = {"mode": "in_place", "into": None}
             return
+        if res.get("from_closure") and use == "returned":
+            use = "passed"
+            res = dict(res, callee={"name": "<closure>", "known_library": True})
         # escapes
         esc = []
+        scoped_escape = False
+        for a in (last.raw or {}).get("args") or []:
+            for pp in ((a.get("closure") or {}).get("passes_param_to") or []):
+                if not (pp.get("known_library") or pp.get("origin") == "std"):
+                    esc.append("passed_unknown")
+                    scoped_escape = True
         if lazy_result or pos_result:
             if use == "returned" or "returned" in kinds:
                 esc.append("returned")
@@ -913,6 +1033,7 @@ class Engine:
                 if cal.get("known_library") or cal.get("origin") == "std":
                     continue
                 esc.append("passed_unknown")
+        esc = list(dict.fromkeys(esc))
         u.escapes = bool(esc)
         u.escape_kinds = esc
         if esc:
@@ -928,7 +1049,7 @@ class Engine:
                 u.consumption = {"mode": "position", "into": None}
                 u.rules.add("R-RESULT")
                 return
-        if esc and lazy_result:
+        if esc and (lazy_result or scoped_escape):
             u.consumption = {"mode": "lazy_escape", "into": None}
             return
         if last.form == "terminal" and last.flags.get("outputs"):
@@ -952,6 +1073,8 @@ class Engine:
                 into = type_info({"types": [res["into"]]}, self.table).cls
             if into is None and (last.raw or {}).get("result_type"):
                 into = type_info({"types": [last.raw["result_type"]]}, self.table).cls
+            if into is None and last.entry and last.entry.get("eager_into"):
+                into = last.entry["eager_into"]
             if into is None and last.flags.get("canon5_into"):
                 into = last.flags["canon5_into"]
             if into is None and not last.flags.get("collected") and last.op not in ("collect",):
@@ -1277,7 +1400,8 @@ class Engine:
                                                   u.stages[i].inputs[:1] == [("src", key)] for i in path)
             outputs_of = [i for i, st in enumerate(u.stages) if key in st.flags.get("outputs", [])]
             read = bool(path) and not (principal and u.stages[path[-1]].op in ("fill", "index_write", "append") and
-                                       u.stages[path[-1]].inputs[:1] == [("src", key)])
+                                       u.stages[path[-1]].inputs[:1] == [("src", key)] and
+                                       not u.stages[path[-1]].flags.get("readwrite"))
             if outputs_of and not path:
                 read = False
             src.written = bool(outputs_of) or (principal and u.stages[path[-1]].op not in ("append",) and
@@ -1727,7 +1851,7 @@ class Engine:
             exhaustive = (u.early == "none" and u.kind != "access" and u.consumption.get("mode") != "lazy_escape"
                           and getattr(src, "role", None) != "sink")
             d["required_min"] = req_min(req, key in u.write_behind, u.raw_view, semantic, exhaustive, rearr)
-                u.rules.add("R-REQ-MIN")
+            u.rules.add("R-REQ-MIN")
             if key in u.inner:
                 d["inner_required"] = u.inner[key]
             if key in u.used:

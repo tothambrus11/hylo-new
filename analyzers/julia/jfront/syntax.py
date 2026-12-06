@@ -440,6 +440,9 @@ class FileAnalysis:
 
     def binding_for(self, node, site_node):
         """IR binding object for an identifier (or the head identifier of a field/index chain)."""
+        if node.type == "index_expression":
+            # `m[i]` is not a variable: it is described by `derived` (ir.md 5.3)
+            return None, None
         head = node
         while head.type in ("field_expression", "index_expression") and named(head):
             head = named(head)[0]
@@ -452,6 +455,8 @@ class FileAnalysis:
         b = {"name": name, "id": f"{sc.id}#{name}", "decl": decl if head is node else decl}
         if head is not node and node.type == "field_expression":
             b["decl"] = "field"
+            b["name"] = self.t(node)
+            b["id"] = f"{sc.id}#{self.t(node)}"
         if decl in ("local", "global"):
             asg = [a for a in sc.assigns.get(name, []) if a[0] < site_node.start_byte]
             b["reassigned"] = len(asg) > 1
@@ -602,6 +607,14 @@ class FileAnalysis:
         if ty == "index_expression" and self.is_typed_literal(n):
             obj = named(n)[0]
             return [self.type_fact(f"Vector{{{self.t(obj)}}}", "constructor")]
+        if ty == "index_expression" and len(named(n)) > 1 and not self.is_range_index(named(n)[1]) and len(named(named(n)[1])) == 1:
+            # `m[i]` with a scalar index of a declared array: its element type (local inference, P2)
+            for b in self.expr_type_facts(named(n)[0], depth + 1):
+                el = jtypes.element(b.get("canonical", ""))
+                h, _ = jtypes.head_params(b.get("canonical", ""))
+                if el and h in ("Vector", "Matrix", "Array", "SubArray", "NTuple"):
+                    return [self.type_fact(el, "inference")]
+            return []
         if ty == "call_expression":
             nm, sp, q, _ = callee_parts(self.src, n)
             pos, kw, _ = call_args(self.src, n)
@@ -2663,6 +2676,10 @@ class FileAnalysis:
                         if st in names:
                             ctx["elems"] |= {a for a in names if a != st}
                             ctx["x_cursor_elems"] = [a for a in names if a != st]
+                            et = self.iter_element_type(pos[0])
+                            for a_ in names:
+                                if a_ != st:
+                                    ctx.setdefault("elem_types", {})[a_] = et
                 return ivs, creads
         upd = self.while_ivars(w)
         names = list(upd.keys())
@@ -3356,7 +3373,7 @@ class FileAnalysis:
                 target = s.vid_for(lhs)
                 in_place = True
                 op, _ = cst.op_text(self.src, inner)
-                dotted.append(op.lstrip("."))
+                dotted.append((inner.start_byte, op.lstrip(".")))
                 operands_nodes = self.bc_operands(rhs, dotted, all_dotted=True)
                 operands_nodes.append(lhs) if op != "=" else None
             else:
@@ -3367,7 +3384,7 @@ class FileAnalysis:
                 op, on = cst.op_text(self.src, n)
                 target = s.vid_for(lhs)
                 in_place = True
-                dotted.append(op[1:])
+                dotted.append((on.start_byte, op[1:]))
                 anchor = on
                 operands_nodes = self.bc_operands(rhs, dotted)
                 if op != ".=":
@@ -3382,7 +3399,8 @@ class FileAnalysis:
                 ops.append(vid)
         if target is not None and target not in ops:
             ops.append(target)
-        b = {"operands": ops, "in_place": in_place, "dotted": dotted, "macro": macro, "lvl": "P1"}
+        b = {"operands": ops, "in_place": in_place, "dotted": [d for _, d in sorted(dotted, key=lambda x: x[0])], "macro": macro,
+             "lvl": "P1"}
         if target is not None:
             b["target"] = target
         s.fact["broadcast"] = b
@@ -3404,7 +3422,7 @@ class FileAnalysis:
             return []
         if n.type == "broadcast_call_expression":
             nm, sp, q, nn = callee_parts(self.src, n)
-            dotted.append(sp or nm or "?")
+            dotted.append((n.start_byte, sp or nm or "?"))
             pos, kw, do = call_args(self.src, n)
             out = []
             for p in pos:
@@ -3413,7 +3431,8 @@ class FileAnalysis:
         if n.type in ("binary_expression", "unary_expression"):
             op, _ = cst.op_text(self.src, n)
             if op and ((op.startswith(".") and len(op) > 1) or all_dotted) and op not in (":", "=>", "&&", "||"):
-                dotted.append(op.lstrip(".") if op.startswith(".") else op)
+                on = cst.operator_child(n)
+                dotted.append((on.start_byte if on is not None else n.start_byte, op.lstrip(".") if op.startswith(".") else op))
                 out = []
                 for c in named(n):
                     if c.type != "operator":
@@ -3422,7 +3441,7 @@ class FileAnalysis:
         if all_dotted and n.type == "call_expression":
             nm, sp, q, nn = callee_parts(self.src, n)
             if nm is not None and not self.table.is_candidate(nm, sp):
-                dotted.append(sp or nm)
+                dotted.append((n.start_byte, sp or nm))
                 pos, kw, do = call_args(self.src, n)
                 out = []
                 for p in pos:

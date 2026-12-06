@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:18:27+00:00",
+ "start": "2026-12-06T02:30:54+00:00",
  "network": {
   "used": false,
   "fetched_dependencies": false
@@ -27,10 +27,10 @@
   "proc_macros": false,
   "tests": false
  },
- "end": "2026-12-06T02:18:29+00:00",
- "wall_seconds": 2.55,
- "cpu_seconds": 2.53,
- "peak_memory_mb": 50.3,
+ "end": "2026-12-06T02:30:56+00:00",
+ "wall_seconds": 2.62,
+ "cpu_seconds": 2.61,
+ "peak_memory_mb": 53.8,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 126,
  "files_analysed": 126,
@@ -46,9 +46,9 @@
   "macro_regions": 1607,
   "macro_regions_failed": 1,
   "macro_bodies": 8,
-  "seconds": 1.563
+  "seconds": 1.554
  },
- "records": 1345,
+ "records": 1662,
  "log": [
   {
    "step": "frontend",
@@ -58,7 +58,7 @@
   {
    "step": "engine",
    "rc": 0,
-   "stderr_tail": "rs:41: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/config/gobjects.rs:42: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/config/parsable.rs:1: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library.rs:175: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library.rs:203: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:22: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:51: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:67: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:68: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:89: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:90: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:98: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:109: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:110: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:136: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:1: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:13: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:90: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:92: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:94: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:95: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:155: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:156: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:225: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:226: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:290: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:291: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:292: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:335: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:358: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/writer/primitives.rs:11: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: 2456 candidate facts -> 1345 records (rust, level P2)\n"
+   "stderr_tail": "engine: 2456 candidate facts -> 1662 records (rust, level P2)\n"
   }
  ]
 }

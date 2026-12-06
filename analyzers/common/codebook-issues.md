@@ -1,118 +1,158 @@
-# Codebook issues found while mechanising the codebook (shared engine)
+# Codebook issues and front-end requests (shared engine, spec version 1)
 
-Writing `engine/` was the first attempt to apply `spec/codebook.md` v0 and `spec/schema.md` §7 mechanically. Every place
-where the codebook was ambiguous, contradicted itself or the expected records, or could not be applied by a program is
-listed here with the rule id, the problem, and what the engine implements. The oracle test (`tests/run_oracle.py`, ideal
-level-F facts for C++ and Rust) is the evidence base: every failing idiom is classified in section B.
+History: the first version of this file (spec v0) listed 33 codebook issues (A1–A26, B1–B7) and four table
+issues (D1–D4). The spec author resolved all of them in spec v1 (`spec/CHANGELOG.md` §1–§3, 13 engine instructions
+in §6). This version records how the engine implements v1, the oracle results under v1, the issues that remain
+or are new, and the answers to every front-end request (section F).
 
-Status of the evidence: the judgements in section B were checked against the two independent labellers'
-notes (`pilot/labels/conformance/L1/notes.md`, `L2/notes.md`, and `agreement-details.json`), cited where they agree or
-disagree. No source outside the repository was used.
+## A. Spec v1 instructions and how the engine implements them
 
-Counts: 33 issues (section A: 26 codebook or schema ambiguities and gaps; section B: 7 groups of suspected errors in
-`spec/conformance/expected.jsonl`), plus 4 table issues (section D).
+| # | v1 instruction (CHANGELOG §6) | Implementation |
+|---|---|---|
+| 1 | Δ: one value per axis | the tables hold full vectors (no Δ strings); nothing to parse |
+| 2 | `required_min` by M1–M6; drop `ENGINE-REQMIN-TABLE` | `engine/caps.py:req_min` implements M1–M6 for every source; *semantic* `exact` = an `op: size` site or a size absorbed by R-UNIT-5 (tracked per source), every other `exact` algorithmic; *exhaustive* = `early_exit: none`, not an access site, not a lazy escape, not a sink; rearrangement = `sort`/`partition`/`rotate`/`reverse`/`shuffle`/`select`/`heap` in place on that source; write-behind detected from loop accesses (a write at an index that no read uses). The table overrides are gone |
+| 3 | Order O1–O7 | O1 sorted rows; O2 positional outputs (last stage `map` in place, or a loop writing through the element) suppress `zip`'s sequencing; O3 access ops `none`; O4 an eager stage adds `sequenced` only when it is the site's last stage; O5 `take`, `drop`, `drop_last`, `step`, `slice`, `window`, `chunk`, `group`, adjacent `dedup`, `take_while`, `drop_while`, `zip`, `enumerate` sequenced; `nth` as an access-like terminal `none`; O6 unknown accumulator/element type → `sequenced` (library folds and loops); nested loops order-free when every inner body is (recursively) |
+| 4 | Order propagates through eager intermediates | the path of a source stops at the first eager stage for all axes but order; the order rows of the downstream stages are merged in (rule tag `R-PROP`); the eager stage adds `finite` |
+| 5 | `early_exit` | `data` for every `binary_search` and sorted intersection; `count` for variable-end slices; `none` for access sites |
+| 6 | R-LOOP-4 size-derived bounds | a bound with `from_size_of` (or a local initialised from the size, `via_local`) is end detection for the whole nest (J27: the engine assumes the nest reaches the end when a size-derived bound is present) |
+| 7 | `count` idiom with unconditional counters | `update` with `op +`, `rhs const`, conditional or not |
+| 8 | R-CANON-6 binary transform / multi-source broadcast → `zip, map` | C++ table row `transform` with two value inputs expands to `zip (lazy), map (in_place)`; broadcasts with more than one array operand get a `zip` stage |
+| 9 | Julia one-argument `count` | already a counting row (no `canon14`) |
+| 10 | R-SCOPE-TEXT by argument kind; pattern is a second source | `find`/`search_subseq` decided from the first argument: string literal or string-typed value → `search_subseq`, character literal, closure, function or element-typed value → `find`; the pattern becomes a source (a literal gets the table's `string_literal_type`) with the row `Δ{multi, sequenced}`; position-result requirements are not given to the pattern |
+| 11 | `declared` for unconstrained parameters; inline generic lambdas | `declared` (all unknown) + `declared_native: "unconstrained"` (already); inline lambdas: a closure parameter typed by the stage (`element_of`) is not a generic definition |
+| 12 | R-PAR all sources; R-UNIT-6 both sites | unchanged |
+| 13 | `schema_version: "1"` | site and instantiation records |
 
----
+Other v1 items applied: `materialize` for terminals writing through a back-inserter into a local (I74); `scalar` for a
+pop/erase whose result is used (codebook §8.7, I106); R-RESULT: a position result compared by order is `scalar` and
+adds `ordered` (I72); compare/retraversal groups as before. Table corrections D1–D4 applied through
+`spec/tables/make_tables.py` (`const char*` mutation `[]`, `char*` keeps `swap, assign`; String/&str default view
+stated; `subrange` row and adaptor rows cite the v1 schema rows, status U).
 
-## A. Ambiguities, contradictions and rules that are not mechanical
+## B. Oracle under spec v1
 
-| # | Rule | Problem | What the engine implements |
+Ideal level-F facts → engine → `compare.py conformance`:
+
+| | v0 engine, v0 expected | v1 engine, v1 expected |
+|---|---|---|
+| C++ | 88/105 | **105/105** |
+| Rust | 83/96 | **96/96** |
+| total | 171/201 (85.1 %) | **201/201 (100 %)** |
+
+`validate.py`: 0 errors on both record files (one `RES-PARTLY-UNKNOWN` warning each: the all-unknown `declared`
+vector of I95/I96, which the spec author also gets). The oracle facts were **not** changed for v1: no changelog item
+changes what an ideal C++ or Rust front end reports (the facts already reported argument kinds for R-SCOPE-TEXT and
+`from_size_of` bounds). No idiom fails, so there is nothing left to classify as engine limit, IR gap or disagreement
+for C++ and Rust at level F.
+
+Lower levels of the same facts (the facts deleted above the run level), for orientation: Rust P2/P3 106 records,
+P1 108, P0 123, all schema-valid.
+
+## C. Issues that remain or are new under v1
+
+| # | Rule | Issue | Implemented |
 |---|---|---|---|
-| A1 | R-OP rows `sort (in_place)` (introsort), `shuffle`/`heap`; R-ZIP-REV; R-PAR; W15 | The Δ notation writes two values on one axis: `Δ{…, exact, finite, …}`. The notation section says value names are unique per axis, so a set with `exact` and `finite` is ill-formed. `tools/gen_expected.py` keeps the **last** token, so the expected records say `finite` where the codebook means `exact` (see B1). Both labellers recorded `exact` (L2 notes item 25). | `exact` (the stronger value; `exact` implies the source is finite). |
-| A2 | R-REQ-MIN vs the `required_min` column of R-OP | The derivation and the table disagree for buffered sort (table `Δ{multi, finite, swap}` vs derivation `Δ{finite, assign(, sequenced)}`), in-place reverse (table adds `multi`), binary search (table `Δ{sorted}` vs `Δ{finite, sorted}`), raw view (table keeps `exact`). Both labellers report it (L1 item 2, L2 item 1). | **The table wins** (coordinator decision b, 2026-12-06). Two engine additions on top of the table value, recorded with rule tag `ENGINE-REQMIN-TABLE`: an axis that `required` leaves `unknown` stays `unknown`; a position result (R-RESULT) keeps `position` and `multi` (R-REQ-MIN (c)). The table's binary-search value is literal, so `size` is `none`. |
-| A3 | R-LOOP-2 vs R-LOOP-4, R-RW-3 | A loop nest bounded by a quotient of the size (`rows = a.size() / cols`, I57/I58) is neither "a bound equal to the source's size" (R-LOOP-4) nor obviously a prefix. Labellers chose `finite`, `early_exit: none` (L1 item 11, L2 item 3, low confidence). | The most literal reading (coordinator decision d): a bound that is a different expression makes the traversal a prefix: `early_exit: count`, no `finite` (rule tag `R-LOOP-4`). The IR has the optional fact `bound.from_size_of` so that the other reading can be switched on without front-end changes. |
-| A4 | R-UNIT-3 (insertion sort) | In I68 the write `a[j] = key` lies in the outer loop's body after the inner loop but uses the inner loop's induction variable `j`. R-UNIT-3 attributes accesses "through the loop's induction variable(s)", so it belongs to the inner loop, which makes the outer loop read-only although it is lexically the one that writes. | Literal (coordinator decision d): an access belongs to the loop that declares the induction variables in its index; the outer loop's source is `input`. This agrees with the expected records. |
-| A5 | R-UNIT-6 vs R-OP `insert`/`erase` ("at a held position: +multi, equality"), R-PASS-3, R-POS-1 | R-UNIT-6 puts the requirement that a position stays meaningful on the producing site; the operation row and R-PASS-3/R-POS-1 ("receives one") put it on the consuming site too. The requirement is counted twice (I06, I15). | Both sites (coordinator decision c: what the expected records do), rule tags `R-UNIT-6` on the consumer and `R-PASS-3` on the producer. |
-| A6 | W14 vs R-ORDER-1/R-ORDER-3 | W14 gives `sequenced` for `out[i] = f(a[i])`; the rules give `none` (positional write). | The rules (coordinator decision a). Extension: when a for-each loop over a `zip` writes through the element (Rust I79 `for (yi, &xi) in y.iter_mut().zip(x) { *yi += a*xi }`), R-ORDER-1 says "zip … each input sequenced" while the positional-write sentence says the opposite. The engine lets the positional write win (matches the expected records). It then disagrees in spirit with I26 (`zip`, `map`, integer `+` fold), where `zip` still forces `sequenced` although the result does not depend on order; that is what R-ORDER-1 says, so it is kept. |
-| A7 | R-IDIOM `count` | "a counter incremented under a condition": I65 (`while (*p) { ++n; ++p; }`, unconditional) is expected `count`; I91 C++ (`if (line != "") ++n;`, conditional) is expected `null`. The two expected records contradict each other under either reading. | Literal: conditional counter → `count`; unconditional → `null`. Fails I65 and I91 (B4). |
-| A8 | R-ORDER-1 (`take`/`drop`) | `drop` is in the list of order-sensitive stages, so `drop(1), drop_last(1), fold(+ on int)` (I66) is `sequenced`. The expected record says `none`, presumably because the fold is order-free; the codebook gives no exemption for constant drops in front of an order-free terminal (and the same argument would apply to `take`). | Literal (`sequenced`). B5. |
-| A9 | R-PASS-2 | Two searches of the same string in one expression (I72, `s.find("ab") < s.find("cd")`) are two traversal sites of the same value, so they share a retraversal group. The expected records give no group. J13 notes branch-level doubts but this case has no branch. | Literal: one group, `restartable` (already below `multi`). B6. |
-| A10 | R-CTX-GENERIC 1 | "`declared` = its mapping … untyped → every axis unknown": for an unconstrained C++ template parameter (I95, I96) the rule gives a `declared` vector (all axes unknown) and `declared_native: unconstrained`; the expected records omit `declared`, and compare.py (docs A11) reads an absent `declared` as "not applicable". | Emit `declared` (all unknown) and `declared_native`. B7. |
-| A11 | R-CANON-13 | Rust I91 `lines().filter(p).count()` keeps `filter, count` in the expected override, while I03 `iter().filter(p).count()` is canonicalised to `count`. | R-CANON-13 everywhere (`count`). B3. |
-| A12 | R-ORDER-2 with an unknown element type | The library rows say "+`sequenced` unless R-ORDER-2", the loop rule R-ORDER-3 says "sequenced unless the body consists only of order-insensitive updates". With the element type unknown (macro bodies I93, untyped generics, P0/P1) the loop rule defaults to `sequenced` but the library row cannot be decided. L1 item 8 reports the same asymmetry. | Library folds/min_max with unknown element type: `order: unknown`, unless another stage of the same path already forces `sequenced` (R-ORDER-2 can only yield `none` or `sequenced`, so `sequenced` is then certain). Loops: the codebook default `sequenced` when the body was observed (`effects` present) and the accumulator type is not shown to be integer/boolean; `unknown` when the body was not analysed. |
-| A13 | Codebook §6 (labelling) vs proxies | "if the receiver is not shown to be a sequence …, the candidate is not a site (R-EXCL-7)". Applied to P0/P1, which never see types, this rule removes every library site. | The engine excludes a candidate only when a collision of the table is **confirmed** by the facts (a known non-sequence receiver, a known associative receiver for keyed operations, scalar arguments for `min`/`max`). Unverified names are kept; the cost is P0/P1 precision (`tests/results/p0-summary.md`). |
-| A14 | R-PAR | "Inputs of a parallel site get Δ{multi, random, exact}". The expected record (I75) and `gen_expected.py`'s check also give it to the sink. | All sources, sinks included (as the expected records). |
-| A15 | R-SIZE-1 for lazy pipelines that escape or are consumed elsewhere | A lazy pipeline returned or passed on (I43, I44) does not run to exhaustion inside the site, but the codebook only says the requirement is a lower bound. | `size: none` (nothing in the site exhausts the source), consistent with the expected `Δ{}`. |
-| A16 | R-PROP vs R-UNIT-1 | R-PROP: "what the downstream does with the materialised container is a separate site"; R-UNIT-1: a maximal expression is one site. | One record per expression; a source's requirement is computed from the stages up to and including the first eager, terminal or in-place stage of its path. |
-| A17 | R-EXIT and slices | `early_exit: count` is defined for `take(k)`, prefix loop bounds and zip partners; a slice with a variable end (I103) is not listed, but the expected record says `count`. | `count` for a slice whose upper bound is variable (as expected); a constant `drop_last` keeps `none` (R-RW-12). |
-| A18 | R-OP `binary_search` with unknown provided access | The row distinguishes "provided random" from "else"; R-ACC-CONV is written for jumps in general. | Binary-search midpoints are jumps, so R-ACC-CONV applies: `Δ{multi, random, exact, sorted}` with rule `R-ACC-CONV`. |
-| A19 | R-IDIOM for recursion | The `idiom` field is "for loops and recursion" but every signature is loop-shaped (L1 item 13, L2: null). The expected records give `fold` for I77 (`head + rec(tail)`) and `null` for I78 (`max(rec(l), rec(r))`). | `fold` for recursion that drops from one end and combines the head with a binary operation; `null` for split recursion. |
-| A20 | R-CANON-14 and Julia `count(itr)` | `count` without a predicate becomes `size` if the source is `exact`; Julia `count(v::BitVector)` counts `true` values (L1 item 9). | The Julia table treats one-argument `count` as counting with an implicit predicate (not `canon14`). The rule should say so. |
-| A21 | Anchor of constructor stages | §2.2 names no token for `std::vector<T>(b, e)` (L1 item 10). | The type-name token (`vector`), in the oracle facts and the P0 front end. |
-| A22 | R-SCOPE-TEXT | `std::string::find(c)` is `find`, `s.find("ab")` is `search_subseq`: the decision needs the argument's spelling, which the rule does not say a front end must report. | Decided from the argument kind (`literal` beginning with `"`), table flag `subseq_if_literal_string`; Rust `str::find` with a `char`/closure argument stays `find`. |
-| A23 | R-ELEM / R-SCOPE for collected references | C++ I70 returns a vector of element pointers; R-SCOPE speaks of the sequence or a pipeline over it (L1 item 3). | `escapes: false`, `element: reference` (as expected). |
-| A24 | R-UNIT-3 "all other accesses in the body are separate sites" | Accesses inside a loop body that involve no induction variable become separate `access` sites; the codebook does not say what their anchor is when the access is a method (`v.size()` in a body). | The front end supplies the access's anchor; without one, no record (the engine never invents an anchor). |
-| A25 | §5.1 kinds after canonicalisation | "call when exactly one stage remains" — applied after R-UNIT-2 merges and R-CANON-4, so `auto r = v \| transform(f); vector(r.begin(), r.end())` is a `call` (`map, eager`) although it is spelled as two statements (I80, as expected). | As stated. |
-| A26 | R-ORDER-3 and nested loops | A loop whose body contains another loop is never order-insensitive (nested loops are not on the closed list), so outer loops of I56/I68/I109 are `sequenced` and their idiom `null` (as expected). Whether this is intended (an outer loop that only drives a counting inner loop) is not said. | As stated. |
+| C1 | J27, R-LOOP-4 | Whether a size-derived bound reaches the end cannot be read from the facts (`rows = size/cols` with an inner `cols` bound). | Any size-derived bound in a nest → end detection for the nest. A front end that sees a partial bound (`len/2`) should not report `from_size_of` |
+| C2 | §8.2 / table `lazy_if_lazy_receiver` | Swift `map`/`filter` are lazy only on a `LazySequenceProtocol` receiver; a neutral `lazy` stage (e.g. `zip`) is not one. | Lazy only when the receiver chain contains `.lazy` or a stage made lazy that way (Swift I33 vs I40) |
+| C3 | R-CTX-GENERIC | A stage on a generic receiver with a concrete result type: Rust `s.as_ref()` (`S: AsRef<[i32]>`, I94: generic, class unknown) versus `reader.lines()` (`R: BufRead`, I91: class `io`). Both results depend on the parameter in the letter of the rule. | Pass-through views keep the generic source; a stage whose result type is an `io`/`generator` class is a new source of its own class. Matches both expected records; the codebook could say so |
+| C4 | R-ORDER O6 | A loop body statement that is a separate site (a call not through the induction variable, Rust E1 `out.push(0)`) is not on the list of order-insensitive updates. | The loop is `sequenced` |
+| C5 | R-ACC-1 with an index outside the normal form | `dst[4 \| ((len-1) << 2)]` (C++ E1): an index the front end reports as `unknown`. | Attributed to the loop it appears in; `access: unknown` (the jump cannot be decided) |
+| C6 | schema §8 / comparator | An instantiation of a helper (`project_helper` at the I44 call) is a correct record that lands on a SITE line, so I44 fails at F for Swift and Rust (Rust E4, Swift I44). | Not an engine matter: the comparator or the expected records should ignore instantiations whose `site_anchor` is on a HELPER-SITE line |
 
-## B. Oracle failures and suspected errors in `spec/conformance/expected.jsonl`
+## D. Results of the front ends' own facts (read-only check)
 
-Oracle result: **C++ 88/105 idioms, Rust 83/96 idioms; 171/201 = 85.1 %** (`tests/results/*.oracle.compare.md`). Every
-failure was traced to its cause. None is an engine error after the fixes made during this work (they are listed in
-section C). The expected records were not edited.
+Swift (`analyzers/swift/conformance/{F,P2}.facts.jsonl`, the only committed team facts): **F 83/85, P2 82/85** with the
+current engine (before this update the Swift team reported 17 engine issues on the same files). Remaining:
+- I44 at F: extra instantiation record of the helper (C6, comparator/expected records, not the engine).
+- I91 at F and P2: the `readLine()` value's P2 type is `_`, not the `$StandardInputLines` pseudo type that
+  `swift.additions.json` defines, so the class stays unknown (front-end fact; see Swift E12).
+- I81 at P2: without the F result types, the element type after `compactMap { $0 }` is not shown to be an integer, so
+  v1 O6 gives `sequenced` (correct for P2 under v1; the expected record is a level-F record).
+- I94.i at P2: instantiation records exist only at F (contract).
+The engine produces no crash on any team facts file. Table addition made for these runs: Swift `map`, `filter`,
+`compactMap`, `flatMap`, `sorted` carry `eager_into: contiguous_growable` (they return an `Array` whatever the
+receiver; schema §7.6 "map (eager)"), so `consumption.into` is decided at P2.
 
-| # | Idioms (languages) | Failing field | Cause | Judgement |
-|---|---|---|---|---|
-| B1 | I11 (C++, Rust), I28 (C++, Rust), I75 (C++), I78 (C++, Rust), I96 (C++) | `required.size` (`finite` expected, `exact` produced) | A1: `gen_expected.py` `delta()` keeps the last of two size values in `"… exact finite …"`. | **Expected records wrong** (generator bug in the Δ parser); the codebook notation should also be fixed. |
-| B2 | I12, I14, I15, I54, I69 (C++, Rust) | `required_min` | A2: expected records use the R-REQ-MIN derivation; the engine follows the R-OP column as instructed. | **Codebook** (two rules disagree); the expected records follow the other reading. |
-| B3 | I91 (Rust) | `stages.ops` | A11: override keeps `filter, count`. | **Expected record wrong** under R-CANON-13 (I03 is canonicalised). |
-| B4 | I65, I91 (C++) | `idiom` | A7. | **Expected records inconsistent**; the signature wording decides which one is wrong. L1 also matched I65 as `count` against the wording. |
-| B5 | I66 (C++, Rust) | `required.order` | A8. | **Expected record or codebook**: literal R-ORDER-1 says `sequenced`. |
-| B6 | I72 (C++, Rust) | `retraversal_group` | A9. | **Expected record wrong** under literal R-PASS-2 (L2 lists `retraversal_group` for I72 among its disagreements). |
-| B7 | I95, I96 (C++), I57/I58 (C++, Rust) | `declared`; `early_exit`, `required.size` | A10 (expected omits `declared`); A3 (literal R-LOOP-4 per decision d). | I95/I96: **expected incomplete**. I57/I58: **codebook** (labellers and expected chose the non-literal reading). |
+## F. Answers to the front-end requests (checked last at 02:29 on 2026-12-06)
 
-Also noted: I35's catalogue entry says it covers `inner_required`, but its expected record has none (the engine emits
-`inner_required: Δ{finite}` for the inner sequences per R-OP `flatten`; compare.py does not compare an absent field).
+### C++ (`analyzers/cpp/ir-requests.md`, `engine-issues.md`)
 
-## C. Engine errors found by the oracle and fixed
+| Item | Answer |
+|---|---|
+| E1 crash `pos_used` on a loop with a non-linear index | **Fixed** (the attribute has a default; also the cause of Swift E1 and Rust E1). The access with `index: {unknown: true}` now belongs to the loop: one `index_loop`, `dst` sink `fixed_array`, mutation `assign`, `access: unknown`, `early_exit: count` (`tests/regressions/cpp_E1.jsonl`). With `index: {var: true}` the access is, by R-UNIT-3, a separate site that needs an anchor |
+| `x_loop_convert` | Kept as `x_` (a comparison baseline, not a fact a codebook rule consults) |
+| `x_name` on iterator offsets | Kept as `x_` (informative; the codebook only needs `k`) |
+| gaps (element types of view locals at F) | Front-end limitation as stated; no IR change |
 
-Recorded so that the front-end teams know which behaviours were exercised: iterator pairs with constant and variable
-offsets (implicit `drop`/`drop_last`/`slice`, C++ I66/I103); subscript ranges (`v[1..len-1]`, Rust I66/I103: the
-subscript itself is not an `index_read`); R-CANON-13 followed by R-CANON-14 (a counted filter is not a size query);
-pass-through stages that are not operations (`as_ref()`, `reader.lines()`: their result becomes the source when its type
-is a sequence type); element writes in a for-each over `zip` (only the written source is `inout`); `map in_place` with a
-separate output (`std::transform(par, …, out.begin())`: the input stays `input`); element type for R-ORDER-2 after
-element-wise stages (taken from the stage's `result_type`); protocol parsing of `std::ranges::random_access_range R`;
-joint loop nests (the inner bodies' effects belong to the nest).
+### Swift (`analyzers/swift/ir-requests.md`, `engine-issues.md`)
 
-## D. Mapping-table issues (spec/tables)
+| Item | Answer |
+|---|---|
+| R1 `x_mode` | **Adopted** as stage `mode`; `write` → `index_write`, `readwrite` → `index_write` with the source `inout` |
+| R2 `x_optional_chain` | **Adopted** (`optional_chain`, informative) |
+| R3 `x_passes_param_to` | **Adopted** (`closure.passes_param_to`); an unknown callee makes the site escape `passed_unknown`; a raw view taken through a closure no longer counts the closure's returned value as an escape (I69 passes) |
+| R4 `x_imports` | **Adopted** (`file.imports`, informative) |
+| R5 `x_implicit_self` | **Adopted** (informative; report `self` as the receiver value when its type is known) |
+| R6 `x_unwrap` | Kept as `x_` (audit only) |
+| R7 `x_where_clause` | **Adopted** as loop `header_filter`: a `filter (lazy)` stage before `for_each` |
+| `var_type` level | **Adopted**: `var_type` may be `{value, lvl}`; the effect stays at P1 |
+| trailing-closure labels | No change (no rule consults them) |
+| E1 crash | Fixed (see C++ E1) |
+| E2, E3, E5, E6, E15, E16 (`.lazy` pipelines) | **Fixed**: `lazy_if_lazy_receiver` is implemented (C2), so lazy bindings merge (R-UNIT-2), returned/passed lazy maps escape, folds after a lazy filter are order-free, `lazy.map{}[k]` needs `random`, `prefix(10)` over `1...` needs no `finite` |
+| E4 `[a, b].joined()` | **Fixed**: a receiver with `literal_list` gives one source per member and R-CANON-10 `concat` |
+| E7 `into` from the stage result type | **Fixed** |
+| E8 nested order-free loops | **Fixed** (v1 O6) |
+| E9 `rows = a.count / cols` | **Fixed** (v1 R-LOOP-4) |
+| E10 range subscript without its own value | **Fixed** (the receiver supplies the value) |
+| E11 `reversed()` on a lazy filter | **Fixed**: the receiver's direction is computed through the adaptor rows (`min:`/`as_base`) |
+| E12 `while let line = readLine()` | Engine side works with the additions' pseudo type (`$` pattern syntax fixed earlier); the committed facts give `readLine()` the P2 type `_`, so the class stays unknown: a front-end fact to correct |
+| E13 pattern source, `scalar` | **Fixed** (v1 R-SCOPE-TEXT, R-RESULT) |
+| E14 `y[i] += …` read as `map` idiom | **Fixed**: `map` needs a plain write |
+| E17 `required_min.order` of a keyed stable sort | **Fixed** (M6 keeps `sequenced`) |
 
-| # | Entry | Issue | Table value |
-|---|---|---|---|
-| D1 | C++ `const char*` (schema §7.1) | The row gives mutation `swap, assign` for a pointer to `const char`. | Copied as written, with a note. |
-| D2 | Rust `String`/`&str` without `chars()`/`bytes()` | §7.2 has rows only "via chars()" and "via bytes()"; operations on the string itself (`s.find`, `s.contains`) select neither. | The `chars()` row (element unit `scalar`) as default; `bytes()`/`as_bytes()` select the byte row. |
-| D3 | C++ `std::ranges::subrange` (element of `chunk`/`slide` over a vector) | Not in §7.1; the expected class for I32.b/I34.b is `slice_view`. | Added, status U, values of the const `std::span` row. |
-| D4 | Adaptor rows | §7.2 says Rust adaptor rows come from "the probe table", which the schema does not transcribe; C++ `chunk_by_view` sizing is not in §7.1. | Added with status U where the schema is silent (needed by R-CANON-14 and Swift `reversed()`). |
+### Rust (`analyzers/rust/ir-requests.md`, `engine-issues.md`)
 
-## E. Consistency with `analyzers/common/docs/validation.md` §7 (the comparator's resolutions)
+| Item | Answer |
+|---|---|
+| E1 crash on a loop with a call on another value | **Fixed**: one `foreach_loop` (`Δ{finite, sequenced}`, C4) and one `access` `append` site for `out.push(0)` (`tests/regressions/rust_E1.jsonl`) |
+| E2 `element_of` not used | **Fixed**: a constant-index subscript of a closure parameter that is an element of `window`/`chunk` with literal size, `zip` or `enumerate` is absorbed (R-UNIT-4) (`tests/regressions/rust_E2E3.jsonl`) |
+| E3 `as_ref()` on a generic receiver | **Fixed** (C3): the site stays a generic definition, class unknown, `declared` from `AsRef<[i32]>`, instantiation records emitted |
+| E4 helper instantiation on a SITE line | Not an engine matter (C6) |
+| R1 `x_needless_range_loop` | Kept as `x_` (baseline, as for C++) |
+| R2 `x_receiver_is_iterator_lvl`, R15 `x_element_ref_lvl` | **Adopted**: `receiver_is_iterator` and `element_ref` may be `{value, lvl}`; the `x_…_lvl` spelling is converted, so a mixed-level facts file can be filtered |
+| R3 `decl.x_trait` | **Adopted** (`decl.trait`, informative) |
+| R4, R17 receiver type before auto-deref | Kept as `x_`: report the value's own (unadjusted) type in `values[].types`, which is what the engine reads |
+| R5 turbofish | Not adopted: put the target into `result.into` (that is the field the engine reads for materialisation); the element of `sum::<i32>` into the stage's `result_type.element` |
+| R6 `x_compound_op` | **Adopted** (`result.compound_op`; same effect as stage `mode: readwrite`) |
+| R7 `x_tested_by` | Kept as `x_` (audit) |
+| R8 `x_returned_from: "closure"` | **Adopted** (`result.from_closure`): not an escape of the enclosing function |
+| R9 `x_match_scrutinee` | Not adopted: report `use: bound` with one `binding.uses` entry per arm use (`absence_test`, `position_arg`, …) |
+| R10 `x_pattern`, R11 `x_let`, R13 `x_slice`, R14 `x_in_nested_loop`, R16 `x_cast` | Kept as `x_` (audit or informative; no rule needs them beyond existing fields) |
+| R12 `x_in_condition` | Not adopted: a worklist loop is `condition_reads: ["traversal"]` with a cursor of kind `state` over the popped container |
+| R18 `expansions` for macro bodies | Not adopted in v1 (the codebook has no record for macro expansions); open for the main study |
 
-The engine was checked against the 22 resolutions; the relevant ones and the engine's behaviour:
+### Julia (`analyzers/julia/ir-requests.md`, `engine-issues.md`)
 
-- A1 (forms of terminal/in-place stages compared position-wise), A6 (several markers on one line), A4 (instantiation records
-  placed by `instantiated_at`): the engine writes `instantiated_at` for every instantiation record. Consistent.
-- A3 (resolution keys): the engine writes `kind`, `op`, `structure`, `provided`, `required`, `consumption`, `early_exit`,
-  `mutation`, `execution`, `escapes`, `context` and, for loops and recursion, `idiom`. A vector field gets `unknown` only
-  when every axis is unknown; a partly unknown vector keeps the level of the facts used (the validator's warning
-  `RES-PARTLY-UNKNOWN`, accepted by A3). A `retraversal_group` key was dropped after the validator flagged it.
-- A11 (absent optional fields take defaults): the engine always writes `retraversal_group` (null when none) and writes
-  `idiom` only for loops and recursion; `inner_required` and `declared` only where the codebook defines them. Consistent.
-- A19 (site `mutation` summary with an unknown flag): the engine writes `unknown` as soon as one source's mutation is
-  unknown. Consistent ("unknown or any value at least the strongest known flag").
-- A20 (`idiom_field`): nothing to do in the engine.
-- No disagreement with the other resolutions (they concern sampling, metrics and labeller formats).
+| Item | Answer |
+|---|---|
+| E1 `x in v` excluded as keyed lookup | **Fixed**: the collision condition `container_class` is evaluated on the container argument |
+| E2 comprehension with `driver_call` | **Fixed**: the comprehension fact is absorbed into the driving call (no second record, no retraversal group) |
+| E3 collisions on free functions | **Fixed**: for calls without a receiver the first sequence-like argument plays the receiver's part in table conditions (I83 excluded) |
+| E4 body calls of mutators | **Fixed**: call rows are tried after method rows; the optional body-call `syntax` can say which |
+| E5 `@view v[r]` extra `slice` | **Fixed**: a `slice`/`view` stage with a range argument is replaced by its implicit stages |
+| E6 `findfirst` over a `Dict` | **Fixed** (J19: no position result over a map) |
+| E7 bound result compared later | Under v1 R-RESULT the expected consumption is `scalar` with `ordered` and a retraversal group: the engine does that from a binding use `compared_order` |
+| R1 generator as stages vs comprehension fact | **Answered and adopted** (`comprehension_of`); either form works (§15) |
+| R2 `var_type` level | **Adopted** (box) |
+| R3 `x_subscripts` | **Adopted** (`subscripts`, informative; the engine uses the linear `index`) |
+| R4 `x_method_table` | **Adopted** (`method_table`): types missing from the table get class `user_defined` and `provided` from the schema §7.4 trait rows; `passes` unknown |
+| R5 `x_type_status`, R6 `x_executed`, R7 `x_span`, R10 `x_fallback` | Kept as `x_` (run metadata, not codebook facts) |
+| R8 `x_readwrite` | **Adopted** (stage `mode: readwrite`) |
+| R9 `x_imports` | **Adopted** (`file.imports`) |
+| R11 `x_tuple_swap` | Kept as `x_`; the additions' row `=` with `args_subscripts_same_value` is what the engine uses |
+| R12 state cursors | **Answered** (§15): kind `state`, with or without an access, both give a `cursor_loop` |
 
-## F. Requests from the front-end teams
-
-Checked at the end of this work (2026-12-06): no `analyzers/{cpp,rust,swift,julia}/ir-requests.md` or `engine-issues.md`
-exists yet. Two table additions exist and are handled:
-
-- `spec/tables/swift.additions.json` (a pseudo type `$StandardInputLines` of class `io` for `readLine()` loops, and the
-  matching library return). Its pattern exposed an ambiguity in the table pattern syntax: `$Name` was a variable that
-  matched every type, so the addition would have turned every unmatched Swift type into `io`. Resolved in the engine and
-  the table header: a variable is `$...` or `$` + one capital letter and at most one more character (`$T`, `$K`, `$A1`);
-  any longer `$Name` is a literal pseudo type. All base-table variables already had this form.
-- `spec/tables/julia.additions.json` (7 types, 6 operations, including a `comprehension_clause` stage for `for` in a
-  generator passed to a call). Loaded before the base table; `check_tables.py` validates both files (0 errors).
-
-The engine loads `<lang>.additions.json` when present (entries placed before the base entries, so they win; conflicts are
-logged on stderr and kept in `Table.additions_log`). Requests that arrive after this date need a new pass.
+Counts: 69 items in the eight files (C++ 3, Swift 25, Rust 22, Julia 19). Engine issues: 29, of which 27 fixed
+(C++ 1, Swift 16, Rust 3, Julia 7, including Julia E7, resolved by spec v1) and 2 that are not engine defects (Swift
+E12: front-end type; Rust E4: comparator). IR requests: 16 optional fields or boxes adopted (`x_` spellings still
+accepted); the rest kept as `x_` (baselines, audit, run metadata) or answered by an existing field.

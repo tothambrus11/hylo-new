@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/elegantchaos/coercion",
  "commit": "d1cbf3a59358e30702748f0b1f1f877e054b8c4f",
- "start": "2026-12-06T02:17:56+00:00",
+ "start": "2026-12-06T02:29:35+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,14 +15,14 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.044,
- "engine_seconds": 0.031,
+ "front_end_seconds": 0.04,
+ "engine_seconds": 0.028,
  "engine_messages": [
   "engine: 32 candidate facts -> 32 records (swift, level P0)"
  ],
- "end": "2026-12-06T02:17:56+00:00",
- "wall_seconds": 0.075,
- "cpu_seconds": 0.126,
+ "end": "2026-12-06T02:29:35+00:00",
+ "wall_seconds": 0.068,
+ "cpu_seconds": 0.115,
  "peak_memory_mb": 20.5,
  "files_seen": 22,
  "files_analysed": 22,

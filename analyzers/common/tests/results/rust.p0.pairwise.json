@@ -653,13 +653,14 @@
    "test_unknown_share": 0.46875,
    "confusion": {
     "scalar": {
-     "unknown": 22
+     "unknown": 24,
+     "in_place": 1
     },
     "position": {
-     "unknown": 5
+     "unknown": 3
     },
     "in_place": {
-     "in_place": 12,
+     "in_place": 11,
      "unknown": 1
     },
     "materialize": {
@@ -677,15 +678,15 @@
     }
    },
    "raw": {
-    "est": 0.5208333333333334
+    "est": 0.5104166666666666
    },
    "kappa": {
-    "est": 0.4191766407996844
+    "est": 0.40756302521008403
    },
    "ac1": {
-    "est": 0.4632774247317429
+    "est": 0.45178563679756994
    },
-   "raw_known": 0.9803921568627451
+   "raw_known": 0.9607843137254902
   },
   "consumption.into": {
    "n": 96,
@@ -721,27 +722,26 @@
    "test_unknown_share": 0.4583333333333333,
    "confusion": {
     "none": {
-     "none": 43,
-     "unknown": 36
+     "none": 42,
+     "unknown": 37
     },
     "data": {
-     "data": 6,
-     "unknown": 6
+     "data": 7,
+     "unknown": 7
     },
     "count": {
      "none": 2,
-     "count": 1,
-     "unknown": 2
+     "count": 1
     }
    },
    "raw": {
     "est": 0.5208333333333334
    },
    "kappa": {
-    "est": 0.20916905444126083
+    "est": 0.2168824259620501
    },
    "ac1": {
-    "est": 0.42021881838074404
+    "est": 0.41926575342465755
    },
    "raw_known": 0.9615384615384616
   },
@@ -1013,25 +1013,25 @@
    "test_unknown_share": 0.0,
    "confusion": {
     "1": {
-     "1": 85
+     "1": 83
     },
     "2": {
-     "1": 10
+     "1": 12
     },
     "3": {
      "1": 1
     }
    },
    "raw": {
-    "est": 0.8854166666666666
+    "est": 0.8645833333333334
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": 0.8788400309784011
+    "est": 0.8554091238233165
    },
-   "raw_known": 0.8854166666666666
+   "raw_known": 0.8645833333333334
   },
   "context.code_role": {
    "n": 96,
@@ -1203,16 +1203,16 @@
    "raw_known": 1.0
   },
   "sources.role": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.37037037037037035,
+   "test_unknown_share": 0.36363636363636365,
    "confusion": {
     "input": {
      "input": 42,
      "inout": 1,
      "unknown": 33,
-     "(no source)": 10
+     "(no source)": 12
     },
     "inout": {
      "inout": 9,
@@ -1237,10 +1237,10 @@
    "raw_known": 0.9642857142857143
   },
   "sources.structure.class": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.018518518518518517,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.01818181818181818,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "contiguous_growable": {
      "unknown": 81,
@@ -1251,7 +1251,8 @@
      "unknown": 1
     },
     "string": {
-     "unknown": 4
+     "unknown": 4,
+     "(no source)": 2
     },
     "sorted_set": {
      "unknown": 1,
@@ -1291,7 +1292,7 @@
    "raw_known": null
   },
   "sources.structure.element_unit": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -1301,19 +1302,20 @@
      "(no source)": 12
     },
     "scalar": {
-     "(absent)": 4
+     "(absent)": 4,
+     "(no source)": 2
     }
    }
   },
   "sources.access_pattern": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 75,
-     "(no source)": 9
+     "(no source)": 11
     },
     "inc_unit": {
      "(absent)": 12,
@@ -1346,14 +1348,14 @@
    }
   },
   "sources.provided.passes": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.009259259259259259,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.00909090909090909,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "multi": {
      "unknown": 94,
-     "(no source)": 12
+     "(no source)": 14
     },
     "single": {
      "unknown": 1
@@ -1374,10 +1376,10 @@
    "raw_known": null
   },
   "sources.provided.direction": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.009259259259259259,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.00909090909090909,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "reverse_step": {
      "unknown": 85,
@@ -1389,7 +1391,7 @@
     },
     "double_ended": {
      "unknown": 7,
-     "(no source)": 1
+     "(no source)": 3
     },
     "unknown": {
      "unknown": 1
@@ -1407,10 +1409,10 @@
    "raw_known": null
   },
   "sources.provided.access": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.009259259259259259,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.00909090909090909,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "contiguous": {
      "unknown": 85,
@@ -1422,7 +1424,7 @@
     },
     "sequential": {
      "unknown": 9,
-     "(no source)": 1
+     "(no source)": 3
     },
     "unknown": {
      "unknown": 1
@@ -1440,10 +1442,10 @@
    "raw_known": null
   },
   "sources.provided.size": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.009259259259259259,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.00909090909090909,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "exact": {
      "unknown": 89,
@@ -1454,7 +1456,8 @@
      "unknown": 1
     },
     "finite": {
-     "unknown": 4
+     "unknown": 4,
+     "(no source)": 2
     },
     "none": {
      "unknown": 1
@@ -1475,14 +1478,14 @@
    "raw_known": null
   },
   "sources.provided.position": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.009259259259259259,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.00909090909090909,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "ordered": {
      "unknown": 89,
-     "(no source)": 10
+     "(no source)": 12
     },
     "none": {
      "(no source)": 2,
@@ -1504,14 +1507,14 @@
    "raw_known": null
   },
   "sources.provided.stability": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.018518518518518517,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.01818181818181818,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "none": {
      "unknown": 94,
-     "(no source)": 12
+     "(no source)": 14
     },
     "unknown": {
      "unknown": 2
@@ -1529,17 +1532,17 @@
    "raw_known": null
   },
   "sources.provided.mutation": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.009259259259259259,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.00909090909090909,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "[swap,assign,append,structural]": {
      "unknown": 82,
      "(no source)": 10
     },
     "[]": {
-     "(no source)": 1,
+     "(no source)": 3,
      "unknown": 9
     },
     "[structural]": {
@@ -1568,17 +1571,17 @@
    "raw_known": null
   },
   "sources.provided.element": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.009259259259259259,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.00909090909090909,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "reference": {
      "unknown": 89,
      "(no source)": 11
     },
     "value": {
-     "(no source)": 1,
+     "(no source)": 3,
      "unknown": 6
     },
     "unknown": {
@@ -1597,14 +1600,14 @@
    "raw_known": null
   },
   "sources.provided.order": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
-   "ref_unknown_share": 0.009259259259259259,
-   "test_unknown_share": 0.8888888888888888,
+   "ref_unknown_share": 0.00909090909090909,
+   "test_unknown_share": 0.8727272727272727,
    "confusion": {
     "sequenced": {
      "unknown": 91,
-     "(no source)": 10
+     "(no source)": 12
     },
     "sorted": {
      "(no source)": 2,
@@ -1629,10 +1632,10 @@
    "raw_known": null
   },
   "sources.required.passes": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "single": {
      "single": 41,
@@ -1643,7 +1646,8 @@
     "multi": {
      "single": 5,
      "multi": 4,
-     "unknown": 5
+     "unknown": 5,
+     "(no source)": 2
     },
     "restartable": {
      "single": 1,
@@ -1662,15 +1666,15 @@
    "raw_known": 0.8653846153846154
   },
   "sources.required.direction": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "forward": {
      "forward": 48,
      "reverse_step": 1,
-     "(no source)": 11,
+     "(no source)": 13,
      "unknown": 38
     },
     "reverse_step": {
@@ -1699,16 +1703,16 @@
    "raw_known": 0.9807692307692307
   },
   "sources.required.access": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "sequential": {
      "sequential": 44,
      "random": 3,
      "unknown": 41,
-     "(no source)": 12
+     "(no source)": 14
     },
     "random": {
      "random": 4,
@@ -1730,23 +1734,23 @@
    "raw_known": 0.9423076923076923
   },
   "sources.required.size": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "finite": {
      "finite": 27,
      "exact": 1,
-     "unknown": 32,
+     "unknown": 34,
      "(no source)": 7,
      "none": 2
     },
     "none": {
      "none": 16,
-     "(no source)": 4,
+     "(no source)": 6,
      "finite": 1,
-     "unknown": 9
+     "unknown": 7
     },
     "exact": {
      "exact": 5,
@@ -1758,23 +1762,23 @@
     "est": 0.5
    },
    "kappa": {
-    "est": 0.3383113153360137
+    "est": 0.33640552995391704
    },
    "ac1": {
-    "est": 0.35624476110645437
+    "est": 0.3576805129634792
    },
    "raw_known": 0.9230769230769231
   },
   "sources.required.position": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "none": {
      "none": 47,
      "unknown": 42,
-     "(no source)": 12
+     "(no source)": 14
     },
     "equality": {
      "none": 5
@@ -1795,15 +1799,15 @@
    "raw_known": 0.9038461538461539
   },
   "sources.required.stability": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "none": {
      "none": 52,
      "unknown": 44,
-     "(no source)": 12
+     "(no source)": 14
     }
    },
    "raw": {
@@ -1818,16 +1822,16 @@
    "raw_known": 1.0
   },
   "sources.required.mutation": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "[]": {
      "[]": 38,
      "[swap]": 1,
      "unknown": 37,
-     "(no source)": 10
+     "(no source)": 12
     },
     "[structural]": {
      "[structural]": 5,
@@ -1858,15 +1862,15 @@
    "raw_known": 0.9615384615384616
   },
   "sources.required.element": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "value": {
      "value": 50,
      "unknown": 44,
-     "(no source)": 12
+     "(no source)": 14
     },
     "reference": {
      "reference": 1,
@@ -1885,21 +1889,22 @@
    "raw_known": 0.9807692307692307
   },
   "sources.required.order": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.46296296296296297,
+   "test_unknown_share": 0.4090909090909091,
    "confusion": {
     "none": {
-     "unknown": 25,
-     "none": 25,
+     "sequenced": 4,
+     "none": 24,
+     "unknown": 22,
      "(no source)": 6
     },
     "sequenced": {
-     "unknown": 23,
-     "sequenced": 19,
-     "(no source)": 5,
-     "none": 1
+     "unknown": 21,
+     "sequenced": 20,
+     "(no source)": 7,
+     "none": 2
     },
     "sorted": {
      "sorted": 1,
@@ -1911,15 +1916,15 @@
     "est": 0.46875
    },
    "kappa": {
-    "est": 0.3100338218714769
+    "est": 0.2884755122801918
    },
    "ac1": {
-    "est": 0.31575514767539364
+    "est": 0.3171071901806262
    },
-   "raw_known": 0.9782608695652174
+   "raw_known": 0.8823529411764706
   },
   "sources.used.passes": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -1933,7 +1938,7 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     },
     "restartable": {
      "(absent)": 4
@@ -1941,7 +1946,7 @@
    }
   },
   "sources.used.direction": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -1955,7 +1960,7 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     },
     "reverse_only": {
      "(absent)": 4,
@@ -1967,7 +1972,7 @@
    }
   },
   "sources.used.access": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -1982,7 +1987,7 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     },
     "contiguous": {
      "(absent)": 1
@@ -1990,17 +1995,17 @@
    }
   },
   "sources.used.size": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "finite": {
-     "(absent)": 41,
+     "(absent)": 43,
      "(no source)": 4
     },
     "none": {
-     "(absent)": 18,
+     "(absent)": 16,
      "(no source)": 2
     },
     "exact": {
@@ -2009,12 +2014,12 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     }
    }
   },
   "sources.used.position": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -2028,7 +2033,7 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     },
     "ordered": {
      "(absent)": 2
@@ -2036,7 +2041,7 @@
    }
   },
   "sources.used.stability": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -2047,12 +2052,12 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     }
    }
   },
   "sources.used.mutation": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -2072,7 +2077,7 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     },
     "[append]": {
      "(absent)": 2,
@@ -2081,7 +2086,7 @@
    }
   },
   "sources.used.element": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -2092,7 +2097,7 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     },
     "reference": {
      "(absent)": 2
@@ -2100,7 +2105,7 @@
    }
   },
   "sources.used.order": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
@@ -2118,49 +2123,52 @@
     },
     "(absent)": {
      "(absent)": 15,
-     "(no source)": 2
+     "(no source)": 4
     }
    }
   },
   "sources.required_min.passes": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "single": {
      "single": 42,
      "multi": 1,
-     "unknown": 41,
-     "(no source)": 12
+     "unknown": 40,
+     "(no source)": 14
     },
     "multi": {
      "single": 5,
      "multi": 4,
      "unknown": 3
+    },
+    "restartable": {
+     "unknown": 1
     }
    },
    "raw": {
     "est": 0.4791666666666667
    },
    "kappa": {
-    "est": 0.07834101382488484
+    "est": 0.08658420551855374
    },
    "ac1": {
-    "est": 0.31733333333333336
+    "est": 0.3796713119520969
    },
    "raw_known": 0.8846153846153846
   },
   "sources.required_min.direction": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "forward": {
      "forward": 52,
      "unknown": 44,
-     "(no source)": 12
+     "(no source)": 14
     }
    },
    "raw": {
@@ -2175,15 +2183,15 @@
    "raw_known": 1.0
   },
   "sources.required_min.access": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "sequential": {
      "sequential": 51,
      "unknown": 44,
-     "(no source)": 12
+     "(no source)": 14
     },
     "contiguous": {
      "contiguous": 1
@@ -2201,22 +2209,22 @@
    "raw_known": 1.0
   },
   "sources.required_min.size": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "finite": {
      "finite": 31,
-     "unknown": 34,
+     "unknown": 36,
      "(no source)": 8,
      "none": 2
     },
     "none": {
      "none": 17,
-     "(no source)": 4,
+     "(no source)": 6,
      "finite": 1,
-     "unknown": 10
+     "unknown": 8
     },
     "exact": {
      "exact": 1
@@ -2226,23 +2234,23 @@
     "est": 0.5104166666666666
    },
    "kappa": {
-    "est": 0.30998623642758827
+    "est": 0.30723169046522336
    },
    "ac1": {
-    "est": 0.3824676657770478
+    "est": 0.3839852549662093
    },
    "raw_known": 0.9423076923076923
   },
   "sources.required_min.position": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "none": {
      "none": 47,
      "unknown": 42,
-     "(no source)": 12
+     "(no source)": 14
     },
     "equality": {
      "none": 5
@@ -2263,15 +2271,15 @@
    "raw_known": 0.9038461538461539
   },
   "sources.required_min.stability": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "none": {
      "none": 52,
      "unknown": 44,
-     "(no source)": 12
+     "(no source)": 14
     }
    },
    "raw": {
@@ -2286,16 +2294,16 @@
    "raw_known": 1.0
   },
   "sources.required_min.mutation": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "[]": {
      "[]": 38,
      "[swap]": 1,
      "unknown": 37,
-     "(no source)": 10
+     "(no source)": 12
     },
     "[structural]": {
      "[structural]": 5,
@@ -2326,15 +2334,15 @@
    "raw_known": 0.9615384615384616
   },
   "sources.required_min.element": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4074074074074074,
+   "test_unknown_share": 0.4,
    "confusion": {
     "value": {
      "value": 50,
      "unknown": 44,
-     "(no source)": 12
+     "(no source)": 14
     },
     "reference": {
      "reference": 1,
@@ -2353,21 +2361,22 @@
    "raw_known": 0.9807692307692307
   },
   "sources.required_min.order": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.46296296296296297,
+   "test_unknown_share": 0.4090909090909091,
    "confusion": {
     "none": {
-     "unknown": 25,
-     "none": 26,
+     "sequenced": 4,
+     "none": 24,
+     "unknown": 22,
      "(no source)": 6
     },
     "sequenced": {
-     "unknown": 23,
-     "sequenced": 18,
-     "(no source)": 5,
-     "none": 1
+     "unknown": 21,
+     "sequenced": 20,
+     "(no source)": 7,
+     "none": 2
     },
     "sorted": {
      "sorted": 1,
@@ -2379,22 +2388,22 @@
     "est": 0.46875
    },
    "kappa": {
-    "est": 0.30847457627118646
+    "est": 0.2884755122801918
    },
    "ac1": {
-    "est": 0.31626477981565965
+    "est": 0.3171071901806262
    },
-   "raw_known": 0.9782608695652174
+   "raw_known": 0.8823529411764706
   },
   "sources.inner_required.passes": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "single": 1
     },
     "single": {
@@ -2413,14 +2422,14 @@
    "raw_known": 1.0
   },
   "sources.inner_required.direction": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "forward": 1
     },
     "forward": {
@@ -2439,14 +2448,14 @@
    "raw_known": 1.0
   },
   "sources.inner_required.access": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "sequential": 1
     },
     "sequential": {
@@ -2465,14 +2474,14 @@
    "raw_known": 1.0
   },
   "sources.inner_required.size": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "finite": 1
     },
     "finite": {
@@ -2491,14 +2500,14 @@
    "raw_known": 1.0
   },
   "sources.inner_required.position": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "none": 1
     },
     "none": {
@@ -2517,14 +2526,14 @@
    "raw_known": 1.0
   },
   "sources.inner_required.stability": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "none": 1
     },
     "none": {
@@ -2543,14 +2552,14 @@
    "raw_known": 1.0
   },
   "sources.inner_required.mutation": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "[]": 1
     },
     "[]": {
@@ -2569,14 +2578,14 @@
    "raw_known": 1.0
   },
   "sources.inner_required.element": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "value": 1
     },
     "value": {
@@ -2595,14 +2604,14 @@
    "raw_known": 1.0
   },
   "sources.inner_required.order": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 1,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 94,
-     "(no source)": 12,
+     "(no source)": 14,
      "none": 1
     },
     "none": {
@@ -2621,14 +2630,14 @@
    "raw_known": 1.0
   },
   "sources.declared.passes": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "multi": {
      "(absent)": 1
@@ -2636,14 +2645,14 @@
    }
   },
   "sources.declared.direction": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "reverse_step": {
      "(absent)": 1
@@ -2651,14 +2660,14 @@
    }
   },
   "sources.declared.access": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "contiguous": {
      "(absent)": 1
@@ -2666,14 +2675,14 @@
    }
   },
   "sources.declared.size": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "exact": {
      "(absent)": 1
@@ -2681,14 +2690,14 @@
    }
   },
   "sources.declared.position": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "ordered": {
      "(absent)": 1
@@ -2696,14 +2705,14 @@
    }
   },
   "sources.declared.stability": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
-   "ref_unknown_share": 0.009259259259259259,
+   "ref_unknown_share": 0.00909090909090909,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "unknown": {
      "(absent)": 1
@@ -2711,14 +2720,14 @@
    }
   },
   "sources.declared.mutation": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "[]": {
      "(absent)": 1
@@ -2726,14 +2735,14 @@
    }
   },
   "sources.declared.element": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "reference": {
      "(absent)": 1
@@ -2741,14 +2750,14 @@
    }
   },
   "sources.declared.order": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
      "(absent)": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "sequenced": {
      "(absent)": 1
@@ -2756,14 +2765,14 @@
    }
   },
   "sources.satisfied.passes": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "undecidable": {
      "undecidable": 1
@@ -2781,14 +2790,14 @@
    "raw_known": 0.010416666666666666
   },
   "sources.satisfied.direction": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "undecidable": {
      "undecidable": 1
@@ -2806,14 +2815,14 @@
    "raw_known": 0.010416666666666666
   },
   "sources.satisfied.access": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "undecidable": {
      "undecidable": 1
@@ -2831,14 +2840,14 @@
    "raw_known": 0.010416666666666666
   },
   "sources.satisfied.size": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 94,
-     "(no source)": 12
+     "(no source)": 14
     },
     "False": {
      "undecidable": 1
@@ -2859,14 +2868,14 @@
    "raw_known": 0.010416666666666666
   },
   "sources.satisfied.position": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "undecidable": {
      "undecidable": 1
@@ -2884,14 +2893,14 @@
    "raw_known": 0.010416666666666666
   },
   "sources.satisfied.stability": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 94,
-     "(no source)": 12
+     "(no source)": 14
     },
     "undecidable": {
      "undecidable": 2
@@ -2909,14 +2918,14 @@
    "raw_known": 0.020833333333333332
   },
   "sources.satisfied.mutation": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "undecidable": {
      "undecidable": 1
@@ -2934,14 +2943,14 @@
    "raw_known": 0.010416666666666666
   },
   "sources.satisfied.element": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 95,
-     "(no source)": 12
+     "(no source)": 14
     },
     "undecidable": {
      "undecidable": 1
@@ -2959,14 +2968,14 @@
    "raw_known": 0.010416666666666666
   },
   "sources.satisfied.order": {
-   "n": 108,
+   "n": 110,
    "n_both_present": 96,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
      "undecidable": 93,
-     "(no source)": 12
+     "(no source)": 14
     },
     "False": {
      "undecidable": 2

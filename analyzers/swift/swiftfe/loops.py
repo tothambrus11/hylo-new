@@ -1080,8 +1080,8 @@ class LoopB:
         if v is not None:
             ts = fx.var_types(v, None)
             if ts and ts[0].get("canonical"):
-                eff["var_type"] = ts[0]["canonical"]
-                eff["lvl"] = "P2"
+                # IR spec v1 update: `var_type` as a {value, lvl} box, so P1 keeps the effect itself
+                eff["var_type"] = {"value": ts[0]["canonical"], "lvl": "P2"}
         return eff
 
     # ------------------------------------------------------------------ accesses and nested candidates

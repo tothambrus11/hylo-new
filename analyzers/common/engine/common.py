@@ -71,6 +71,13 @@ def type_info(value, table, view=None):
             prov, basis, traits, cls, unit, std = provided_from_entry(e, view)
             best = TypeInfo(cls, prov, basis, traits, unit, std, e, env, lv(t), None, t.get("canonical") or t.get("spelled"))
     if best is None:
+        for t in value.get("types", []) or []:
+            mt = t.get("method_table")
+            if isinstance(mt, dict) and mt:
+                ti = provided_from_method_table(mt, lv(t))
+                ti.element, ti.generic_param = element, gp
+                ti.canonical = t.get("canonical") or t.get("spelled")
+                return ti
         ti = TypeInfo(lvl=None)
         ti.element, ti.generic_param = element, gp
         # a known scalar type is not a sequence
@@ -94,3 +101,35 @@ def element_kind(ti, table):
     if k:
         return k
     return "other"
+
+
+def provided_from_method_table(mt, lvl):
+    """R-PROV-JULIA for a type absent from the per-type table: the trait rows of schema §7.4 applied to the
+    methods a front end found applicable ('ok'). Passes stay unknown (only the per-type table decides them)."""
+    def ok(*names):
+        return any(str(mt.get(n, "")).lower() in ("ok", "true", "yes") for n in names)
+    sup = set(mt.get("supertypes", []) or [])
+    v = unknown_vec()
+    v["direction"] = "forward" if ok("iterate") else U
+    if ok("iterate(::Iterators.Reverse{T})", "iterate_reverse"):
+        v["direction"] = "reverse_only"
+    if ok("getindex", "getindex(::T, ::Int)") or "AbstractArray" in sup:
+        v.update(access="random", position="ordered", direction="reverse_step")
+        if ok("length", "size") or "AbstractArray" in sup:
+            v["size"] = "exact"
+    elif ok("iterate"):
+        v["access"] = "sequential"
+    if ok("pointer", "strides") or "DenseArray" in sup:
+        v["access"] = "contiguous"
+    muts = []
+    if ok("setindex!", "setindex!(::T, _, ::Int)"):
+        muts += ["swap", "assign"]
+    if ok("push!", "append!"):
+        muts.append("append")
+    if ok("deleteat!", "insert!", "resize!", "filter!"):
+        muts.append("structural")
+    v["mutation"] = [m for m in ("swap", "assign", "append", "structural") if m in muts]
+    v["element"] = "value"
+    v["stability"] = U
+    basis = {ax: ("type" if not (v[ax] == U or v[ax] == [U]) else U) for ax in AXES}
+    return TypeInfo("user_defined", v, basis, None, None, False, None, None, lvl)

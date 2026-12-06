@@ -40,6 +40,54 @@ def _filter(obj, inherited, level):
     return obj
 
 
+# x_ fields filed by front-end teams and adopted as optional IR fields (ir.md changelog): x_name -> name
+X_RENAME = {"x_mode": "mode", "x_passes_param_to": "passes_param_to", "x_imports": "imports", "x_where_clause": "header_filter",
+            "x_var_type": "var_type", "x_optional_chain": "optional_chain", "x_implicit_self": "implicit_self",
+            "x_subscripts": "subscripts", "x_trait": "trait", "x_method_table": "method_table", "x_comprehension": "comprehension_of",
+            "x_from_size_of": "from_size_of"}
+BOXED = ("var_type", "receiver_is_iterator", "element_ref")
+
+
+def _normalize(obj):
+    """Before the level filter: adopt x_ spellings; turn `<field>` + `x_<field>_lvl` into a {value, lvl} box."""
+    if isinstance(obj, list):
+        for x in obj:
+            _normalize(x)
+        return
+    if not isinstance(obj, dict):
+        return
+    for xk, k in X_RENAME.items():
+        if xk in obj and k not in obj:
+            obj[k] = obj[xk]
+    if obj.get("x_readwrite") and "mode" not in obj:
+        obj["mode"] = "readwrite"
+    if obj.get("x_compound_op") and obj.get("use") == "assignment_target":
+        obj["compound_op"] = obj["x_compound_op"]
+    if obj.get("x_returned_from") == "closure" and "from_closure" not in obj:
+        obj["from_closure"] = True
+    for k in BOXED:
+        lk = f"x_{k}_lvl"
+        if k in obj and lk in obj and not isinstance(obj[k], dict):
+            obj[k] = {"value": obj[k], "lvl": obj[lk]}
+    for v in list(obj.values()):
+        _normalize(v)
+
+
+def _unbox(obj):
+    """After the level filter: a surviving {value, lvl} box of a boxed field becomes its value."""
+    if isinstance(obj, list):
+        for x in obj:
+            _unbox(x)
+        return
+    if not isinstance(obj, dict):
+        return
+    for k in BOXED:
+        if isinstance(obj.get(k), dict):
+            obj[k] = obj[k].get("value")
+    for v in obj.values():
+        _unbox(v)
+
+
 def load(path, level):
     """Return (run, files_by_path, sites list) after the level filter."""
     run, files, sites = None, {}, []
@@ -50,7 +98,9 @@ def load(path, level):
                 continue
             raw = json.loads(line)
             kind = raw.get("fact")
+            _normalize(raw)
             filt = _filter(copy.deepcopy(raw), raw.get("lvl", "P0"), level)
+            _unbox(filt)
             if filt is None:
                 continue
             if kind == "run":

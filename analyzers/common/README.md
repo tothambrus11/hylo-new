@@ -82,18 +82,20 @@ depend on the body become `unknown`); induction variables are normalised relativ
 are in data-flow order and include identity adaptors; a lazy pipeline bound to a local is its own fact, linked to its
 uses through `result.binding.uses` and the uses' `binding.init.site`.
 
-## Results (2026-12-06)
+## Results (2026-12-06, spec version 1)
 
-- Oracle (ideal level-F facts → engine → compare.py): **C++ 88/105, Rust 83/96 idioms (85.1 %)**; all 30 failures are
-  classified in `codebook-issues.md` §B (expected-record errors, codebook conflicts resolved by coordinator decision, or
-  literal readings); none is an engine error.
+- Oracle (ideal level-F facts → engine → compare.py): **C++ 105/105, Rust 96/96 (201/201)**; under spec v0 the same
+  facts gave 171/201, every failure then being a codebook or expected-record issue now resolved in spec v1
+  (`codebook-issues.md` §A–§B). Records are `schema_version: "1"`, 0 validator errors.
 - P0 reference front end (`tests/results/p0-summary.md`): detection recall on SITE lines 0.90 (C++), 0.97 (Rust,
-  Swift, Julia); precision 0.68, 0.72, 0.59, 0.66; on exact anchors against the oracle 0.66/0.89 (C++), 0.67/0.91 (Rust).
-  Context fields agree fully; `kind_family` 82–90 %; operations 74–79 %; structure and provided are unknown, as P0 must.
+  Swift), 0.99 (Julia); precision 0.68, 0.72, 0.59, 0.65; on exact anchors against the oracle 0.66/0.89 (C++),
+  0.67/0.91 (Rust). Context fields agree fully; `kind_family` 82–90 %; operations 73–79 %.
+- Swift team facts (read-only check): F 83/85, P2 82/85 (`codebook-issues.md` §D).
+- `tests/regressions/`: facts from the front-end teams' engine issues (C++ E1, Rust E1–E3, Julia E1–E6).
 
 ## Known limits
 
-- The oracle covers C++ and Rust only; Swift and Julia paths of the engine (comprehensions, broadcasts, `reversed()`
+- The oracle covers C++ and Rust only (the Swift team's facts are the check for Swift); Swift and Julia paths of the engine (comprehensions, broadcasts, `reversed()`
   lazy/eager, Julia `@view`, `skipmissing`) are exercised only by the P0 run, which supplies no arguments or types.
 - `used` is derived for loops and recursion (R-USED) and, for library calls, only from the language-independent cells
   of the R-OP `used` column on array-like sources; elsewhere it is omitted.

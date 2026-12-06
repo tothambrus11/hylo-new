@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/aguilarpgc/timelapse",
  "commit": "3150a438d45ea056d72211e3f595197e095f673c",
- "start": "2026-12-06T02:18:47+00:00",
+ "start": "2026-12-06T02:26:39+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,22 +15,21 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.197,
- "engine_seconds": 0.03,
+ "front_end_seconds": 0.274,
+ "engine_seconds": 0.033,
  "engine_messages": [
-  "engine: site f2-1: AttributeError: 'Unit' object has no attribute 'pos_used'",
-  "engine: 4 candidate facts -> 3 records (swift, level F)"
+  "engine: 4 candidate facts -> 4 records (swift, level F)"
  ],
- "end": "2026-12-06T02:18:47+00:00",
- "wall_seconds": 0.227,
- "cpu_seconds": 0.196,
+ "end": "2026-12-06T02:26:39+00:00",
+ "wall_seconds": 0.307,
+ "cpu_seconds": 0.2,
  "peak_memory_mb": 76.5,
  "files_seen": 9,
  "files_analysed": 9,
  "files_failed": 0,
  "functions_failed": 0,
  "parse_errors": 0,
- "records": 3,
+ "records": 4,
  "facts": "../../../../../research-work/analyzers-swift/pilot/timelapse/F.facts.jsonl",
  "build_outcome": "platform-unsupported",
  "first_error": "needs an Apple platform (imports: UIKit); run on macOS (ci/swift)",

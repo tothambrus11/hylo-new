@@ -522,6 +522,10 @@ def full(repo, ffs, work, opts):
         log = fh.read()
     by_mod = parse_build_log(log, pkg)
     stats["build_modules"] = sorted(by_mod)
+    if "command not found:" in log and not by_mod:
+        stats["build_outcome"] = "other"
+        stats["first_error"] = next(l for l in log.splitlines() if "command not found:" in l)[:300]
+        return {}, stats, set()
     if rc == -9:
         stats["build_outcome"] = "timeout"
     elif rc == 0:

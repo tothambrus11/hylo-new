@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:17:48+00:00",
+ "start": "2026-12-06T02:30:13+00:00",
  "network": {
   "used": true,
   "fetched_dependencies": false,
@@ -39,15 +39,15 @@
   "clippy_info": {
    "ran": true,
    "rc": 0,
-   "seconds": 1.66,
+   "seconds": 2.72,
    "timed_out": false
   },
   "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
  },
- "end": "2026-12-06T02:17:56+00:00",
- "wall_seconds": 7.73,
- "cpu_seconds": 8.38,
- "peak_memory_mb": 233.2,
+ "end": "2026-12-06T02:30:23+00:00",
+ "wall_seconds": 10.04,
+ "cpu_seconds": 8.68,
+ "peak_memory_mb": 233.5,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 6,
  "files_analysed": 6,
@@ -64,33 +64,33 @@
   "macro_regions_failed": 50,
   "macro_bodies": 36,
   "macro_bodies_failed": 6,
-  "seconds": 0.192,
+  "seconds": 0.203,
   "oracle_crates": 9,
   "oracle_files": 6,
   "clippy_needless_range_loop_hits": 0
  },
- "records": 17,
+ "records": 19,
  "log": [
   {
    "step": "cargo-fetch",
    "rc": 0,
-   "seconds": 0.22,
+   "seconds": 0.37,
    "stderr_tail": "    Updating crates.io index\n     Locking 4 packages to latest compatible versions\n"
   },
   {
    "step": "cargo-check",
    "rc": 0,
-   "seconds": 4.74,
+   "seconds": 5.32,
    "timed_out": false,
-   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n    Checking syn v3.0.10\n    Checking bitfield-macros v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-8975/src/bitfield-macros)\n    Checking bitfield v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-8975/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.70s\n"
+   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling syn v3.0.10\n    Checking bitfield-macros v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-647/src/bitfield-macros)\n    Checking bitfield v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-647/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.25s\n"
   },
   {
    "step": "cargo-clippy",
    "ran": true,
    "rc": 0,
-   "seconds": 1.66,
+   "seconds": 2.72,
    "timed_out": false,
-   "stderr_tail": "   Compiling bitfield-macros v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-8975/src/bitfield-macros)\n    Checking bitfield v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-8975/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.58s\n"
+   "stderr_tail": "   Compiling bitfield-macros v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-647/src/bitfield-macros)\n    Checking bitfield v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-647/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.52s\n"
   },
   {
    "step": "frontend",
@@ -100,7 +100,7 @@
   {
    "step": "engine",
    "rc": 0,
-   "stderr_tail": "engine: site bitfield-macros/src/lib.rs:76: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: 38 candidate facts -> 17 records (rust, level F)\n"
+   "stderr_tail": "engine: 38 candidate facts -> 19 records (rust, level F)\n"
   }
  ]
 }

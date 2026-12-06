@@ -1,0 +1,100 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/shagedorn/staterestorationdemo",
+ "commit": "6f1348e675d0de2d2b75897d8dd5d12159159138",
+ "start": "2026-12-06T02:30:40+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.0,
+ "engine_seconds": 0.03,
+ "engine_messages": [
+  "engine: 6 candidate facts -> 6 records (swift, level F)"
+ ],
+ "end": "2026-12-06T02:30:40+00:00",
+ "wall_seconds": 107.274,
+ "cpu_seconds": 66.318,
+ "peak_memory_mb": 1077.7,
+ "costs_note": "front end and build on the CI runner (front_end_run); engine locally; wall/cpu = runner + local engine; runner wall including setup in front_end_run",
+ "front_end_run": {
+  "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+  "tool_versions": {
+   "python": "3.15.2",
+   "os": "Darwin 25.6.0",
+   "tree-sitter": "0.27.0",
+   "tree-sitter-swift": "0.7.4"
+  },
+  "start": "2026-12-06T02:17:37+00:00",
+  "end": "2026-12-06T02:19:25+00:00",
+  "wall_seconds": 107.244,
+  "cpu_seconds": 66.231,
+  "peak_memory_mb": 1077.7,
+  "runner_wall_seconds_incl_setup": 114
+ },
+ "files_seen": 4,
+ "files_analysed": 4,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 6,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/staterestorationdemo/ci-47597445176/F.facts.jsonl",
+ "build_outcome": "ok",
+ "first_error": null,
+ "network_used": true,
+ "project_code_run": true,
+ "build_system": "xcodebuild",
+ "build_seconds": 41.13,
+ "dump_seconds": 63.54,
+ "files_typechecked": 4,
+ "dump_errors": 0,
+ "build_modules": [
+  "StateRestorationDemo"
+ ],
+ "enrichment": {
+  "values_typed": 6,
+  "values_seen": 6,
+  "stages_resolved": 6,
+  "stages_seen": 6,
+  "instantiations": 0
+ },
+ "toolchain": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "UIKit"
+  ],
+  "apple_import_files": 4,
+  "swift_files": 4,
+  "has_package_manifest": false,
+  "xcode_projects": [
+   "StateRestorationDemo.xcodeproj",
+   "StateRestorationDemo.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "macos",
+ "xcodebuild": {
+  "container": "StateRestorationDemo.xcodeproj",
+  "schemes": [
+   "StateRestorationDemo"
+  ],
+  "attempts": [
+   {
+    "scheme": "StateRestorationDemo",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 0
+   }
+  ]
+ },
+ "dump_first_error": null
+}

@@ -44,9 +44,30 @@ class Typed:
                     self.status = d
                 elif k == "error":
                     self.errors.append(d)
+        # closures without line information (comprehension and generator bodies): placed at the line of the
+        # call in another method that receives the closure object (`Base.Generator(#f##0, itr)`)
+        homeless = {m["closure_type"]: key for key, m in self.methods.items() if m.get("file") == "?" and m.get("closure_type")}
+        if homeless:
+            for key, lst in self.mis.items():
+                m = self.methods.get(key)
+                if m is None or m.get("file") == "?":
+                    continue
+                for mi in lst:
+                    for c in mi.get("calls", []):
+                        for a in c.get("args", []):
+                            k2 = homeless.get(a)
+                            if k2 is not None and self.methods[k2].get("file") == "?":
+                                self.methods[k2]["file"] = m["file"]
+                                self.methods[k2]["line"] = c["line"]
+                                for mi2 in self.mis.get(k2, []):
+                                    mi2["lines"] = [c["line"]]
+                                    for c2 in mi2.get("calls", []):
+                                        c2["line"] = c["line"]
         self.by_file = {}
         self.lines = {}
         for key, m in self.methods.items():
+            if m.get("file") == "?":
+                continue
             ls = {m["line"]}
             for mi in self.mis.get(key, []):
                 ls |= set(mi.get("lines") or [])
@@ -180,6 +201,14 @@ class Joiner:
         mis = [mi for mi in self.T.mis.get(key, []) if "slots" in mi]
         relevant = [v for v in values if not v.get("is_scalar") and not (v.get("expr") or "").startswith("$")]
         generic = meth.get("generic")
+        if generic and meth.get("name", "").startswith("#") and (site.get("function") or {}).get("kind") != "lambda":
+            # a closure the compiler made for a comprehension or generator body: its argument is the
+            # comprehension variable, not a parameter the programmer left untyped; it is as concrete as
+            # the method around it (one specialisation), else its types are abstract here
+            specs = {tuple(mi.get("spec", [])) for mi in mis if mi.get("spec_concrete")}
+            if len(specs) == 1:
+                generic = False
+                mis = [mi for mi in mis if mi.get("spec_concrete")]
         status = "resolved"
         static_only = all(mi.get("source") == "static" for mi in mis)
         if not generic:

@@ -91,6 +91,9 @@
     "build_role": {
      "$ref": "#/$defs/valuebox"
     },
+    "imports": {
+     "$ref": "#/$defs/valuebox"
+    },
     "lvl": {
      "$ref": "#/$defs/lvl"
     }
@@ -270,6 +273,9 @@
       "compiler",
       "trace"
      ]
+    },
+    "method_table": {
+     "type": "object"
     },
     "lvl": {
      "$ref": "#/$defs/lvl"
@@ -624,6 +630,38 @@
     "captures_mutable": {
      "type": "boolean"
     },
+    "passes_param_to": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "origin": {
+        "enum": [
+         "std",
+         "repo",
+         "dependency",
+         "unknown"
+        ]
+       },
+       "known_library": {
+        "type": "boolean"
+       },
+       "lvl": {
+        "$ref": "#/$defs/lvl"
+       }
+      },
+      "patternProperties": {
+       "^x_": {}
+      },
+      "required": [
+       "name"
+      ],
+      "additionalProperties": false
+     }
+    },
     "lvl": {
      "$ref": "#/$defs/lvl"
     }
@@ -843,6 +881,9 @@
         "unknown"
        ]
       },
+      "trait": {
+       "type": "string"
+      },
       "lvl": {
        "$ref": "#/$defs/lvl"
       }
@@ -856,7 +897,48 @@
      "$ref": "#/$defs/type"
     },
     "receiver_is_iterator": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "object",
+       "required": [
+        "value"
+       ],
+       "properties": {
+        "value": {
+         "type": "boolean"
+        },
+        "lvl": {
+         "enum": [
+          "P0",
+          "P1",
+          "P2",
+          "P3",
+          "F"
+         ]
+        }
+       },
+       "additionalProperties": false
+      }
+     ]
+    },
+    "mode": {
+     "enum": [
+      "read",
+      "write",
+      "readwrite"
+     ]
+    },
+    "optional_chain": {
      "type": "boolean"
+    },
+    "implicit_self": {
+     "type": "boolean"
+    },
+    "comprehension_of": {
+     "type": "string"
     },
     "lvl": {
      "$ref": "#/$defs/lvl"
@@ -1065,10 +1147,44 @@
      "$ref": "#/$defs/anchor"
     },
     "element_ref": {
-     "enum": [
-      "none",
-      "kept"
+     "anyOf": [
+      {
+       "enum": [
+        "none",
+        "kept"
+       ]
+      },
+      {
+       "type": "object",
+       "required": [
+        "value"
+       ],
+       "properties": {
+        "value": {
+         "enum": [
+          "none",
+          "kept"
+         ]
+        },
+        "lvl": {
+         "enum": [
+          "P0",
+          "P1",
+          "P2",
+          "P3",
+          "F"
+         ]
+        }
+       },
+       "additionalProperties": false
+      }
      ]
+    },
+    "subscripts": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/index"
+     }
     },
     "lvl": {
      "$ref": "#/$defs/lvl"
@@ -1118,9 +1234,37 @@
      "$ref": "#/$defs/anchor"
     },
     "element_ref": {
-     "enum": [
-      "none",
-      "kept"
+     "anyOf": [
+      {
+       "enum": [
+        "none",
+        "kept"
+       ]
+      },
+      {
+       "type": "object",
+       "required": [
+        "value"
+       ],
+       "properties": {
+        "value": {
+         "enum": [
+          "none",
+          "kept"
+         ]
+        },
+        "lvl": {
+         "enum": [
+          "P0",
+          "P1",
+          "P2",
+          "P3",
+          "F"
+         ]
+        }
+       },
+       "additionalProperties": false
+      }
      ]
     },
     "args": {
@@ -1131,6 +1275,12 @@
     },
     "conditional": {
      "type": "boolean"
+    },
+    "syntax": {
+     "enum": [
+      "method",
+      "call"
+     ]
     },
     "lvl": {
      "$ref": "#/$defs/lvl"
@@ -1208,7 +1358,32 @@
      "type": "string"
     },
     "var_type": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "object",
+       "required": [
+        "value"
+       ],
+       "properties": {
+        "value": {
+         "type": "string"
+        },
+        "lvl": {
+         "enum": [
+          "P0",
+          "P1",
+          "P2",
+          "P3",
+          "F"
+         ]
+        }
+       },
+       "additionalProperties": false
+      }
+     ]
     },
     "op": {
      "type": "string"
@@ -1360,6 +1535,9 @@
      "items": {
       "type": "string"
      }
+    },
+    "header_filter": {
+     "type": "boolean"
     },
     "lvl": {
      "$ref": "#/$defs/lvl"
@@ -1583,6 +1761,12 @@
      "type": "boolean"
     },
     "in_loop_header": {
+     "type": "string"
+    },
+    "from_closure": {
+     "type": "boolean"
+    },
+    "compound_op": {
      "type": "string"
     },
     "lvl": {

@@ -410,7 +410,8 @@ class FileWalker:
             return None
         while node.type in ("reference_expression",) and named_children(node):
             node = named_children(node)[-1]
-        key = text(node)
+        key = re.sub(r"\s+", " ", text(node))
+        key = re.sub(r"\s*\.\s*", ".", key) if "\n" in text(node) else key
         if key in site["_vals"]:
             return site["_vals"][key]
         vid = "v%d" % len(site["values"])
@@ -457,7 +458,8 @@ class FileWalker:
             while root is not None and root.type == "field_expression":
                 root = unparen(field(root, "value"))
             if root is not None and root.type in ("self", "identifier"):
-                v["binding"] = {"name": text(node), "id": "%s#%s" % (fn.fid, text(node)), "decl": "field", "lvl": "P1",
+                nm = re.sub(r"\s+", "", text(node))
+                v["binding"] = {"name": nm, "id": "%s#%s" % (fn.fid, nm), "decl": "field", "lvl": "P1",
                                 "reassigned": False}
             if base is not None and base.type == "self" and fn.impl is not None and self.want("P2"):
                 st = rtypes.clean(text(field(fn.impl, "type")))
@@ -1726,8 +1728,9 @@ class FileWalker:
                 if resolve(fn.decls, d.name, n.start_byte) is not d:
                     continue
                 u = self._use_kind(n, d, ctx)
-                if u:
-                    uses.append(u)
+                if u and not (u.get("site") and any(x.get("site") == u["site"] and x.get("kind") == u["kind"]
+                                                    for x in uses)):
+                    uses.append(u)      # one use entry per consuming site
         self.pending_bindings = [x for x in self.pending_bindings if x not in todo]
 
     def _use_kind(self, n, d, ctx):

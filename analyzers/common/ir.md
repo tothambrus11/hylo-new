@@ -12,6 +12,7 @@ entry keep working.
 |---|---|
 | 2026-12-06 | IR 1, first complete version. |
 | 2026-12-06 | Added optional site field `instantiations` (F only: concrete type arguments seen for a generic site, §5.5), optional effect `rhs` value `index` (the update reads an induction variable or enumerate counter as a number, §7.6), optional `bound.from_size_of` (a bound variable computed from the size of a source, e.g. `rows = a.size() / cols`, §7.1), the `result.use` value `assignment_target` (§11: the construct, a subscript, is the target of an assignment, `v[k] = x`), optional `conditional` on body calls (§7.3: the call is under a condition in the body, needed by the `filter` idiom), and the convention that a loop fact **without** `effects` means the body was not analysed (§7). |
+| 2026-12-06 (spec v1 update) | Optional fields adopted from the front-end teams' requests (the `x_` spellings stay accepted; see §15): stage `mode` (`read`/`write`/`readwrite` for a subscript that is assigned or compound-assigned; Swift R1, Julia R8, Rust R6), stage `optional_chain`, `implicit_self` (Swift R2, R5), `decl.trait` (Rust R3), stage `comprehension_of` (Julia R1), closure `passes_param_to` (Swift R3), `file.imports` (Swift R4, Julia R9), loop `header_filter` (Swift R7), access `subscripts` (Julia R3), type `method_table` (Julia R4), result `from_closure` (Rust R8) and `compound_op` (Rust R6), body-call `syntax` (`method`/`call`; Julia E4); `var_type`, `receiver_is_iterator` and `element_ref` may be `{value, lvl}` boxes (Swift and Julia `var_type` request, Rust R2, R15; the spelling `<field>` + `x_<field>_lvl` is converted to a box). No field was removed or narrowed. |
 
 ---
 
@@ -686,3 +687,27 @@ The engine merges them (`R-UNIT-2`, one use), drops `iter` (`R-CANON-0`), and em
    values or exclusions. If you are tempted to, report the observation that would let the
    engine decide, and if the IR has no field for it, ask for an optional field (changelog).
 5. Validate your output against `ir.schema.json` (`python3 -m engine.validate_ir FILE`).
+
+
+## 15. Fields adopted from front-end requests (spec v1 update)
+
+All optional. The engine also reads the earlier `x_` spelling of each (shown in brackets).
+
+| Field | Where | Meaning | Engine use |
+|---|---|---|---|
+| `mode` [`x_mode`, `x_readwrite`] | chain stage (subscript) | `write`: target of `=`; `readwrite`: target of a compound assignment | `index_write` (in place); `readwrite` makes the source `inout` |
+| `compound_op` [`x_compound_op`] | result with `use: assignment_target` | the compound operator | same as `mode: readwrite` |
+| `optional_chain` [`x_optional_chain`] | chain stage | the member is reached through optional chaining; give the receiver's unwrapped type | informative |
+| `implicit_self` [`x_implicit_self`] | chain stage | unqualified call on implicit `self` inside an extension of a sequence type | informative (report `self` as the receiver value when known) |
+| `decl.trait` [`decl.x_trait`] | stage declaration | the trait that declares the resolved method | informative |
+| `comprehension_of` [`x_comprehension`] | chain stage / comprehension fact | links a generator reported as stages of the consuming call to its comprehension fact | the comprehension fact with `driver_call` (or this link) is absorbed into the call (no second record) |
+| `passes_param_to` [`x_passes_param_to`] | closure | `[{name, origin, known_library}]`: the closure passes its parameter to these callees | a callee that is not a known library operation makes a raw view or lazy value escape (`passed_unknown`) |
+| `imports` [`x_imports`] | file, `{value, lvl}` | imported modules | informative |
+| `header_filter` [`x_where_clause`] | loop | a header condition that filters elements (Swift `for … where`) | a `filter (lazy)` stage before `for_each` |
+| `subscripts` [`x_subscripts`] | loop access | one normal form per dimension of a multi-dimensional subscript | informative (the engine uses the linear form in `index`) |
+| `method_table` [`x_method_table`] | type fact | methods applicable to the type (`{"getindex": "ok", "setindex!": "ok", "push!": "nomethod", …, "supertypes": [...]}`) | R-PROV-JULIA for types absent from the per-type table: class `user_defined`, provided from the schema §7.4 trait rows; `passes` stays unknown |
+| `from_closure` [`x_returned_from: "closure"`] | result with `use: returned` | the value is the closure's result | not an escape of the enclosing function |
+| `syntax` | loop body call | `call` for free-function mutators (`push!(out, x)`), `method` otherwise | operation lookup; without it the engine tries method rows, then call rows |
+| boxed `var_type`, `receiver_is_iterator`, `element_ref` | effects, stages, accesses/calls | `{value, lvl}` so that the fact can carry a higher level than its object (an update visible at P1 whose type is P2) | the box is deleted above the run level, otherwise unboxed |
+
+Conventions confirmed in answer to questions: a generator passed as the sole argument of a call may be reported either as stages of the call (`syntax: comprehension_clause`) or as a comprehension fact with `driver_call`; when both are present the comprehension fact is absorbed. A state-passing cursor (`iterate(v, st)`) may be an induction variable of kind `state` (with or without an access through it); both forms give a `cursor_loop` over `v`. For `search_subseq` versus `find` (R-SCOPE-TEXT v1) report the pattern argument with its kind: a `literal` keeps its spelling (`"ab"` versus `'a'`), a `value` carries its type; the engine adds the pattern as a second source.

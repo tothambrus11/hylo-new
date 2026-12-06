@@ -13,47 +13,47 @@
  },
  "satisfaction_per_axis": {
   "passes": {
-   "satisfied": 124,
+   "satisfied": 126,
    "not_satisfied": 0,
    "undecidable": 3
   },
   "direction": {
-   "satisfied": 124,
+   "satisfied": 126,
    "not_satisfied": 0,
    "undecidable": 3
   },
   "access": {
-   "satisfied": 124,
+   "satisfied": 126,
    "not_satisfied": 0,
    "undecidable": 3
   },
   "size": {
-   "satisfied": 122,
+   "satisfied": 124,
    "not_satisfied": 2,
    "undecidable": 3
   },
   "position": {
-   "satisfied": 124,
+   "satisfied": 126,
    "not_satisfied": 0,
    "undecidable": 3
   },
   "stability": {
-   "satisfied": 123,
+   "satisfied": 125,
    "not_satisfied": 0,
    "undecidable": 4
   },
   "mutation": {
-   "satisfied": 123,
+   "satisfied": 125,
    "not_satisfied": 0,
    "undecidable": 4
   },
   "element": {
-   "satisfied": 123,
+   "satisfied": 125,
    "not_satisfied": 0,
    "undecidable": 4
   },
   "order": {
-   "satisfied": 117,
+   "satisfied": 119,
    "not_satisfied": 6,
    "undecidable": 4
   }

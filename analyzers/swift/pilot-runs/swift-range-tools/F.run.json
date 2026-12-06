@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/rougeware/swift-range-tools",
  "commit": "8efcac712d0bd765ac903cb9fd27cc49b6b4ce58",
- "start": "2026-12-06T02:17:49+00:00",
+ "start": "2026-12-06T02:29:29+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,15 +15,15 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 6.597,
- "engine_seconds": 0.027,
+ "front_end_seconds": 6.272,
+ "engine_seconds": 0.024,
  "engine_messages": [
   "engine: 0 candidate facts -> 0 records (swift, level F)"
  ],
- "end": "2026-12-06T02:17:56+00:00",
- "wall_seconds": 6.624,
- "cpu_seconds": 5.436,
- "peak_memory_mb": 389.8,
+ "end": "2026-12-06T02:29:35+00:00",
+ "wall_seconds": 6.296,
+ "cpu_seconds": 5.59,
+ "peak_memory_mb": 410.4,
  "files_seen": 6,
  "files_analysed": 6,
  "files_failed": 0,
@@ -36,8 +36,8 @@
  "network_used": true,
  "project_code_run": true,
  "build_system": "swiftpm",
- "build_seconds": 5.5,
- "dump_seconds": 0.92,
+ "build_seconds": 5.24,
+ "dump_seconds": 0.89,
  "files_typechecked": 3,
  "dump_errors": 1,
  "build_modules": [

@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/shagedorn/staterestorationdemo",
  "commit": "6f1348e675d0de2d2b75897d8dd5d12159159138",
- "start": "2026-12-06T02:18:48+00:00",
+ "start": "2026-12-06T02:30:20+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,15 +15,15 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.421,
- "engine_seconds": 0.051,
+ "front_end_seconds": 0.35,
+ "engine_seconds": 0.048,
  "engine_messages": [
   "engine: 6 candidate facts -> 6 records (swift, level P3)"
  ],
- "end": "2026-12-06T02:18:49+00:00",
- "wall_seconds": 0.473,
- "cpu_seconds": 0.304,
- "peak_memory_mb": 109.5,
+ "end": "2026-12-06T02:30:21+00:00",
+ "wall_seconds": 0.399,
+ "cpu_seconds": 0.266,
+ "peak_memory_mb": 110.3,
  "files_seen": 4,
  "files_analysed": 4,
  "files_failed": 0,
@@ -35,7 +35,7 @@
  "first_error": "StateRestorationDemo/AppDelegate.swift:3:1: error: 'UIApplicationMain' class must conform to the 'UIApplicationDelegate' protocol",
  "network_used": false,
  "project_code_run": false,
- "compiler_seconds": 0.2,
+ "compiler_seconds": 0.16,
  "files_typechecked": 4,
  "compiler_errors": 80,
  "imports_blanked": {

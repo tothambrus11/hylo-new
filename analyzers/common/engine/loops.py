@@ -68,7 +68,8 @@ def build_loop_units(eng, s):
                 ivs += derived_of.get(iv, [iv])
             owners = {owner[i] for i in ivs if i in owner}
             if not owners:
-                if a.get("syntax") == "element" or (a.get("index") or {}).get("indirect"):
+                if a.get("syntax") == "element" or (a.get("index") or {}).get("indirect") or \
+                        (a.get("index") or {}).get("unknown") or not a.get("index"):
                     n.acc.append((a, n))
                 else:
                     stray.append(("access", a, n))
@@ -92,6 +93,7 @@ def build_loop_units(eng, s):
                 n.calls.append((c, n))
             else:
                 stray.append(("call", c, n))
+                n.stray_calls = getattr(n, "stray_calls", 0) + 1
     _merge_absorbed(nodes)
     units = []
     for n in nodes:
@@ -146,6 +148,8 @@ def body_order(eng, n, u, src_key=None):
     if not _body_observed(n):
         return U
     u.rules.add("R-ORDER-3")
+    if getattr(n, "stray_calls", 0):
+        return "sequenced"      # a body statement that is not an order-insensitive update (a call of its own)
     for c in _live_children(n):
         if body_order(eng, c, u) != "none":
             return "sequenced"
@@ -200,9 +204,12 @@ def _ixkey(ix):
 
 
 def _call_op(eng, c, u=None):
-    st = {"name": c.get("name"), "syntax": "method" if c.get("value") else "call", "args": c.get("args") or []}
+    st = {"name": c.get("name"), "syntax": c.get("syntax") or "method", "args": c.get("args") or []}
     ents = eng.table.op_candidates(st)
     ops = {e["op"] for e in ents if not e.get("syntax") or st["syntax"] in e["syntax"]}
+    if not ops and not c.get("syntax"):
+        # Julia mutators are free functions whose first argument is the receiver (push!(out, x))
+        ops = {e["op"] for e in ents if not e.get("syntax") or "call" in e["syntax"]}
     if len(ops) == 1:
         return ops.pop()
     for o in ("append", "erase", "insert", "swap_elements", "index_write"):
@@ -277,6 +284,8 @@ def _build_node(eng, s, n, nodes):
     integer_index = any(n.ivars.get(t["ivar"], {}).get("kind") == "integer" for a, _ in n.acc
                         for t in (a.get("index") or {}).get("terms", []) or []) or \
         any(iv.get("derived") for iv in n.ivars.values())
+    if not integer_index and any(iv.get("kind") == "integer" for iv in n.ivars.values()) and n.acc:
+        integer_index = True
     if integer_index:
         u.kind = "index_loop"
     elif kinds & {"iterator", "pointer", "state"} or "traversal" in (lp.get("condition_reads") or []):
@@ -442,6 +451,10 @@ def _source_req(eng, u, n, src, info, vals, order, data_exit, prefix, lockstep_e
         exhausted = False
     elif any((a.get("index") or {}).get("indirect") for a in acc):
         do_jump("random")
+    elif acc and all((a.get("index") or {}).get("unknown") or (not a.get("index") and a.get("syntax") != "element")
+                     for a in acc):
+        req["access"] = U          # the index is not in the normal form: R-ACC-1 cannot be decided
+        pat = "unknown"
     elif any(any(not isinstance(t.get("coef", 1), int) for t in (a.get("index") or {}).get("terms", []) or []) for a in acc):
         # loop nest jointly indexing one source (R-LOOP-2)
         inner = max((ivars[t["ivar"]] for a in acc for t in (a.get("index") or {}).get("terms", []) or [] if t["ivar"] in ivars),
@@ -714,6 +727,17 @@ def _foreach_unit(eng, s, n, u, order, data_exit):
             last = r
         elif r is None and u.order:
             hdr_passthrough = True   # header without sequence operations (as_ref()): the loop iterates its source
+    if lp.get("header_filter"):
+        fl = Stage("filter", "lazy", native="where", syntax="loop")
+        fl.lvl = lv(lp)
+        it0 = lp.get("iterates")
+        if last is not None:
+            fl.inputs = [("stage", last)]
+        elif it0 in vals:
+            fl.inputs = [("src", eng._src(u, s, vals[it0], fl))]
+        u.stages.append(fl)
+        last = len(u.stages) - 1
+        lp = dict(lp, iterates="stage:x")
     ft = Stage("for_each", "terminal", syntax="loop", anchor=n.anchor)
     ft.lvl = lv(lp)
     it = lp.get("iterates")

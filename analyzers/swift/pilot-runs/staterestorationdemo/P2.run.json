@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/shagedorn/staterestorationdemo",
  "commit": "6f1348e675d0de2d2b75897d8dd5d12159159138",
- "start": "2026-12-06T02:18:48+00:00",
+ "start": "2026-12-06T02:30:20+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,15 +15,15 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.082,
- "engine_seconds": 0.051,
+ "front_end_seconds": 0.064,
+ "engine_seconds": 0.045,
  "engine_messages": [
   "engine: 6 candidate facts -> 6 records (swift, level P2)"
  ],
- "end": "2026-12-06T02:18:48+00:00",
- "wall_seconds": 0.133,
- "cpu_seconds": 0.126,
- "peak_memory_mb": 20.3,
+ "end": "2026-12-06T02:30:20+00:00",
+ "wall_seconds": 0.109,
+ "cpu_seconds": 0.119,
+ "peak_memory_mb": 20.6,
  "files_seen": 4,
  "files_analysed": 4,
  "files_failed": 0,

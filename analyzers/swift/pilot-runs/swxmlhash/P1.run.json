@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/drmohundro/swxmlhash",
  "commit": "9da68435c9698e2849aba00b541285201be017e1",
- "start": "2026-12-06T02:18:05+00:00",
+ "start": "2026-12-06T02:29:43+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,23 +15,21 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.174,
- "engine_seconds": 0.058,
+ "front_end_seconds": 0.109,
+ "engine_seconds": 0.064,
  "engine_messages": [
-  "engine: site f6-1: AttributeError: 'Unit' object has no attribute 'pos_used'",
-  "engine: site f13-8: AttributeError: 'Unit' object has no attribute 'pos_used'",
-  "engine: 193 candidate facts -> 177 records (swift, level P1)"
+  "engine: 193 candidate facts -> 182 records (swift, level P1)"
  ],
- "end": "2026-12-06T02:18:05+00:00",
- "wall_seconds": 0.232,
- "cpu_seconds": 0.222,
- "peak_memory_mb": 26.7,
+ "end": "2026-12-06T02:29:43+00:00",
+ "wall_seconds": 0.173,
+ "cpu_seconds": 0.225,
+ "peak_memory_mb": 27.0,
  "files_seen": 45,
  "files_analysed": 45,
  "files_failed": 0,
  "functions_failed": 0,
  "parse_errors": 0,
- "records": 177,
+ "records": 182,
  "facts": "../../../../../research-work/analyzers-swift/pilot/swxmlhash/P1.facts.jsonl",
  "network_used": false,
  "project_code_run": false

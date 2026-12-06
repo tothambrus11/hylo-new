@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:17:56+00:00",
+ "start": "2026-12-06T02:30:24+00:00",
  "network": {
   "used": false,
   "fetched_dependencies": false
@@ -27,10 +27,10 @@
   "proc_macros": false,
   "tests": false
  },
- "end": "2026-12-06T02:17:57+00:00",
- "wall_seconds": 0.31,
- "cpu_seconds": 0.3,
- "peak_memory_mb": 29.4,
+ "end": "2026-12-06T02:30:24+00:00",
+ "wall_seconds": 0.59,
+ "cpu_seconds": 0.33,
+ "peak_memory_mb": 29.3,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 11,
  "files_analysed": 11,
@@ -45,9 +45,9 @@
   "parse_errors": 0,
   "macro_regions": 24,
   "macro_regions_failed": 0,
-  "seconds": 0.065
+  "seconds": 0.096
  },
- "records": 83,
+ "records": 99,
  "log": [
   {
    "step": "frontend",
@@ -57,7 +57,7 @@
   {
    "step": "engine",
    "rc": 0,
-   "stderr_tail": "engine: site src/argparse.rs:20: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/displace.rs:7: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/fs_pipe.rs:1: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/udiff.rs:27: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: 144 candidate facts -> 83 records (rust, level P1)\n"
+   "stderr_tail": "engine: 144 candidate facts -> 99 records (rust, level P1)\n"
   }
  ]
 }

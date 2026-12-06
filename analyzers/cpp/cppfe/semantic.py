@@ -90,7 +90,7 @@ def header_dirs(repo, files, cap=400):
     return [os.path.join(repo, d) if d else repo for d in ordered]
 
 
-def p3_semantics(repo, level_tag, log, time_budget=3600, run_tidy=True, c_for_index=None):
+def p3_semantics(repo, level_tag, log, time_budget=600, run_tidy=True, c_for_index=None):
     """Return (Semantics, stats). No project code is run; nothing is fetched."""
     files = list_files(repo)
     std, std_basis = guess_standard(repo)
@@ -201,6 +201,8 @@ def classify_failure(log, stage):
         txt = open(log, errors="replace").read()
     except OSError:
         txt = ""
+    if re.search(r"hunk no\.\d+ doesn't match source file|Patch .* failed|ConanException: .*patch", txt):
+        return "build-script-failure"     # a registry recipe's patches do not apply to the pinned source
     if re.search(r"does not contain a CMakeLists.txt file|could not find TARGET g(test|mock)|"
                  r"Could NOT find|Could not find a package|No package '.*' found|find_package|"
                  r"fatal error: [^ ]+\.h(pp)?: No such file|fatal error: '[^']+' file not found|"
@@ -306,6 +308,7 @@ def f_build(repo, work, log, timeout=1200, jobs=2):
     if system == "cmake":
         cmd = ["cmake", "-S", src, "-B", build, "-G", "Ninja", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
                "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_C_COMPILER=clang", "-DCMAKE_CXX_COMPILER=clang++"]
+        cmd += [x for x in os.environ.get("CPPFE_EXTRA_CMAKE", "").split(";") if x]
         info["executed_project_code"] = True
         rc, dt, to = _run(cmd, build, log, remaining(), env)
         info["commands"].append({"cmd": "cmake configure", "rc": rc, "seconds": round(dt, 1)})
@@ -405,6 +408,132 @@ def project_options(src):
     return sorted(set(opts))
 
 
+CCI = os.environ.get("CPPFE_CCI", "/home/user/research-work/sampling-cpp/data/cci/recipes")
+VCPKG_SRC = os.environ.get("CPPFE_VCPKG_SRC", "/home/user/research-work/sampling-cpp/data/vcpkg")
+TOOLS = os.environ.get("CPPFE_TOOLS", "/home/user/research-work/analyzers-cpp/tools")
+
+
+def _latest_cci_version(recipe):
+    """First (newest) entry of config.yml: (version, folder)."""
+    try:
+        txt = open(os.path.join(recipe, "config.yml")).read()
+    except OSError:
+        return None, None
+    m = re.search(r'versions:\s*\n\s*"?([^":\n]+)"?:\s*\n\s*folder:\s*(\S+)', txt)
+    return (m.group(1).strip(), m.group(2).strip().strip('"')) if m else (None, None)
+
+
+def registry_build(repo, work, log, registry, packages, timeout=1200, jobs=2):
+    """Build with the registry's recipe for the package (Conan Center recipe or vcpkg port).
+
+    Conan: the newest recipe version's conanfile is placed next to a copy of the pinned checkout (as
+    the recipe's `src` folder) and `conan build` resolves the dependencies (built from source when no
+    binary exists), applies the recipe's patches and runs its build(); a compiler wrapper logs every
+    compile command. vcpkg: the port's direct dependencies (not the unit's own sub-ports, not vcpkg
+    helper ports) are installed with vcpkg, then the ordinary CMake sequence runs with vcpkg's
+    toolchain file. Returns None when the registry has no recipe for any of the package names."""
+    t0 = time.time()
+    names = [n.strip() for n in packages.split(";") if n.strip()]
+    if registry == "conan":
+        name = next((n for n in names if os.path.isdir(os.path.join(CCI, n))), None)
+        if name is None:
+            return None
+        version, folder = _latest_cci_version(os.path.join(CCI, name))
+        if version is None:
+            return None
+        if os.path.exists(work):
+            shutil.rmtree(work)
+        os.makedirs(work)
+        root = os.path.join(work, "recipe")
+        shutil.copytree(os.path.join(CCI, name, folder), root)
+        src = os.path.join(root, "src")
+        if os.path.exists(src):
+            shutil.rmtree(src)
+        shutil.copytree(repo, src, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+        build = os.path.join(root, "build")
+        cc, cxx = write_wrappers(os.path.join(work, "bin"))
+        cclog = os.path.join(work, "cc-log.jsonl")
+        env = dict(os.environ, CONAN_HOME=os.path.join(TOOLS, "conan-home"), CC="clang", CXX="clang++",
+                   CPPFE_CC_LOG=cclog, CPPFE_REAL_CC="clang", CPPFE_REAL_CXX="clang++")
+        info = {"system": f"conan recipe {name}/{version}", "recipe": f"conan-center-index recipes/{name}/{folder} {version}",
+                "src": src, "build": build, "commands": [], "network_declared": ["Conan Center (recipe dependencies)"],
+                "network_used": ["Conan Center (recipe dependencies)"], "executed_project_code": True}
+        if not os.path.exists(os.path.join(env["CONAN_HOME"], "profiles", "default")):
+            _run(["conan", "profile", "detect", "--force"], work, log, 120, env)
+        cmd = ["conan", "build", root, "--version", version, "--build=missing", "-s", "build_type=Release",
+               "-c", "tools.build:jobs=%d" % jobs,
+               "-c", "tools.build:compiler_executables={'c': '%s', 'cpp': '%s'}" % (cc, cxx),
+               "-c", "tools.cmake.cmaketoolchain:extra_variables={'CMAKE_EXPORT_COMPILE_COMMANDS': 'ON'}"]
+        rc, dt, to = _run(cmd, root, log, timeout, env)
+        info["commands"].append({"cmd": f"conan build (recipe {name}/{version}, --build=missing)", "rc": rc,
+                                 "seconds": round(dt, 1)})
+        info["compile_db"] = os.path.join(work, "compile_commands.json")
+        compile_db_from_log(cclog, info["compile_db"])
+        info["seconds"] = round(time.time() - t0, 1)
+        if to:
+            info.update(outcome="timeout", first_error="conan build timed out")
+        elif rc != 0:
+            info.update(outcome=classify_failure(log, "build"), first_error=_first_error(log))
+        elif _cpp_entries(info["compile_db"]) == 0:
+            info.update(outcome="other", first_error="the recipe compiled no C++ translation unit")
+        else:
+            info.update(outcome="ok", first_error=None)
+        return info
+    if registry == "vcpkg":
+        name = next((n for n in names if os.path.isdir(os.path.join(VCPKG_SRC, "ports", n))), None)
+        if name is None:
+            return None
+        vroot = os.path.join(TOOLS, "vcpkg")
+        vexe = os.path.join(vroot, "vcpkg")
+        if not os.path.exists(vexe):
+            if not os.path.exists(vroot):
+                shutil.copytree(VCPKG_SRC, vroot, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+            _run(["sh", os.path.join(vroot, "bootstrap-vcpkg.sh"), "-disableMetrics"], vroot, log, 600, dict(os.environ))
+        info = {"system": f"vcpkg port {name}", "recipe": f"vcpkg ports/{name}", "commands": [],
+                "network_declared": ["vcpkg (port dependencies)"], "network_used": [], "executed_project_code": True,
+                "src": os.path.join(work, "src"), "build": os.path.join(work, "build")}
+        if not os.path.exists(vexe):
+            info.update(outcome="other", first_error="vcpkg could not be bootstrapped", seconds=round(time.time() - t0, 1))
+            return info
+        try:
+            man = json.load(open(os.path.join(vroot, "ports", name, "vcpkg.json")))
+        except (OSError, ValueError):
+            man = {}
+        prefix = name.split("-")[0]
+        deps = []
+        for d in man.get("dependencies", []):
+            dn = d if isinstance(d, str) else d.get("name")
+            if not dn or dn.startswith("vcpkg-") or dn == prefix or dn.startswith(prefix + "-") and prefix != "boost":
+                continue
+            if isinstance(d, dict) and d.get("host"):
+                continue
+            deps.append(dn)
+        inst = os.path.join(TOOLS, "vcpkg-installed")
+        if deps:
+            rc, dt, to = _run([vexe, "install", "--x-install-root=" + inst, "--triplet", "x64-linux"] + deps, vroot, log,
+                              timeout, dict(os.environ, VCPKG_MAX_CONCURRENCY=str(jobs), VCPKG_DISABLE_METRICS="1"))
+            info["commands"].append({"cmd": "vcpkg install " + " ".join(deps), "rc": rc, "seconds": round(dt, 1)})
+            info["network_used"].append("vcpkg: sources of the port's dependencies")
+            if rc != 0 or to:
+                info.update(outcome="timeout" if to else classify_failure(log, "build"), first_error=_first_error(log),
+                            seconds=round(time.time() - t0, 1))
+                return info
+        rest = max(60, timeout - int(time.time() - t0))
+        os.environ["CPPFE_EXTRA_CMAKE"] = (f"-DCMAKE_TOOLCHAIN_FILE={vroot}/scripts/buildsystems/vcpkg.cmake;"
+                                           f"-DVCPKG_INSTALLED_DIR={inst};-DVCPKG_MANIFEST_MODE=OFF")
+        try:
+            sub = f_build(repo, work, log, timeout=rest, jobs=jobs)
+        finally:
+            os.environ.pop("CPPFE_EXTRA_CMAKE", None)
+        sub["commands"] = info["commands"] + sub.get("commands", [])
+        sub["system"] = f"vcpkg port {name} dependencies + {sub.get('system')}"
+        sub["recipe"] = info["recipe"]
+        sub["network_used"] = info["network_used"] + sub.get("network_used", [])
+        sub["seconds"] = round(time.time() - t0, 1)
+        return sub
+    return None
+
+
 def load_compile_db(path):
     try:
         with open(path) as f:
@@ -442,16 +571,32 @@ def clang_args_from_command(args, file):
     return out + ["-Wno-everything", "-ferror-limit=0"]
 
 
-def f_semantics(repo, work, log, timeout=1200, jobs=2, run_tidy=True, c_for_index=None, keep_build=False):
+def f_semantics(repo, work, log, timeout=1200, jobs=2, run_tidy=True, c_for_index=None, keep_build=False,
+                registry=None, packages=None, extract_budget=600):
     """Build, then parse every C++ translation unit of the compile database with its own command."""
     files = list_files(repo)
-    info = f_build(repo, work, log, timeout=timeout, jobs=jobs)
+    info = None
+    if registry in ("conan", "vcpkg") and packages:
+        info = registry_build(repo, work, log, registry, packages, timeout=timeout, jobs=jobs)
+        if info is not None and info.get("outcome") not in ("ok", "partial"):
+            # the recipe did not build: the ordinary sequence, within the remaining time
+            first = info
+            rest = max(60, timeout - int(first.get("seconds") or 0))
+            info = f_build(repo, work, log, timeout=rest, jobs=jobs)
+            info["registry_attempt"] = {k: first.get(k) for k in ("outcome", "first_error", "system", "commands", "recipe")}
+    if info is None:
+        info = f_build(repo, work, log, timeout=timeout, jobs=jobs)
     sem = Semantics("F", [info["src"]], files)
     stats = {"tus": 0, "tus_with_errors": 0, "tus_fatal": 0, "first_error": None, "tidy_runs": 0, "compile_entries": 0}
     db = load_compile_db(info.get("compile_db", "")) if info.get("compile_db") else []
     seen = set()
     src_real = os.path.realpath(info["src"]) + "/"
+    t_parse = time.time()
+    stats["timed_out"] = False
     for e in db:
+        if time.time() - t_parse > extract_budget:
+            stats["timed_out"] = True
+            break
         f = e["file"]
         full = f if os.path.isabs(f) else os.path.join(e["directory"], f)
         full = os.path.realpath(full)

@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:18:41+00:00",
+ "start": "2026-12-06T02:28:23+00:00",
  "network": {
   "used": true,
   "fetched_dependencies": false,
@@ -39,14 +39,14 @@
   "clippy_info": {
    "ran": true,
    "rc": 0,
-   "seconds": 4.46,
+   "seconds": 3.65,
    "timed_out": false
   },
   "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
  },
- "end": "2026-12-06T02:19:16+00:00",
- "wall_seconds": 35.19,
- "cpu_seconds": 36.27,
+ "end": "2026-12-06T02:28:49+00:00",
+ "wall_seconds": 26.65,
+ "cpu_seconds": 35.26,
  "peak_memory_mb": 353.6,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 126,
@@ -63,33 +63,33 @@
   "macro_regions": 1607,
   "macro_regions_failed": 1,
   "macro_bodies": 8,
-  "seconds": 2.511,
+  "seconds": 2.471,
   "oracle_crates": 5,
   "oracle_files": 127,
   "clippy_needless_range_loop_hits": 0
  },
- "records": 1136,
+ "records": 1457,
  "log": [
   {
    "step": "cargo-fetch",
    "rc": 0,
-   "seconds": 0.16,
+   "seconds": 0.09,
    "stderr_tail": ""
   },
   {
    "step": "cargo-check",
    "rc": 0,
-   "seconds": 21.57,
+   "seconds": 14.04,
    "timed_out": false,
-   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.24\n   Compiling serde_core v1.0.229\n    Checking memchr v2.8.3\n   Compiling syn v3.0.4\n   Compiling serde v1.0.229\n    Checking log v0.4.35\n    Checking aho-corasick v1.1.5\n   Compiling syn v2.0.119\n   Compiling serde_derive v1.0.229\n    Checking quick-xml v0.41.0\n    Checking equivalent v1.0.2\n    Checking hashbrown v0.17.1\n    Checking winnow v1.0.4\n    Checking regex-syntax v0.8.12\n    Checking indexmap v2.14.1\n    Checking toml_parser v1.1.5+spec-1.1.0\n    Checking xmlserde v0.13.2\n   Compiling xmlserde_derives v0.13.2\n    Checking regex-automata v0.4.19\n    Checking env_filter v2.0.0\n    Checking log v0.3.9\n    Checking toml_datetime v1.1.3+spec-1.1.0\n    Checking serde_spanned v1.1.3\n    Checking once_cell v1.21.4\n    Checking unicode-width v0.2.2\n    Checking clock_ticks v0.1.1\n   Compiling gir v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_gtk-rs_gir-F-11767/src)\n    Checking toml_writer v1.2.0+spec-1.1.0\n    Checking toml v1.2.1+spec-1.1.0\n    Checking getopts v0.2.24\n    Checking hprof v0.1.3\n    Checking fix-getters-rules v0.3.2\n    Checking regex v1.13.2\n    Checking env_logger v0.11.11\n    Checking gir-parser v0.1.6\n    Checking rustdoc-stripper v0.1.19\n    Checking bitflags v2.13.2\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.48s\n"
+   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.24\n   Compiling serde_core v1.0.229\n    Checking memchr v2.8.3\n   Compiling syn v3.0.4\n   Compiling serde v1.0.229\n    Checking log v0.4.35\n    Checking aho-corasick v1.1.5\n   Compiling syn v2.0.119\n   Compiling serde_derive v1.0.229\n    Checking hashbrown v0.17.1\n    Checking regex-syntax v0.8.12\n    Checking quick-xml v0.41.0\n    Checking equivalent v1.0.2\n    Checking winnow v1.0.4\n    Checking regex-automata v0.4.19\n    Checking toml_parser v1.1.5+spec-1.1.0\n    Checking indexmap v2.14.1\n    Checking xmlserde v0.13.2\n   Compiling xmlserde_derives v0.13.2\n    Checking log v0.3.9\n    Checking env_filter v2.0.0\n    Checking serde_spanned v1.1.3\n    Checking toml_datetime v1.1.3+spec-1.1.0\n    Checking clock_ticks v0.1.1\n    Checking toml_writer v1.2.0+spec-1.1.0\n   Compiling gir v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_gtk-rs_gir-F-30222/src)\n    Checking once_cell v1.21.4\n    Checking unicode-width v0.2.2\n    Checking fix-getters-rules v0.3.2\n    Checking getopts v0.2.24\n    Checking toml v1.2.1+spec-1.1.0\n    Checking hprof v0.1.3\n    Checking gir-parser v0.1.6\n    Checking env_logger v0.11.11\n    Checking regex v1.13.2\n    Checking rustdoc-stripper v0.1.19\n    Checking bitflags v2.13.2\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.00s\n"
   },
   {
    "step": "cargo-clippy",
    "ran": true,
    "rc": 0,
-   "seconds": 4.46,
+   "seconds": 3.65,
    "timed_out": false,
-   "stderr_tail": "   Compiling gir v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_gtk-rs_gir-F-11767/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.37s\n"
+   "stderr_tail": "   Compiling gir v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_gtk-rs_gir-F-30222/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.52s\n"
   },
   {
    "step": "frontend",
@@ -99,7 +99,7 @@
   {
    "step": "engine",
    "rc": 0,
-   "stderr_tail": ".rs:41: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/config/gobjects.rs:42: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/config/parsable.rs:1: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library.rs:175: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library.rs:203: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:22: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:51: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:67: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:68: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:89: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:90: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:98: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:109: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:110: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/library_postprocessing.rs:136: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:1: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:13: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:90: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:92: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:94: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:95: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:155: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:156: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:225: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:226: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:290: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:291: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:292: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:335: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/parser.rs:358: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/writer/primitives.rs:11: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: 2456 candidate facts -> 1136 records (rust, level F)\n"
+   "stderr_tail": "engine: 2456 candidate facts -> 1457 records (rust, level F)\n"
   }
  ]
 }

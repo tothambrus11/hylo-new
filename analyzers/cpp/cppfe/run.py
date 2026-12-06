@@ -132,6 +132,12 @@ def main(argv=None):
                     help="F: use this compile database (the project's own means) instead of running a build")
     ap.add_argument("--no-tidy", action="store_true", help="P3/F: skip the clang-tidy modernize-loop-convert baseline")
     ap.add_argument("--keep-build", action="store_true", help="F: keep the build tree (default: deleted)")
+    ap.add_argument("--facts-only", action="store_true",
+                    help="write the facts file (--keep-facts) and run.json only; the engine is run elsewhere (D-014)")
+    ap.add_argument("--extract-budget", type=int, default=600, help="seconds for the compiler pass at P3/F (default 600)")
+    ap.add_argument("--registry", choices=["conan", "vcpkg"], default=None,
+                    help="F: the unit comes from this registry; its recipe is tried as the build first")
+    ap.add_argument("--packages", default=None, help="F: registry package names (';'-separated, as in units.csv)")
     a = ap.parse_args(argv)
 
     repo = os.path.abspath(a.repo)
@@ -180,7 +186,8 @@ def main(argv=None):
             files = list_files(repo)
             cfi = None if a.no_tidy else c_for_index(repo, files)
             if a.level == "P3":
-                sem, sstats = semantic.p3_semantics(repo, "P3", log, run_tidy=not a.no_tidy, c_for_index=cfi)
+                sem, sstats = semantic.p3_semantics(repo, "P3", log, time_budget=a.extract_budget,
+                                                    run_tidy=not a.no_tidy, c_for_index=cfi)
                 meta["build"] = {"outcome": "ok" if sstats["tus_fatal"] == 0 and sstats["tus_with_errors"] == 0 else
                                  ("partial" if sstats["tus_with_errors"] < max(1, sstats["tus"]) else "other"),
                                  "first_error": sstats["first_error"], "mode": "no build: guessed flags",
@@ -196,7 +203,8 @@ def main(argv=None):
                 else:
                     sem, sstats, info = semantic.f_semantics(repo, os.path.join(work, "fbuild"), log, timeout=a.build_timeout,
                                                              jobs=a.jobs, run_tidy=not a.no_tidy, c_for_index=cfi,
-                                                             keep_build=a.keep_build)
+                                                             keep_build=a.keep_build, registry=a.registry,
+                                                             packages=a.packages, extract_budget=a.extract_budget)
                 meta["executed_project_code"] = bool(info.get("executed_project_code"))
                 meta["build"] = {"outcome": info.get("outcome", "other"), "first_error": info.get("first_error"),
                                  "system": info.get("system"), "commands": info.get("commands", []),
@@ -204,6 +212,11 @@ def main(argv=None):
                                  "tus_fatal": sstats["tus_fatal"], "compile_entries": sstats.get("compile_entries"),
                                  "files_reached": sstats.get("files_covered"), "clang_tidy_runs": sstats["tidy_runs"],
                                  "build_seconds": info.get("seconds"), "build_tree_deleted": info.get("build_tree_deleted", False)}
+                if info.get("registry_attempt"):
+                    meta["build"]["registry_attempt"] = info["registry_attempt"]
+                if info.get("recipe"):
+                    meta["build"]["recipe"] = info["recipe"]
+                meta["build"]["extraction_timed_out"] = sstats.get("timed_out", False)
                 if info.get("failure_class_if_total"):
                     meta["build"]["failure_class"] = info["failure_class_if_total"]
                 nd = info.get("network_declared") or []
@@ -221,10 +234,13 @@ def main(argv=None):
                                       "level": "F"}], {"files_seen": len(files), "files_analysed": 0,
                                                        "files_failed": 0, "files_skipped": len(files)}
             write(facts, facts_path)
-        rc, eng_msg = run_engine(facts_path, a.level, repo_id, commit, a.out, log)
-        meta["engine"] = {"returncode": rc, "message": eng_msg}
-        if rc != 0 and not os.path.exists(a.out):
-            open(a.out, "w").close()
+        if a.facts_only:
+            meta["engine"] = {"note": "not run here; facts stored for the central engine run (D-014)"}
+        else:
+            rc, eng_msg = run_engine(facts_path, a.level, repo_id, commit, a.out, log)
+            meta["engine"] = {"returncode": rc, "message": eng_msg}
+            if rc != 0 and not os.path.exists(a.out):
+                open(a.out, "w").close()
     except Exception as e:     # failures are data
         import traceback
         meta["error"] = f"{type(e).__name__}: {e}"

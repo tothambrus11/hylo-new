@@ -2,154 +2,66 @@
  "file": "/home/user/research/analyzers/common/tests/results/julia.p0.records.jsonl",
  "profile": "full",
  "schema_checker": "jsonschema 4.26.0",
- "lines": 153,
- "records": 153,
- "sites": 153,
+ "lines": 160,
+ "records": 160,
+ "sites": 160,
  "instantiations": 0,
  "errors": 0,
- "warnings": 12,
+ "warnings": 1,
  "by_code": {
-  "warning:RES-PARTLY-UNKNOWN": 12
+  "warning:RES-PARTLY-UNKNOWN": 1
  },
  "satisfaction_per_axis": {
   "passes": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   },
   "direction": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   },
   "access": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   },
   "size": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   },
   "position": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   },
   "stability": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   },
   "mutation": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   },
   "element": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   },
   "order": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 153
+   "undecidable": 160
   }
  },
  "findings": [
   {
-   "line": 54,
-   "anchor": "idioms.jl:16:37",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 55,
+   "line": 56,
    "anchor": "idioms.jl:18:52",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 61,
-   "anchor": "idioms.jl:36:39",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 62,
-   "anchor": "idioms.jl:38:40",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 77,
-   "anchor": "idioms.jl:75:57",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 83,
-   "anchor": "idioms.jl:97:43",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 85,
-   "anchor": "idioms.jl:99:41",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 92,
-   "anchor": "idioms.jl:118:9",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 95,
-   "anchor": "idioms.jl:141:22",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 110,
-   "anchor": "idioms.jl:323:53",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 144,
-   "anchor": "idioms.jl:450:65",
-   "code": "RES-PARTLY-UNKNOWN",
-   "severity": "warning",
-   "message": "sources[0].required: partly unknown with resolution P0",
-   "rule": "schema.md 6 (interpretation A3)"
-  },
-  {
-   "line": 149,
-   "anchor": "idioms.jl:466:49",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "sources[0].required: partly unknown with resolution P0",
