@@ -21,3 +21,8 @@
 {"task_id": "Tc29d42c46a54", "status": "nosite", "rules": ["R-EXCL-7", "R-CANON-19"], "minutes": 3, "notes": "only calls of repository functions (Size, _first_static, _sizes_match, _throw_size_mismatch) with as... splatted as arguments"}
 {"task_id": "T69f012059069", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "eltype/promote_type on preconditioner fields: no sequence operation"}
 {"task_id": "T994cc7051945", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 12}
+{"task_id": "T69e90c9c1ed8", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 22}
+{"task_id": "Ta5a3fbb45189", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 7}
+{"task_id": "Td17c6c69f76d", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-11"], "minutes": 3, "notes": "open(..) do-block and calls of repository functions (parse_ecsv_header, _read_body, _compression_name) and of TranscodingStream (unlisted external)"}
+{"task_id": "T57d88c4fa48b", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 9}
+{"task_id": "T82366d4b8c76", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "docstrings (with example code) and an abstract type declaration only"}

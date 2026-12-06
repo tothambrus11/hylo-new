@@ -28,3 +28,8 @@
 {"task_id": "Td64b4fd1f8d4", "status": "nosite", "rules": ["R-EXCL-2", "R-STATUS-2"], "minutes": 6, "notes": "token_result.refresh_token().map(Into::into): result is assigned to the field refresh_token: Option<RefreshToken> declared in the repository, which only Option::map yields, so the receiver is an Option (R-EXCL-2). Other calls are oauth2 accessors and conversions."}
 {"task_id": "T93ad65628baf", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10, "notes": "assert_eq! comparison, to_string conversions/formatting not sites"}
 {"task_id": "T7505a133ea95", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
+{"task_id": "T3d6c6a5d9f34", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 30, "notes": "channels.entry keyed; HashSet insert keyed; Option is_some/map; PathBuf conversions (non-sequence); write_all/flush I/O not treated as copy sites"}
+{"task_id": "Td35755826b54", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "Taa3a1cda4ada", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 16, "notes": "serde_json::Value indexing (non-sequence); \"x\".repeat(70_000) construction from a literal with a count (R-EXCL-3); format!/assert_eq! not sites; vec! literals"}
+{"task_id": "T7144c252e5c9", "status": "nosite", "rules": ["R-STATUS-2", "R-EXCL-2", "R-EXCL-11"], "minutes": 5, "notes": "PathBuf::join (PathBuf is a table non-sequence, R-STATUS-1.1); Option as_ref/map_or_else; clap builder and matches methods (third-party, not sequence operations); PathBuf::from conversions"}
+{"task_id": "Te47e67c6115b", "status": "labelled", "sites": 2, "undetermined": 2, "minutes": 20, "notes": "vec![false; n] and Vec::new constructions (R-EXCL-3)"}

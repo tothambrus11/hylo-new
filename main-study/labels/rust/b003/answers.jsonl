@@ -40,3 +40,10 @@
 {"task_id": "T8e181175eea5", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "value.to_string() / format! excluded (R-EXCL-5)"}
 {"task_id": "Tec532415c78e", "status": "nosite", "rules": ["R-EXCL-11"], "minutes": 2, "notes": "title() accessors of rss/atom types; no sequence-operation candidate"}
 {"task_id": "T0f7eccc70b0c", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 15}
+{"task_id": "T8e5729d7b5fb", "status": "nosite", "rules": ["R-EXCL-11"], "minutes": 2, "notes": "bevy AppBuilder builder calls; no sequence-operation candidate"}
+{"task_id": "T646f90186e2f", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 2, "notes": "Option::is_none on self.number; Result::map"}
+{"task_id": "Tc2792475c21a", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "T1b5bdac376e7", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 10}
+{"task_id": "Te0de868245d0", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "T2e9a2af0f1bb", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 10, "notes": "rayon parallel chains are repository-defined methods in this repo (R-EXCL-7a)"}
+{"task_id": "Tac00c7217772", "status": "nosite", "rules": [], "minutes": 2, "notes": "use items, impl header and closing brace only"}

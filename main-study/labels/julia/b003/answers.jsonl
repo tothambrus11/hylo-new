@@ -14,3 +14,8 @@
 {"task_id": "T15791846af2f", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "module header, integer constants and a docstring only"}
 {"task_id": "Tb0c15af9abff", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
 {"task_id": "T754eb33e752a", "status": "labelled", "sites": 3, "undetermined": 2, "minutes": 25}
+{"task_id": "T09e85fc46d18", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 22}
+{"task_id": "T0df851d9c809", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "Base.convert method that returns its argument unchanged; no candidate"}
+{"task_id": "T4a29462fed54", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10}
+{"task_id": "T3af37ac67713", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 15}
+{"task_id": "Ta6d927284a7e", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}

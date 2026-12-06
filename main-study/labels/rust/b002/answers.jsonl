@@ -24,3 +24,8 @@
 {"task_id":"Tfb6e90d79909","status":"labelled","sites":2,"undetermined":2,"minutes":12,"notes":"&raw_data[..] is a whole-range view passed to serde_json::from_slice (parsing): R-EXCL-12, R-EXCL-5"}
 {"task_id":"T11ef22b1fab4","status":"nosite","rules":["R-EXCL-5"],"minutes":1,"notes":"a raw string literal bound to a local and printed with println! (formatting)"}
 {"task_id":"T54c12a90696c","status":"labelled","sites":2,"undetermined":0,"minutes":6}
+{"task_id":"Tb9c990b82835","status":"labelled","sites":8,"undetermined":0,"minutes":30}
+{"task_id":"T14a039150794","status":"nosite","rules":[],"minutes":3,"notes":"the line ranges hold struct and trait declarations, derive/instrument attributes and closing braces: no candidate"}
+{"task_id":"Tab08562d7083","status":"labelled","sites":2,"undetermined":0,"minutes":5}
+{"task_id":"T8c1af2ddad99","status":"labelled","sites":0,"undetermined":1,"minutes":12}
+{"task_id":"T067a8919b5e1","status":"labelled","sites":3,"undetermined":0,"minutes":8}
