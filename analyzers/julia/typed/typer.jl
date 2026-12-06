@@ -20,6 +20,9 @@
 #
 # Output (JSON lines): {"kind": "status"|"method"|"mi"|"typeinfo"|"error", ...}; see join.py.
 
+module AnalyzerTyper
+# (a module of its own, so that the test suite runs in Main as under Pkg.test, without name clashes)
+
 const MODE = ARGS[1]
 const ROOT = realpath(ARGS[2])
 const OUT = ARGS[3]
@@ -662,12 +665,10 @@ function main()
             tw = time()
             try
                 cd(dirname(WORKLOAD)) do
-                    m = Module(:__AnalyzerTests__)
-                    Core.eval(m, :(include(x) = Base.include($m, x)))
-                    Core.eval(m, :(eval(x) = Core.eval($m, x)))
-                    # a workload that calls exit() must not end the process before the collection
-                    Core.eval(m, :(exit(code::Integer = 0) = throw(Main.WorkloadExit(code))))
-                    Base.include(m, WORKLOAD)
+                    # the test suite runs in Main, as Pkg.test runs it; a call to exit() must not end the process
+                    # before the collection, so Main gets its own `exit`
+                    Core.eval(Main, :(exit(code::Integer = 0) = throw($(WorkloadExit)(code))))
+                    Base.include(Main, WORKLOAD)
                 end
                 status["tests"] = "passed"
             catch e
@@ -709,4 +710,6 @@ function main()
     close(OUTIO)
 end
 
-main()
+end # module AnalyzerTyper
+
+AnalyzerTyper.main()

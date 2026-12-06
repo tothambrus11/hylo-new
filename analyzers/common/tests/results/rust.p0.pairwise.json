@@ -2,12 +2,12 @@
  "mode": "pairwise",
  "analyzer_ref": {
   "name": "oracle-rust",
-  "version": "1; engine 1.1.0+2026-12-06.f35663c6a395",
+  "version": "1; engine 1.1.0+2026-12-06.4726eeb08697",
   "level": "F"
  },
  "analyzer_test": {
   "name": "p0-lexical",
-  "version": "1; engine 1.1.0+2026-12-06.f35663c6a395",
+  "version": "1; engine 1.1.0+2026-12-06.4726eeb08697",
   "level": "P0"
  },
  "repos_compared": 1,

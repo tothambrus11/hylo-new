@@ -132,6 +132,12 @@ impl<'tcx> Extractor<'tcx> {
             if tcx.is_typeck_child(def_id.to_def_id()) {
                 continue; // closures and inline consts are visited inside their root body
             }
+            // Anonymous constants (array lengths, const generic arguments) hold no traversal
+            // sites, and type-checking them before analysis can hit a compiler assertion
+            // (`type_of` on a const argument's anon const, seen on vigna/card-est-array-rs).
+            if matches!(tcx.def_kind(def_id), DefKind::AnonConst) {
+                continue;
+            }
             // A body whose type checking raises a fatal error (rustc aborts the session on some
             // error paths) is skipped and counted; the other bodies are still extracted.
             let before = self.lines.len();

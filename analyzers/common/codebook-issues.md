@@ -170,6 +170,7 @@ accepted); the rest kept as `x_` (baselines, audit, run metadata) or answered by
 | Swift "Open" section | none open (E-a fixed in the previous round, E-b a front-end correction) |
 | C++ `engine-issues.md` | nothing new (E1 fixed in the previous round) |
 | `ir-requests.md` (all four, re-read 2026-12-06 ~03:00) | no new requests since section F; the C++ file now reports element types of view locals and generic-lambda parameters at F (front-end side), the Swift file confirms the `{value, lvl}` box for `var_type` |
+| Malformed facts in the pilot (found by this round's check) | Swift businessmath P1/P2 give `element_of` as a bare site id; the engine accepts it, and every linking step is now guarded per fact (one malformed fact no longer undoes the links of the whole file) |
 | Duplicate anchors in pilot facts (found by this round's check) | The reference P0 front end took C++ `for (…) {` for a function definition named `for`, so its "recursion" candidates shared the loop's anchor. **Fixed** in `p0/frontend.py` (keywords are never function names). Because facts produced before the fix are stored, the engine also numbers records that share an anchor by `ordinal` (R-ANCHOR-6) and adds the note `{"duplicate_anchor": true}`, so every records file has unique anchors |
 
 ### G2. Robustness and versioning

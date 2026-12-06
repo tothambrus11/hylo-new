@@ -3,7 +3,7 @@
  "language": "swift",
  "analyzer": {
   "name": "p0-lexical",
-  "version": "1; engine 1.1.0+2026-12-06.f35663c6a395",
+  "version": "1; engine 1.1.0+2026-12-06.4726eeb08697",
   "level": "P0"
  },
  "counts": {

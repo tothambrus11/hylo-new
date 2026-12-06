@@ -111,15 +111,9 @@ def eligibility(st):
             s["eligibility"] = "NR-clone"
             continue
         d = os.path.join(CO, r["slug"])
-        p0 = os.path.join(WORK, r["slug"], "p0-elig.jsonl")
-        os.makedirs(os.path.dirname(p0), exist_ok=True)
-        subprocess.run([sys.executable, "-m", "p0", "--language", "julia", "--repo", d, "--out", p0], cwd=COMMON,
-                       capture_output=True, text=True)
+        # file facts for the context rules: path and the comments of the first 20 lines (ir.md section 4), taken
+        # lexically as the shared P0 front end does (its full run is far slower on very large generated files)
         ff = {}
-        for line in open(p0):
-            x = json.loads(line)
-            if x.get("fact") == "file":
-                ff[x["path"]] = x
         files, lines, vend, gen, hashes = 0, 0, 0, 0, set()
         for dp, dn, fn in os.walk(d):
             dn[:] = [x for x in dn if not x.startswith(".")]
@@ -134,7 +128,12 @@ def eligibility(st):
                 n = data.count(b"\n") + (0 if data.endswith(b"\n") or not data else 1)
                 files += 1
                 lines += n
-                fact = ff.get(rel, {"path": rel, "head_comments": []})
+                heads = []
+                for ln in data.split(b"\n")[:20]:
+                    m = re.search(rb"#=?(.*)$", ln)
+                    if m and not ln.lstrip().startswith(b'"'):
+                        heads.append(m.group(1).decode("utf-8", "replace").strip())
+                fact = {"path": rel, "head_comments": heads}
                 v = context.vendored(rel, fact, set(), _Res())
                 g = context.generated(rel, fact, set(), _Res())
                 if v:
@@ -194,7 +193,14 @@ def run_level(r, level, env=None):
            "--out", os.path.join(work, "records.unused.jsonl"), "--run-meta", os.path.join(od, "run.json"),
            "--work", work, "--no-engine", "--facts-out", facts]
     t0 = time.time()
-    subprocess.run(cmd, capture_output=True, text=True, env=env)
+    try:
+        # outer guard only: the analyzer itself enforces the 20-minute build limit for F
+        subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=40 * 60)
+    except subprocess.TimeoutExpired:
+        subprocess.run(["pkill", "-f", work])
+        json.dump({"analyzer": {"level": level}, "repo": r["unit_key"], "commit": r["head_sha"], "wall_seconds": round(time.time() - t0, 1),
+                   "error": "analyzer exceeded the 40-minute outer limit", "build": {"outcome": "timeout"} if level in ("P3", "F") else None},
+                  open(os.path.join(od, "run.json"), "w"), indent=1)
     meta = json.load(open(os.path.join(od, "run.json")))
     outcome = (meta.get("build") or {}).get("outcome")
     keep = level in ("P0", "P1", "P2") or outcome in ("ok", "partial")
@@ -236,7 +242,7 @@ def full(st):
     todo = [r for r in units() if st[r["slug"]].get("eligibility") == "OK" and r["phase2_candidate"] == "1"]
     env = dict(os.environ, JULIA_DEPOT_PATH=DEPOT, JULIA_NUM_PRECOMPILE_TASKS="1")
     os.makedirs(DEPOT, exist_ok=True)
-    with cf.ThreadPoolExecutor(max_workers=2) as ex:
+    with cf.ThreadPoolExecutor(max_workers=int(os.environ.get("PILOT_F_WORKERS", "2"))) as ex:
         list(ex.map(lambda r: run_level(r, "F", env), todo))
 
 

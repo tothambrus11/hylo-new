@@ -1,0 +1,7168 @@
+{
+ "engine": "common-engine 1.1.0+2026-12-06.a5dbd5572952",
+ "totals": {
+  "sites_in": 1003740,
+  "records": 882196,
+  "internal_errors": 0,
+  "unreadable": 0,
+  "validate_errors": 0,
+  "validate_warnings": 148172,
+  "files": 349,
+  "engine_failures": 1
+ },
+ "codes": {
+  "warning:LANGUAGE-EXTENSION": 140352,
+  "warning:RES-PARTLY-UNKNOWN": 7675,
+  "warning:ESCAPE-MODE": 145
+ },
+ "files": [
+  {
+   "file": "research-work/pilot-runs/cpp/acm-vit__reverse-coding-2022-solutions/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 239,
+   "records": 267,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 5,
+    "R-EXCL-7": 3
+   },
+   "absorbed": {
+    "R-UNIT-5": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/adafruit__adafruit_dps310/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 30,
+   "records": 30,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/alex1701c__timerrunnner/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 25,
+   "records": 25,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/artem-ogre__cdt/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 1971,
+   "records": 1932,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 38,
+    "R-EXCL-7": 44
+   },
+   "absorbed": {
+    "R-UNIT-5": 28
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/boostorg__filesystem/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 1434,
+   "records": 1279,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 1,
+    "no-record": 163
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/boostorg__function/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 276,
+   "records": 208,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 67,
+    "R-CANON-0": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/canonical__snapcraft/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 39,
+   "records": 40,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 11,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 11
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/daniele77__cli/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 543,
+   "records": 526,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 6,
+    "R-EXCL-7": 5
+   },
+   "absorbed": {
+    "R-UNIT-5": 14
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/danielknobe__blobbyvolley2/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 898,
+   "records": 920,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 8,
+    "R-EXCL-7": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 572,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 572
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/drtimothyaldendavis__suitesparse/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 47406,
+   "records": 51218,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 113,
+    "no-record": 25
+   },
+   "absorbed": {
+    "R-UNIT-5": 16
+   },
+   "validate_errors": 0,
+   "validate_warnings": 43044,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 43044
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/education__kalgebra/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 150,
+   "records": 122,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 30
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/endless-sky__endless-sky/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 8735,
+   "records": 8309,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 532,
+    "no-record": 313
+   },
+   "absorbed": {
+    "R-UNIT-5": 73
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/google__filament/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 104244,
+   "records": 101032,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 3682,
+    "R-EXCL-7": 3073,
+    "R-EXCL-4": 12,
+    "R-CANON-0": 185
+   },
+   "absorbed": {
+    "R-UNIT-5": 1059
+   },
+   "validate_errors": 0,
+   "validate_warnings": 4933,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 4933
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/google__snappy/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 625,
+   "records": 617,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 24,
+    "R-EXCL-7": 12
+   },
+   "absorbed": {
+    "R-UNIT-5": 8
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/hdfgroup__hdf5/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 52312,
+   "records": 56031,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 6
+   },
+   "validate_errors": 0,
+   "validate_warnings": 53264,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 53264
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/howardjp__phonics/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 48,
+   "records": 48,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/johannes-graeter__limo/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 1298,
+   "records": 1279,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 14,
+    "R-EXCL-7": 14
+   },
+   "absorbed": {
+    "R-UNIT-5": 23
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/kibae__defer.io/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 343,
+   "records": 308,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 10
+   },
+   "absorbed": {
+    "R-UNIT-5": 28
+   },
+   "validate_errors": 0,
+   "validate_warnings": 7,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 7
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/l603__spaceclones/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 38,
+   "records": 40,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 3
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/libeigen__eigen/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 34505,
+   "records": 36420,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1462,
+    "R-CANON-0": 475,
+    "R-EXCL-7": 65
+   },
+   "absorbed": {
+    "R-UNIT-5": 566
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/libjpeg-turbo__libjpeg-turbo/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 7327,
+   "records": 7853,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 29,
+    "no-record": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 7452,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 7452
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/maruncz__pentax-wifi-tether/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 34,
+   "records": 29,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 7
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mbu-team__openmbu/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 76787,
+   "records": 77808,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2048,
+    "R-EXCL-7": 321,
+    "R-CANON-0": 19
+   },
+   "absorbed": {
+    "R-UNIT-5": 1034
+   },
+   "validate_errors": 0,
+   "validate_warnings": 18691,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 18691
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mongodb__mongo-snippets/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 128,
+   "records": 126,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2,
+    "R-EXCL-7": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mrrwa__ncecabbus/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 258,
+   "records": 258,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/ornladios__adios/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 11884,
+   "records": 13045,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 25,
+    "no-record": 27,
+    "R-CANON-0": 15
+   },
+   "absorbed": {
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 12243,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 12243
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/pacificbiosciences__angel/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 0,
+   "records": 0,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/realm__realm-cpp/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 3200,
+   "records": 2866,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 298,
+    "R-EXCL-4": 31
+   },
+   "absorbed": {
+    "R-UNIT-5": 7
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/ripper37__glul/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 1263,
+   "records": 1138,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 119,
+    "R-EXCL-7": 10
+   },
+   "absorbed": {
+    "R-UNIT-5": 21
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/robotis-git__turtlebot3_simulations/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 104,
+   "records": 100,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {
+    "R-UNIT-5": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/sfttech__openage/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 4384,
+   "records": 4232,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 173,
+    "R-EXCL-7": 61
+   },
+   "absorbed": {
+    "R-UNIT-5": 68
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/skystrife__cpptoml/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 273,
+   "records": 205,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 59,
+    "R-EXCL-7": 3
+   },
+   "absorbed": {
+    "R-UNIT-5": 6
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/solvespace__solvespace/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 5282,
+   "records": 5266,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 133,
+    "R-EXCL-7": 156
+   },
+   "absorbed": {
+    "R-UNIT-5": 43
+   },
+   "validate_errors": 0,
+   "validate_warnings": 83,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 83
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/stbrumme__hash-library/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 649,
+   "records": 650,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 6
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/venkamikaze__bitriot/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 1336,
+   "records": 1231,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 141
+   },
+   "absorbed": {
+    "R-UNIT-5": 6
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/voidrealms__qt6-core-intermediate/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 328,
+   "records": 297,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 31
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/vooon__ntpd_driver/P0/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P0",
+   "sites_in": 8,
+   "records": 8,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/acm-vit__reverse-coding-2022-solutions/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 213,
+   "records": 189,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 30,
+    "R-EXCL-7": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/adafruit__adafruit_dps310/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 33,
+   "records": 25,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 8
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/alex1701c__timerrunnner/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 25,
+   "records": 25,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/artem-ogre__cdt/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 1335,
+   "records": 1294,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 14,
+    "R-EXCL-8": 17,
+    "no-record": 25
+   },
+   "absorbed": {
+    "R-UNIT-5": 16
+   },
+   "validate_errors": 0,
+   "validate_warnings": 28,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 28
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/boostorg__filesystem/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 1254,
+   "records": 1026,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 83,
+    "no-record": 126,
+    "R-EXCL-7": 10
+   },
+   "absorbed": {
+    "R-UNIT-5": 13
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/boostorg__function/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 235,
+   "records": 175,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 13,
+    "no-record": 47
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/canonical__snapcraft/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 6,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/daniele77__cli/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 482,
+   "records": 425,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 36,
+    "R-EXCL-8": 8,
+    "no-record": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 16
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/danielknobe__blobbyvolley2/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 1788,
+   "records": 1576,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 105,
+    "R-EXCL-7": 45,
+    "no-record": 19
+   },
+   "absorbed": {
+    "R-UNIT-5": 62,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/drtimothyaldendavis__suitesparse/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 4089,
+   "records": 4187,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 161,
+    "R-EXCL-7": 10,
+    "no-record": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 14
+   },
+   "validate_errors": 0,
+   "validate_warnings": 91,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 91
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/education__kalgebra/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 119,
+   "records": 100,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 7,
+    "no-record": 13
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/endless-sky__endless-sky/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 7550,
+   "records": 6909,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 274,
+    "R-EXCL-7": 438,
+    "R-EXCL-8": 135
+   },
+   "absorbed": {
+    "R-UNIT-5": 125,
+    "R-REC": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 18,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 15,
+    "warning:ESCAPE-MODE": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/google__snappy/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 556,
+   "records": 461,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 30,
+    "R-EXCL-7": 7,
+    "no-record": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 75
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/hdfgroup__hdf5/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 1160,
+   "records": 960,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 250
+   },
+   "absorbed": {
+    "R-UNIT-5": 6
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/howardjp__phonics/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 49,
+   "records": 44,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/johannes-graeter__limo/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 1232,
+   "records": 1234,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 15,
+    "R-EXCL-7": 6,
+    "no-record": 7
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 14,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 14
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/kibae__defer.io/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 289,
+   "records": 244,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 18,
+    "no-record": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 26
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/l603__spaceclones/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 33,
+   "records": 31,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/libeigen__eigen/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 28863,
+   "records": 23632,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1557,
+    "R-EXCL-8": 3290,
+    "R-CANON-0": 408,
+    "R-EXCL-7": 287
+   },
+   "absorbed": {
+    "R-UNIT-5": 641,
+    "R-UNIT-2": 11
+   },
+   "validate_errors": 0,
+   "validate_warnings": 283,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 281,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/libjpeg-turbo__libjpeg-turbo/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 103,
+   "records": 110,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/maruncz__pentax-wifi-tether/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 30,
+   "records": 21,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 6,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mbu-team__openmbu/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 62438,
+   "records": 58036,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 2373,
+    "R-EXCL-7": 195,
+    "no-record": 806,
+    "R-CANON-0": 14
+   },
+   "absorbed": {
+    "R-UNIT-5": 3299,
+    "R-REC": 3,
+    "R-UNIT-2": 62
+   },
+   "validate_errors": 0,
+   "validate_warnings": 833,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 828,
+    "warning:ESCAPE-MODE": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mongodb__mongo-snippets/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 39,
+   "records": 29,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 8,
+    "no-record": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mrrwa__ncecabbus/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 288,
+   "records": 277,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 11
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 26,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 26
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/ornladios__adios/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 499,
+   "records": 463,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 49,
+    "no-record": 15,
+    "R-EXCL-7": 9
+   },
+   "absorbed": {
+    "R-UNIT-5": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 4,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 4
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/pacificbiosciences__angel/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 298,
+   "records": 283,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 15
+   },
+   "absorbed": {
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/realm__realm-cpp/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 987,
+   "records": 507,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 382,
+    "no-record": 34,
+    "R-EXCL-4": 31,
+    "R-EXCL-8": 15
+   },
+   "absorbed": {
+    "R-UNIT-5": 19
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:ESCAPE-MODE": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/ripper37__glul/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 1031,
+   "records": 880,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 37,
+    "R-EXCL-7": 8,
+    "no-record": 101
+   },
+   "absorbed": {
+    "R-UNIT-5": 23
+   },
+   "validate_errors": 0,
+   "validate_warnings": 11,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 11
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/robotis-git__turtlebot3_simulations/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 91,
+   "records": 87,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {
+    "R-UNIT-5": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/sfttech__openage/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 3716,
+   "records": 3322,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 150,
+    "no-record": 100,
+    "R-EXCL-7": 133
+   },
+   "absorbed": {
+    "R-UNIT-5": 93,
+    "R-UNIT-2": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 4,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3,
+    "warning:ESCAPE-MODE": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/skystrife__cpptoml/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 233,
+   "records": 194,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 23,
+    "no-record": 7,
+    "R-EXCL-8": 6
+   },
+   "absorbed": {
+    "R-UNIT-2": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/solvespace__solvespace/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 4465,
+   "records": 4226,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 229,
+    "R-EXCL-7": 77,
+    "no-record": 50
+   },
+   "absorbed": {
+    "R-UNIT-5": 60
+   },
+   "validate_errors": 0,
+   "validate_warnings": 11,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 10,
+    "warning:ESCAPE-MODE": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/stbrumme__hash-library/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 573,
+   "records": 543,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 15,
+    "no-record": 3
+   },
+   "absorbed": {
+    "R-UNIT-5": 16
+   },
+   "validate_errors": 0,
+   "validate_warnings": 7,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 7
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/venkamikaze__bitriot/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 1204,
+   "records": 1161,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 41,
+    "R-EXCL-7": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 13
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/voidrealms__qt6-core-intermediate/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 219,
+   "records": 151,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 35,
+    "no-record": 30
+   },
+   "absorbed": {
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/vooon__ntpd_driver/P1/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P1",
+   "sites_in": 6,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/acm-vit__reverse-coding-2022-solutions/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 213,
+   "records": 188,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 30,
+    "R-EXCL-1": 1,
+    "R-EXCL-7": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/adafruit__adafruit_dps310/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 33,
+   "records": 25,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 8
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/alex1701c__timerrunnner/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 25,
+   "records": 25,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/artem-ogre__cdt/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 1335,
+   "records": 1292,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 14,
+    "R-EXCL-8": 17,
+    "no-record": 25,
+    "R-EXCL-1": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 16
+   },
+   "validate_errors": 0,
+   "validate_warnings": 28,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 28
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/boostorg__filesystem/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 1254,
+   "records": 1000,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 83,
+    "no-record": 126,
+    "R-EXCL-7": 10,
+    "R-EXCL-1": 26
+   },
+   "absorbed": {
+    "R-UNIT-5": 13
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/boostorg__function/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 235,
+   "records": 175,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 13,
+    "no-record": 47
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/canonical__snapcraft/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 6,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/daniele77__cli/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 482,
+   "records": 422,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 39,
+    "R-EXCL-8": 8,
+    "no-record": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 16
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/danielknobe__blobbyvolley2/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 1788,
+   "records": 1571,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 105,
+    "R-EXCL-7": 52,
+    "no-record": 16,
+    "R-EXCL-1": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 62,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/drtimothyaldendavis__suitesparse/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 4089,
+   "records": 4102,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 161,
+    "R-EXCL-7": 75,
+    "R-EXCL-1": 20,
+    "no-record": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 14
+   },
+   "validate_errors": 0,
+   "validate_warnings": 91,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 91
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/education__kalgebra/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 119,
+   "records": 100,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 7,
+    "no-record": 13
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/endless-sky__endless-sky/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 7550,
+   "records": 6195,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 603,
+    "no-record": 218,
+    "R-EXCL-1": 551,
+    "R-EXCL-8": 135,
+    "R-EXCL-2": 52
+   },
+   "absorbed": {
+    "R-UNIT-5": 125,
+    "R-REC": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 17,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 15,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/google__snappy/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 556,
+   "records": 454,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 30,
+    "R-EXCL-7": 14,
+    "no-record": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 75
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/hdfgroup__hdf5/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 1160,
+   "records": 960,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 250
+   },
+   "absorbed": {
+    "R-UNIT-5": 6
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/howardjp__phonics/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 49,
+   "records": 44,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 2
+   },
+   "absorbed": {
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/johannes-graeter__limo/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 1232,
+   "records": 1129,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 15,
+    "R-EXCL-7": 8,
+    "R-EXCL-1": 102,
+    "no-record": 7
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 14,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 14
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/kibae__defer.io/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 289,
+   "records": 244,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 18,
+    "no-record": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 26
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/l603__spaceclones/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 33,
+   "records": 31,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/libeigen__eigen/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 28863,
+   "records": 23544,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1557,
+    "R-EXCL-8": 3290,
+    "R-CANON-0": 408,
+    "R-EXCL-7": 308,
+    "R-EXCL-1": 68
+   },
+   "absorbed": {
+    "R-UNIT-5": 641,
+    "R-UNIT-2": 11
+   },
+   "validate_errors": 0,
+   "validate_warnings": 283,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 281,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/libjpeg-turbo__libjpeg-turbo/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 103,
+   "records": 110,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/maruncz__pentax-wifi-tether/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 30,
+   "records": 21,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 6,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mbu-team__openmbu/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 62438,
+   "records": 57828,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 160,
+    "R-EXCL-8": 2373,
+    "R-EXCL-7": 245,
+    "no-record": 806,
+    "R-CANON-0": 14
+   },
+   "absorbed": {
+    "R-UNIT-5": 3299,
+    "R-REC": 3,
+    "R-UNIT-2": 62
+   },
+   "validate_errors": 0,
+   "validate_warnings": 830,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 826,
+    "warning:ESCAPE-MODE": 4
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mongodb__mongo-snippets/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 39,
+   "records": 29,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 8,
+    "no-record": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/mrrwa__ncecabbus/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 288,
+   "records": 277,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 11
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 26,
+   "by_code": {
+    "warning:LANGUAGE-EXTENSION": 26
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/ornladios__adios/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 499,
+   "records": 440,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 23,
+    "R-EXCL-8": 49,
+    "no-record": 15,
+    "R-EXCL-7": 9
+   },
+   "absorbed": {
+    "R-UNIT-5": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 4,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 4
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/pacificbiosciences__angel/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 298,
+   "records": 283,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 15
+   },
+   "absorbed": {
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/realm__realm-cpp/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 987,
+   "records": 501,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 382,
+    "no-record": 34,
+    "R-EXCL-4": 31,
+    "R-EXCL-8": 15,
+    "R-EXCL-1": 6
+   },
+   "absorbed": {
+    "R-UNIT-5": 19
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:ESCAPE-MODE": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/ripper37__glul/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 1031,
+   "records": 872,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 37,
+    "R-EXCL-1": 6,
+    "R-EXCL-7": 10,
+    "no-record": 101
+   },
+   "absorbed": {
+    "R-UNIT-5": 23
+   },
+   "validate_errors": 0,
+   "validate_warnings": 11,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 11
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/robotis-git__turtlebot3_simulations/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 91,
+   "records": 87,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {
+    "R-UNIT-5": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/sfttech__openage/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 3716,
+   "records": 3210,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 150,
+    "R-EXCL-1": 105,
+    "no-record": 93,
+    "R-EXCL-7": 139,
+    "R-EXCL-2": 6
+   },
+   "absorbed": {
+    "R-UNIT-5": 93,
+    "R-UNIT-2": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 4,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3,
+    "warning:ESCAPE-MODE": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/skystrife__cpptoml/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 233,
+   "records": 190,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 23,
+    "no-record": 7,
+    "R-EXCL-8": 6,
+    "R-EXCL-1": 4
+   },
+   "absorbed": {
+    "R-UNIT-2": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/solvespace__solvespace/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 4465,
+   "records": 4132,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 229,
+    "R-EXCL-7": 130,
+    "no-record": 50,
+    "R-EXCL-1": 41
+   },
+   "absorbed": {
+    "R-UNIT-5": 60
+   },
+   "validate_errors": 0,
+   "validate_warnings": 10,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 10
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/stbrumme__hash-library/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 573,
+   "records": 543,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 15,
+    "no-record": 3
+   },
+   "absorbed": {
+    "R-UNIT-5": 16
+   },
+   "validate_errors": 0,
+   "validate_warnings": 7,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 7
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/venkamikaze__bitriot/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 1204,
+   "records": 1161,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 41,
+    "R-EXCL-7": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 13
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/voidrealms__qt6-core-intermediate/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 219,
+   "records": 151,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 35,
+    "no-record": 30
+   },
+   "absorbed": {
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/vooon__ntpd_driver/P2/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P2",
+   "sites_in": 6,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/hdfgroup__hdf5/P3/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P3",
+   "sites_in": 1160,
+   "records": 960,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 250
+   },
+   "absorbed": {
+    "R-UNIT-5": 6
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/cpp/libjpeg-turbo__libjpeg-turbo/P3/facts.jsonl.gz",
+   "lang": "cpp",
+   "level": "P3",
+   "sites_in": 103,
+   "records": 110,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/appflowy-io__appflowy/F/partial-facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 7419,
+   "records": 3725,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 1794,
+    "no-record": 1342,
+    "R-EXCL-2": 84,
+    "R-EXCL-8": 55,
+    "R-EXCL-3": 286,
+    "R-EXCL-1": 121,
+    "R-EXCL-7": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 117,
+    "R-CANON-5": 58,
+    "R-UNIT-5": 14,
+    "R-UNIT-4": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 77,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 75,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/arapat__sparrow/F/partial-facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 680,
+   "records": 307,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 188,
+    "R-EXCL-1": 4,
+    "R-EXCL-2": 11,
+    "R-CANON-0": 115,
+    "R-EXCL-3": 35,
+    "R-EXCL-8": 21
+   },
+   "absorbed": {
+    "R-CANON-5": 18,
+    "R-UNIT-2": 24,
+    "R-UNIT-5": 10
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/basro__stylance-rs/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 199,
+   "records": 134,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 18,
+    "no-record": 34,
+    "R-EXCL-2": 16,
+    "R-CANON-0": 7,
+    "R-EXCL-1": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/crate__datex-crypto-facade/F/partial-facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 9,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/curlpipe__ox/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 1160,
+   "records": 676,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 204,
+    "no-record": 182,
+    "R-CANON-0": 7,
+    "R-EXCL-2": 66,
+    "R-EXCL-1": 48,
+    "R-EXCL-8": 16
+   },
+   "absorbed": {
+    "R-CANON-5": 27,
+    "R-UNIT-5": 3,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 22,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 22
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dtolnay__linkme/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 58,
+   "records": 46,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 13,
+    "R-CANON-0": 2,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fanjia1024__bpm-engine/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 7319,
+   "records": 4126,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1532,
+    "R-EXCL-3": 919,
+    "R-EXCL-7": 10,
+    "R-EXCL-2": 401,
+    "R-CANON-0": 50,
+    "R-EXCL-1": 412,
+    "R-EXCL-8": 21
+   },
+   "absorbed": {
+    "R-CANON-5": 125,
+    "R-UNIT-2": 9,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 113,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 111,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fky2015__multithread-cgi-server/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 84,
+   "records": 29,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 21,
+    "R-EXCL-2": 17,
+    "R-EXCL-8": 2,
+    "R-CANON-0": 2,
+    "R-EXCL-3": 9
+   },
+   "absorbed": {
+    "R-CANON-5": 2,
+    "R-UNIT-2": 1,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/glennib__hemli/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 118,
+   "records": 35,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 72,
+    "R-EXCL-3": 4,
+    "no-record": 6
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/gtk-rs__gir/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 2456,
+   "records": 1454,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 337,
+    "no-record": 341,
+    "R-EXCL-3": 397,
+    "R-CANON-0": 27,
+    "R-EXCL-8": 3,
+    "R-EXCL-1": 93
+   },
+   "absorbed": {
+    "R-CANON-5": 24,
+    "R-UNIT-4": 2,
+    "R-UNIT-2": 8,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 48,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 48
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/panbanda__higgs/F/partial-facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 14635,
+   "records": 7764,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 418,
+    "R-EXCL-3": 1145,
+    "R-CANON-0": 973,
+    "no-record": 4511,
+    "R-EXCL-8": 49,
+    "R-EXCL-1": 45,
+    "R-EXCL-7": 38
+   },
+   "absorbed": {
+    "R-UNIT-2": 167,
+    "R-CANON-5": 226,
+    "R-UNIT-4": 2,
+    "R-UNIT-5": 33
+   },
+   "validate_errors": 0,
+   "validate_warnings": 180,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 178,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/timvisee__prs/F/partial-facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 943,
+   "records": 584,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 277,
+    "R-CANON-0": 56,
+    "R-EXCL-8": 7,
+    "R-EXCL-2": 12,
+    "R-EXCL-1": 7,
+    "R-EXCL-3": 3
+   },
+   "absorbed": {
+    "R-CANON-5": 14,
+    "R-REC": 2,
+    "R-UNIT-2": 7,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 8,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 8
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/vigna__card-est-array-rs/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 143,
+   "records": 92,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 22,
+    "R-CANON-0": 30,
+    "R-EXCL-3": 10,
+    "R-EXCL-8": 4,
+    "R-EXCL-7": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zrzka__anes-rs/F/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "F",
+   "sites_in": 96,
+   "records": 79,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 3,
+    "no-record": 9,
+    "R-EXCL-3": 2,
+    "R-EXCL-2": 1,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/appflowy-io__appflowy/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 9295,
+   "records": 5685,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 1070,
+    "R-CANON-0": 927,
+    "no-record": 1710
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/arapat__sparrow/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 775,
+   "records": 426,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 198,
+    "R-EXCL-3": 63,
+    "R-CANON-0": 112
+   },
+   "absorbed": {
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/basro__stylance-rs/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 228,
+   "records": 170,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 4,
+    "R-CANON-0": 20,
+    "no-record": 40
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/bassrehab__red-queen/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 459,
+   "records": 351,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 25,
+    "R-EXCL-3": 28,
+    "no-record": 59
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/crate__datex-crypto-facade/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 12,
+   "records": 9,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/curlpipe__ox/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 1455,
+   "records": 958,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 116,
+    "R-CANON-0": 109,
+    "no-record": 286
+   },
+   "absorbed": {
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/datahighway-dhx__node/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 2498,
+   "records": 927,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1023,
+    "R-CANON-0": 517,
+    "R-EXCL-3": 33
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dsprenkels__sss-cli/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 85,
+   "records": 60,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 4,
+    "no-record": 21
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dtolnay__linkme/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 135,
+   "records": 89,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 49,
+    "R-CANON-0": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dzamlo__rust-bitfield/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 128,
+   "records": 131,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2,
+    "R-CANON-0": 8,
+    "R-EXCL-3": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/ecmwf__qubed/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 3057,
+   "records": 2208,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 191,
+    "no-record": 717,
+    "R-EXCL-3": 47
+   },
+   "absorbed": {
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fanjia1024__bpm-engine/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 8760,
+   "records": 6360,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1675,
+    "R-CANON-0": 436,
+    "R-EXCL-3": 396
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fky2015__multithread-cgi-server/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 89,
+   "records": 37,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 39,
+    "R-CANON-0": 6,
+    "R-EXCL-3": 6
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/glennib__hemli/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 127,
+   "records": 39,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 84,
+    "R-CANON-0": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/gtk-rs__gir/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 2867,
+   "records": 2022,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 546,
+    "R-CANON-0": 138,
+    "R-EXCL-3": 204
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/martinhath__content-aware-resize/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 73,
+   "records": 50,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 24,
+    "R-CANON-0": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/meshtrade__protochain/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 588,
+   "records": 438,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 54,
+    "R-CANON-0": 21,
+    "R-EXCL-3": 115
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/moonproxyhq__moonproxy-desktop/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 159,
+   "records": 114,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 30,
+    "no-record": 13,
+    "R-EXCL-3": 5
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/ms-jpq__sad/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 161,
+   "records": 115,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 21,
+    "R-EXCL-3": 17,
+    "R-CANON-0": 18
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/mufeedvh__moonwalk/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 42,
+   "records": 38,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 4,
+    "no-record": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/nirlotan__glidedeck/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 4531,
+   "records": 3514,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 726,
+    "R-CANON-0": 170,
+    "R-EXCL-3": 193
+   },
+   "absorbed": {
+    "R-UNIT-5": 8
+   },
+   "validate_errors": 0,
+   "validate_warnings": 19,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 19
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/orsetii__walnut/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 175,
+   "records": 122,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 53,
+    "R-CANON-0": 3,
+    "R-EXCL-3": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/panbanda__higgs/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 16703,
+   "records": 9877,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 1323,
+    "R-CANON-0": 546,
+    "no-record": 5143
+   },
+   "absorbed": {
+    "R-UNIT-5": 6
+   },
+   "validate_errors": 0,
+   "validate_warnings": 29,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 29
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/rustcrypto__jose/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 367,
+   "records": 289,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 15,
+    "R-CANON-0": 15,
+    "no-record": 59
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/rustdesk__rustdesk/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 14184,
+   "records": 7983,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 4419,
+    "R-EXCL-3": 997,
+    "R-CANON-0": 1010
+   },
+   "absorbed": {
+    "R-UNIT-5": 17
+   },
+   "validate_errors": 0,
+   "validate_warnings": 7,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 7
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/sile__erl_parse/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 1004,
+   "records": 909,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 14,
+    "R-EXCL-3": 1,
+    "no-record": 82
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/timvisee__prs/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 1348,
+   "records": 724,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 564,
+    "R-CANON-0": 52,
+    "R-EXCL-3": 15
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/trussed-dev__trussed-auth/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 173,
+   "records": 83,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 69,
+    "no-record": 19,
+    "R-EXCL-3": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/vigna__card-est-array-rs/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 216,
+   "records": 207,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 26,
+    "R-CANON-0": 21,
+    "R-EXCL-3": 8
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zakarumych__gpu-descriptor/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 138,
+   "records": 96,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 37,
+    "R-CANON-0": 5
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zrzka__anes-rs/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 126,
+   "records": 104,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 4,
+    "no-record": 20,
+    "R-EXCL-3": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zu1k__copy-translator/P0/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P0",
+   "sites_in": 82,
+   "records": 15,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 50,
+    "R-EXCL-3": 6,
+    "R-CANON-0": 13
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/appflowy-io__appflowy/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 7419,
+   "records": 3889,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 1878,
+    "no-record": 1585,
+    "R-EXCL-8": 55
+   },
+   "absorbed": {
+    "R-UNIT-2": 122,
+    "R-CANON-5": 56,
+    "R-UNIT-5": 14,
+    "R-UNIT-4": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 79,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 77,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/arapat__sparrow/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 680,
+   "records": 308,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 200,
+    "R-CANON-0": 145,
+    "R-EXCL-8": 21
+   },
+   "absorbed": {
+    "R-CANON-5": 18,
+    "R-UNIT-2": 30,
+    "R-UNIT-5": 10
+   },
+   "validate_errors": 0,
+   "validate_warnings": 4,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 4
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/basro__stylance-rs/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 199,
+   "records": 147,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 36,
+    "R-CANON-0": 17,
+    "R-EXCL-2": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 8
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/bassrehab__red-queen/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 347,
+   "records": 222,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 57,
+    "no-record": 64,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {
+    "R-CANON-5": 7,
+    "R-UNIT-2": 1,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/crate__datex-crypto-facade/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 9,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/curlpipe__ox/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 1160,
+   "records": 760,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 172,
+    "no-record": 223,
+    "R-EXCL-8": 16
+   },
+   "absorbed": {
+    "R-CANON-5": 16,
+    "R-UNIT-2": 37,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 22,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 22
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/datahighway-dhx__node/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 440,
+   "records": 138,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 112,
+    "R-CANON-0": 178
+   },
+   "absorbed": {
+    "R-CANON-5": 2,
+    "R-UNIT-2": 10
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dsprenkels__sss-cli/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 64,
+   "records": 49,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 19,
+    "R-CANON-0": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dtolnay__linkme/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 58,
+   "records": 46,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 13,
+    "R-CANON-0": 2,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dzamlo__rust-bitfield/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 38,
+   "records": 19,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 7,
+    "R-CANON-0": 10,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/ecmwf__qubed/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 2578,
+   "records": 1869,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 660,
+    "R-CANON-0": 198,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 66,
+    "R-CANON-5": 37,
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 87,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 87
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fanjia1024__bpm-engine/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 7319,
+   "records": 4618,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1867,
+    "R-CANON-0": 919,
+    "R-EXCL-8": 21
+   },
+   "absorbed": {
+    "R-CANON-5": 114,
+    "R-UNIT-2": 65,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 116,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 116
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fky2015__multithread-cgi-server/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 84,
+   "records": 30,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 41,
+    "R-EXCL-8": 2,
+    "R-CANON-0": 5
+   },
+   "absorbed": {
+    "R-CANON-5": 1,
+    "R-UNIT-2": 4,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/glennib__hemli/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 118,
+   "records": 38,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 75,
+    "R-CANON-0": 4
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/gtk-rs__gir/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 2456,
+   "records": 1706,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 630,
+    "R-CANON-0": 281,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {
+    "R-CANON-5": 24,
+    "R-UNIT-4": 2,
+    "R-UNIT-2": 36,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 49,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 49
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/martinhath__content-aware-resize/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 42,
+   "records": 41,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 18,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 17,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 17
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/meshtrade__protochain/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 421,
+   "records": 318,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 94,
+    "no-record": 35,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-CANON-5": 1,
+    "R-UNIT-5": 1,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/moonproxyhq__moonproxy-desktop/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 138,
+   "records": 82,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 28,
+    "no-record": 13,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-CANON-5": 2,
+    "R-UNIT-2": 14,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/ms-jpq__sad/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 144,
+   "records": 101,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 37,
+    "R-CANON-0": 21,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/mufeedvh__moonwalk/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 24,
+   "records": 30,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 3,
+    "no-record": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 1,
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/nirlotan__glidedeck/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 4034,
+   "records": 3264,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 579,
+    "R-CANON-0": 331,
+    "R-EXCL-8": 8,
+    "R-EXCL-7": 2
+   },
+   "absorbed": {
+    "R-CANON-5": 77,
+    "R-UNIT-2": 91,
+    "R-UNIT-4": 4,
+    "R-UNIT-5": 13
+   },
+   "validate_errors": 0,
+   "validate_warnings": 67,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 57,
+    "warning:ESCAPE-MODE": 10
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/orsetii__walnut/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 91,
+   "records": 46,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 11,
+    "no-record": 31,
+    "R-CANON-0": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 1,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/panbanda__higgs/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 14635,
+   "records": 8009,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 5802,
+    "R-CANON-0": 1060,
+    "R-EXCL-8": 49,
+    "R-EXCL-7": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 191,
+    "R-CANON-5": 223,
+    "R-UNIT-4": 2,
+    "R-UNIT-5": 33
+   },
+   "validate_errors": 0,
+   "validate_warnings": 309,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 307,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/rustcrypto__jose/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 127,
+   "records": 54,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 11,
+    "no-record": 65
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/rustdesk__rustdesk/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 11014,
+   "records": 6394,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 3592,
+    "R-CANON-0": 1151,
+    "R-EXCL-8": 150,
+    "R-EXCL-7": 1
+   },
+   "absorbed": {
+    "R-CANON-5": 111,
+    "R-UNIT-2": 183,
+    "R-UNIT-5": 35,
+    "R-UNIT-4": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 204,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 202,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/sile__erl_parse/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 858,
+   "records": 780,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 63,
+    "R-CANON-0": 11,
+    "R-EXCL-8": 25
+   },
+   "absorbed": {
+    "R-UNIT-2": 20,
+    "R-CANON-5": 9,
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 11,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 11
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/timvisee__prs/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 943,
+   "records": 597,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 284,
+    "R-CANON-0": 57,
+    "R-EXCL-8": 7
+   },
+   "absorbed": {
+    "R-CANON-5": 14,
+    "R-REC": 2,
+    "R-UNIT-2": 8,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/trussed-dev__trussed-auth/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 117,
+   "records": 25,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 70,
+    "no-record": 19,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/vigna__card-est-array-rs/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 143,
+   "records": 96,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 21,
+    "R-CANON-0": 38,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zakarumych__gpu-descriptor/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 117,
+   "records": 112,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 4,
+    "R-CANON-0": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 4,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 4
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zrzka__anes-rs/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 96,
+   "records": 81,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 4,
+    "no-record": 9,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zu1k__copy-translator/P1/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P1",
+   "sites_in": 82,
+   "records": 9,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 50,
+    "R-CANON-0": 14,
+    "R-EXCL-8": 5
+   },
+   "absorbed": {
+    "R-UNIT-2": 2,
+    "R-CANON-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/appflowy-io__appflowy/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 7419,
+   "records": 3725,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 1794,
+    "no-record": 1342,
+    "R-EXCL-2": 84,
+    "R-EXCL-8": 55,
+    "R-EXCL-3": 286,
+    "R-EXCL-1": 121,
+    "R-EXCL-7": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 117,
+    "R-CANON-5": 58,
+    "R-UNIT-5": 14,
+    "R-UNIT-4": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 77,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 75,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/arapat__sparrow/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 680,
+   "records": 307,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 188,
+    "R-EXCL-1": 4,
+    "R-EXCL-2": 11,
+    "R-CANON-0": 115,
+    "R-EXCL-3": 35,
+    "R-EXCL-8": 21
+   },
+   "absorbed": {
+    "R-CANON-5": 18,
+    "R-UNIT-2": 24,
+    "R-UNIT-5": 10
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/basro__stylance-rs/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 199,
+   "records": 146,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 2,
+    "no-record": 34,
+    "R-CANON-0": 17,
+    "R-EXCL-2": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 8
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/bassrehab__red-queen/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 347,
+   "records": 214,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 54,
+    "R-EXCL-2": 3,
+    "no-record": 60,
+    "R-EXCL-1": 5,
+    "R-EXCL-7": 4,
+    "R-EXCL-8": 3,
+    "R-EXCL-3": 3
+   },
+   "absorbed": {
+    "R-CANON-5": 7,
+    "R-UNIT-2": 1,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/crate__datex-crypto-facade/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 9,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/curlpipe__ox/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 1160,
+   "records": 718,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 50,
+    "no-record": 204,
+    "R-CANON-0": 145,
+    "R-EXCL-2": 1,
+    "R-EXCL-1": 44,
+    "R-EXCL-8": 16
+   },
+   "absorbed": {
+    "R-CANON-5": 22,
+    "R-UNIT-5": 2,
+    "R-UNIT-2": 23
+   },
+   "validate_errors": 0,
+   "validate_warnings": 22,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 22
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/datahighway-dhx__node/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 440,
+   "records": 135,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 89,
+    "R-EXCL-3": 33,
+    "R-CANON-0": 169,
+    "R-EXCL-2": 2
+   },
+   "absorbed": {
+    "R-CANON-5": 3,
+    "R-UNIT-2": 9
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dsprenkels__sss-cli/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 64,
+   "records": 49,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 19,
+    "R-CANON-0": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dtolnay__linkme/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 58,
+   "records": 46,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 11,
+    "R-EXCL-2": 2,
+    "R-CANON-0": 2,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dzamlo__rust-bitfield/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 38,
+   "records": 19,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 7,
+    "R-CANON-0": 8,
+    "R-EXCL-3": 2,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/ecmwf__qubed/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 2578,
+   "records": 1843,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 7,
+    "R-CANON-0": 195,
+    "no-record": 644,
+    "R-EXCL-1": 40,
+    "R-EXCL-3": 5,
+    "R-EXCL-7": 2,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 60,
+    "R-CANON-5": 37,
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 89,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 89
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fanjia1024__bpm-engine/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 7319,
+   "records": 4392,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1772,
+    "R-EXCL-7": 7,
+    "R-EXCL-2": 106,
+    "R-CANON-0": 888,
+    "R-EXCL-3": 42,
+    "R-EXCL-1": 204,
+    "R-EXCL-8": 21
+   },
+   "absorbed": {
+    "R-CANON-5": 115,
+    "R-UNIT-2": 57,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 112,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 112
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fky2015__multithread-cgi-server/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 84,
+   "records": 30,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 38,
+    "R-EXCL-2": 2,
+    "R-EXCL-8": 2,
+    "R-CANON-0": 4,
+    "R-EXCL-3": 2
+   },
+   "absorbed": {
+    "R-CANON-5": 1,
+    "R-UNIT-2": 4,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/glennib__hemli/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 118,
+   "records": 36,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 53,
+    "R-EXCL-2": 24,
+    "R-CANON-0": 4
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/gtk-rs__gir/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 2456,
+   "records": 1665,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 488,
+    "R-CANON-0": 274,
+    "R-EXCL-3": 97,
+    "R-EXCL-8": 3,
+    "R-EXCL-2": 53,
+    "R-EXCL-1": 40
+   },
+   "absorbed": {
+    "R-CANON-5": 24,
+    "R-UNIT-4": 2,
+    "R-UNIT-2": 36,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 49,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 49
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/martinhath__content-aware-resize/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 42,
+   "records": 41,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 18,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 17,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 17
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/meshtrade__protochain/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 421,
+   "records": 311,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 87,
+    "R-EXCL-2": 16,
+    "no-record": 25,
+    "R-EXCL-8": 4,
+    "R-EXCL-3": 8
+   },
+   "absorbed": {
+    "R-CANON-5": 1,
+    "R-UNIT-5": 1,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/moonproxyhq__moonproxy-desktop/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 138,
+   "records": 82,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 1,
+    "no-record": 13,
+    "R-CANON-0": 27,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-CANON-5": 2,
+    "R-UNIT-2": 14,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/ms-jpq__sad/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 144,
+   "records": 98,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 24,
+    "R-EXCL-3": 15,
+    "R-CANON-0": 21,
+    "R-EXCL-2": 1,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/mufeedvh__moonwalk/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 24,
+   "records": 30,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 2,
+    "R-EXCL-3": 2,
+    "no-record": 1
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/nirlotan__glidedeck/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 4034,
+   "records": 3175,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 458,
+    "R-CANON-0": 324,
+    "R-EXCL-7": 28,
+    "R-EXCL-3": 65,
+    "R-EXCL-8": 8,
+    "R-EXCL-2": 93,
+    "R-EXCL-1": 34
+   },
+   "absorbed": {
+    "R-CANON-5": 77,
+    "R-UNIT-2": 89,
+    "R-UNIT-4": 4,
+    "R-UNIT-5": 14
+   },
+   "validate_errors": 0,
+   "validate_warnings": 53,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 43,
+    "warning:ESCAPE-MODE": 10
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/orsetii__walnut/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 91,
+   "records": 46,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 11,
+    "no-record": 31,
+    "R-CANON-0": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 1,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/panbanda__higgs/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 14635,
+   "records": 7764,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 418,
+    "R-EXCL-3": 1145,
+    "R-CANON-0": 973,
+    "no-record": 4511,
+    "R-EXCL-8": 49,
+    "R-EXCL-1": 45,
+    "R-EXCL-7": 38
+   },
+   "absorbed": {
+    "R-UNIT-2": 167,
+    "R-CANON-5": 226,
+    "R-UNIT-4": 2,
+    "R-UNIT-5": 33
+   },
+   "validate_errors": 0,
+   "validate_warnings": 180,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 178,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/rustcrypto__jose/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 127,
+   "records": 54,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 11,
+    "no-record": 62,
+    "R-EXCL-2": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/rustdesk__rustdesk/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 11014,
+   "records": 6138,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2899,
+    "R-EXCL-3": 742,
+    "R-CANON-0": 1008,
+    "R-EXCL-8": 150,
+    "R-EXCL-2": 226,
+    "R-EXCL-1": 112,
+    "R-EXCL-7": 31
+   },
+   "absorbed": {
+    "R-CANON-5": 113,
+    "R-UNIT-2": 163,
+    "R-UNIT-5": 35,
+    "R-UNIT-4": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 192,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 190,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/sile__erl_parse/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 858,
+   "records": 771,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 59,
+    "R-EXCL-2": 10,
+    "R-EXCL-3": 1,
+    "R-CANON-0": 11,
+    "R-EXCL-8": 25,
+    "R-EXCL-1": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 20,
+    "R-CANON-5": 9,
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 11,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 11
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/timvisee__prs/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 943,
+   "records": 584,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 277,
+    "R-CANON-0": 56,
+    "R-EXCL-8": 7,
+    "R-EXCL-2": 12,
+    "R-EXCL-1": 7,
+    "R-EXCL-3": 3
+   },
+   "absorbed": {
+    "R-CANON-5": 14,
+    "R-REC": 2,
+    "R-UNIT-2": 7,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 8,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 8
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/trussed-dev__trussed-auth/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 117,
+   "records": 21,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 4,
+    "R-CANON-0": 70,
+    "no-record": 19,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/vigna__card-est-array-rs/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 143,
+   "records": 96,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 21,
+    "R-CANON-0": 36,
+    "R-EXCL-3": 2,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zakarumych__gpu-descriptor/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 117,
+   "records": 110,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2,
+    "R-CANON-0": 4,
+    "R-EXCL-1": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 4,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 4
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zrzka__anes-rs/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 96,
+   "records": 79,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 3,
+    "no-record": 9,
+    "R-EXCL-3": 2,
+    "R-EXCL-2": 1,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zu1k__copy-translator/P2/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P2",
+   "sites_in": 82,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 50,
+    "R-EXCL-3": 3,
+    "R-CANON-0": 14,
+    "R-EXCL-8": 5
+   },
+   "absorbed": {
+    "R-UNIT-2": 2,
+    "R-CANON-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/appflowy-io__appflowy/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 7419,
+   "records": 3702,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 1701,
+    "no-record": 1296,
+    "R-EXCL-2": 125,
+    "R-EXCL-8": 55,
+    "R-EXCL-3": 398,
+    "R-EXCL-1": 133,
+    "R-EXCL-7": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 114,
+    "R-CANON-5": 58,
+    "R-UNIT-5": 14,
+    "R-UNIT-4": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 77,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 75,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/arapat__sparrow/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 680,
+   "records": 307,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 188,
+    "R-EXCL-1": 4,
+    "R-EXCL-2": 11,
+    "R-CANON-0": 115,
+    "R-EXCL-3": 35,
+    "R-EXCL-8": 21
+   },
+   "absorbed": {
+    "R-CANON-5": 18,
+    "R-UNIT-2": 24,
+    "R-UNIT-5": 10
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/basro__stylance-rs/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 199,
+   "records": 138,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 7,
+    "no-record": 28,
+    "R-EXCL-2": 13,
+    "R-CANON-0": 13,
+    "R-EXCL-1": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 8
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/bassrehab__red-queen/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 347,
+   "records": 204,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 47,
+    "R-EXCL-2": 9,
+    "no-record": 62,
+    "R-EXCL-1": 5,
+    "R-EXCL-7": 4,
+    "R-EXCL-3": 12,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {
+    "R-CANON-5": 7,
+    "R-UNIT-2": 1,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3,
+    "warning:ESCAPE-MODE": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/crate__datex-crypto-facade/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 9,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/curlpipe__ox/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 1160,
+   "records": 697,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-3": 107,
+    "no-record": 214,
+    "R-CANON-0": 92,
+    "R-EXCL-2": 16,
+    "R-EXCL-1": 44,
+    "R-EXCL-8": 16
+   },
+   "absorbed": {
+    "R-CANON-5": 27,
+    "R-UNIT-5": 2,
+    "R-UNIT-2": 10
+   },
+   "validate_errors": 0,
+   "validate_warnings": 22,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 22
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/datahighway-dhx__node/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 440,
+   "records": 135,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 89,
+    "R-EXCL-3": 33,
+    "R-CANON-0": 169,
+    "R-EXCL-2": 2
+   },
+   "absorbed": {
+    "R-CANON-5": 3,
+    "R-UNIT-2": 9
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dsprenkels__sss-cli/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 64,
+   "records": 49,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 19,
+    "R-CANON-0": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2,
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dtolnay__linkme/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 58,
+   "records": 46,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 11,
+    "R-EXCL-2": 2,
+    "R-CANON-0": 2,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/dzamlo__rust-bitfield/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 38,
+   "records": 19,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 7,
+    "R-CANON-0": 8,
+    "R-EXCL-3": 2,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/ecmwf__qubed/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 2578,
+   "records": 1821,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 64,
+    "R-CANON-0": 98,
+    "no-record": 587,
+    "R-EXCL-1": 57,
+    "R-EXCL-3": 131,
+    "R-EXCL-7": 2,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 36,
+    "R-CANON-5": 37,
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 91,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 88,
+    "warning:ESCAPE-MODE": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fanjia1024__bpm-engine/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 7319,
+   "records": 4330,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1732,
+    "R-EXCL-7": 9,
+    "R-EXCL-2": 155,
+    "R-CANON-0": 664,
+    "R-EXCL-3": 271,
+    "R-EXCL-1": 258,
+    "R-EXCL-8": 21
+   },
+   "absorbed": {
+    "R-CANON-5": 118,
+    "R-UNIT-2": 46,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 111,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 111
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/fky2015__multithread-cgi-server/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 84,
+   "records": 30,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 38,
+    "R-EXCL-2": 2,
+    "R-EXCL-8": 2,
+    "R-CANON-0": 4,
+    "R-EXCL-3": 2
+   },
+   "absorbed": {
+    "R-CANON-5": 1,
+    "R-UNIT-2": 4,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/glennib__hemli/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 118,
+   "records": 36,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 51,
+    "R-EXCL-2": 26,
+    "R-EXCL-3": 4
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/gtk-rs__gir/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 2456,
+   "records": 1556,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 302,
+    "R-EXCL-3": 344,
+    "R-CANON-0": 61,
+    "R-EXCL-8": 3,
+    "R-EXCL-2": 279,
+    "R-EXCL-1": 90
+   },
+   "absorbed": {
+    "R-CANON-5": 24,
+    "R-UNIT-4": 2,
+    "R-UNIT-2": 21,
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 49,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 49
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/martinhath__content-aware-resize/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 42,
+   "records": 41,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 18,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 17,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 17
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/meshtrade__protochain/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 421,
+   "records": 311,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 78,
+    "R-EXCL-2": 17,
+    "no-record": 24,
+    "R-EXCL-8": 4,
+    "R-EXCL-3": 18
+   },
+   "absorbed": {
+    "R-CANON-5": 1,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/moonproxyhq__moonproxy-desktop/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 138,
+   "records": 79,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 16,
+    "R-EXCL-3": 8,
+    "R-EXCL-8": 4,
+    "R-CANON-0": 20
+   },
+   "absorbed": {
+    "R-CANON-5": 2,
+    "R-UNIT-2": 14,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/ms-jpq__sad/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 144,
+   "records": 98,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 4,
+    "no-record": 15,
+    "R-EXCL-3": 28,
+    "R-CANON-0": 14,
+    "R-EXCL-8": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/mufeedvh__moonwalk/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 24,
+   "records": 30,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 2,
+    "R-EXCL-3": 2,
+    "no-record": 1
+   },
+   "absorbed": {
+    "R-CANON-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/nirlotan__glidedeck/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 4034,
+   "records": 3039,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 484,
+    "R-EXCL-3": 183,
+    "R-EXCL-2": 158,
+    "R-EXCL-7": 59,
+    "R-EXCL-8": 8,
+    "R-CANON-0": 232,
+    "R-EXCL-1": 41
+   },
+   "absorbed": {
+    "R-CANON-5": 78,
+    "R-UNIT-2": 69,
+    "R-UNIT-4": 4,
+    "R-UNIT-5": 14
+   },
+   "validate_errors": 0,
+   "validate_warnings": 50,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 41,
+    "warning:ESCAPE-MODE": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/orsetii__walnut/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 91,
+   "records": 41,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 11,
+    "no-record": 28,
+    "R-EXCL-2": 9,
+    "R-EXCL-3": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "/home/user/research-work/pilot-runs/rust/panbanda__higgs/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "engine_exit": 1,
+   "stderr": "    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.13/gzip.py\", line 66, in open\n    binary_file = GzipFile(filename, gz_mode, compresslevel)\n  File \"/usr/local/lib/python3.13/gzip.py\", line 205, in __init__\n    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')\n                               ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/home/user/research-work/pilot-runs/rust/panbanda__higgs/P3/facts.jsonl.gz'\n"
+  },
+  {
+   "file": "research-work/pilot-runs/rust/rustcrypto__jose/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 127,
+   "records": 54,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 11,
+    "no-record": 61,
+    "R-EXCL-2": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/rustdesk__rustdesk/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 11014,
+   "records": 6059,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2783,
+    "R-EXCL-2": 377,
+    "R-EXCL-3": 802,
+    "R-EXCL-8": 150,
+    "R-CANON-0": 976,
+    "R-EXCL-1": 121,
+    "R-EXCL-7": 43
+   },
+   "absorbed": {
+    "R-CANON-5": 115,
+    "R-UNIT-2": 156,
+    "R-UNIT-5": 35,
+    "R-UNIT-4": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 191,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 189,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/sile__erl_parse/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 858,
+   "records": 766,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 58,
+    "R-EXCL-2": 16,
+    "R-EXCL-3": 8,
+    "R-EXCL-8": 25,
+    "R-EXCL-1": 2,
+    "R-CANON-0": 4
+   },
+   "absorbed": {
+    "R-UNIT-2": 20,
+    "R-CANON-5": 9,
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/timvisee__prs/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 943,
+   "records": 574,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 283,
+    "R-CANON-0": 53,
+    "R-EXCL-8": 7,
+    "R-EXCL-2": 16,
+    "R-EXCL-1": 7,
+    "R-EXCL-3": 6
+   },
+   "absorbed": {
+    "R-CANON-5": 14,
+    "R-REC": 2,
+    "R-UNIT-2": 7,
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 8,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 8
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/trussed-dev__trussed-auth/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 117,
+   "records": 20,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-2": 4,
+    "R-CANON-0": 70,
+    "no-record": 20,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/rust/vigna__card-est-array-rs/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 143,
+   "records": 93,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 23,
+    "R-CANON-0": 32,
+    "R-EXCL-3": 6,
+    "R-EXCL-8": 4,
+    "R-EXCL-7": 1
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zakarumych__gpu-descriptor/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 117,
+   "records": 95,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 1,
+    "no-record": 16,
+    "R-CANON-0": 4,
+    "R-EXCL-1": 2
+   },
+   "absorbed": {
+    "R-UNIT-2": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 4,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 4
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zrzka__anes-rs/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 96,
+   "records": 79,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-CANON-0": 3,
+    "no-record": 9,
+    "R-EXCL-3": 2,
+    "R-EXCL-2": 1,
+    "R-EXCL-8": 3
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/rust/zu1k__copy-translator/P3/facts.jsonl.gz",
+   "lang": "rust",
+   "level": "P3",
+   "sites_in": 82,
+   "records": 6,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 50,
+    "R-EXCL-3": 3,
+    "R-CANON-0": 14,
+    "R-EXCL-8": 5
+   },
+   "absorbed": {
+    "R-UNIT-2": 2,
+    "R-CANON-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/aguilarpgc__timelapse/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 4,
+   "records": 4,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/allaboutapps__fetch/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 121,
+   "records": 104,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 6,
+    "no-record": 6,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/chadkeck__natural-language-clock/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 2,
+   "records": 2,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/exelban__stats/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 3055,
+   "records": 2633,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 159,
+    "R-EXCL-7": 110,
+    "R-EXCL-1": 220,
+    "R-EXCL-8": 27,
+    "R-EXCL-2": 44
+   },
+   "absorbed": {
+    "R-UNIT-2": 5,
+    "R-UNIT-5": 8
+   },
+   "validate_errors": 0,
+   "validate_warnings": 25,
+   "by_code": {
+    "warning:ESCAPE-MODE": 4,
+    "warning:RES-PARTLY-UNKNOWN": 21
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/instant-solutions__istimeline/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 11,
+   "records": 13,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/ipavlidakis__code-measure-kit/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 16,
+   "records": 8,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 4,
+    "R-EXCL-7": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/kasei__kineo/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 2430,
+   "records": 2401,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 240,
+    "R-EXCL-8": 24,
+    "R-EXCL-1": 118,
+    "R-EXCL-7": 5,
+    "R-EXCL-2": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 10,
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 46,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 45,
+    "warning:ESCAPE-MODE": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/keithpitsui__paversparsec/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 102,
+   "records": 90,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 12
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 5,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/layoutbox__pinlayout/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 118,
+   "records": 113,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 6
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/marcosgriselli__easytransitions/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 28,
+   "records": 21,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 3,
+    "R-EXCL-7": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/maustinstar__swiftui-drawer/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 10,
+   "records": 9,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/nathantannar4__parse-dashboard-for-ios/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 733,
+   "records": 617,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 19,
+    "no-record": 52,
+    "R-EXCL-7": 4,
+    "R-EXCL-8": 3,
+    "R-EXCL-2": 57
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1,
+    "warning:ESCAPE-MODE": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/oblador__hush/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 6,
+   "records": 5,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-8": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/pujiaxin33__jxbottomsheetview/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 16,
+   "records": 12,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/superhighfives__pika/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 1082,
+   "records": 957,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 56,
+    "R-EXCL-7": 68,
+    "R-EXCL-1": 3,
+    "R-EXCL-2": 6,
+    "R-EXCL-8": 9
+   },
+   "absorbed": {
+    "R-UNIT-5": 6,
+    "R-UNIT-2": 4
+   },
+   "validate_errors": 0,
+   "validate_warnings": 7,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3,
+    "warning:ESCAPE-MODE": 4
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/vapor__http/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 228,
+   "records": 223,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 13,
+    "R-EXCL-1": 1,
+    "R-EXCL-2": 1,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/william-weng__wwswiftui_charts/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 7,
+   "records": 7,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/zi0p4tch0__collectionviewlayouttolayouttransitions/F/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "F",
+   "sites_in": 1,
+   "records": 1,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/aguilarpgc__timelapse/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 5,
+   "records": 5,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/allaboutapps__fetch/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 239,
+   "records": 286,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 8
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/brightdigit__sublimation/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 3,
+   "records": 3,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/dreymonde__time/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 33,
+   "records": 33,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/drmohundro__swxmlhash/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 454,
+   "records": 433,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 22
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/elegantchaos__coercion/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 32,
+   "records": 32,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/httpswift__swifter/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 390,
+   "records": 386,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 7
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/iina__iina/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 3007,
+   "records": 3013,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 172,
+    "R-EXCL-7": 23
+   },
+   "absorbed": {
+    "R-UNIT-5": 11
+   },
+   "validate_errors": 0,
+   "validate_warnings": 18,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 18
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/ipavlidakis__code-measure-kit/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 16,
+   "records": 12,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/josephduffy__persist/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 149,
+   "records": 157,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 40
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/jpurnell__businessmath/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 31353,
+   "records": 32130,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 669,
+    "R-EXCL-7": 351
+   },
+   "absorbed": {
+    "R-UNIT-5": 124
+   },
+   "validate_errors": 0,
+   "validate_warnings": 949,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 949
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/kasei__kineo/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 2897,
+   "records": 2970,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 90,
+    "R-EXCL-7": 9
+   },
+   "absorbed": {
+    "R-UNIT-5": 10
+   },
+   "validate_errors": 0,
+   "validate_warnings": 15,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 15
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/keithpitsui__paversparsec/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 107,
+   "records": 92,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 15
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 9,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/layoutbox__pinlayout/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 179,
+   "records": 175,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 8,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 8
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/maustinstar__swiftui-drawer/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 10,
+   "records": 9,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/mongodb__swift-bson/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 662,
+   "records": 607,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 65
+   },
+   "absorbed": {
+    "R-UNIT-5": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 5,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/nerdishbynature__requestkit/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 114,
+   "records": 117,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/rougeware__swift-range-tools/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 0,
+   "records": 0,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/vapor__http/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 237,
+   "records": 230,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 8
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/william-weng__wwswiftui_charts/P0/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P0",
+   "sites_in": 8,
+   "records": 8,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/aguilarpgc__timelapse/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 4,
+   "records": 4,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/allaboutapps__fetch/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 121,
+   "records": 109,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 7,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 2,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/brightdigit__sublimation/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 3,
+   "records": 3,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/dreymonde__time/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 33,
+   "records": 32,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/drmohundro__swxmlhash/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 193,
+   "records": 182,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 13
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/elegantchaos__coercion/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 32,
+   "records": 32,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/httpswift__swifter/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 417,
+   "records": 396,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 26,
+    "R-EXCL-8": 7
+   },
+   "absorbed": {
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 3,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 3
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/iina__iina/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 2478,
+   "records": 2409,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 141,
+    "R-EXCL-7": 24,
+    "R-EXCL-8": 18
+   },
+   "absorbed": {
+    "R-UNIT-2": 2,
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 18,
+   "by_code": {
+    "warning:ESCAPE-MODE": 7,
+    "warning:RES-PARTLY-UNKNOWN": 11
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/ipavlidakis__code-measure-kit/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 16,
+   "records": 12,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/josephduffy__persist/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 117,
+   "records": 87,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 32
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/jpurnell__businessmath/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 19288,
+   "records": 20769,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 462,
+    "R-EXCL-8": 591,
+    "R-EXCL-7": 391
+   },
+   "absorbed": {
+    "R-UNIT-5": 149,
+    "R-UNIT-2": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 216,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 214,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/kasei__kineo/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 2430,
+   "records": 2509,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 223,
+    "R-EXCL-8": 24,
+    "R-EXCL-7": 5
+   },
+   "absorbed": {
+    "R-UNIT-2": 10,
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 13,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 12,
+    "warning:ESCAPE-MODE": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/keithpitsui__paversparsec/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 102,
+   "records": 90,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 12
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 5,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/layoutbox__pinlayout/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 118,
+   "records": 113,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 6
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/maustinstar__swiftui-drawer/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 10,
+   "records": 9,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/mongodb__swift-bson/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 641,
+   "records": 616,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 59,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 13,
+   "by_code": {
+    "warning:ESCAPE-MODE": 8,
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/nerdishbynature__requestkit/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 59,
+   "records": 67,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/rougeware__swift-range-tools/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 0,
+   "records": 0,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/vapor__http/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 228,
+   "records": 225,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 13,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 5,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/william-weng__wwswiftui_charts/P1/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P1",
+   "sites_in": 7,
+   "records": 7,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/aguilarpgc__timelapse/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 4,
+   "records": 4,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/allaboutapps__fetch/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 121,
+   "records": 109,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 7,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/brightdigit__sublimation/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 3,
+   "records": 3,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/dreymonde__time/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 33,
+   "records": 32,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/drmohundro__swxmlhash/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 193,
+   "records": 182,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 13
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 5,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/elegantchaos__coercion/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 32,
+   "records": 5,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 27
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/httpswift__swifter/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 417,
+   "records": 387,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 26,
+    "R-EXCL-8": 7,
+    "R-EXCL-1": 9
+   },
+   "absorbed": {
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/iina__iina/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 2480,
+   "records": 2229,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 145,
+    "R-EXCL-1": 172,
+    "R-EXCL-7": 24,
+    "R-EXCL-8": 18,
+    "R-EXCL-2": 6
+   },
+   "absorbed": {
+    "R-UNIT-2": 2,
+    "R-UNIT-5": 5
+   },
+   "validate_errors": 0,
+   "validate_warnings": 16,
+   "by_code": {
+    "warning:ESCAPE-MODE": 7,
+    "warning:RES-PARTLY-UNKNOWN": 9
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/ipavlidakis__code-measure-kit/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 16,
+   "records": 8,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 4,
+    "R-EXCL-7": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/josephduffy__persist/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 117,
+   "records": 70,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 13,
+    "no-record": 31,
+    "R-EXCL-2": 5
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/jpurnell__businessmath/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 19299,
+   "records": 20355,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 471,
+    "R-EXCL-8": 591,
+    "R-EXCL-7": 391,
+    "R-EXCL-1": 394,
+    "R-EXCL-2": 22
+   },
+   "absorbed": {
+    "R-UNIT-5": 149,
+    "R-UNIT-2": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 240,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 238,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/kasei__kineo/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 2430,
+   "records": 2442,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 224,
+    "R-EXCL-8": 24,
+    "R-EXCL-1": 65,
+    "R-EXCL-7": 5,
+    "R-EXCL-2": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 10,
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 44,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 43,
+    "warning:ESCAPE-MODE": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/keithpitsui__paversparsec/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 102,
+   "records": 90,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 12
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 5,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/layoutbox__pinlayout/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 118,
+   "records": 113,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 6
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/maustinstar__swiftui-drawer/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 10,
+   "records": 9,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/mongodb__swift-bson/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 641,
+   "records": 599,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 64,
+    "R-EXCL-8": 4,
+    "R-EXCL-1": 7,
+    "R-EXCL-2": 5
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 13,
+   "by_code": {
+    "warning:ESCAPE-MODE": 8,
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/nerdishbynature__requestkit/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 59,
+   "records": 61,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 6
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/rougeware__swift-range-tools/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 0,
+   "records": 0,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/vapor__http/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 228,
+   "records": 223,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 13,
+    "R-EXCL-1": 1,
+    "R-EXCL-2": 1,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/william-weng__wwswiftui_charts/P2/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P2",
+   "sites_in": 7,
+   "records": 7,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/aguilarpgc__timelapse/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 4,
+   "records": 4,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/allaboutapps__fetch/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 121,
+   "records": 104,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 5,
+    "no-record": 7,
+    "R-EXCL-8": 4
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/brightdigit__sublimation/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 3,
+   "records": 3,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/dreymonde__time/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 33,
+   "records": 32,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/drmohundro__swxmlhash/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 193,
+   "records": 182,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 13
+   },
+   "absorbed": {
+    "R-UNIT-5": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 5,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/elegantchaos__coercion/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 32,
+   "records": 5,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 27
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/httpswift__swifter/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 417,
+   "records": 239,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 27,
+    "R-EXCL-8": 7,
+    "R-EXCL-1": 156
+   },
+   "absorbed": {
+    "R-UNIT-2": 1
+   },
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/ipavlidakis__code-measure-kit/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 16,
+   "records": 8,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 4,
+    "R-EXCL-7": 4
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/josephduffy__persist/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 117,
+   "records": 70,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 13,
+    "no-record": 31,
+    "R-EXCL-2": 5
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/jpurnell__businessmath/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 19299,
+   "records": 20253,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 475,
+    "R-EXCL-8": 591,
+    "R-EXCL-7": 391,
+    "R-EXCL-1": 484,
+    "R-EXCL-2": 30
+   },
+   "absorbed": {
+    "R-UNIT-5": 149,
+    "R-UNIT-2": 2
+   },
+   "validate_errors": 0,
+   "validate_warnings": 235,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 233,
+    "warning:ESCAPE-MODE": 2
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/kasei__kineo/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 2430,
+   "records": 2409,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 240,
+    "R-EXCL-8": 24,
+    "R-EXCL-1": 82,
+    "R-EXCL-7": 5,
+    "R-EXCL-2": 1
+   },
+   "absorbed": {
+    "R-UNIT-2": 10,
+    "R-UNIT-5": 3
+   },
+   "validate_errors": 0,
+   "validate_warnings": 44,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 43,
+    "warning:ESCAPE-MODE": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/keithpitsui__paversparsec/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 102,
+   "records": 90,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 12
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 5,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/layoutbox__pinlayout/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 118,
+   "records": 113,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-7": 6
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 1,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 1
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/maustinstar__swiftui-drawer/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 10,
+   "records": 9,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 1
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/mongodb__swift-bson/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 641,
+   "records": 590,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 71,
+    "R-EXCL-8": 4,
+    "R-EXCL-1": 9,
+    "R-EXCL-2": 5
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 13,
+   "by_code": {
+    "warning:ESCAPE-MODE": 8,
+    "warning:RES-PARTLY-UNKNOWN": 5
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/nerdishbynature__requestkit/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 59,
+   "records": 32,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "R-EXCL-1": 35
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/rougeware__swift-range-tools/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 0,
+   "records": 0,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  },
+  {
+   "file": "research-work/pilot-runs/swift/vapor__http/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 228,
+   "records": 220,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {
+    "no-record": 13,
+    "R-EXCL-1": 4,
+    "R-EXCL-2": 1,
+    "R-EXCL-8": 2
+   },
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 6,
+   "by_code": {
+    "warning:RES-PARTLY-UNKNOWN": 6
+   }
+  },
+  {
+   "file": "research-work/pilot-runs/swift/william-weng__wwswiftui_charts/P3/facts.jsonl.gz",
+   "lang": "swift",
+   "level": "P3",
+   "sites_in": 7,
+   "records": 7,
+   "internal_errors": 0,
+   "unreadable": 0,
+   "rejected": {},
+   "absorbed": {},
+   "validate_errors": 0,
+   "validate_warnings": 0,
+   "by_code": {}
+  }
+ ]
+}

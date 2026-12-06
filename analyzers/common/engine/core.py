@@ -167,6 +167,7 @@ class Engine:
                     err(s_, "map", ex)
                     failed.add(s_["id"])
                     self._maps[s_["id"]] = []
+        self._link_err = lambda site, ex: err(site, "link", ex)
         try:
             self._link()
         except Exception as ex:       # linking is an optimisation of record count; on failure every fact stands alone
@@ -259,113 +260,133 @@ class Engine:
 
     # ------------------------------------------------------------------ linking (R-UNIT-2, -5, R-REC, R-CANON-5)
     def _link(self):
-        for s in self.sites.values():
-            res = s.get("result") or {}
-            if s.get("construct") in ("chain", "comprehension") and res.get("use") == "bound":
-                b = res.get("binding") or {}
-                if b.get("reassigned"):
-                    continue
-                if not self.value_is_pipeline({"binding": {"init": {"kind": "site_result", "site": s["id"]}}}):
-                    continue
-                cons = [u["site"] for u in b.get("uses", []) or [] if u.get("kind") == "source_of" and u.get("site") in self.sites]
-                if len(cons) == 1:
-                    self.merge_into[cons[0]] = s["id"]
-                    self.absorbed[s["id"]] = "R-UNIT-2"
-                elif len(cons) > 1:
-                    cons = [c for c in cons if any(k == "op" and e["op"] != "view"
-                                                   for k, e, _ in (self._maps.get(c) or self.map_site(self.sites[c])
-                                                                   if self.sites[c].get("construct") == "chain" else
-                                                                   [("op", {"op": "for_each"}, None)]))]
-                    if len(cons) < 2:
+        for s in list(self.sites.values()):
+            try:
+                res = s.get("result") or {}
+                if s.get("construct") in ("chain", "comprehension") and res.get("use") == "bound":
+                    b = res.get("binding") or {}
+                    if b.get("reassigned"):
                         continue
-                    self.multi_uses[s["id"]] = cons
-                    for c in cons:
-                        self.absorbed[c] = "R-UNIT-2"
+                    if not self.value_is_pipeline({"binding": {"init": {"kind": "site_result", "site": s["id"]}}}):
+                        continue
+                    cons = [u["site"] for u in b.get("uses", []) or [] if u.get("kind") == "source_of" and u.get("site") in self.sites]
+                    if len(cons) == 1:
+                        self.merge_into[cons[0]] = s["id"]
+                        self.absorbed[s["id"]] = "R-UNIT-2"
+                    elif len(cons) > 1:
+                        cons = [c for c in cons if any(k == "op" and e["op"] != "view"
+                                                       for k, e, _ in (self._maps.get(c) or self.map_site(self.sites[c])
+                                                                       if self.sites[c].get("construct") == "chain" else
+                                                                       [("op", {"op": "for_each"}, None)]))]
+                        if len(cons) < 2:
+                            continue
+                        self.multi_uses[s["id"]] = cons
+                        for c in cons:
+                            self.absorbed[c] = "R-UNIT-2"
+            except Exception as ex:   # one malformed fact must not undo the links of the others
+                self._link_err(s, ex)
         # a comprehension whose generator is the sole argument of a call is a stage of that call (schema 2.2)
-        for s in self.sites.values():
-            c = s.get("comprehension") or {}
-            if s.get("construct") == "comprehension" and (c.get("driver_call") or s.get("comprehension_of")):
-                if c.get("driver_call") in self.sites or s.get("comprehension_of"):
-                    self.absorbed.setdefault(s["id"], "R-UNIT-1")
+        for s in list(self.sites.values()):
+            try:
+                c = s.get("comprehension") or {}
+                if s.get("construct") == "comprehension" and (c.get("driver_call") or s.get("comprehension_of")):
+                    if c.get("driver_call") in self.sites or s.get("comprehension_of"):
+                        self.absorbed.setdefault(s["id"], "R-UNIT-1")
+            except Exception as ex:   # one malformed fact must not undo the links of the others
+                self._link_err(s, ex)
         # R-UNIT-4 exception: destructuring or constant-index access to a tuple-like element of window/zip/enumerate/chunk
-        for s in self.sites.values():
-            if s.get("construct") != "chain" or s["id"] in self.absorbed:
-                continue
-            stages = (s.get("chain") or {}).get("stages") or []
-            if len(stages) != 1 or stages[0].get("syntax") != "subscript":
-                continue
-            vals = values_by_vid(s)
-            v = vals.get(stages[0].get("receiver"))
-            eo = (v or {}).get("element_of") or {}
-            prod = self.sites.get(eo.get("site"))
-            if not prod:
-                continue
-            ix = [a.get("index") or {} for a in stages[0].get("args") or [] if a.get("kind") == "index"]
-            const = ix and all(not i.get("terms") and not i.get("var") and not i.get("unknown") and not i.get("midpoint")
-                               and not i.get("indirect") for i in ix)
-            pm = self.map_site(prod) if prod.get("construct") == "chain" else []
-            k = eo.get("stage", 0)
-            if const and k < len(pm) and pm[k][0] == "op":
-                e, pst = pm[k][1], pm[k][2]
-                literal = all(a.get("kind") == "literal" for a in (pst.get("args") or []) if a.get("kind") not in ("closure",)) \
-                    or (e.get("args") or {}).get("k") == "literal"
-                if e["op"] in ("zip", "enumerate") or (e["op"] in ("window", "chunk") and literal):
-                    self.absorbed[s["id"]] = "R-UNIT-4"
+        for s in list(self.sites.values()):
+            try:
+                if s.get("construct") != "chain" or s["id"] in self.absorbed:
+                    continue
+                stages = (s.get("chain") or {}).get("stages") or []
+                if len(stages) != 1 or stages[0].get("syntax") != "subscript":
+                    continue
+                vals = values_by_vid(s)
+                v = vals.get(stages[0].get("receiver"))
+                eo = (v or {}).get("element_of") or {}
+                if isinstance(eo, str):          # tolerate a bare site id
+                    eo = {"site": eo}
+                if not isinstance(eo, dict):
+                    continue
+                prod = self.sites.get(eo.get("site"))
+                if not prod:
+                    continue
+                ix = [a.get("index") or {} for a in stages[0].get("args") or [] if a.get("kind") == "index"]
+                const = ix and all(not i.get("terms") and not i.get("var") and not i.get("unknown") and not i.get("midpoint")
+                                   and not i.get("indirect") for i in ix)
+                pm = self.map_site(prod) if prod.get("construct") == "chain" else []
+                k = eo.get("stage", 0)
+                if const and k < len(pm) and pm[k][0] == "op":
+                    e, pst = pm[k][1], pm[k][2]
+                    literal = all(a.get("kind") == "literal" for a in (pst.get("args") or []) if a.get("kind") not in ("closure",)) \
+                        or (e.get("args") or {}).get("k") == "literal"
+                    if e["op"] in ("zip", "enumerate") or (e["op"] in ("window", "chunk") and literal):
+                        self.absorbed[s["id"]] = "R-UNIT-4"
+            except Exception as ex:   # one malformed fact must not undo the links of the others
+                self._link_err(s, ex)
         # size queries absorbed (R-UNIT-5)
-        for s in self.sites.values():
-            if s.get("construct") != "chain" or s["id"] in self.absorbed:
-                continue
-            ms = self._maps.get(s["id"], [])
-            ops = [e["op"] for k, e, _ in ms if k == "op" and e["op"] != "view"]
-            if not (ops and ops[-1] in ("size", "count") and len(ops) == 1 and
-                    any(e.get("canon14") for k, e, _ in ms if k == "op")):
-                continue
-            res = s.get("result") or {}
-            use = res.get("use")
-            targets = []
-            if use in ABSORB_USES:
-                targets = [(use, res.get("site") or res.get("in_loop_header"))]
-            elif use == "bound":
-                uses = (res.get("binding") or {}).get("uses", []) or []
-                if uses and all(u.get("kind") in ABSORB_USES for u in uses):
-                    targets = [(u["kind"], u.get("site")) for u in uses]
-            elif res.get("in_loop_header"):
-                targets = [("loop_bound", res["in_loop_header"])]
-            if targets:
-                self.absorbed[s["id"]] = "R-UNIT-5"
-                for kind, t in targets:
-                    if kind == "index_expr" and t:
-                        bids = {binding_id(v) for v in s.get("values", []) or []}
-                        self.size_exact_for.setdefault(t, set()).update(bids)
+        for s in list(self.sites.values()):
+            try:
+                if s.get("construct") != "chain" or s["id"] in self.absorbed:
+                    continue
+                ms = self._maps.get(s["id"], [])
+                ops = [e["op"] for k, e, _ in ms if k == "op" and e["op"] != "view"]
+                if not (ops and ops[-1] in ("size", "count") and len(ops) == 1 and
+                        any(e.get("canon14") for k, e, _ in ms if k == "op")):
+                    continue
+                res = s.get("result") or {}
+                use = res.get("use")
+                targets = []
+                if use in ABSORB_USES:
+                    targets = [(use, res.get("site") or res.get("in_loop_header"))]
+                elif use == "bound":
+                    uses = (res.get("binding") or {}).get("uses", []) or []
+                    if uses and all(u.get("kind") in ABSORB_USES for u in uses):
+                        targets = [(u["kind"], u.get("site")) for u in uses]
+                elif res.get("in_loop_header"):
+                    targets = [("loop_bound", res["in_loop_header"])]
+                if targets:
+                    self.absorbed[s["id"]] = "R-UNIT-5"
+                    for kind, t in targets:
+                        if kind == "index_expr" and t:
+                            bids = {binding_id(v) for v in s.get("values", []) or []}
+                            self.size_exact_for.setdefault(t, set()).update(bids)
+            except Exception as ex:   # one malformed fact must not undo the links of the others
+                self._link_err(s, ex)
         # recursion absorbs accesses to its parameter in the same function (R-REC)
-        for s in self.sites.values():
-            if s.get("construct") != "recursion":
-                continue
-            vals = values_by_vid(s)
-            p = vals.get((s.get("recursion") or {}).get("param"))
-            pb = binding_id(p)
-            fid = (s.get("function") or {}).get("id")
-            if not pb or not fid:
-                continue
-            for o in self.sites.values():
-                if o is s or o["id"] in self.absorbed or (o.get("function") or {}).get("id") != fid:
+        for s in list(self.sites.values()):
+            try:
+                if s.get("construct") != "recursion":
                     continue
-                if o.get("construct") != "chain":
+                vals = values_by_vid(s)
+                p = vals.get((s.get("recursion") or {}).get("param"))
+                pb = binding_id(p)
+                fid = (s.get("function") or {}).get("id")
+                if not pb or not fid:
                     continue
-                ops = [e["op"] for k, e, _ in self._maps.get(o["id"], []) if k == "op"]
-                vb = {binding_id(v) for v in o.get("values", []) or []}
-                if ops and set(ops) <= {"size", "is_empty", "front", "back", "index_read", "slice", "drop", "drop_last", "count",
-                                        "view"} and pb in vb:
-                    self.absorbed[o["id"]] = "R-REC"
+                for o in self.sites.values():
+                    if o is s or o["id"] in self.absorbed or (o.get("function") or {}).get("id") != fid:
+                        continue
+                    if o.get("construct") != "chain":
+                        continue
+                    ops = [e["op"] for k, e, _ in self._maps.get(o["id"], []) if k == "op"]
+                    vb = {binding_id(v) for v in o.get("values", []) or []}
+                    if ops and set(ops) <= {"size", "is_empty", "front", "back", "index_read", "slice", "drop", "drop_last", "count",
+                                            "view"} and pb in vb:
+                        self.absorbed[o["id"]] = "R-REC"
+            except Exception as ex:   # one malformed fact must not undo the links of the others
+                self._link_err(s, ex)
         # R-CANON-5: the copy/collect that initialises a reordered local
-        for s in self.sites.values():
-            for v in s.get("values", []) or []:
-                init = ((v.get("binding") or {}).get("init") or {})
-                if init.get("kind") in ("copy", "clone", "to_vec", "collect", "convert") and init.get("site") and \
-                        init.get("first_use_is_this_site"):
-                    self.absorbed.setdefault(init["site"], "R-CANON-5")
-
-    # ------------------------------------------------------------------ build
+        for s in list(self.sites.values()):
+            try:
+                for v in s.get("values", []) or []:
+                    init = ((v.get("binding") or {}).get("init") or {})
+                    if init.get("kind") in ("copy", "clone", "to_vec", "collect", "convert") and init.get("site") and \
+                            init.get("first_use_is_this_site"):
+                        self.absorbed.setdefault(init["site"], "R-CANON-5")
+            except Exception as ex:   # one malformed fact must not undo the links of the others
+                self._link_err(s, ex)    # ------------------------------------------------------------------ build
     def build(self, s):
         c = s.get("construct")
         if c == "loop":
@@ -397,6 +418,7 @@ class Engine:
                 self._reject_rule = next((x for x in sorted(u.rules) if x.startswith("R-EXCL")), "R-EXCL")
                 return None
             if r is None:
+                self._reject_rule = "no-sequence-operation"   # no stage maps to an operation of the table
                 return None
             last = r
             pbind = ((seg.get("result") or {}).get("binding") or {}).get("id")

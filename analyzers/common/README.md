@@ -85,7 +85,7 @@ uses through `result.binding.uses` and the uses' `binding.init.site`.
 
 ## Frozen version for the pilot
 
-**`1.1.0+2026-12-06.f35663c6a395`** (`python3 -m engine --version`). The hash covers `engine/*.py` and `spec/tables/*.json` (base tables and the
+**`1.1.0+2026-12-06.4726eeb08697`** (`python3 -m engine --version`). The hash covers `engine/*.py` and `spec/tables/*.json` (base tables and the
 teams' `*.additions.json`); any change to either changes the version (so the teams' additions files are frozen with it), and every record carries it in
 `analyzer.version` (`"<front-end version>; engine <version>"`), as does the run summary.
 

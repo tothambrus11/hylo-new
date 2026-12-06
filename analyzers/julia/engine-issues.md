@@ -1,8 +1,9 @@
 # Engine issues found by the Julia front ends
 
-**Status (re-checked 2026-12-06, 02:40 UTC, with the engine files dated 02:27):** E1-E7 were fixed in the engine after
-this file was written; the conformance idioms named in each entry now pass at P2, P3 and F (`conformance-results.md`).
-E8 and E9 are open. The entries are kept as the record of what was reported.
+**Status (re-checked 2026-12-06 against the spec-v1 engine, after the pilot started):** all nine issues E1-E9 are
+fixed. The affected idioms pass at every level that has the information (P2/P3/F), the P1 records validate without
+errors (E9), and the minimal reproductions in `tests/engine-repro/` (`E8/e8.jl` at P2: `fold` order `none`; `E9/e9.jl`
+at P1: `structure`/`provided` resolution `unknown`) give the expected records. No Julia engine issue is open.
 
 Cases where the shared engine (`analyzers/common/engine`, state of 2026-12-06 around 02:20 UTC) produces a wrong
 or missing record from facts that are correct by `analyzers/common/ir.md`. The front end does not compensate
@@ -91,7 +92,7 @@ Expected: consumption `position`, required `Δ{multi, ordered, sequenced}`, `tex
 Engine: consumption `scalar`; the two searches of the same string get a retraversal group. The C++/Rust facts compare
 the results directly (`result.use: compared_order`); a binding whose uses include `compared_order` is not linked.
 
-## E8. P2: the element type behind `skipmissing` is not narrowed (I81, open)
+## E8. P2: the element type behind `skipmissing` is not narrowed (I81, fixed)
 
 Facts (I81, `sum(skipmissing(v); init = 0)` with `v::Vector{Union{Missing,Int}}`): stage 0 `skipmissing` (args value
 `v0`), stage 1 `sum` (args stage 0, keyword `init` literal `0`); `v0` has the P2 type
@@ -102,7 +103,7 @@ source's element type `Union{Missing, Int64}`, which is not an integer type; jul
 (`Union{Missing, $T}`) would give `Int64` after the `filter_map` stage. At P3/F the record is right because the stage's
 compiler result type `Base.SkipMissing{...}` carries `eltype Int64`.
 
-## E9. P1: unknown values with a determined resolution (I72, open)
+## E9. P1: unknown values with a determined resolution (I72, fixed)
 
 At P1 the two `findfirst("ab", s)` records (I72) have `sources[0].structure` and `sources[0].provided` equal to
 `unknown` while `resolution` gives `P1` for them; `analyzers/common/validate.py` reports 4 errors

@@ -94,8 +94,18 @@ def load(path, level, bad=None):
     import gzip
     run, files, sites = None, {}, []
     opener = gzip.open if path.endswith(".gz") else open
-    with opener(path, "rt", encoding="utf-8") as f:
-        for ln, line in enumerate(f, 1):
+    with opener(path, "rt", encoding="utf-8", errors="replace") as f:
+        it = enumerate(f, 1)
+        while True:
+            try:
+                ln, line = next(it)
+            except StopIteration:
+                break
+            except (EOFError, OSError) as ex:      # truncated gzip: keep what was read
+                if bad is None:
+                    raise
+                bad.append({"line": None, "error": f"read error: {ex}"[:200]})
+                break
             line = line.strip()
             if not line:
                 continue
