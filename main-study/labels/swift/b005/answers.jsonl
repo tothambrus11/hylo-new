@@ -36,3 +36,12 @@
 {"task_id": "Ta5d83798b4d2", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 12}
 {"task_id": "Tc6bc1e4910c7", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 12}
 {"task_id": "T5014679872dc", "status": "labelled", "sites": 0, "undetermined": 2, "minutes": 6}
+{"task_id": "T77d83e7292d5", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 14}
+{"task_id": "Ta9ba125a30d2", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty delegate method (comments only)"}
+{"task_id": "T56b48887924f", "status": "nosite", "rules": [], "minutes": 1, "notes": "test method calling a configure function and an initializer; no sequence candidate"}
+{"task_id": "T2f36d6c27f0b", "status": "nosite", "rules": [], "minutes": 1, "notes": "didReceiveMemoryWarning: super call only"}
+{"task_id": "T10524f9174ea", "status": "nosite", "rules": [], "minutes": 1, "notes": "frame animation with CGRect arithmetic; no sequence candidate"}
+{"task_id": "Ta9e8a52fa514", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "T8c0638dd0568", "status": "labelled", "sites": 2, "undetermined": 1, "minutes": 7}
+{"task_id": "Tf2f8d539624f", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "T7675979f85bb", "status": "nosite", "rules": [], "minutes": 1, "notes": "DeviceResume: a log call and a return; no sequence candidate"}

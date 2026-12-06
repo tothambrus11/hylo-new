@@ -1,3 +1,6 @@
 {"task_id":"Ta96b940a7bd9","status":"labelled","minutes":20,"notes":"webview2 module is #[cfg(target_os = \"windows\")] in lib.rs: conditional true","sites":10,"undetermined":0}
 {"task_id":"Ted14d5ef4bbc","status":"labelled","minutes":25,"notes":"self.registers.get/set are repository methods on a non-sequence type (R-EXCL-7); &pixel_data[..] passed to trait method is R-EXCL-12","sites":8,"undetermined":0}
+{"task_id":"T56642db8f267","status":"nosite","rules":["R-EXCL-7","R-EXCL-5"],"minutes":3,"notes":"push_str and into() resolve to StringBuilder methods/impls in the repository; assert_eq! string comparison"}
+{"task_id":"T2416c00b4302","status":"labelled","minutes":5,"sites":1,"undetermined":0}
+{"task_id":"T7736cbe92355","status":"labelled","minutes":25,"notes":"rustc_hash FxHashMap/FxHashSet not in tables -> keyed calls undetermined; repository methods (trait_declares_method, dotted_str, note_bound_event, interner.resolve) are not sites","sites":1,"undetermined":5}
 {"task_id":"T6ca860a87040","status":"nosite","rules":[],"minutes":2,"notes":"field assignment and return of self only; no candidate"}

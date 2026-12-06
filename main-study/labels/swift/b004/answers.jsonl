@@ -45,3 +45,6 @@
 {"task_id":"T223cf428a050","status":"labelled","sites":2,"undetermined":0,"minutes":12}
 {"task_id":"T4b5967da75f4","status":"nosite","rules":["R-EXCL-5","R-EXCL-7","R-EXCL-3"],"minutes":2,"notes":"XCTAssertEqual compares whole arrays with ==; adjustmentEvents is a repository helper; array literals"}
 {"task_id":"T381f5846b7b5","status":"labelled","sites":2,"undetermined":0,"minutes":10}
+{"task_id":"T567f1c606241","status":"labelled","sites":3,"undetermined":0,"minutes":8}
+{"task_id":"T54fe4b7d8a33","status":"labelled","sites":1,"undetermined":0,"minutes":9}
+{"task_id":"Te4e4bb8616e9","status":"labelled","sites":3,"undetermined":0,"minutes":11}

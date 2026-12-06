@@ -41,3 +41,7 @@
 {"task_id": "T0421da2f4a8e", "status": "nosite", "minutes": 2, "notes": "image drawing calls; no candidate"}
 {"task_id": "T862b82fb330d", "status": "nosite", "rules": ["R-EXCL-2", "R-EXCL-1"], "minutes": 3, "notes": "map applied to the Optional returned by the dictionary subscript [\"name\"] (R-EXCL-2); the subscript is keyed (R-EXCL-1); the array literal is a construction"}
 {"task_id": "T47dc7e02e342", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "Tae400d639c7b", "status": "labelled", "sites": 26, "undetermined": 0, "rules": ["R-EXCL-7", "R-EXCL-5"], "minutes": 30, "notes": "all sites are in closures of spec(); each it-block has its own windows local (groups per block, so RETRAV-MISSED warnings across blocks are expected). forWindows/verify/frameAssignments are repository methods (R-EXCL-7a); JSON encode/decode R-EXCL-5"}
+{"task_id": "T2dad80d28b60", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 12, "notes": "String(repeating:count:) is a construction with a size (R-EXCL-3); max of scalars is not a site"}
+{"task_id": "Tc7ec02f99884", "status": "labelled", "sites": 3, "undetermined": 0, "rules": ["R-EXCL-1", "R-EXCL-7", "R-EXCL-5"], "minutes": 12, "notes": "d[p] = pragmas and found.keys.contains(p) are keyed (R-EXCL-1); db.exec is a repository method; SQL interpolation R-EXCL-5"}
+{"task_id": "Tbb2e0d30f40f", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 7, "notes": "Package(...) manifest literal: array literals passed as arguments, no candidate"}

@@ -11,3 +11,8 @@
 {"task_id": "Ta8985a45d89e", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "self.body.add_variables resolves to the repository impl HasVariables for Vec<T> (ast.rs:261); calls of repository methods only"}
 {"task_id": "T9c9187ea2e57", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8, "notes": "Vec::with_capacity and vec![0u8; n] R-EXCL-3; rng.fill_bytes (rand, unlisted) R-EXCL-11"}
 {"task_id": "Teb2c2328368a", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-5", "R-EXCL-3"], "minutes": 2, "notes": "repository fn split_row, vec! literal, assert_eq! comparison"}
+{"task_id": "T01ac4235ce46", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "Option comparison and parse R-EXCL-5; repository fn cargo_env_var R-EXCL-7"}
+{"task_id": "T5cb167b381c3", "status": "labelled", "sites": 0, "undetermined": 2, "minutes": 10, "notes": "cell.span.as_str().to_owned() R-EXCL-3; try_parse external parser call (R-EXCL-11)"}
+{"task_id": "Tfd380078dc2e", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-2"], "minutes": 2, "notes": "repository method allocate_packet_id and Option::ok_or"}
+{"task_id": "Tb53638bc6952", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5}
+{"task_id": "Tf9f65bb60a38", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "DrawParam/Point2 construction, sin/cos: no candidates; graphics::draw_ex external call"}

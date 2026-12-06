@@ -7,10 +7,10 @@ Integrity: foreign ids, duplicate anchors, records and answers outside the batch
 | b001 | L-m-swift-b001 | 50 | 101 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 2 | 0 | fail |
 | b002 | L-m-swift-b002 | 50 | 83 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 2 | 0 | fail |
 | b003 | L-m-swift-b003 | 50 | 75 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 1 | 0 | fail |
-| b004 | L-m-swift-b004 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | 0 | none | none | 0 | fail |
-| b005 | L-m-swift-b005 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | 0 | none | none | 0 | fail |
-| b006 | L-m-swift-b006 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
-| b007 | L-m-swift-b007 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
+| b004 | L-m-swift-b004 | 50 | 61 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 1 | 0 | fail |
+| b005 | L-m-swift-b005 | 50 | 82 | 47 | 0 | 0 | 0 / 0 | 0 | 3 | 0 | 2 | 0 | none | none | 0 | fail |
+| b006 | L-m-swift-b006 | 50 | 108 | 47 | 0 | 0 | 0 / 0 | 0 | 3 | 0 | 0 | 0 | _manifests: 1 | none | 0 | fail |
+| b007 | L-m-swift-b007 | 50 | 1 | 1 | 0 | 0 | 0 / 0 | 0 | 49 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 1 | 0 | fail |
 | b008 | L-m-swift-b008 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
 | b009 | L-m-swift-b009 | 49 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 49 | 0 | n/a | no log | no log | no log | no log | fail |
 | b010 | L-m-swift-b010 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |

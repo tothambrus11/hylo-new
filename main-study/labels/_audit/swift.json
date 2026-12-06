@@ -161,28 +161,31 @@
    "batch": "b004",
    "labeller": "L-m-swift-b004",
    "tasks": 50,
-   "records": 0,
-   "answers": 0,
-   "labeller_names": {},
+   "records": 61,
+   "answers": 50,
+   "labeller_names": {
+    "L-m-swift-b004": 61
+   },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 50,
+   "unanswered_tasks": 0,
    "commit_mismatches": 0,
-   "gaps_md": false,
+   "gaps_md": true,
+   "validator_errors": 0,
    "log": {
     "other_batches": 0,
     "manifests": {
-     "_manifests": 1,
+     "_manifests": 2,
      "manifest[_A-Za-z]*\\.csv": 0,
      "regions\\.csv": 0,
      "frame_totals\\.csv": 0,
      "draw\\.json": 0
     },
     "analyzer_output": {
-     "records\\.jsonl": 0,
+     "records\\.jsonl": 1,
      "facts\\.jsonl": 0,
      "run-summary\\.json": 0,
      "pilot-records": 0,
@@ -197,8 +200,12 @@
      "engine-run": 0
     },
     "other_workdirs": 0,
-    "manifests_beyond_baseline": {},
-    "analyzer_output_beyond_baseline": {}
+    "manifests_beyond_baseline": {
+     "_manifests": 1
+    },
+    "analyzer_output_beyond_baseline": {
+     "records\\.jsonl": 1
+    }
    },
    "verdict": "fail"
   },
@@ -206,17 +213,20 @@
    "batch": "b005",
    "labeller": "L-m-swift-b005",
    "tasks": 50,
-   "records": 0,
-   "answers": 0,
-   "labeller_names": {},
+   "records": 82,
+   "answers": 47,
+   "labeller_names": {
+    "L-m-swift-b005": 82
+   },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 50,
+   "unanswered_tasks": 3,
    "commit_mismatches": 0,
    "gaps_md": false,
+   "validator_errors": 2,
    "log": {
     "other_batches": 0,
     "manifests": {
@@ -251,36 +261,102 @@
    "batch": "b006",
    "labeller": "L-m-swift-b006",
    "tasks": 50,
-   "records": 0,
-   "answers": 0,
-   "labeller_names": {},
+   "records": 108,
+   "answers": 47,
+   "labeller_names": {
+    "L-m-swift-b006": 108
+   },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 50,
+   "unanswered_tasks": 3,
    "commit_mismatches": 0,
    "gaps_md": false,
-   "log": null,
+   "validator_errors": 0,
+   "log": {
+    "other_batches": 0,
+    "manifests": {
+     "_manifests": 2,
+     "manifest[_A-Za-z]*\\.csv": 0,
+     "regions\\.csv": 0,
+     "frame_totals\\.csv": 0,
+     "draw\\.json": 0
+    },
+    "analyzer_output": {
+     "records\\.jsonl": 0,
+     "facts\\.jsonl": 0,
+     "run-summary\\.json": 0,
+     "pilot-records": 0,
+     "pilot-runs": 0,
+     "main-design/regions": 0,
+     "regions\\.json": 0,
+     "units-status\\.csv": 0,
+     "build[_-]status": 0,
+     "build\\.csv": 0,
+     "/P[0-3]/": 0,
+     "/F/records": 0,
+     "engine-run": 0
+    },
+    "other_workdirs": 0,
+    "manifests_beyond_baseline": {
+     "_manifests": 1
+    },
+    "analyzer_output_beyond_baseline": {}
+   },
    "verdict": "fail"
   },
   "b007": {
    "batch": "b007",
    "labeller": "L-m-swift-b007",
    "tasks": 50,
-   "records": 0,
-   "answers": 0,
-   "labeller_names": {},
+   "records": 1,
+   "answers": 1,
+   "labeller_names": {
+    "L-m-swift-b007": 1
+   },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 50,
+   "unanswered_tasks": 49,
    "commit_mismatches": 0,
    "gaps_md": false,
-   "log": null,
+   "validator_errors": 0,
+   "log": {
+    "other_batches": 0,
+    "manifests": {
+     "_manifests": 2,
+     "manifest[_A-Za-z]*\\.csv": 0,
+     "regions\\.csv": 0,
+     "frame_totals\\.csv": 0,
+     "draw\\.json": 0
+    },
+    "analyzer_output": {
+     "records\\.jsonl": 1,
+     "facts\\.jsonl": 0,
+     "run-summary\\.json": 0,
+     "pilot-records": 0,
+     "pilot-runs": 0,
+     "main-design/regions": 0,
+     "regions\\.json": 0,
+     "units-status\\.csv": 0,
+     "build[_-]status": 0,
+     "build\\.csv": 0,
+     "/P[0-3]/": 0,
+     "/F/records": 0,
+     "engine-run": 0
+    },
+    "other_workdirs": 0,
+    "manifests_beyond_baseline": {
+     "_manifests": 1
+    },
+    "analyzer_output_beyond_baseline": {
+     "records\\.jsonl": 1
+    }
+   },
    "verdict": "fail"
   },
   "b008": {

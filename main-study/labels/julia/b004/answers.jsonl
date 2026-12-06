@@ -1,0 +1,1 @@
+{"task_id": "T60fb273d4b36", "status": "nosite", "rules": ["R-EXCL-10", "R-EXCL-3"], "minutes": 4, "notes": "ranges hold using lines, a struct definition and docstrings; docstring example code (grids = [..], xdmf_filter calls) is doc-comment code"}

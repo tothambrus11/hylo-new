@@ -42,3 +42,8 @@
 {"task_id": "T738af21dc6fa", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-11"], "minutes": 3, "notes": "only solve(prob, alg(); dt=..) calls (DiffEqBase / repository algorithm constructors) and scalar arithmetic"}
 {"task_id": "T8179223fd7d8", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 12}
 {"task_id": "T655f4346a12e", "status": "labelled", "sites": 11, "undetermined": 0, "minutes": 25}
+{"task_id": "Tb93689e9d996", "status": "labelled", "sites": 7, "undetermined": 6, "minutes": 35}
+{"task_id": "Te083f13586df", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "T97e33a16ac4e", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "the line ranges hold imports and docstrings only (the function bodies lie between the ranges)"}
+{"task_id": "Tc4ab659b7e8a", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 10}
+{"task_id": "T1d0b3f7143d7", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}

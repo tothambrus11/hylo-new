@@ -11,3 +11,11 @@
 {"task_id": "Tf9c759638994", "status": "nosite", "rules": [], "minutes": 1, "notes": "module declarations only"}
 {"task_id": "T182d3cc3cb80", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
 {"task_id": "T3e4a88cfd529", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T42865ac6c36f", "status": "labelled", "sites": 3, "undetermined": 1, "minutes": 14}
+{"task_id": "T8db1bf55c7c8", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "Td59985f72624", "status": "nosite", "rules": ["R-EXCL-2", "R-EXCL-7"], "minutes": 2}
+{"task_id": "T0cd359182655", "status": "nosite", "rules": ["R-EXCL-3", "R-EXCL-5", "R-EXCL-7"], "minutes": 4}
+{"task_id": "T9555b2c1ad1d", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 2}
+{"task_id": "Ta49a0eac519a", "status": "nosite", "rules": ["R-EXCL-11", "R-EXCL-7", "R-EXCL-5"], "minutes": 4}
+{"task_id": "Ta6a49a16f7b4", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "T45704e7d082c", "status": "nosite", "rules": [], "minutes": 3, "notes": "trait and enum declarations, ffi_func! invocations, repository calls; no candidate"}
