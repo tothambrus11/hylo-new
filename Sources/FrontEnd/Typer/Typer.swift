@@ -4362,11 +4362,16 @@ public struct Typer {
   ) -> [NameResolutionCandidate] {
     var candidates: [NameResolutionCandidate] = []
     for e in extensions where !declarationsOnStack.contains(.init(e)) {
+      // Deciding whether an extension applies may involve implicit resolution, which is costly.
+      // There is no need to do it if the extension declares no member named `n`.
+      let ms = declarations(lexicallyIn: .init(node: e))[n.identifier] ?? []
+      if ms.isEmpty { continue }
+
       if let a = applies(e, to: q, in: scopeOfUse) {
         let w = program.types.reify(
           a.witness, applying: a.substitutions, withVariables: .substitutedByError)
 
-        for m in declarations(lexicallyIn: .init(node: e))[n.identifier] ?? [] {
+        for m in ms {
           if !resolvableWithQualification(m) { continue }
           if !isSelectable(m, statically: selectionIsStatic) { continue }
           var member = typeOfName(referringTo: m, statically: selectionIsStatic)
