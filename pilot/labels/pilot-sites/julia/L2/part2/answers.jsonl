@@ -59,3 +59,6 @@
 {"task_id": "T9676d4a9f13f", "status": "labelled", "labels": 2, "minutes": 8, "notes": "string(...) message building not treated as a traversal"}
 {"task_id": "T3d0b80baf50e", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "g[id] on g::EGraph looks up the e-class by id (keyed lookup on a project graph type, not a positional sequence access)"}
 {"task_id": "T069ccf925565", "status": "labelled", "labels": 3, "minutes": 9, "notes": "get!(session.stats, label, ...) keyed (R-EXCL-1)"}
+{"task_id": "T4e434356b8af", "status": "nosite", "minutes": 2, "notes": "lines 101-150 hold only @dict_readable struct definitions (field declarations), no traversal or positional access"}
+{"task_id": "T4a0d7216416e", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T69392e35fb4c", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "func_def[:body]: func_def is the Dict returned by MacroTools splitdef; keyed lookup"}
