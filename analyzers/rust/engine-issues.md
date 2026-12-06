@@ -167,3 +167,7 @@ Engine versions change during the repair round; these were seen with engine 2.0.
   with `result.use: returned` and the function's return type; the record turns `to_string` into a second
   `input` source (`expr: "to_string"`) and makes the site `lazy_escape`; expected one source, consumption
   `materialize` into `string` (a table row mapping `to_string` to `collect` did not change it; withdrawn).
+- **I132** (`for &idx in idxs { s += a[idx]; }`): the access is reported with the element variable as a loop
+  term (`{terms: [{ivar: "idx", coef: 1}], k: "variable", x_element_var: true}`, R-UNIT-3a/F4); the engine
+  makes an `access` site of it whose `index_read` stage has no `args.k` (validator INDEX-KIND) and the loop
+  keeps one source instead of two.

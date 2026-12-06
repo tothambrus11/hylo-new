@@ -34,7 +34,7 @@ positions are not a unit-step sequence, `R-LOOP-2` last bullet / `R-ACC-1`, prov
 contiguous) or `unknown` if the engine treats an `unknown` index as undecidable; `early_exit: count`
 (the bound 65 is not the size of `dst`, `R-LOOP-4`). Not a crash.
 
-## Conformance at spec v2 (front end 0.3.0, engine 2.0.0, 2026-12-06): failures whose facts I believe are right
+## Conformance at spec v2 (front end 0.3.2, engine 2.0.0, 2026-12-06): failures whose facts I believe are right
 
 Classified from the per-level reports in `conformance-results.md`. The facts are in
 `/home/user/research-work/main-cpp/conf*/w<LEVEL>/facts.<LEVEL>.jsonl`; the engine was being changed in parallel while

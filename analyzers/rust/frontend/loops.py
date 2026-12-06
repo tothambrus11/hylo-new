@@ -674,8 +674,10 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                     rhs = "other"
                 else:
                     rhs = "other"
-                let_effects.append({"kind": "assign", "var": text(pattern_idents(pat)[0][0]), "rhs": rhs, "lvl": "P1",
-                                    "x_let": True})
+                ids = pattern_idents(pat)
+                if ids:                     # `let _ = ..` binds nothing (crashed whole files before)
+                    let_effects.append({"kind": "assign", "var": text(ids[0][0]), "rhs": rhs, "lvl": "P1",
+                                        "x_let": True})
     # condition accesses of while loops
     regions = [body]
     if cond is not None and cond.type != "let_condition":
@@ -705,7 +707,28 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                 if False:
                     pass
                 else:
-                    nf = self.index_nf(cs[1], ivnames, midpoints, ctx, source_txt=text(unparen(cs[0])))
+                    ixn = unparen(cs[1])
+                    subst = None
+                    if ixn is not None and ixn.type == "identifier" and text(ixn) not in ivnames:
+                        dd = resolve(ctx.fn.decls, text(ixn), ixn.start_byte)
+                        if dd is not None and dd.kind == "local" and not dd.mutable and dd.init is not None and \
+                                not ctx.fn.assigns.get(dd.id) and body.start_byte <= dd.node.start_byte < body.end_byte \
+                                and not dd.tuple_index:
+                            subst = dd          # R-UNIT-3b (F4): single-assignment body local, substituted
+                        elif dd is not None and dd.kind == "loop_var" and loop.type == "for_expression" and \
+                                field(loop, "pattern") is not None and \
+                                field(loop, "pattern").start_byte <= dd.node.start_byte < field(loop, "pattern").end_byte \
+                                and _range_header(field(loop, "value")) is None:
+                            subst = "element"   # R-UNIT-3a (F4): the for-each element variable is a loop variable
+                    if subst == "element":
+                        nf = {"terms": [{"ivar": text(ixn), "coef": 1}], "const": 0, "x_element_var": True,
+                              "k": "variable"}
+                    elif subst is not None:
+                        nf = self.index_nf(subst.init, ivnames, midpoints, ctx, source_txt=text(unparen(cs[0])))
+                        nf["x_substituted"] = text(ixn)
+                        nf["k"] = "variable"
+                    else:
+                        nf = self.index_nf(cs[1], ivnames, midpoints, ctx, source_txt=text(unparen(cs[0])))
                     if not nf.get("terms") and "midpoint" not in nf and "indirect" not in nf:
                         nf["k"] = self.index_kind(cs[1], ctx)[0]  # IR 2 §16.3: accesses not tied to an ivar
                 mode = _access_mode(x)

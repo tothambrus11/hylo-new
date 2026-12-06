@@ -1,6 +1,6 @@
 # C++ analyzers: front ends P1, P2, P3 and F (plus P0 by delegation)
 
-Status: front end 0.3.0 (repair round D-023, frozen with spec v2), 2026-12-06. Contract: `analyzers/README.md`;
+Status: front end 0.3.2 (repair round D-023, frozen with spec v2), 2026-12-06. Contract: `analyzers/README.md`;
 facts format: `analyzers/common/ir.md` (IR 2, section 16); decisions: the shared engine in `analyzers/common/engine/`
 (never this directory). What changed in the repair round: section 4.
 
@@ -229,7 +229,7 @@ use and whether project code was executed, the engine's message, and for P3/F th
   project code; F runs the project's own build scripts (CMake/Make/...) in a copy, which is
   recorded as `executed_project_code: true` in `run.json`.
 
-## 4. Repair round (front end 0.3.0, IR 2; decision D-023)
+## 4. Repair round (front end 0.3.2, IR 2; decision D-023)
 
 Everything below was done in the one repair round before the main study and is frozen with spec v2.
 

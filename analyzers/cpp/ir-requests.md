@@ -18,7 +18,7 @@ which it is emitted.
   IR added `result.use = assignment_target` on 2026-12-06, which the front end now emits, so no
   `x_` field is needed.
 
-## Added with front end 0.3.0 (IR 2, repair round D-023)
+## Added with front end 0.3.2 (IR 2, repair round D-023)
 
 IR 2 (ir.md section 16) is emitted as written: `run.ir_version "2"` and `repo_has_c_files`; a `file` fact for every
 file examined (with `language`, `analysed`, `reason`, `code_lines_rle`, `line_count`, `size_bytes`, `cpp_only_token`);

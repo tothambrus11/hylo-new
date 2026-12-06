@@ -27,8 +27,8 @@ MAX_FILE_BYTES = 2 ** 20          # 1 MiB (D-023 file-size cap)
 PER_FILE_SECONDS = 120
 
 
-class FileTimeout(Exception):
-    pass
+class FileTimeout(BaseException):
+    """Raised by the per-file alarm; a BaseException so that the extractor's per-site guards cannot swallow it."""
 
 
 def _alarm(signum, frame):

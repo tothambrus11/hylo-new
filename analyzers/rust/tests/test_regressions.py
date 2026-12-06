@@ -281,6 +281,14 @@ fn main() {
         self.assertTrue(lp["loop"]["header"]["stages"][0]["result_type"]["canonical"].startswith("Incoming"))
 
 
+class Robustness(unittest.TestCase):
+    def test_let_without_bindings_in_loop(self):
+        """Main-study walk (lcpp-org/rustbca src/lib.rs, curve25519-dalek): `let _ = ..` in a loop body made the
+        whole file fail (IndexError); found during the walk, fixed in the repair round."""
+        src = "fn f(v: Vec<i32>) { for x in v.iter() { let _ = g(*x); } }\n"
+        self.assertTrue(at(run(src), 1, "for"))
+
+
 class RegionFrame(unittest.TestCase):
     """IR 2 §16.5: function facts for every function-like definition, ids shared with site facts."""
     SRC = """fn outer(v: Vec<i32>) -> i32 {

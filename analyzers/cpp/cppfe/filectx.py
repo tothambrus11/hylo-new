@@ -37,63 +37,63 @@ STD_CXX_HEADERS = {
 _STD_INCLUDE = re.compile(rb"^[ \t]*#[ \t]*include[ \t]*<([A-Za-z_]+)>", re.M)
 
 
+_START = re.compile(rb'R"|//|/\*|"|\'')
+_STR_END = {0x22: re.compile(rb'(?:[^"\\\n]|\\.)*"?', re.S), 0x27: re.compile(rb"(?:[^'\\\n]|\\.)*'?", re.S)}
+_LINE_END = re.compile(rb'(?:[^\n\\]|\\.|\\\n)*', re.S)
+
+
+def _blank(out, i, j):
+    seg = out[i:j]
+    out[i:j] = bytes(0x0A if c == 0x0A else 0x20 for c in seg)
+
+
 def strip_comments_strings(data: bytes, keep_strings=False, comment_spans=None):
     """C/C++ text with comments (and, unless keep_strings, string and character literals) replaced by
-    spaces; newlines are kept so that line numbers do not move. Raw strings R"d(...)d" are handled."""
+    spaces; newlines are kept so that line numbers do not move. Raw strings R"d(...)d" are handled.
+    Linear: token starts are found by a regex, ends by `find` (no backtracking)."""
     out = bytearray(data)
-    i, n = 0, len(data)
-    while i < n:
-        c = data[i]
-        if c == 0x2F and i + 1 < n and data[i + 1] == 0x2F:          # // comment (with line splices)
-            j = i
-            while j < n and data[j] != 0x0A:
-                if data[j] == 0x5C and j + 1 < n and data[j + 1] == 0x0A:
-                    j += 2
-                    continue
-                j += 1
+    n = len(data)
+    pos = 0
+    while True:
+        m = _START.search(data, pos)
+        if not m:
+            break
+        i = m.start()
+        tok = m.group(0)
+        if tok == b"//":
+            j = _LINE_END.match(data, i + 2).end()
             if comment_spans is not None:
                 comment_spans.append((i, j))
-            for k in range(i, j):
-                if out[k] != 0x0A:
-                    out[k] = 0x20
-            i = j
-        elif c == 0x2F and i + 1 < n and data[i + 1] == 0x2A:        # /* comment */
+            _blank(out, i, j)
+        elif tok == b"/*":
             j = data.find(b"*/", i + 2)
             j = n if j < 0 else j + 2
             if comment_spans is not None:
                 comment_spans.append((i, j))
-            for k in range(i, j):
-                if out[k] != 0x0A:
-                    out[k] = 0x20
-            i = j
-        elif c == 0x52 and i + 1 < n and data[i + 1] == 0x22 and (i == 0 or not _ident(data[i - 1])):  # R"d( )d"
-            m = re.match(rb'R"([^()\\ \t\n]{0,16})\(', data[i:i + 20])
-            if not m:
-                i += 1
+            _blank(out, i, j)
+        elif tok == b'R"':
+            if i > 0 and _ident(data[i - 1]):
+                pos = i + 1          # an identifier ending in R before a string: handle the quote next
                 continue
-            end = b")" + m.group(1) + b'"'
-            j = data.find(end, i + m.end())
-            j = n if j < 0 else j + len(end)
-            if not keep_strings:
-                for k in range(i, j):
-                    if out[k] != 0x0A:
-                        out[k] = 0x20
-            i = j
-        elif c in (0x22, 0x27):                                      # "..." or '...'
-            if c == 0x27 and i > 0 and _hexdigit(data[i - 1]) and i + 1 < n and _hexdigit(data[i + 1]):
-                i += 1                                               # digit separator 1'000
+            mm = re.match(rb'R"([^()\\ \t\n]{0,16})\(', data[i:i + 20])
+            if not mm:
+                pos = i + 1
                 continue
-            j = i + 1
-            while j < n and data[j] != c and data[j] != 0x0A:
-                j += 2 if data[j] == 0x5C else 1
-            j = min(j + 1, n)
+            end = b")" + mm.group(1) + b'"'
+            k = i + mm.end()
+            e = data.find(end, k)
+            j = n if e < 0 else e + len(end)
             if not keep_strings:
-                for k in range(i + 1, max(i + 1, j - 1)):
-                    if out[k] != 0x0A:
-                        out[k] = 0x20
-            i = j
+                _blank(out, k, e if e >= 0 else n)
         else:
-            i += 1
+            c = data[i]
+            if c == 0x27 and i > 0 and _hexdigit(data[i - 1]) and i + 1 < n and _hexdigit(data[i + 1]):
+                pos = i + 1          # digit separator 1'000
+                continue
+            j = _STR_END[c].match(data, i + 1).end()
+            if not keep_strings and j - 1 > i + 1:
+                _blank(out, i + 1, j - 1 if data[j - 1] == c else j)
+        pos = max(j, i + 1)
     return bytes(out)
 
 

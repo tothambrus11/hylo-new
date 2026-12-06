@@ -282,11 +282,14 @@ def validate_facts(gz):
     return (int(m.group(1)), int(m.group(2))) if m else (None, None)
 
 
-def run_levels(row, slug, d, pin):
+def run_levels(row, slug, d, pin, reuse=False):
     out = {}
     budget = SYNTAX_LIMIT
     for L in LEVELS:
         od = os.path.join(OUT_DIR, slug, L)
+        if reuse:
+            out[L] = level_summary(od)
+            continue
         os.makedirs(od, exist_ok=True)
         commit = pin if re.fullmatch(r"[0-9a-f]{40}", pin or "") else "sha256:" + (pin or "").split("sha256=")[-1]
         t0 = time.time()
@@ -305,6 +308,15 @@ def run_levels(row, slug, d, pin):
             n, bad = validate_facts(gz)
             meta["ir_validation"] = {"facts": n, "invalid": bad}
             json.dump(meta, open(mp, "w"), indent=1)
+        out[L] = level_summary(od)
+    return out
+
+
+def level_summary(od):
+    if True:
+        mp = os.path.join(od, "run.json")
+        meta = json.load(open(mp)) if os.path.exists(mp) else {"error": "no run.json (hard timeout)"}
+        gz = os.path.join(od, "facts.jsonl.gz")
         fs = meta.get("frontend_stats") or {}
         skipped = fs.get("skipped") or {}
         if not os.path.exists(gz):
@@ -313,14 +325,13 @@ def run_levels(row, slug, d, pin):
             oc = "time_limit"
         else:
             oc = "ok"
-        out[L] = {"outcome": oc, "wall_s": meta.get("wall_seconds"), "cpu_s": meta.get("cpu_seconds"),
+        return {"outcome": oc, "wall_s": meta.get("wall_seconds"), "cpu_s": meta.get("cpu_seconds"),
                   "peak_mb": meta.get("peak_memory_mb"), "files_seen": meta.get("files_seen"),
                   "files_analysed": meta.get("files_analysed"), "files_failed": meta.get("files_failed"),
                   "files_skipped": sum(skipped.values()) if skipped else 0,
                   "skipped": ";".join("%s=%d" % kv for kv in sorted(skipped.items())),
                   "sites": meta.get("candidate_facts"), "functions": fs.get("functions"),
                   "invalid": (meta.get("ir_validation") or {}).get("invalid")}
-    return out
 
 
 # ------------------------------------------------------------------------------------------- walk
@@ -383,6 +394,8 @@ def main():
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--no-retry", action="store_true")
     ap.add_argument("--max-units", type=int, default=0, help="stop after this many processed units (testing)")
+    ap.add_argument("--since", type=float, default=0, help="with --rerun-levels: reuse run.json files written after "
+                    "this epoch time instead of running again")
     ap.add_argument("--rerun-levels", action="store_true", help="re-run P1/P2 on every OK unit of the state (after a "
                     "front-end change) and rewrite the status; no checkout or eligibility step")
     a = ap.parse_args()
@@ -392,7 +405,13 @@ def main():
         rows = {r["unit_key"]: r for s in strata.values() for r in s}
         for k, rec in state["units"].items():
             if rec.get("outcome") in ("OK", "OK-SURPLUS"):
-                rec["levels"] = run_levels(rows[k], rec["slug"], os.path.join(UNITS_DIR, rec["slug"]), rec["pin"])
+                fresh = a.since and all(os.path.exists(os.path.join(OUT_DIR, rec["slug"], L, "run.json")) and
+                                        os.path.getmtime(os.path.join(OUT_DIR, rec["slug"], L, "run.json")) > a.since
+                                        for L in LEVELS)
+                rec["levels"] = run_levels(rows[k], rec["slug"], os.path.join(UNITS_DIR, rec["slug"]), rec["pin"],
+                                           reuse=bool(fresh))
+                json.dump(state, open(STATE + ".tmp", "w"), indent=1)
+                os.replace(STATE + ".tmp", STATE)
                 rec["levels_rerun"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                 print("rerun", k, {L: (v["outcome"], v["sites"]) for L, v in rec["levels"].items()}, flush=True)
         json.dump(state, open(STATE, "w"), indent=1)
