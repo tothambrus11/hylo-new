@@ -228,3 +228,81 @@ use and whether project code was executed, the engine's message, and for P3/F th
 * Downloaded repositories are untrusted: P0-P2 run no project code and use no network; P3 runs no
   project code; F runs the project's own build scripts (CMake/Make/...) in a copy, which is
   recorded as `executed_project_code: true` in `run.json`.
+
+## 4. Repair round (front end 0.3.0, IR 2; decision D-023)
+
+Everything below was done in the one repair round before the main study and is frozen with spec v2.
+
+### 4.1 Front-end defects of the pilot error analysis
+
+Every defect of the "front end" list of `pilot/analysis/error-analysis/cpp.md` has a regression test built from its
+real case in `tests/test_regressions.py` (task id and anchor in each test). Fixed:
+
+| Defect | Fix (level) |
+|---|---|
+| F-INDVAR | a variable declared in the loop body, or one the body only assigns afresh (`lastjoy = open(i)`, `onOpen = NULL`), is not an induction variable; an accumulator updated by arithmetic on itself (`crc = (crc >> 8) ^ t[...]`) is not a cursor (P1) |
+| F-DPROW | the constant outer subscript of `dp[0][i]` stays an access candidate of its own (P1) |
+| F-SIZEOF | `sizeof(a)` and `sizeof(a)/sizeof(a[0])` are size queries (stage `sizeof`) and count as the source's size in indices: `name[sizeof(name) - 1]` is end-relative (P1) |
+| F-FIELDWRITE | writes through a member of an element (`v[0].x = e`, `v.back().x += e`, also in loops) carry stage/access `mode` and `through: "field"` (P1) |
+| F-ADDROF | `&v[0]`, `&v.front()`, `&*v.begin()` handed on as a pointer are a raw view (stage `&`, syntax `operator`, anchored at `[`) (P1) |
+| F-SINK | an append under a body condition that reads the loop's elements is attached to the loop (`x_chosen_by_elements`) (P1) |
+| F-TEMPTYPE | type of temporaries naming a standard type (`std::string("c")[1]`) and of braced literal lists (`std::initializer_list<int>`, extent) (P2) |
+| F-NEWARR | `auto p = new int[100][200]` has type `int[100][200]` (extent 100) (P2) |
+| F-SAMEFILE | member chains through classes defined in the same file (`m_imp->m_stack`, through smart pointers, members inside `#if` branches of the class body); bare macro lines at file scope (`CDT_ENSURE_PRECISE_MATH_FOR_CONSTRUCTIONS` before `namespace CDT {`) no longer swallow the rest of the file, so out-of-class template members get their parameter types (P1/P2) |
+| F-ALIAS | pointer cursors through casts (`(const uint8_t*) this->p`), offsets and aliasing locals (`first_kw_arg = argnames + k`); single-assignment body locals linear in an induction variable (`__pyx_v_d = __pyx_t_13`) are substituted in indices and reported as loop `locals`; an index that reads an induction variable only through an element read (`t[(crc & 0xFF) ^ *p++]`) is `indirect` (P1) |
+| F-INDEXNORM | casts in indices, `(i + 1) % v.size()` (`x_wrap`), loop-invariant additive offsets (`x_invariant_offset`), `erase(begin() + a, ...)` positions (P1) |
+| F-PTRCHASE | `p = p->next` is a step (`delta: 1`, `x_step: "link"`); a pointer declared before the loop and stepped in the body is a cursor normalised against the storage it starts in (P1) |
+| F-CALLIDX | `T(i, j)` on a variable is an element access (`syntax: call`, `subscripts` per argument, column-major linear `index`) and is absorbed into the loop (P1) |
+| F-PREPROC | statements split across `#if/#else` branches: the first-branch parse variant is used when it has fewer errors, sites of the second branches are added from the second-branch variant (byte offsets unchanged; groups of at most 300 lines) (P1) |
+| F-P3MEMBER | member expressions get the compiler's type; when the unit drops the expression (missing headers), the member's type comes from the referenced field declaration or from the base's class field table (P3/F) |
+| F-P3DECAY | the inner (unconverted) expression's type wins over the implicit conversion with the same extent (arrays undecayed); types of invalid declarations are dropped (P3/F) |
+| F-CONSTIDX | an index naming an enumerator or integral constant declared elsewhere is `k: constant` at P3/F; same-file constants (constexpr, const with constant initialiser, enumerators, integer macros, `sizeof`) at P1 |
+
+Partly fixed: F-PTRCHASE on google/snappy `snappy.cc:999` (the cursor `ip` is now related to `input` in the inner
+loops, but the outer `for (;;)` still has no induction variable because `ip` is attributed to the inner loops that
+step it), F-ALIAS on stbrumme/hash-library `crc32.cpp:375` (the table lookup is now `indirect` and the cursor's source
+is `current`, the pointer it aliases, not `currentChar` as labelled).
+
+### 4.2 IR 2 facts (ir.md section 16)
+
+* **Files (F1).** One `file` fact per examined file (every extension R-LANG-1 maps, plus `.h`): `language` by R-LANG-1
+  and the `.h` rule of R-LANG-2 (C++-only token outside comments and strings, else `cpp` only if the repository has no
+  `.c` file); `.c`, `.m`, `.mm` (Objective-C++), `.cu` are recorded with `analysed: false, reason: outside_population`
+  and never parsed; `.ino` is C++. For C++ files: `code_lines_rle`, `line_count`, `size_bytes`, `cpp_only_token`
+  (`.h`), `analysed`/`reason`, and the informative copies `x_code_role`, `x_vendored`, `x_generated` of the codebook
+  v2 path and head-comment rules (ir.md 16.4 leaves these decisions to the engine). `run.repo_has_c_files`.
+* **Functions (region frame).** One `function` fact per function, method, lambda (`closure`) and function-like macro
+  body, whether or not it holds a candidate: id (the string sites carry in `function.id`), start (template header
+  included) and end positions, kind, parent, `outermost`, `parent_type`, `generic_params`.
+* **Site status (16.2).** `binding.declared_in`/`decl_at` (P1; undeclared names get `declared_in: not_found`, and at
+  P3/F the compiler's declaration with `other_file`); type `origin` (`std`/`builtin`/`repo`/`third_party`), `decl_at`,
+  `defines` (iteration protocol, integer subscript) for repository types, `extent`, `element_is_reference`;
+  `value.from_call`, `value.sequence_uses` (for-each, std:: sequence-only call, integer-literal subscript of the same
+  binding), `value.searched`; `stage.decl` for callees defined in the same file at P1 (R-EXCL-7a) and, at P3/F, with
+  `path`/`line`, `module`, `kind`, `owner`, `mutating` from the compiler; unresolved overloaded calls in templates
+  resolve to the overload set's first declaration.
+* **Index kind (16.3).** `k` on every index normal form (`literal`, `constant` with `names`, `variable` when every name
+  is a same-file variable or parameter; omitted when a name is declared elsewhere below P3), `key: string` for string
+  literal subscripts.
+* **Other v2 facts.** `context.conditional` (F7, include guards excepted), loop `locals` (R-UNIT-3b), element
+  variables as loop variables in subscripts (R-UNIT-3a), `condition_tests_empty` (worklists), ivar bound `tokens` and
+  `binding.init.length` (creation lengths, F2), `result.zero_test`, `result.use: guard` (F9), stage syntax `pattern`
+  for structured bindings, `*` stages with an index argument for `*v.begin()`, `*std::prev(v.end())` and straight-line
+  cursors (R-UNIT-10), string `+`/`+=` candidates (a string literal operand at P1, a same-file string type at P2), free
+  calls receiving a loop source and position (R-EXCL-8). Not emitted: `context.compiled`, `implicit_conversion`,
+  ivar `continues`, `secondary`, `drains`/`reslices`, recursion `params`/`exits`, `last_element_test`, operand kinds.
+
+### 4.3 Robustness and limits for the main study
+
+* Files above 1 MiB: `reason: size_cap`; files flagged generated by the head-comment or name rules:
+  `reason: generated_excluded` (not parsed; the conformance idioms I99 and I178 in generated files therefore have no
+  record by design).
+* Hard time limits per unit and level: P1 and P2 together 300 s (`--level P1 --also-level P2 --time-limit 300`, one
+  pass that writes both facts files; files past the deadline are recorded with `reason: time_limit`; a per-file alarm
+  bounded by the deadline; `run_units.py` kills the process 60 s after the limit as a backstop); P3 900 s (compiler
+  pass budget `min(600, limit - 120)`, then the facts deadline); F: 1200 s for the build (`--build-timeout`).
+* A file whose extraction raises (or exceeds the per-file alarm) is recorded (`parse_failure` / `time_limit`); the run
+  continues. A crash inside libclang itself (P3/F) can still end the process; `run_units.py` then records the level as
+  not finished.
+* P3/F record per file whether the compiler actually analysed it: `x_compiled` (reached by a translation unit without
+  a fatal error) and `x_reached_by_unit`; `run.json` lists `files_compiled`.
