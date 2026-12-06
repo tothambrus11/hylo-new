@@ -8,3 +8,4 @@ cleared; any other occurrence fails the batch, which is then relabelled.
 | Language | Batch | Flag | Context in the log | Decision |
 |---|---|---|---|---|
 | swift | b002 | `records.jsonl` 1 above baseline | the labeller opened `analyzers/common/validate.py` (allowed: guide section 2) and its docstring says "Validate a records.jsonl file"; the other occurrence is in `spec/schema.md` section 1, read by every labeller | cleared |
+| swift | b001 | `_manifests` 1, `records.jsonl` 2 above baseline | `_manifests` occurs in the brief and in guide section 1, which list it as forbidden (this labeller read both in full; the baseline batch read the guide in parts); `records.jsonl` occurs in `spec/schema.md` section 1 and in the docstring of `analyzers/common/validate.py`, which the labeller opened | cleared |
