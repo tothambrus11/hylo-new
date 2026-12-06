@@ -4,3 +4,8 @@
 {"task_id": "T0a40e7d0b136", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4, "notes": "array literal argument R-EXCL-3; repository helper calls R-EXCL-7; {cats:?} formatting R-EXCL-5"}
 {"task_id": "T7486b02f7056", "status": "nosite", "rules": ["R-CTX-MACRO"], "minutes": 2, "notes": "imports, a derive(Parser) with an inline grammar string, a unit struct and #[test]: no candidate (derive output is generated code)"}
 {"task_id": "Tc4e7de446a1b", "status": "labelled", "sites": 21, "undetermined": 0, "minutes": 45, "notes": "keyed lookups (methods[member], contains_key, functions.get, user_effect_resources.get, pruned_library_methods.get) R-EXCL-1; Option map/iter R-EXCL-2; clones R-EXCL-3; string == / matches! R-EXCL-5; format! R-EXCL-5; repository calls R-EXCL-7"}
+{"task_id": "T2d289308dd36", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "T0926b35c3df4", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "only a call of the repository method GraphicsManager::set_body_color"}
+{"task_id": "Tf48de8527caa", "status": "labelled", "sites": 10, "undetermined": 0, "minutes": 22, "notes": "vec! literals R-EXCL-3; repository calls (scanner, mapper) R-EXCL-7; Path/OsStr comparisons R-EXCL-5"}
+{"task_id": "T0e52e1b6b23e", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-2"], "minutes": 2, "notes": "only calls of the repository constructor Tag::new with literals and Result::is_ok/is_err"}
+{"task_id": "Ta8985a45d89e", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "self.body.add_variables resolves to the repository impl HasVariables for Vec<T> (ast.rs:261); calls of repository methods only"}

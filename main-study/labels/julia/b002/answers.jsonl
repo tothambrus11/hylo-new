@@ -39,3 +39,6 @@
 {"task_id": "T4e51958a1af2", "status": "labelled", "sites": 2, "undetermined": 2, "minutes": 12}
 {"task_id": "Tb6df9fd52b24", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 18}
 {"task_id": "T8a6cd361957b", "status": "nosite", "rules": [], "minutes": 2, "notes": "impute!(data::AbstractArray{Missing}, imp) = data returns the argument itself: no traversal or positional access"}
+{"task_id": "T738af21dc6fa", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-11"], "minutes": 3, "notes": "only solve(prob, alg(); dt=..) calls (DiffEqBase / repository algorithm constructors) and scalar arithmetic"}
+{"task_id": "T8179223fd7d8", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 12}
+{"task_id": "T655f4346a12e", "status": "labelled", "sites": 11, "undetermined": 0, "minutes": 25}

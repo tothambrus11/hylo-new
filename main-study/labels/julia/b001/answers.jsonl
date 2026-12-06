@@ -44,3 +44,6 @@
 {"task_id": "T11e037fb51df", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
 {"task_id": "Tc4c117f8bb5b", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5}
 {"task_id": "Tbac7d2e94f73", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T5da7625ba30e", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 12}
+{"task_id": "T151544cad28d", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 15}
+{"task_id": "Tffe05647fd53", "status": "nosite", "rules": ["R-EXCL-4", "R-EXCL-5"], "minutes": 10, "notes": "for r = (RoundToZero, RoundUp, RoundDown): RoundingMode{:ToZero}/{:Up}/{:Down} are distinct types, a heterogeneous tuple (R-EXCL-4); the rest are scalar/period arithmetic and == comparisons"}

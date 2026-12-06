@@ -38,3 +38,8 @@
 {"task_id": "Tbcfda0747f4f", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 7}
 {"task_id": "T9af758749bef", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "OrderedDict(ps) resolves to a constructor defined in this repository (R-EXCL-7a), although the table lists OrderedDict as a collecting constructor"}
 {"task_id": "Tf186dc78ad8d", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "close!(c) forwards to the repository Wrapper.close; no candidate"}
+{"task_id": "Tb7d493a10e92", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 30, "notes": "for (f,fi,pf,pfi) in ((...),(...)) iterates a heterogeneous tuple of function tuples (R-EXCL-4); FFT calls, plan * array (R-EXCL-9) and complex(m4) (R-EXCL-3) are not sites"}
+{"task_id": "Tc7b6aba1325a", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10}
+{"task_id": "T50344b0a10fd", "status": "nosite", "rules": ["R-EXCL-11"], "minutes": 1, "notes": "using statement and an Aqua.test_all call; no candidate"}
+{"task_id": "Tcc503e5c919b", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "@eval-generated method that asserts a pointer and calls the repository macro @dsp_ccall with a pointer field (no array argument converted, no sequence operation)"}
+{"task_id": "Tc1c0412a3f1c", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
