@@ -77,6 +77,10 @@ def guess_modules(repo, files):
             name = parts[1]
         if name is None:
             name = "AppTests" if test_re.search(f) else "App"
+        base = f.split("/")[-1]
+        if base in ("main.swift", "LinuxMain.swift") or ".playground/" in f or f.endswith(".swiftpm"):
+            # files with top-level code are type-checked as their own script-mode module
+            name = "Script_" + re.sub(r"[^A-Za-z0-9_]", "_", f)
         name = re.sub(r"[^A-Za-z0-9_]", "_", name) or "M"
         if name[0].isdigit():
             name = "M" + name
@@ -172,8 +176,9 @@ def p3(repo, ffs, work, opts):
     errs = []
     t0 = time.time()
     for name, mfiles in sorted(mods.items()):
-        cmd = [tool("swiftc"), "-frontend", "-dump-ast", "-dump-ast-format", "json", "-module-name", name,
-               "-parse-as-library"]
+        cmd = [tool("swiftc"), "-frontend", "-dump-ast", "-dump-ast-format", "json", "-module-name", name]
+        if not name.startswith("Script_"):
+            cmd.append("-parse-as-library")
         if host_platform() == "macos":
             sdk = subprocess.run(["xcrun", "--show-sdk-path"], capture_output=True, text=True).stdout.strip()
             if sdk:
@@ -320,6 +325,16 @@ def run_logged(cmd, cwd, timeout, log_path, env=None):
 
 
 def classify_failure(log):
+    errs = [x for x in log.splitlines() if re.search(r"\berror\b:", x)]
+    # decide by the first error first; the whole log only as a fallback
+    for l in errs[:3] + [log]:
+        c = _classify(l)
+        if c != "other":
+            return c
+    return "other"
+
+
+def _classify(log):
     l = log
     if re.search(r"error: (the package at|failed to clone|Failed to clone|could not resolve|"
                  r"package resolution failed|Dependencies could not be resolved|unable to access)", l, re.I) or \
@@ -333,7 +348,8 @@ def classify_failure(log):
     if re.search(r"no such module '(UIKit|AppKit|SwiftUI|Cocoa|WatchKit)'", l):
         return "platform-unsupported"
     if re.search(r"(error: .*\.swift:\d+:\d+: error:|\.swift:\d+:\d+: error:|Compiling .* failed|"
-                 r"\*\* BUILD FAILED \*\*|error: emit-module command failed|Command SwiftCompile failed)", l):
+                 r"\*\* BUILD FAILED \*\*|error: emit-module command failed|Command SwiftCompile failed|"
+                 r"Build input files? cannot be found|PhaseScriptExecution|No such file or directory)", l):
         return "build-script-failure"
     return "other"
 
@@ -359,26 +375,42 @@ def swiftpm_build(pkg, work, opts, log_path):
     return rc, secs, tests
 
 
-def xcode_build(pkg, work, opts, log_path, scan):
-    """xcodebuild for Apple-platform units (macOS runners only)."""
-    dd = os.path.join(work, "DerivedData")
-    info = {}
-    container = None
-    for root, dirs, files in os.walk(pkg):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("Pods", "Carthage", "DerivedData")]
-        for d in sorted(dirs):
-            if d.endswith(".xcworkspace") and not d.endswith("project.xcworkspace"):
-                container = ("-workspace", os.path.join(root, d))
-                break
-        if container:
-            break
-    if container is None:
+def find_container(pkg):
+    """Top-most workspace (not a project's own) or project in the checkout copy."""
+    for kind, suffix in (("-workspace", ".xcworkspace"), ("-project", ".xcodeproj")):
+        best = None
         for root, dirs, files in os.walk(pkg):
-            dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("Pods", "Carthage", "DerivedData")]
-            projs = sorted(d for d in dirs if d.endswith(".xcodeproj"))
-            if projs:
-                container = ("-project", os.path.join(root, projs[0]))
-                break
+            dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("Pods", "Carthage", "DerivedData", "build")]
+            for d in sorted(dirs):
+                if d.endswith(suffix) and not d.endswith("project.xcworkspace"):
+                    p = os.path.join(root, d)
+                    depth = p.count(os.sep)
+                    if best is None or depth < best[0]:
+                        best = (depth, p)
+        if best:
+            return (kind, best[1])
+    return None
+
+
+def guess_destination(scheme, imps):
+    n = (scheme or "").lower()
+    if "macos" in n or "osx" in n or n.endswith("mac"):
+        return "generic/platform=macOS"
+    if "tvos" in n:
+        return "generic/platform=tvOS Simulator"
+    if "watchos" in n or "watch" in n:
+        return "generic/platform=watchOS Simulator"
+    ios_only = {"UIKit", "WatchKit", "MessageUI", "CarPlay", "ARKit", "SafariServices"}
+    mac_only = {"AppKit", "Cocoa", "ServiceManagement", "IOKit", "ScreenCaptureKit"}
+    if imps & mac_only and not imps & ios_only:
+        return "generic/platform=macOS"
+    return "generic/platform=iOS Simulator"
+
+
+def xcode_build(pkg, work, opts, log_path, scan, container, budget):
+    """xcodebuild for Apple-platform units (macOS runners only).  container None = package mode."""
+    dd = os.path.join(work, "DerivedData")
+    info = {"container": os.path.relpath(container[1], pkg) if container else "Package.swift"}
     lst_cmd = ["xcodebuild", "-list", "-json"] + (list(container) if container else [])
     try:
         r = subprocess.run(lst_cmd, cwd=pkg, capture_output=True, text=True, timeout=300)
@@ -387,38 +419,25 @@ def xcode_build(pkg, work, opts, log_path, scan):
         j = {}
         info["list_error"] = str(ex)[:200]
     schemes = (j.get("workspace") or j.get("project") or {}).get("schemes") or []
-    targets = (j.get("project") or {}).get("targets") or []
     info["schemes"] = schemes[:20]
-    info["container"] = container[1].replace(pkg + "/", "") if container else "Package.swift"
     imps = set(scan.get("apple_imports", []))
-    ios_only = {"UIKit", "WatchKit", "MessageUI", "CarPlay", "ARKit", "SafariServices"}
-    mac_only = {"AppKit", "Cocoa", "ServiceManagement", "IOKit", "ScreenCaptureKit"}
-    if imps & mac_only and not imps & ios_only:
-        dest = "generic/platform=macOS"
-    elif imps & {"WatchKit", "ClockKit"} and not imps & {"UIKit"}:
-        dest = "generic/platform=watchOS Simulator"
-    else:
-        dest = "generic/platform=iOS Simulator"
-    info["destination"] = dest
     common = ["CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO", "CODE_SIGN_IDENTITY=",
               "COMPILER_INDEX_STORE_ENABLE=NO", "SWIFT_COMPILATION_MODE=singlefile"]
-    rc = 1
-    secs = 0
-    tried = []
-    cand_schemes = schemes[:3] if schemes else [None]
-    for sch in cand_schemes:
-        cmd = ["xcodebuild"] + (list(container) if container else []) + \
-              (["-scheme", sch] if sch else ["-alltargets"]) + \
-              ["-destination", dest, "-derivedDataPath", dd, "-skipPackagePluginValidation",
-               "-skipMacroValidation", "build"] + common
-        if not sch and container:
-            cmd = ["xcodebuild"] + list(container) + ["-alltargets", "-sdk",
-                                                       "iphonesimulator" if "iOS" in dest else "macosx",
-                                                       "build", "SYMROOT=" + os.path.join(work, "sym")] + common
-        rc, s2 = run_logged(cmd, pkg, max(60, opts.timeout - int(secs)), log_path)
+    rc, secs, tried = 1, 0, []
+    # prefer library/app schemes over test and demo schemes
+    order = sorted(schemes, key=lambda x: (("test" in x.lower()) * 2 + ("demo" in x.lower() or "example" in x.lower()), x))
+    for sch in (order[:3] if order else [None]):
+        dest = guess_destination(sch, imps)
+        if sch:
+            cmd = ["xcodebuild"] + (list(container) if container else []) + ["-scheme", sch, "-destination", dest,
+                   "-derivedDataPath", dd, "-skipPackagePluginValidation", "-skipMacroValidation", "build"] + common
+        else:
+            cmd = ["xcodebuild"] + (list(container) if container else []) + ["-alltargets", "-sdk",
+                   "iphonesimulator" if "iOS" in dest else "macosx", "build", "SYMROOT=" + os.path.join(work, "sym")] + common
+        rc, s2 = run_logged(cmd, pkg, max(60, budget - int(secs)), log_path)
         secs += s2
-        tried.append({"scheme": sch, "rc": rc})
-        if rc == 0 or rc == -9 or secs > opts.timeout:
+        tried.append({"scheme": sch, "destination": dest, "rc": rc})
+        if rc == 0 or rc == -9 or secs > budget:
             break
     info["attempts"] = tried
     return rc, secs, info
@@ -448,21 +467,36 @@ def full(repo, ffs, work, opts):
         stats["synthesized_manifest"] = True
     t0 = time.time()
     stats["project_code_run"] = True   # build scripts, plugins and macros of the project run during the build
-    if has_manifest and not (scan["needs_apple_platform"] and host == "macos"):
+    builds = []
+    if has_manifest:
         stats["build_system"] = "swiftpm"
         with open(os.path.join(pkg, "Package.swift"), errors="replace") as fh:
             stats["network_used"] = ".package(" in fh.read()
         rc, secs, tests = swiftpm_build(pkg, work, opts, log_path)
         stats["built_tests"] = tests
+        builds.append({"system": "swiftpm", "rc": rc})
+        if rc != 0 and host == "macos" and rc != -9:
+            # Apple-platform package: build it through xcodebuild in package mode (a root .xcodeproj in the
+            # scratch copy would otherwise take precedence, so it is moved aside there)
+            for d in os.listdir(pkg):
+                if d.endswith(".xcodeproj") or (d.endswith(".xcworkspace")):
+                    os.rename(os.path.join(pkg, d), os.path.join(pkg, d + ".aside"))
+            stats["build_system"] = "xcodebuild (package)"
+            rc, s2, info = xcode_build(pkg, work, opts, log_path, scan, None, max(60, opts.timeout - int(secs)))
+            stats["xcodebuild"] = info
+            builds.append({"system": "xcodebuild-package", "rc": rc})
     elif host == "macos":
         stats["build_system"] = "xcodebuild"
         stats["network_used"] = True   # xcodebuild resolves package dependencies if the project has any
-        rc, secs, info = xcode_build(pkg, work, opts, log_path, scan)
+        container = find_container(pkg)
+        rc, secs, info = xcode_build(pkg, work, opts, log_path, scan, container, opts.timeout)
         stats["xcodebuild"] = info
+        builds.append({"system": "xcodebuild", "rc": rc})
     else:
         stats["build_outcome"] = "other"
         stats["first_error"] = "no Package.swift and not on macOS"
         return {}, stats, set()
+    stats["builds"] = builds
     stats["build_seconds"] = round(time.time() - t0, 2)
     with open(log_path, errors="replace") as fh:
         log = fh.read()

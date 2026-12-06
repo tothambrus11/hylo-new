@@ -181,7 +181,8 @@ def main(argv=None):
         meta["engine_error"] = engine_err
     with open(a.run_meta, "w") as fh:
         json.dump(meta, fh, indent=1)
-    produced = a.facts_only and os.path.exists(facts) or (os.path.exists(out) and records > 0)
+    # exit status zero when a records file was produced (zero sites is a result, analyzers/README.md)
+    produced = (a.facts_only and os.path.exists(facts)) or (os.path.exists(out) and not engine_err)
     return 0 if produced else 1
 
 
