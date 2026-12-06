@@ -3,3 +3,4 @@
 {"task_id": "T160c54edaadc", "status": "nosite", "minutes": 3, "notes": "lines 1896-1945 lie inside the multi-line string literal of animesList (opened at line 1876); no code tokens"}
 {"task_id": "T55cbc809afbd", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
 {"task_id": "Te8a0b656a4c9", "status": "nosite", "rules": [], "minutes": 2, "notes": "castOrThrow: a cast and a throw; no sequence candidate"}
+{"task_id": "T90409d19aaee", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10}

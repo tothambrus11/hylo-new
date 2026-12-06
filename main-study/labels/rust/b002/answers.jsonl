@@ -43,3 +43,4 @@
 {"task_id":"Ta63a8c8ef604","status":"labelled","sites":3,"undetermined":0,"minutes":12}
 {"task_id":"T395279ab7e45","status":"labelled","sites":1,"undetermined":0,"minutes":3}
 {"task_id":"T75f21cf2182f","status":"nosite","rules":[],"minutes":1,"notes":"a setter returning self after assigning a bool field: no candidate"}
+{"task_id":"T29170e1e8425","status":"labelled","sites":1,"undetermined":0,"minutes":4}

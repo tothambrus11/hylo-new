@@ -5,14 +5,14 @@
    "batch": "b001",
    "labeller": "L-m-rust-b001",
    "tasks": 49,
-   "records": 120,
+   "records": 119,
    "answers": 49,
    "labeller_names": {
-    "L-m-rust-b001": 120
+    "L-m-rust-b001": 119
    },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
-   "records_outside_tasks": 1,
+   "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
    "unanswered_tasks": 0,
@@ -57,17 +57,17 @@
    "batch": "b002",
    "labeller": "L-m-rust-b002",
    "tasks": 48,
-   "records": 153,
-   "answers": 41,
+   "records": 159,
+   "answers": 46,
    "labeller_names": {
-    "L-m-rust-b002": 153
+    "L-m-rust-b002": 159
    },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 7,
+   "unanswered_tasks": 2,
    "commit_mismatches": 0,
    "gaps_md": false,
    "validator_errors": 0,
@@ -159,17 +159,20 @@
    "batch": "b004",
    "labeller": "L-m-rust-b004",
    "tasks": 48,
-   "records": 0,
-   "answers": 0,
-   "labeller_names": {},
+   "records": 7,
+   "answers": 1,
+   "labeller_names": {
+    "L-m-rust-b004": 7
+   },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 48,
+   "unanswered_tasks": 47,
    "commit_mismatches": 0,
    "gaps_md": false,
+   "validator_errors": 0,
    "log": {
     "other_batches": 0,
     "manifests": {
@@ -215,7 +218,38 @@
    "unanswered_tasks": 49,
    "commit_mismatches": 0,
    "gaps_md": false,
-   "log": null,
+   "log": {
+    "other_batches": 0,
+    "manifests": {
+     "_manifests": 2,
+     "manifest[_A-Za-z]*\\.csv": 0,
+     "regions\\.csv": 0,
+     "frame_totals\\.csv": 0,
+     "draw\\.json": 0
+    },
+    "analyzer_output": {
+     "records\\.jsonl": 1,
+     "facts\\.jsonl": 0,
+     "run-summary\\.json": 0,
+     "pilot-records": 0,
+     "pilot-runs": 0,
+     "main-design/regions": 0,
+     "regions\\.json": 0,
+     "units-status\\.csv": 0,
+     "build[_-]status": 0,
+     "build\\.csv": 0,
+     "/P[0-3]/": 0,
+     "/F/records": 0,
+     "engine-run": 0
+    },
+    "other_workdirs": 0,
+    "manifests_beyond_baseline": {
+     "_manifests": 1
+    },
+    "analyzer_output_beyond_baseline": {
+     "records\\.jsonl": 1
+    }
+   },
    "verdict": "fail"
   },
   "b006": {
