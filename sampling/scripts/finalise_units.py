@@ -186,6 +186,9 @@ def main():
                     "pi_full_i": "%.8g" % (pi * arm_count / rh) if r["_arm"] else "",
                     "L_i": lines, "D_i": dmap.get((lang, r["unit_key"]), 0),
                     "stratum_rank": get(r, "rank"),
+                    "facts_partial": int(r.get("P1_outcome", "") == "timeout" or r.get("P2_outcome", "") == "timeout"),
+                    "files_analysed_P1": r.get("P1_files_analysed", ""),
+                    "files_seen_P1": r.get("P1_files_seen", ""),
                 })
             ws = [1 / pi] * rh if rh else []
             report.append(dict(lang=lang, stratum=stratum, ta=ta, sup=m["supplementary"] == "1",
@@ -193,17 +196,66 @@ def main():
                                P=P, codes=dict(codes), I=I, S=S, unreach=cls["unreach"], r=rh, phat=phat,
                                Nhat=Nhat, se=se, Nhat_alt=Nhat_alt, w=(1 / pi if rh else float("nan")),
                                arm=arm_count, ws=ws,
-                               size_mb=[float(get(x, "mb") or 0) for x in rs if classify(x) == "size"]))
+                               size_mb=[float(get(x, "mb") or 0) for x in rs if classify(x) == "size"],
+                               ok_mb=sum(float(get(x, "mb") or 0) for x in oks)))
     fields = ["language", "unit_key", "slug", "commit", "stratum", "frame_domain", "tier",
               "takeall", "supplementary", "check_stratum", "pilot_overlap", "ok_number", "full_arm",
               "N_h", "Nhat_h_elig", "se_Nhat_h", "n_h_planned", "n_h_realised", "pi_i", "w_i",
-              "pi_full_i", "L_i", "D_i", "stratum_rank"]
+              "pi_full_i", "L_i", "D_i", "stratum_rank", "facts_partial",
+              "files_analysed_P1", "files_seen_P1"]
     with open(a.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         w.writerows(out)
     write_report(a, report, out, problems, langs)
     print("rows", len(out), "problems", problems)
+
+
+RULES = """## Rules
+
+- **Outcome classes.** `OK` = eligible respondent. `INEL-E3/E4/E12` = ineligible. `NR-clone`
+  for a repository that failed twice with an authentication prompt or as a non-repository
+  (deleted, private, not git) = **ineligible under E10** (a dead link is outside the
+  population, design section 5 E10). The walks retried once at the end of the walk rather
+  than after 24 hours (walk deviation): a repository that was only briefly unavailable would
+  be misclassified as ineligible; with deleted/private repositories this is unlikely, and the
+  sensitivity column "Nhat if unreachable were eligible" shows the alternative (unreachable
+  units as eligible non-respondents). **Size-capped** units (source above 300 MB: Rust
+  `NR-clone` with a size note, Swift `NP-size`, Julia `NR-size`) exist and pass every
+  eligibility rule, so they are **eligible non-respondents**, absorbed by the weighting-class
+  adjustment within their stratum (design 6.4). This assumes they resemble the stratum's
+  respondents, which is doubtful for size-related outcomes (see flags).
+- **Estimated eligible size** (plan section 9, design 6.4): `Nhat_h = N_h (P_h - I_h)/P_h`,
+  `P_h` = units walked, `I_h` = ineligible (INEL and unreachable); exact `P_h - I_h` when the
+  whole stratum was walked. `SE(Nhat_h) = N_h sqrt(phat(1-phat)/(P_h-1) (1-P_h/N_h))`.
+- **Inclusion probability** `pi_i = r_h / Nhat_h` (`r_h` = realised eligible respondents),
+  `w_i = 1/pi_i`; take-all `pi_i = 1`; within a stratum all respondents share one weight, and
+  the weights sum to `Nhat_h`.
+- **Full-level arm**: OK units numbered in rank order; number `s` in the arm if slot `s` is
+  selected (`sample/full-arm-slots.csv`); if `r_h < n_h`, the `ceil(r_h/2)` slots with the
+  smallest slot PRN among `1..r_h` (equivalently: the selected slots among `1..r_h`, trimmed
+  or topped up in PRN order); take-all: the pre-drawn flag. `pi_full_i = pi_i x arm_h / r_h`.
+- **L_i** = lines of the unit's language after E7 (vendored/generated removed), physical
+  lines, from the status tables (`lines_after_e7`; C++ `kept_lines`). **D_i** = owner-filtered
+  dependents from the main registry frames via the component files (Swift: not
+  owner-filtered, bias B38); 0 outside registries and take-all.
+- **Kish design effect** `n sum w^2 / (sum w)^2` over the primary population (take-all plus
+  primary strata; supplementary H2 and check strata excluded), with and without the take-all
+  units; the plan's allocation design effect (1.18 to 1.36) was computed without take-all.
+"""
+
+
+REASONS = {
+    ("rust", "A|T1"): "stratum has N_h = 3 < 5 planned; taken whole at the draw (all 3 eligible)",
+    ("swift", "TA"): "take-all census: apple/swift-nio-zlib-support INEL-E4 (23 Swift lines), not replaced",
+    ("julia", "A|T1"): "stratum has N_h = 1 < 5 planned; taken whole at the draw",
+    ("julia", "A|T2"): "N_h = 5, listed whole without reserve; rank 3 size-capped (316 MB), so r_h = 4",
+    ("cpp", "H2|all"): "supplementary stratum processed whole (no reserve): 10 eligible of 18",
+    ("cpp", "U|unknown"): "check stratum, all 60 listed rows processed, not replaced: 7 eligible",
+    ("cpp", "CHK|c-labelled"): "check stratum, all 60 listed rows processed, not replaced: 14 eligible",
+}
+PLAN_STRATUM = {}  # planned per plan section 4.1 where it differs from units.csv's n_h
+PLAN_STRATUM.update({("rust", "A|T1"): 5, ("julia", "A|T1"): 5})
 
 
 PLAN_DEFF = {"cpp": 1.36, "rust": 1.25, "swift": 1.18, "julia": 1.27}
@@ -214,8 +266,9 @@ def write_report(a, report, out, problems, langs):
     L = []
     L.append("# Main-study units after the walk: inclusion probabilities and weights\n")
     L.append("Produced by `sampling/scripts/finalise_units.py` for languages: %s. Output "
-             "`main-study/units-final.csv` (%d eligible, checked-out units). Rules and formulas: "
-             "the script's docstring and the section \"Rules\" below.\n" % (", ".join(langs), len(out)))
+             "`main-study/units-final.csv` (%d eligible, checked-out units). Re-run with "
+             "`--languages rust,swift,julia,cpp` when the C++ walk is final.\n" % (", ".join(langs), len(out)))
+    L.append(RULES)
     for lang in langs:
         rows = [x for x in report if x["lang"] == lang]
         L.append("## %s\n" % lang)
@@ -226,7 +279,7 @@ def write_report(a, report, out, problems, langs):
             oc = ", ".join("%s %d" % kv for kv in sorted(x["codes"].items()))
             L.append("| %s | %s | %s | %d | %d | %d | %s | %d | %.1f | %s | %.1f | %s | %d |" % (
                 x["stratum"].replace("|", "\\|"), role, format(x["N"], ","), x["n_plan"], x["listed"], x["P"], oc, x["r"],
-                x["Nhat"], ("%.1f" % x["se"]) if not math.isnan(x["se"]) else "n/a", x["Nhat_alt"],
+                x["Nhat"], (("%.1f" % x["se"]) + ("*" if (x["phat"] == 1 and x["P"] < x["N"] and not x["ta"]) else "")) if not math.isnan(x["se"]) else "n/a", x["Nhat_alt"],
                 ("%.2f" % x["w"]) if not math.isnan(x["w"]) else "", x["arm"]))
         prim = [x for x in rows if not x["sup"] and not x["chk"]]
         ws = [w for x in prim for w in x["ws"]]
@@ -249,17 +302,64 @@ def write_report(a, report, out, problems, langs):
         flags = []
         for x in rows:
             if x["r"] < 2:
-                flags.append("%s: only %d eligible unit(s): within-stratum variance not estimable; collapse with a neighbouring stratum for variance estimation" % (x["stratum"], x["r"]))
+                if x["P"] >= x["N"]:
+                    flags.append("%s: only %d eligible unit(s), but the stratum is a census (N_h = %d): no sampling variance; for variance software that needs two units per stratum, treat it as a certainty stratum" % (x["stratum"], x["r"], x["N"]))
+                else:
+                    flags.append("%s: only %d eligible unit(s): within-stratum variance not estimable; collapse with a neighbouring stratum for variance estimation" % (x["stratum"], x["r"]))
             if not x["ta"] and x["r"] < x["n_plan"]:
-                flags.append("%s: exhausted before n_h (realised %d of %d; listed %d, walked %d)" % (x["stratum"], x["r"], x["n_plan"], x["listed"], x["P"]))
+                if x["chk"] or x["sup"]:
+                    flags.append("%s: %s stratum processed whole by design and not replaced (realised %d eligible of %d walked; planned n_h %d is not a target)" % (
+                        x["stratum"], "check" if x["chk"] else "supplementary", x["r"], x["P"], x["n_plan"]))
+                else:
+                    flags.append("%s: exhausted before n_h (realised %d of %d; listed %d, walked %d)" % (x["stratum"], x["r"], x["n_plan"], x["listed"], x["P"]))
             if x["ta"] and x["r"] < x["n_plan"]:
                 flags.append("%s: take-all census has %d of %d units (ineligible units not replaced)" % (x["stratum"], x["r"], x["n_plan"]))
             if x["S"]:
-                flags.append("%s: %d size-capped unit(s) (%s MB) treated as eligible non-respondents; their weight is carried by the stratum's respondents" % (x["stratum"], x["S"], ", ".join("%.0f" % v for v in x["size_mb"])))
+                flags.append("%s: %d size-capped unit(s) (source %s MB) treated as eligible non-respondents; their weight is carried by the stratum's respondents, whose source totals %.0f MB: per-repository estimates assume the capped units resemble the respondents; per-line estimates miss their lines entirely (their checkout size is %.0f%% of the stratum's walked eligible checkout size; checkout size includes non-code assets, so this bounds the effect rather than measuring a line share)" % (
+                    x["stratum"], x["S"], ", ".join("%.0f" % v for v in x["size_mb"]), x["ok_mb"],
+                    100 * sum(x["size_mb"]) / (sum(x["size_mb"]) + x["ok_mb"]) if (sum(x["size_mb"]) + x["ok_mb"]) else 0))
+        L.append("`*` SE shown as 0 because no ineligible unit was observed among the units walked; the true uncertainty "
+                 "of the eligible share is not zero (rule of three: eligible share at least %s in such strata at 95%%)." % "1 - 3/P_h")
+        L.append("")
         L.append("Flags:\n")
         for f_ in flags or ["none"]:
             L.append("- " + f_)
         L.append("")
+    L.append("## Realised sizes against the plan (section 4.1)\n")
+    L.append("| language | primary realised (incl. take-all) | plan | Kish deff of weights excl. take-all | plan deff | incl. take-all |")
+    L.append("|---|---|---|---|---|---|")
+    for lang in langs:
+        prim = [x for x in report if x["lang"] == lang and not x["sup"] and not x["chk"]]
+        ws = [w for x in prim for w in x["ws"]]
+        wsn = [w for x in prim if not x["ta"] for w in x["ws"]]
+        L.append("| %s | %d | %d | %.2f | %.2f | %.2f |" % (lang, sum(x["r"] for x in prim), PLAN_TOTAL[lang],
+                 kish(wsn), PLAN_DEFF[lang], kish(ws)))
+    L.append("")
+    L.append("Strata whose realised size differs from the plan, with the reason:\n")
+    for x in report:
+        plan_n = PLAN_STRATUM.get((x["lang"], x["stratum"]), x["n_plan"])
+        if x["r"] != plan_n:
+            L.append("- %s %s: realised %d, plan %d: %s" % (x["lang"], x["stratum"], x["r"], plan_n,
+                     REASONS.get((x["lang"], x["stratum"]), "see walk README")))
+    L.append("")
+    L.append("Full-level arm: applied by OK number as defined in `sample/README.md`. The Swift walk's "
+             "`full_arm` column agrees on every unit; the Julia walk's agrees except in A|T2, where it "
+             "flagged 3 of the 4 units (the selected slots among 1..4 without trimming); the README "
+             "rule trims to ceil(4/2) = 2 in slot-PRN order, and this file follows the README.\n")
+    part = [r for r in out if r.get("facts_partial") == 1]
+    L.append("## Units with partial syntax-level facts (time limit)\n")
+    if part:
+        L.append("Kept in the sample (eligibility does not depend on facts); their region frames cover only "
+                 "the analysed files, so regions are drawn from that part and estimates for these units "
+                 "describe the analysed files only (a coverage gap within the unit, reported per unit):\n")
+        L.append("| language | stratum | unit | files analysed / seen (P1) | L_i | w_i |")
+        L.append("|---|---|---|---|---|---|")
+        for r in part:
+            L.append("| %s | %s | %s | %s / %s | %s | %s |" % (r["language"], r["stratum"].replace("|", "\\|"), r["unit_key"],
+                     r["files_analysed_P1"], r["files_seen_P1"], r["L_i"], r["w_i"]))
+    else:
+        L.append("none")
+    L.append("")
     if problems:
         L.append("## Join problems\n")
         for p in problems:
