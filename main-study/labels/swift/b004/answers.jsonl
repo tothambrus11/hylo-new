@@ -4,3 +4,11 @@
 {"task_id":"Tc4dbaed1653e","status":"labelled","sites":1,"undetermined":0,"minutes":12}
 {"task_id":"Tfc8307d6a47e","status":"labelled","sites":3,"undetermined":0,"minutes":15}
 {"task_id":"T86c445c5b49a","status":"labelled","sites":1,"undetermined":0,"minutes":8}
+{"task_id":"T3d0d575e95ed","status":"labelled","sites":1,"undetermined":0,"minutes":7}
+{"task_id":"T193a61b4a7ab","status":"labelled","sites":3,"undetermined":0,"minutes":14}
+{"task_id":"Td189a35028b1","status":"labelled","sites":2,"undetermined":0,"minutes":6}
+{"task_id":"T2a8124b4d29e","status":"nosite","rules":["R-EXCL-7","R-EXCL-3"],"minutes":4,"notes":"applyDomain/range/scaledValue are repository methods (Sources/Chart/Marks/VisualChannel.swift); [data] is a literal construction"}
+{"task_id":"T5ab0f6d1c46a","status":"nosite","rules":[],"minutes":2,"notes":"enum switch returning Moya.Method cases; no sequence candidate"}
+{"task_id":"T88df0ab32c6f","status":"labelled","sites":1,"undetermined":0,"minutes":6}
+{"task_id":"Tced7eadfa0a0","status":"labelled","sites":2,"undetermined":0,"minutes":8}
+{"task_id":"T061ffe6515fb","status":"nosite","rules":[],"minutes":2,"notes":"struct declaration only; no candidate"}

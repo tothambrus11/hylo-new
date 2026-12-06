@@ -4,10 +4,10 @@ Integrity: foreign ids, duplicate anchors, records and answers outside the batch
 
 | Batch | Labeller | Tasks | Records | Answers | Foreign ids | Dup. anchors | Outside tasks (records / answers) | Dup. answers | Unanswered | Commit mismatches | Validator errors | Other batches | Manifests | Analyzer output | Other work dirs | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| b001 | L-m-rust-b001 | 49 | 105 | 35 | 0 | 0 | 1 / 0 | 0 | 14 | 0 | 0 | 0 | none | records\.jsonl: 1 | 0 | fail |
-| b002 | L-m-rust-b002 | 48 | 129 | 31 | 0 | 0 | 0 / 0 | 0 | 17 | 0 | 0 | 0 | none | none | 0 | fail |
-| b003 | L-m-rust-b003 | 49 | 95 | 49 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | none | records\.jsonl: 1 | 0 | fail |
-| b004 | L-m-rust-b004 | 48 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 48 | 0 | n/a | no log | no log | no log | no log | fail |
+| b001 | L-m-rust-b001 | 49 | 120 | 49 | 0 | 0 | 1 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 2 | 0 | fail |
+| b002 | L-m-rust-b002 | 48 | 153 | 41 | 0 | 0 | 0 / 0 | 0 | 7 | 0 | 0 | 0 | _manifests: 1 | none | 0 | fail |
+| b003 | L-m-rust-b003 | 49 | 95 | 49 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 1 | 0 | fail |
+| b004 | L-m-rust-b004 | 48 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 48 | 0 | n/a | 0 | none | none | 0 | fail |
 | b005 | L-m-rust-b005 | 49 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 49 | 0 | n/a | no log | no log | no log | no log | fail |
 | b006 | L-m-rust-b006 | 48 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 48 | 0 | n/a | no log | no log | no log | no log | fail |
 | b007 | L-m-rust-b007 | 49 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 49 | 0 | n/a | no log | no log | no log | no log | fail |

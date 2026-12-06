@@ -41,3 +41,9 @@
 {"task_id": "T169461ae64e1", "status": "nosite", "rules": [], "minutes": 2, "notes": "a #[cfg(test)] constructor building a struct"}
 {"task_id": "T41e4be7abd78", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 6, "notes": "the outer [..] is an array literal construction (R-EXCL-3)"}
 {"task_id": "T23c56ea288ef", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 9, "notes": "Command::args(&[..]) passes an array literal to std::process::Command (not a site)"}
+{"task_id": "Tb1b27d3409a5", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T69ee0b71679b", "status": "nosite", "rules": [], "minutes": 1, "notes": "builder setter assigning a bool field"}
+{"task_id": "Te8336f8e46a6", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 1, "notes": "write! formatting of two integer fields"}
+{"task_id": "Te030d80e7bae", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 18, "notes": "criterion group/bench_function/b.iter, format!, repository-generated rules::json parsers: not sites"}
+{"task_id": "T1abe6daba839", "status": "nosite", "rules": ["R-EXCL-8", "R-EXCL-7", "R-EXCL-4"], "minutes": 4, "notes": "for _ in 0..10 is a counting loop; Settle/Pace methods are repository methods; tuple destructuring"}
+{"task_id": "T4ac67ba52987", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}

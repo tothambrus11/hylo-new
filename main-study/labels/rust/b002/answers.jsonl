@@ -33,3 +33,9 @@
 {"task_id":"T82c1b12ace79","status":"nosite","rules":["R-EXCL-7"],"minutes":1,"notes":"damerau_levenshtein is a repository function (R-EXCL-7a); assert_eq! compares integers"}
 {"task_id":"T44af31b554a4","status":"labelled","sites":1,"undetermined":0,"minutes":5}
 {"task_id":"Td94c48589940","status":"labelled","sites":0,"undetermined":1,"minutes":5}
+{"task_id":"Td4dbf9beb29c","status":"labelled","sites":3,"undetermined":0,"minutes":10,"notes":"spawned[..], done[..] are keyed lookups on serde_json::Value (listed non-sequence); serde_json::from_slice is parsing"}
+{"task_id":"Tb4b0a4a2cc25","status":"nosite","rules":["R-EXCL-2","R-EXCL-5","R-EXCL-12","R-STATUS-2","R-EXCL-3"],"minutes":5,"notes":"cmd.stdin.take() is Option::take (R-EXCL-2); assert_eq!(out.stdout, \"\".as_bytes()) is an operator comparison and the as_bytes views are not consumed by a stage (R-EXCL-5, R-EXCL-12); stdin.write_all(..as_bytes()) is an I/O write of a whole-literal view; tmpdir.clone().join(..) on PathBuf, a listed non-sequence (R-STATUS-2), clone excluded (R-EXCL-3)"}
+{"task_id":"T82305af52df6","status":"nosite","rules":["R-EXCL-2"],"minutes":2,"notes":"self.template.as_ref().ok_or(..): Option::as_ref and ok_or (R-EXCL-2)"}
+{"task_id":"T5b2349c4d11a","status":"labelled","sites":2,"undetermined":0,"minutes":5}
+{"task_id":"T3c65e60df3c1","status":"labelled","sites":0,"undetermined":1,"minutes":5}
+{"task_id":"Td5c43baaa0a3","status":"labelled","sites":4,"undetermined":1,"minutes":10}

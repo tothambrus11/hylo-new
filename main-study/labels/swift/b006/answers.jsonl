@@ -5,3 +5,9 @@
 {"task_id": "Te87fb2670ef6", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 3, "notes": "SwiftUI view builder only; string interpolation at line 29 is R-EXCL-5"}
 {"task_id": "T69280bcf3e54", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
 {"task_id": "Te84bd1d914f5", "status": "nosite", "minutes": 2, "notes": "Package manifest literal (array literals passed as arguments); no candidate"}
+{"task_id": "T1cb4fc3a4cc5", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 7}
+{"task_id": "T134d827865d5", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T4af9d452eeeb", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 12, "notes": "self.buffer.clear()/writeString on NIO ByteBuffer: not Swift sequence-operation names, not candidates; for reqId in 0..<5 is a counting loop (R-EXCL-8)"}
+{"task_id": "Tc2ebc248adfc", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 2, "notes": "hashValue of an integer rawValue: hashing, not a sequence"}
+{"task_id": "Tb11658066d3d", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T2ec17520043c", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 7, "notes": "line 435 '+' joins two interpolated string literals: constant operands only (R-CANON-20, R-EXCL-5), not a candidate"}

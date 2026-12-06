@@ -21,3 +21,6 @@
 {"task_id": "Ta6d927284a7e", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
 {"task_id": "T855642d09f36", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 12}
 {"task_id": "Tb981bbb98136", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "scalar arithmetic and a call of a repository constructor; no candidate"}
+{"task_id": "T2b4bc1220a9e", "status": "labelled", "sites": 5, "undetermined": 2, "minutes": 20}
+{"task_id": "T659e46c9ac20", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T7a19c60ffc8a", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 18}
