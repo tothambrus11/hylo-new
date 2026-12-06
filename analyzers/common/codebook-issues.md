@@ -199,3 +199,16 @@ Oracle 201/201 (unchanged); P0 detection and field agreement unchanged on the co
 concerns C/C++ code with `for` loops directly inside a function, which the corpus does not exercise in the way the
 pilot code did); Swift team facts F 84/85, P3 84/85, P2 84/85 (the team's corrected facts; remaining I44 = G3). The
 pilot-facts check is in `tests/results/pilot-check.md` (section G5).
+
+### G5. Pilot facts check (frozen engine `1.1.0+2026-12-06.4726eeb08697`)
+
+`tests/run_pilot_check.py` over every stored pilot facts file at the end of this round (455 files: C++ 127, Rust 141,
+Swift 129, Julia 58, under `research-work/pilot-runs/` and `analyzers/*/pilot-runs/`): 1,134,807 candidate facts →
+995,352 records; **0 internal errors, 0 unreadable lines, 0 validate.py errors**. Warnings only: `LANGUAGE-EXTENSION`
+140,378 (C sources such as `.c` files analysed by the C++ front end), `RES-PARTLY-UNKNOWN` 10,631 (partly unknown
+vectors with a determined resolution, accepted by validation.md A3), `ESCAPE-MODE` 199, `STABILITY-BASIS` 34. Facts
+without a record, by reason: no stage maps to a table operation 93,771; identity adaptors only (R-CANON-0) 27,564;
+counting loops (R-EXCL-8) 22,618; R-EXCL-3 14,014; R-EXCL-7 12,958; R-EXCL-1 6,406; R-EXCL-2 5,354; R-EXCL-4 139;
+other 1. An earlier pass found one facts file deleted while it was read (a team rewriting its run); the engine now
+also tolerates truncated gzip input (reads what is there, counts the rest as unreadable).
+Remaining open: the I44 comparator rule and the I75 Julia expected idiom (G3), to settle after the pilot.
