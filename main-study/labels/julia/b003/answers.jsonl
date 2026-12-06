@@ -43,3 +43,4 @@
 {"task_id": "T50344b0a10fd", "status": "nosite", "rules": ["R-EXCL-11"], "minutes": 1, "notes": "using statement and an Aqua.test_all call; no candidate"}
 {"task_id": "Tcc503e5c919b", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "@eval-generated method that asserts a pointer and calls the repository macro @dsp_ccall with a pointer field (no array argument converted, no sequence operation)"}
 {"task_id": "Tc1c0412a3f1c", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "Td9053f4e0b5c", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 15, "notes": "unsafe_load(buf)/unsafe_store!(buf, buffer) dereference a pointer to one struct (not an array base)"}

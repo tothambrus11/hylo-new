@@ -10,3 +10,4 @@
 {"task_id": "T0e52e1b6b23e", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-2"], "minutes": 2, "notes": "only calls of the repository constructor Tag::new with literals and Result::is_ok/is_err"}
 {"task_id": "Ta8985a45d89e", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "self.body.add_variables resolves to the repository impl HasVariables for Vec<T> (ast.rs:261); calls of repository methods only"}
 {"task_id": "T9c9187ea2e57", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8, "notes": "Vec::with_capacity and vec![0u8; n] R-EXCL-3; rng.fill_bytes (rand, unlisted) R-EXCL-11"}
+{"task_id": "Teb2c2328368a", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-5", "R-EXCL-3"], "minutes": 2, "notes": "repository fn split_row, vec! literal, assert_eq! comparison"}
