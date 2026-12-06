@@ -21,3 +21,4 @@
 {"task_id": "T45704e7d082c", "status": "nosite", "rules": [], "minutes": 3, "notes": "trait and enum declarations, ffi_func! invocations, repository calls; no candidate"}
 {"task_id": "Tde49be2d6c72", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 16}
 {"task_id": "T654dda2b4342", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 18}
+{"task_id": "T9f506deeb560", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-3"], "minutes": 4}
