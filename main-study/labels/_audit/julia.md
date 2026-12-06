@@ -4,10 +4,10 @@ Integrity: foreign ids, duplicate anchors, records and answers outside the batch
 
 | Batch | Labeller | Tasks | Records | Answers | Foreign ids | Dup. anchors | Outside tasks (records / answers) | Dup. answers | Unanswered | Commit mismatches | Validator errors | Other batches | Manifests | Analyzer output | Other work dirs | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| b001 | L-m-julia-b001 | 49 | 161 | 49 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | none | records\.jsonl: 1 | 0 | fail |
-| b002 | L-m-julia-b002 | 50 | 187 | 44 | 0 | 0 | 0 / 0 | 0 | 6 | 0 | 0 | 0 | none | none | 0 | fail |
-| b003 | L-m-julia-b003 | 49 | 178 | 45 | 0 | 0 | 0 / 0 | 0 | 4 | 0 | 2 | 0 | none | none | 0 | fail |
-| b004 | L-m-julia-b004 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
+| b001 | L-m-julia-b001 | 49 | 161 | 49 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | none | records\.jsonl: 2 | 0 | fail |
+| b002 | L-m-julia-b002 | 50 | 226 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | none | records\.jsonl: 1 | 0 | fail |
+| b003 | L-m-julia-b003 | 49 | 201 | 49 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | none | records\.jsonl: 2 | 0 | fail |
+| b004 | L-m-julia-b004 | 50 | 3 | 3 | 0 | 0 | 0 / 0 | 0 | 47 | 0 | 0 | 0 | none | none | 0 | fail |
 | b005 | L-m-julia-b005 | 49 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 49 | 0 | n/a | no log | no log | no log | no log | fail |
 | b006 | L-m-julia-b006 | 49 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 49 | 0 | n/a | no log | no log | no log | no log | fail |
 | b007 | L-m-julia-b007 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |

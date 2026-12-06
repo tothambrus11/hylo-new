@@ -20,3 +20,4 @@
 {"task_id": "Ta6a49a16f7b4", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
 {"task_id": "T45704e7d082c", "status": "nosite", "rules": [], "minutes": 3, "notes": "trait and enum declarations, ffi_func! invocations, repository calls; no candidate"}
 {"task_id": "Tde49be2d6c72", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 16}
+{"task_id": "T654dda2b4342", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 18}

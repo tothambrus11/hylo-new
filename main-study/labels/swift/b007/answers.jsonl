@@ -2,3 +2,5 @@
 {"task_id": "Tdc05b57586af", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-2"], "minutes": 5, "notes": "FifoQueue.push/blockingPop and atomic.update are repository methods; .map on the Optional<CoChannelError> returned by Coroutine.await"}
 {"task_id": "T10d1c26dbbae", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
 {"task_id": "T13e735bacf40", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T3093da62297f", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 8}
+{"task_id": "T4fcbcd55fd5b", "status": "nosite", "rules": ["R-SCOPE-TEXT", "R-CANON-20", "R-EXCL-11"], "minutes": 4, "notes": "only concatenation of string literals (constant operands, no source) and RxSwift calls (unlisted third-party)"}

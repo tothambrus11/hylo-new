@@ -46,7 +46,7 @@
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
     "analyzer_output_beyond_baseline": {
-     "records\\.jsonl": 1
+     "records\\.jsonl": 2
     }
    },
    "verdict": "fail"
@@ -55,19 +55,19 @@
    "batch": "b002",
    "labeller": "L-m-julia-b002",
    "tasks": 50,
-   "records": 187,
-   "answers": 44,
+   "records": 226,
+   "answers": 50,
    "labeller_names": {
-    "L-m-julia-b002": 187
+    "L-m-julia-b002": 226
    },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 6,
+   "unanswered_tasks": 0,
    "commit_mismatches": 0,
-   "gaps_md": false,
+   "gaps_md": true,
    "validator_errors": 0,
    "log": {
     "other_batches": 0,
@@ -95,7 +95,9 @@
     },
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
-    "analyzer_output_beyond_baseline": {}
+    "analyzer_output_beyond_baseline": {
+     "records\\.jsonl": 1
+    }
    },
    "verdict": "fail"
   },
@@ -103,20 +105,20 @@
    "batch": "b003",
    "labeller": "L-m-julia-b003",
    "tasks": 49,
-   "records": 178,
-   "answers": 45,
+   "records": 201,
+   "answers": 49,
    "labeller_names": {
-    "L-m-julia-b003": 178
+    "L-m-julia-b003": 201
    },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 4,
+   "unanswered_tasks": 0,
    "commit_mismatches": 0,
-   "gaps_md": false,
-   "validator_errors": 2,
+   "gaps_md": true,
+   "validator_errors": 0,
    "log": {
     "other_batches": 0,
     "manifests": {
@@ -127,7 +129,57 @@
      "draw\\.json": 0
     },
     "analyzer_output": {
-     "records\\.jsonl": 1,
+     "records\\.jsonl": 2,
+     "facts\\.jsonl": 0,
+     "run-summary\\.json": 0,
+     "pilot-records": 0,
+     "pilot-runs": 0,
+     "main-design/regions": 0,
+     "regions\\.json": 0,
+     "units-status\\.csv": 0,
+     "build[_-]status": 0,
+     "build\\.csv": 0,
+     "/P[0-3]/": 0,
+     "/F/records": 0,
+     "engine-run": 0
+    },
+    "other_workdirs": 0,
+    "manifests_beyond_baseline": {},
+    "analyzer_output_beyond_baseline": {
+     "records\\.jsonl": 2
+    }
+   },
+   "verdict": "fail"
+  },
+  "b004": {
+   "batch": "b004",
+   "labeller": "L-m-julia-b004",
+   "tasks": 50,
+   "records": 3,
+   "answers": 3,
+   "labeller_names": {
+    "L-m-julia-b004": 3
+   },
+   "foreign_ids": 0,
+   "duplicate_anchors": 0,
+   "records_outside_tasks": 0,
+   "answers_outside_tasks": 0,
+   "duplicate_answers": 0,
+   "unanswered_tasks": 47,
+   "commit_mismatches": 0,
+   "gaps_md": false,
+   "validator_errors": 0,
+   "log": {
+    "other_batches": 0,
+    "manifests": {
+     "_manifests": 2,
+     "manifest[_A-Za-z]*\\.csv": 0,
+     "regions\\.csv": 0,
+     "frame_totals\\.csv": 0,
+     "draw\\.json": 0
+    },
+    "analyzer_output": {
+     "records\\.jsonl": 0,
      "facts\\.jsonl": 0,
      "run-summary\\.json": 0,
      "pilot-records": 0,
@@ -145,24 +197,6 @@
     "manifests_beyond_baseline": {},
     "analyzer_output_beyond_baseline": {}
    },
-   "verdict": "fail"
-  },
-  "b004": {
-   "batch": "b004",
-   "labeller": "L-m-julia-b004",
-   "tasks": 50,
-   "records": 0,
-   "answers": 0,
-   "labeller_names": {},
-   "foreign_ids": 0,
-   "duplicate_anchors": 0,
-   "records_outside_tasks": 0,
-   "answers_outside_tasks": 0,
-   "duplicate_answers": 0,
-   "unanswered_tasks": 50,
-   "commit_mismatches": 0,
-   "gaps_md": false,
-   "log": null,
    "verdict": "fail"
   },
   "b005": {
@@ -319,7 +353,7 @@
    "draw\\.json": 0
   },
   "analyzer_output": {
-   "records\\.jsonl": 1,
+   "records\\.jsonl": 0,
    "facts\\.jsonl": 0,
    "run-summary\\.json": 0,
    "pilot-records": 0,
