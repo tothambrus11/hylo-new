@@ -559,7 +559,7 @@ class TestCorrection(unittest.TestCase):
         # pooled P(true=S | proxy=S) = (540+120)/(610+200) = 660/810; P(S|M) = (60+80)/(290+200) = 140/490;
         # P(S|R) = 0 (proxy-R cells hold true M and R only); FAIL proxy totals (200, 200, 100)
         self.assertAlmostEqual(pooled["shares"]["S"], (200 * 660 / 810 + 200 * 140 / 490) / 500)
-        self.assertGreater(abs(pooled["shares"]["S"] - 0.4), 0.05)
+        self.assertGreater(abs(pooled["shares"]["S"] - 0.4), 0.03)   # bias 0.040
 
     def test_unknown_proxy_column_least_squares(self):
         # true (A: 100, B: 100); A -> proxy (A .8, unknown .2); B -> proxy (A .1, B .6, unknown .3)
