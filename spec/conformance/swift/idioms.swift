@@ -596,7 +596,7 @@ public func idiom_I125_string_replace_eager(_ s: String) -> String {
 }
 
 public func idiom_I126_split_last(_ s: String) -> String? {
-    s.split(separator: ",").last.map(String.init)  // SITE I126.a
+    s.split(separator: Character(",")).last.map(String.init)  // SITE I126.a
 }
 
 public func idiom_I128_retraversal_branches(_ a: [Int], _ c: Bool, _ x: Int) -> Bool {

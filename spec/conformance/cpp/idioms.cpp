@@ -856,7 +856,7 @@ int idiom_I161_back_via_prev_end(const std::vector<int>& v) {
 }
 
 void idiom_I163_slice_assign_dest(std::vector<int>& v, const std::vector<int>& x) {
-  std::copy(x.begin(), x.begin() + 2, v.begin() + 2);  // SITE I163.a
+  std::copy(x.begin(), x.end(), v.begin() + 2);  // SITE I163.a
 }
 
 void idiom_I164_merge_maps(std::unordered_map<int, int>& m1, const std::unordered_map<int, int>& m2) {

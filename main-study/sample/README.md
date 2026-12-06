@@ -2,10 +2,9 @@
 
 Status: **drawn, not yet walked** (2026-12-06). Governed by `main-study/sampling-plan.md`
 (§4, §9) and `sampling/design.md` v4. Registry components for Rust, Swift and Julia and
-their take-all strata are complete; the C++ components and the A/H components for Rust,
-Swift and Julia are drawn by the colleague into this directory. **`main-study/units.csv`
-is not yet assembled**: the colleague's files did not exist when this was written (see
-"Assembly" below for the command).
+their take-all strata are complete (redrawn under coordinator ruling 1). The colleague's
+C++ and A/H component files are now present here; **`main-study/units.csv` is not yet
+assembled** (waiting for the coordinator's go-ahead; command under "Assembly").
 
 ## Freeze date, seed, sources
 
@@ -30,19 +29,23 @@ Frame files (bulk, `/home/user/research-work/sampling/main/frames/`), built with
 | `swift-frame.csv` | 12,671 (of 12,696; E5 15, E6 10) | `482ba50da7fc33832c93d48bbc4d07cf5b0bec17b43db241e668f25197fa1841` |
 | `julia-frame.csv` | 12,415 (of 14,377 units; exclusion codes can overlap: E7jll 1,947, E6 13, E5 10, E9 1, E11 1) | `0b6839418ed0bcc6cd79400f25a257a7848e3c0c8e612df941a2d3af34edeae8` |
 
-Pilot exclusion: `pilot-exclusions.txt` (244 canonical keys, SHA-256
-`d2bae4ef558abdf50e5bcc2e8ce98d2d9f4a29c8a2bde232b2ffa8d0fdb40d4a`): every row of
-`pilot/units.csv`, every row of `sampling/pilot-sample/*.csv` (all languages, including
-units processed in the pilot walks but not used), and the superseded first registry
-draws. Removed from all languages' frames before the draw: Rust 43, Swift 40, Julia 40.
+Pilot exclusion (coordinator ruling 1): `pilot-exclusions.txt` (160 canonical keys,
+SHA-256 `0607c376351c037aa5a7b68e2acf878dd3d5ace585b88c69c8dc00140993fc5e`) = the rows of
+`pilot/units.csv` only (units the pilot cloned, screened, analysed or labelled). Units that
+appeared only in the provisional 40-unit registry draws and were never cloned are
+re-admitted. Removed from the registry tier strata: Rust 20, Swift 19, Julia 19 (the
+first version of this draw removed 43, 40 and 40 using all provisional draws; **23 Rust,
+21 Swift and 21 Julia units came back**). Pilot units that fall in a take-all stratum stay
+as certainty units with `pilot_overlap = 1` (see below).
 
 ## Procedure (`sampling/scripts/draw_main.py`)
 
-1. Eligible frame units minus pilot units.
-2. **Take-all** (plan §4.2): top `K` by owner-filtered dependents `D_i` (Swift: ecosyste.ms
-   dependent packages, see deviation 4), ties by PRN; written whole (`*-takeall.csv`,
-   stratum `TA`, `pi_i = w_i = 1`).
-3. **Tier strata** over the remaining units (tiers as computed on the full eligible
+1. Eligible frame units.
+2. **Take-all** (plan §4.2): top `K` by owner-filtered dependents `D_i` over the whole
+   eligible frame (Swift: ecosyste.ms dependent packages, not owner-filtered, see
+   deviation 4), ties by PRN; written whole (`*-takeall.csv`, stratum `TA`,
+   `pi_i = w_i = 1`); pilot units in it flagged `pilot_overlap = 1`.
+3. Pilot units removed; **tier strata** over the remaining non-take-all units (tiers as computed on the full eligible
    frame, design §4.6): PRN order, ranks `1 .. min(N_h, 4 n_h)` written (`n_h` planned
    units plus a reserve of `3 n_h`). `N_h` = eligible frame units in the stratum after
    removing pilot and take-all units. `pi_i`, `w_i` empty until the walk.
@@ -56,25 +59,52 @@ draws. Removed from all languages' frames before the draw: Rust 43, Swift 40, Ju
 
 | Language | Stratum | N_h | planned n_h | listed (ranks) | URL-checked to rank | check failures |
 |---|---|---|---|---|---|---|
-| rust | R\|T1 | 2,034 | 5 | 20 | 8 | 0 |
-| rust | R\|T2 | 18,632 | 14 | 56 | 21 | 1 |
-| rust | R\|T3 | 82,857 | 42 | 168 | 63 | 7 |
-| rust | R\|T4 | 103,572 | 50 | 200 | 75 | 9 |
+| rust | R\|T1 | 2,039 | 5 | 20 | 8 | 0 |
+| rust | R\|T2 | 18,639 | 14 | 56 | 21 | 1 |
+| rust | R\|T3 | 82,862 | 42 | 168 | 63 | 7 |
+| rust | R\|T4 | 103,578 | 50 | 200 | 75 | 9 |
 | rust | TA | 28 | 28 | 28 | 28 | 0 |
-| swift | R\|T1 | 98 | 5 | 20 | 8 | 0 |
-| swift | R\|T2 | 1,127 | 5 | 20 | 8 | 0 |
-| swift | R\|T3 | 5,078 | 13 | 52 | 20 | 0 |
-| swift | R\|T4 | 6,297 | 15 | 60 | 23 | 0 |
+| swift | R\|T1 | 104 | 5 | 20 | 8 | 0 |
+| swift | R\|T2 | 1,132 | 5 | 20 | 8 | 0 |
+| swift | R\|T3 | 5,083 | 13 | 52 | 20 | 0 |
+| swift | R\|T4 | 6,302 | 15 | 60 | 23 | 0 |
 | swift | TA | 31 | 31 | 31 | 31 | 0 |
-| julia | R\|T1 | 95 | 5 | 20 | 8 | 0 |
-| julia | R\|T2 | 1,102 | 9 | 36 | 14 | 0 |
-| julia | R\|T3 | 4,957 | 29 | 116 | 44 | 0 |
-| julia | R\|T4 | 6,196 | 34 | 136 | 51 | 2 |
+| julia | R\|T1 | 100 | 5 | 20 | 8 | 0 |
+| julia | R\|T2 | 1,108 | 9 | 36 | 14 | 0 |
+| julia | R\|T3 | 4,962 | 29 | 116 | 44 | 0 |
+| julia | R\|T4 | 6,201 | 34 | 136 | 51 | 2 |
 | julia | TA | 25 | 25 | 25 | 25 | 0 |
 
 Planned registry labelled units: Rust 111 + 28 take-all, Swift 38 + 31, Julia 77 + 25
-(plan §4.1 table). Take-all shares of registry `D`: Rust 0.467 (plan 0.50), Swift 0.467
-(0.46), Julia 0.359 (0.36); largest single unit 0.059, 0.039, 0.039.
+(plan §4.1 table). Take-all shares of registry `D`: Rust 0.499 (plan 0.50), Swift 0.458
+(0.46), Julia 0.354 (0.36); largest single unit 0.069 (serde), 0.038, 0.038.
+
+**Changes from the first version of this draw (ruling 1).** Re-admitted units only take
+their own PRN positions, so: take-all Rust: `serde-rs/serde` in, `tokio-rs/axum` out (now
+in R|T1, beyond the first `n_h`); Swift: `drmohundro/swxmlhash` in (pilot_overlap), 
+`apple/swift-protobuf` out (to R|T1); Julia: `juliadata/csv.jl` in (pilot_overlap),
+`juliamath/interpolations.jl` out (to R|T1). Among the first `n_h` ranks of the tier
+strata one position changed: Swift R|T1 rank 3 is now `combinecommunity/combineext`
+(re-admitted), `vapor/fluent-sqlite-driver` moved beyond rank 5. Reserve ranks above `n_h`
+shift by the inserted units. Four URLs were newly checked (all resolved); earlier checks
+were reused. Full-arm slots are unchanged (they depend only on seed, stratum and `n_h`);
+the take-all arm halves were recomputed for the new membership.
+
+**Take-all units the pilot processed (`pilot_overlap = 1`, kept as certainty units; a
+sensitivity analysis drops them):** Swift `https://github.com/drmohundro/swxmlhash`
+(`D_i` 119), Julia `https://github.com/juliadata/csv.jl` (`D_i` 686). None in Rust.
+
+**Domain balance check** (design v4 §6.3: implicit stratification by domain is not
+applied, PRN order instead). Provisional domains among the first `n_h` ranks of the tier
+strata: Rust net 19, devtools 17, unknown 17, data 14, media 10, core 10, systems 9,
+security 6, science 5, vertical 3, fin 1, ml 0; Swift unknown 10, media 9, data 5, net 4,
+core 3, systems 2, one each of vertical, ml, science, fin, devtools, security 0; Julia
+unknown 18, ml 17, science 17, core 10, media 5, net 3, data 2, devtools 2, vertical 2,
+fin 1, systems 0, security 0. Against the frame shares (`sampling/frames/*.md`) no labelled
+domain with a frame share of 5% or more is missing; the missing codes (Rust `ml` 1.4% of
+the frame, Swift `security` 2.2%, Julia `systems` 0.7% and `security` 0.5%) have expected
+counts below 2.5 at these sample sizes.
+
 Check failures are all "Authentication failed"/"repository not found" (deleted or
 private) except one sr.ht and one gitcode.com host error; they are **not yet** coded
 `INEL-E10` (rule E10 needs two failures 24 h apart) and stay `PENDING` for the walk.
@@ -138,24 +168,21 @@ write until C++ and the A/H components of every language are present.
 
 1. **Seed** `MAIN-2026-12-06` (coordinator) instead of the plan §9 pattern
    `D3-main-<freeze date>` (= `D3-main-2026-12-06`); the pre-registration must name it.
-2. **PRN order, not a systematic draw over the implicit sort** (plan §4.1, §9): replacing
-   ineligible units by the next unit is incompatible with a systematic interval, and the
-   coordinator required PRN-ordered lists with reserves. Domain coverage was checked
-   instead (above).
-3. **Pilot exclusion is wider than the pilot sample**: every unit processed in any pilot
-   walk is out, including `serde-rs/serde`, which was only URL-checked at rank 7 of the
-   first pilot registry draw (the pilot used ranks 1-5) and was never labelled. It is
-   the largest Rust unit by `D` (6.9% of registry `D`), so the Rust take-all stratum holds
-   0.467 of `D` instead of 0.50. With serde re-admitted it would rank first and push out
-   the 28th unit. Also excluded although above the take-all cut: `drmohundro/swxmlhash`
-   (Swift, a pilot unit) and `juliadata/csv.jl` (Julia, a pilot unit). Coordinator to
-   decide whether units processed but never used in the pilot should be re-admitted.
-4. **Swift `D_i` is not owner-filtered**: ecosyste.ms gives counts, not dependent lists
-   (design B36).
+2. **PRN order, not a systematic draw over the implicit sort** (plan §4.1, §9; accepted
+   by the coordinator): replacing ineligible units by the next unit is incompatible with a
+   systematic interval. The implicit stratification by domain is therefore not applied;
+   the domain balance check is above.
+3. **Pilot exclusion and take-all** follow coordinator ruling 1 (above): only
+   `pilot/units.csv` is excluded, and take-all strata are formed on the whole frame with
+   `pilot_overlap` flags.
+4. **Swift `D_i` is not owner-filtered** (accepted limit, design bias B38): ecosyste.ms
+   gives counts, not dependent lists, so same-owner reuse is counted for Swift but not
+   for Rust, Julia or C++; this affects Swift take-all membership and Swift per-dependents
+   results, and cross-language per-dependents comparisons.
 5. **Allocation kept from the plan's table** although `N_h` changed after the
-   re-snapshot and after removing pilot and take-all units (by 0.1 to 23%; the largest
-   change is T1, which loses most of the take-all units: Swift T1 127 -> 98, Julia
-   125 -> 95, Rust 2,072 -> 2,034). Recomputing q = 0.75 within the Rust registry gives
+   re-snapshot and after removing pilot and take-all units (by 0.1 to 20%; the largest
+   change is T1, which loses most of the take-all units: Swift T1 127 -> 104, Julia
+   125 -> 100, Rust 2,072 -> 2,039). Recomputing q = 0.75 within the Rust registry gives
    the same 5/14/42/50; a full recomputation across frame domains needs the colleague's
    `N_h` and the plan's script.
 6. **Tier boundaries** come from the full eligible frame (including pilot and take-all
@@ -164,5 +191,5 @@ write until C++ and the A/H components of every language are present.
    units, because the coordinator required the arm to be fixed before any clone; both
    give a simple random half.
 8. **Reserve** written to rank `4 n_h` (`n_h` plus `3 n_h`).
-9. Rust URL failures at the check (17 of 167 checked, 10%) are higher than in the pilot
+9. Rust URL failures at the check (17 of 167 checked, 10%; they stay `PENDING` and the walk retries them) are higher than in the pilot
    frame check (7%); Rust T3/T4 reserves cover them.

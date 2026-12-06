@@ -135,7 +135,7 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I127 | `broadcast_window` | – | – | – | y | a: window(lazy),map(eager) → input contiguous_growable Δ{finite, sequenced} | R-ORDER O2 v2: offsets differ, so window and O5 (Taf732d1d9172) |
 | I128 | `retraversal_branches` | y | y | y | y | a: contains(terminal) → input contiguous_growable Δ{restartable}<br>b: any_all(terminal) → input contiguous_growable Δ{restartable} | R-PASS-2 P2/P3 across branches (J13) (Td04eb21b210b, T7d2194e46fa2) |
 | I129 | `nested_rerun_other_source` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite}<br>b: for_each(terminal) → input contiguous_growable Δ{restartable, finite} | R-PASS-2 P4: inner loop re-run per outer element (T16782b4a9bae, T69b146b1b046, T8f814e37ed17) |
-| I130 | `continued_cursor` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{sequenced}<br>b: for_each(terminal) → input contiguous_growable Δ{finite} | R-PASS-3a continuation: no multi, no equality, no group (T89646a234b99, Te9d623ee0e89) |
+| I130 | `continued_cursor` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{sequenced}<br>b: for_each(terminal) → input contiguous_growable Δ{finite} [overrides: rust] | R-PASS-3a continuation: no multi, no equality, no group (T89646a234b99, Te9d623ee0e89) |
 | I131 | `secondary_cursor_compaction` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite, sequenced}; sink contiguous_growable Δ{assign} | R-UNIT-3a secondary cursor (T9959d4910ff7, Td037a2729063) |
 | I132 | `foreach_var_index` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite}; input contiguous_growable Δ{random} | R-UNIT-3a element variables are loop variables; O3 v2 positional source (Tb0f42eabb029, T44124a6c839b) |
 | I133 | `derived_local_index` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-UNIT-3b substitution (T67e9bbb59f05, Tc2a76b2136f0) |
@@ -349,7 +349,7 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 - **I160 straight_line_cursor.** Difference of the first two elements read through one iterator advanced once. *Not natural / awkward:* rust: Rust reads through next() on an iterator (Option); swift: index-based; julia: no iterator variables.
 - **I161 back_via_prev_end.** Last element read through the position before the end. *Not natural / awkward:* julia: Julia spells v[end] (I104).
 - **I162 gather_index_vector.** Gather v[idx] for an index vector idx into a new array. *Not natural / awkward:* cpp: Julia form; rust: the closure body is its own site; swift: the closure body is its own site.
-- **I163 slice_assign_dest.** Copy two elements of x into v at positions 2 and 3 (0-based). *Not natural / awkward:* swift: range-subscript assignment can change the length (replaceSubrange: structural).
+- **I163 slice_assign_dest.** Copy a two-element array x into v at positions 2 and 3 (0-based). *Not natural / awkward:* swift: range-subscript assignment can change the length (replaceSubrange: structural).
 - **I164 merge_maps.** Insert all entries of one hash map into another.
 - **I165 size_compare_zero.** Test whether an array is non-empty by comparing its size with 0.
 - **I166 lastindex_size.** Return lastindex(v) as a number. *Not natural / awkward:* cpp: Julia function; rust: Julia function; swift: Julia function.
@@ -380,7 +380,7 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 - **element**: reference 4, value 217
 - **order**: none 130, sequenced 86, sorted 5
 
-Expected site kinds, counted per (record, language): (not prescribed) 26, access 93, broadcast 3, call 184, comprehension 4, cursor_loop 19, foreach_loop 118, index_loop 112, pipeline 55, recursion 12.
+Expected site kinds, counted per (record, language): (not prescribed) 26, access 93, broadcast 3, call 184, comprehension 4, cursor_loop 18, foreach_loop 119, index_loop 112, pipeline 55, recursion 12.
 Provided-only values are exercised by the source types of the implementations: `infinite` (I27, I30), `proxy` (I71 `std::vector<bool>`, C++ `views::zip` in I27/I28), `sorted` + distinct (I74 Rust `BTreeSet`, I89), order `none` (I87, I88), `stable` (I61 `std::list`). Not covered: provided `transient` (no idiom uses a lending iterator) and `restartable` provided sources (Swift `StrideTo` appears only in I50 as an index range).
 Version 2 adds I111-I180 (I152 was withdrawn before freezing: computed-index reads are covered by I67, I95 and I159). New structure classes are exercised by I112 (`raw_buffer`), I154 (`float_range`) and I155 (`sparse_array`); a provided-infinite loop source by I144; `site_status: undetermined` by I157 and I158; every access site carries `access_class` and its index stages `args.k` (codebook R-ACCESS). Counts of access classes over (record, language) pairs: computed_index 19, const_index 24, raw_view 8, size_query 21, slice 8, structural 20.
 

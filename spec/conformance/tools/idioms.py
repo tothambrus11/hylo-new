@@ -629,7 +629,8 @@ idiom("I129", "nested_rerun_other_source", "Count equal pairs (x in a, y in b) w
 idiom("I130", "continued_cursor", "Skip leading zeros with one loop, then sum the rest with a second loop that continues the same cursor.",
       nat(),
       [rec("a", "loop", [("for_each", T)], [src("input", CG, "sequenced")], "loop", kind="cursor_loop", early="data"),
-       rec("b", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="cursor_loop", idiom="fold")],
+       rec("b", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="cursor_loop", idiom="fold",
+           overrides={"rust": {"kind": "foreach_loop"}})],
       "R-PASS-3a continuation: no multi, no equality, no group (T89646a234b99, Te9d623ee0e89)")
 # ---- loop variables
 idiom("I131", "secondary_cursor_compaction", "Copy the positive elements of a into out through a write counter advanced under a condition.",
@@ -765,7 +766,7 @@ idiom("I162", "gather_index_vector", "Gather v[idx] for an index vector idx into
       [rec("a", "library", [("map", "eager")], [src("input", CG, "finite sequenced"), src("input", CG, "random", positional=True)],
            "materialize", into=CG)],
       "R-CANON-17 gather (T4d9a9d9127f8, Tbaf22b9d4f4e)")
-idiom("I163", "slice_assign_dest", "Copy two elements of x into v at positions 2 and 3 (0-based).",
+idiom("I163", "slice_assign_dest", "Copy a two-element array x into v at positions 2 and 3 (0-based).",
       nat(swift="n:range-subscript assignment can change the length (replaceSubrange: structural)"),
       [rec("a", "library", [("copy", "in_place")], [src("sink", CG, "assign"), src("input", CG, "finite sequenced")],
            "in_place")],

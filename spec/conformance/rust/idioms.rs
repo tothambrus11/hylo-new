@@ -894,7 +894,7 @@ pub fn idiom_I161_back_via_prev_end(v: &Vec<i32>) -> i32 {
 }
 
 pub fn idiom_I163_slice_assign_dest(v: &mut Vec<i32>, x: &Vec<i32>) {
-    v[2..4].copy_from_slice(&x[..2]); // SITE I163.a
+    v[2..4].copy_from_slice(x); // SITE I163.a
 }
 
 pub fn idiom_I164_merge_maps(m1: &mut HashMap<i32, i32>, m2: HashMap<i32, i32>) {

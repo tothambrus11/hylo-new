@@ -7,12 +7,13 @@ Usage:
           [--reserve 3] [--check-factor 1.5] [--no-check] [--crate-dir DIR]
 
   alloc: per-tier planned n_h, e.g. "T1=5,T2=14,T3=42,T4=50"
-  K: size of the take-all stratum (top K eligible, non-pilot units by D, ties by PRN)
+  K: size of the take-all stratum (top K eligible units by D, ties by PRN)
 
 What it does:
-  1. eligible frame units (eligible_pre == 1), minus pilot units (canonical URL);
-  2. take-all stratum: top K by D (descending), ties by PRN; written whole;
-  3. tier strata over the remaining units: PRN order, ranks 1 .. min(N_h, (1+reserve) n_h)
+  1. eligible frame units (eligible_pre == 1);
+  2. take-all stratum: top K by D (descending), ties by PRN, over the whole eligible
+     frame; units the pilot processed stay in it, flagged pilot_overlap; written whole;
+  3. pilot units (pilot/units.csv) removed; tier strata over the remaining units: PRN order, ranks 1 .. min(N_h, (1+reserve) n_h)
      written with stratum_rank; pi_i and w_i are left empty (computed after the walk);
   4. URL check (git ls-remote HEAD) for ranks <= ceil(check_factor n_h) and for every
      take-all unit; registry-tarball units are pinned by name@version and the SHA-256
@@ -40,7 +41,7 @@ CORE = ["provisional", "language", "frame_domain", "frame_source", "all_sources"
         "popularity_measure", "popularity_value", "domain_prov", "era",
         "lib_app_hint", "N_h", "n_h", "pi_i", "w_i", "prn", "seed", "stratum_rank",
         "draw_order", "outcome", "head_sha", "url_check", "frame_file_sha256"]
-EXTRA = ["takeall", "full_arm_provisional", "D_i", "check_rank_limit",
+EXTRA = ["takeall", "pilot_overlap", "full_arm_provisional", "D_i", "check_rank_limit",
          "x_tarball_pin", "x_lead_package", "x_n_packages", "x_size_proxy",
          "x_first_release", "x_owner_kind"]
 POP = {"rust": "downloads_90d", "julia": "req_user_addrs", "swift": "dependent_repos"}
@@ -84,6 +85,9 @@ def crate_pin(name, version, crate_dir):
 
 def check(r, a):
     key = r["unit_key"]
+    if key in a.cache_map:
+        return a.cache_map[key]
+    a.n_checked_new += 1
     if key.startswith("crate:"):
         pin, st = crate_pin(key.split(":", 1)[1], r.get("default_version", ""), a.crate_dir)
         return "", pin, st
@@ -100,7 +104,16 @@ def main():
     ap.add_argument("--check-factor", type=float, default=1.5)
     ap.add_argument("--no-check", action="store_true")
     ap.add_argument("--crate-dir")
+    ap.add_argument("--cache", nargs="*", default=[],
+                    help="earlier output files whose URL checks are reused by unit_key")
     a = ap.parse_args()
+    cache = {}
+    for cf in a.cache:
+        for r in csv.DictReader(open(cf, newline="")):
+            if r.get("url_check") not in ("", "not-checked", None):
+                cache[r["unit_key"]] = (r.get("head_sha", ""), r.get("x_tarball_pin", ""), r["url_check"])
+    a.cache_map = cache
+    a.n_checked_new = 0
     alloc = {k: int(v) for k, v in (x.split("=") for x in a.alloc.split(","))}
     K = int(a.K)
     fsha = sha256_file(a.frame)
@@ -109,20 +122,21 @@ def main():
         c = canonical_url(ln.strip())[0] if ln.strip().startswith("http") else ln.strip()
         if c:
             pilot.add(c)
-    rows = [r for r in csv.DictReader(open(a.frame, newline="")) if r["eligible_pre"] == "1"]
-    n_elig = len(rows)
-    removed = [r for r in rows if r["unit_key"] in pilot]
-    rows = [r for r in rows if r["unit_key"] not in pilot]
-    for r in rows + removed:
+    allrows = [r for r in csv.DictReader(open(a.frame, newline="")) if r["eligible_pre"] == "1"]
+    n_elig = len(allrows)
+    for r in allrows:
         r["_u"] = prn(a.seed, a.language, r["unit_key"])
         r["_D"] = int(float(r.get(a.dcol) or 0))
-    # take-all
-    ranked = sorted(rows, key=lambda r: (-r["_D"], r["_u"]))
+    # take-all on the full eligible frame (coordinator ruling: pilot units in the
+    # take-all stratum stay as certainty units, flagged pilot_overlap)
+    ranked = sorted(allrows, key=lambda r: (-r["_D"], r["_u"]))
     takeall = ranked[:K]
     ta_keys = {r["unit_key"] for r in takeall}
-    d_total = sum(r["_D"] for r in rows) or 1
+    d_total = sum(r["_D"] for r in allrows) or 1
     d_cut = takeall[-1]["_D"] if takeall else 0
-    pilot_above = sorted(((r["_D"], r["unit_key"]) for r in removed if r["_D"] >= d_cut), reverse=True)
+    pilot_above = sorted(((r["_D"], r["unit_key"]) for r in takeall if r["unit_key"] in pilot), reverse=True)
+    removed = [r for r in allrows if r["unit_key"] in pilot and r["unit_key"] not in ta_keys]
+    rows = [r for r in allrows if r["unit_key"] not in pilot]
     full_ta = {r["unit_key"] for r in sorted(takeall, key=lambda r: prn(a.seed, a.language, r["unit_key"], salt="full"))[:math.ceil(K / 2)]}
     # tier strata
     strata = {}
@@ -177,7 +191,7 @@ def main():
         for rank, r in enumerate(units[:limit], 1):
             order += 1
             row = base(r, stratum, N, n, rank)
-            row.update({"draw_order": order, "takeall": 0,
+            row.update({"draw_order": order, "takeall": 0, "pilot_overlap": 0,
                         "full_arm_provisional": int(rank <= n and rank in chosen),
                         "check_rank_limit": chk})
             if rank <= chk and not a.no_check:
@@ -195,6 +209,7 @@ def main():
         order += 1
         row = base(r, "TA", K, K, rank)
         row.update({"draw_order": order, "takeall": 1, "pi_i": "1", "w_i": "1",
+                    "pilot_overlap": int(r["unit_key"] in pilot),
                     "full_arm_provisional": int(r["unit_key"] in full_ta), "check_rank_limit": K,
                     "tier": r.get("tier", "")})
         if not a.no_check:
@@ -213,10 +228,11 @@ def main():
         w.writeheader()
         w.writerows(slots)
     print("frame_sha256", fsha)
-    print("eligible", n_elig, "pilot_removed", len(removed), "remaining", len(rows))
+    print("eligible", n_elig)
     print("takeall K=%d D_share=%.3f largest_share=%.3f cut_D=%d failures=%d" % (
         K, sum(r["_D"] for r in takeall) / d_total, (takeall[0]["_D"] / d_total) if takeall else 0, d_cut, fails_ta))
-    print("pilot units with D >= cut (excluded from take-all):", pilot_above)
+    print("take-all units that the pilot processed (kept, pilot_overlap=1):", pilot_above)
+    print("pilot units removed from tier strata:", len(removed), "new URL checks:", a.n_checked_new)
     for s in report:
         print("stratum=%s N_h=%d n_h=%d written=%d checked_to_rank=%d url_failures=%d" % s)
 

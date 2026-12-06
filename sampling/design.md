@@ -447,7 +447,11 @@ stages use `common.prn(seed, language, key, salt)` =
   by PRN; `K` = the smallest number holding 50% of total `D`, capped at 15% of the
   language's labelled sample: C++ 33 (to be recomputed on repository units), Rust 28,
   Swift 31, Julia 25. Take-all units leave their tier strata; `pi_i = 1`; they are not
-  walked (an ineligible take-all unit is recorded and not replaced).
+  walked (an ineligible take-all unit is recorded and not replaced). The take-all
+  stratum is formed on the whole eligible frame: a unit the pilot processed that falls
+  in it stays as a certainty unit, flagged `pilot_overlap = 1` (coordinator ruling;
+  leaving it out would put a hole in the per-dependents estimand; its main-study labels
+  come from freshly sampled regions; a sensitivity analysis drops flagged units).
   (b) **power allocation** over the remaining strata, `n_h` proportional to
   `N_h^0.75` (q = 0.75, not the v1 provisional q = 0.5, and not the 50/25/25 split over
   frame domains, which would triple the C++ and Swift variance of the per-repository
@@ -461,8 +465,10 @@ stages use `common.prn(seed, language, key, salt)` =
   (c) Within a stratum the order is the PRN order (simple random sampling). The plan's
   "systematic draw over the implicit sort" (provisional domain, first-release year) is
   **not** used: replacing an ineligible unit by "the next unit" breaks a systematic
-  interval, and the coordinator asked for PRN-ordered lists with reserves. Domain
-  balance is checked after the draw.
+  interval, and the coordinator asked for PRN-ordered lists with reserves (ruling
+  accepted). **The implicit stratification by provisional domain (and by first-release
+  year for Rust) of section 4 is therefore not applied in the main study**; domain
+  balance is checked after the draw and reported in `main-study/sample/README.md`.
 
 ### 6.4 Walking the order: replacements and ineligibles
 For each stratum, units are processed in PRN order. Each processed unit receives one
@@ -524,6 +530,7 @@ The pinned SHA and commit date at clone time are added when the unit is cloned.
 Main-study sample files (v4) use the same core columns with `provisional = no`,
 `outcome = PENDING` until the walk, `n_h` = planned size, `pi_i` and `w_i` empty until
 the walk (take-all: 1), and these extras after the core: `takeall` (0/1),
+`pilot_overlap` (0/1, take-all units the pilot processed),
 `full_arm_provisional` (1 if the row's rank is a full-arm slot, see 7.1),
 `D_i`, `check_rank_limit` (URL checked up to this rank), then `x_` columns
 (`x_tarball_pin` = `name@version sha256=<.crate hash>` for registry-tarball units).
@@ -647,6 +654,7 @@ sample probably shows more advanced/generic protocol use than the target populat
 | B34 | **Host-level star gate**: the snapshot appears to contain only repositories with at least one star (inferred, host-level.md 2.1) | up (excludes the never-starred majority, about 80-90% of created repositories) | `H2` creation-event stratum is not star-gated; report `H` and `H2` separately; share of never-starred units passing E4/E6 reported |
 | B35 | **GH Archive lost repository-creation events after 2025-09** (host-level.md 2.2) | repositories created after 2025-09 unreachable at host level | stated as a coverage gap; such code enters only via `R`, `D`, `A` |
 | B36 | **Owner-filtered dependents** | lowers `D_i` for organisations that build on their own libraries | count with same-owner dependents kept as covariate; `theta_D` reported with both |
+| B38 | **Swift dependents not owner-filtered** (accepted limit): ecosyste.ms gives dependent counts, not lists, so same-owner reuse is included in Swift `D_i`, unlike Rust, Julia and C++ | inflates `D_i` for prolific Swift owners (e.g. organisations whose packages depend on each other); affects the Swift take-all membership and `theta_D` | stated with every Swift per-dependents result; cross-language `theta_D` comparisons flagged |
 | B37 | **Pre-draw language screen** drops repos labelled with another language that still contain substantial `X` code (C-primary repos with C++ parts) and, if applied to unknowns, everything off GitHub or after 2022 | down for mixed/systems code | only positive other-language classifications are excluded pre-draw; unknown-language units form stratum `U` (R5); a check sample of other-language-labelled units measures the loss |
 
 ---
@@ -738,10 +746,12 @@ Pilot practice (D-012): pilot units were not replaced when ineligible, so the pi
 estimates eligibility rates directly (registry: Rust 14 of 20, Swift 19 of 20, Julia 18
 of 20 eligible, all others E4 minimum size, `pilot/runs/<language>/units-status.csv`).
 
-**Keeping the pilot out of the confirmatory sample.** All pilot units (every unit
-processed in the pilot walk, including ineligibles) are listed by canonical URL and
-removed from the main frame before the main draw (outcome code `PILOT` if they recur
-under a new URL). The main study uses a new seed. Because the pilot is a random
+**Keeping the pilot out of the confirmatory sample.** All units the pilot actually
+processed (the rows of `pilot/units.csv`: cloned, screened, analysed or labelled) are
+listed by canonical URL and removed from the main frame's tier strata before the main
+draw; units that only appeared in provisional draws and were never cloned are not
+removed (coordinator ruling); pilot units in a take-all stratum stay, flagged
+`pilot_overlap`. A pilot unit that recurs under a new URL gets outcome `PILOT`. The main study uses a new seed. Because the pilot is a random
 subset, the reduced frame remains representative; the excluded units are reported.
 Codebook, eligibility rules and analyzers are frozen after the pilot and before the
 main draw. Pilot results are exploratory only.
@@ -903,4 +913,6 @@ Column order: core columns first in the 6.5 order.
   manifest search frozen (D-023); section 7 replaced: labels are the estimates (D-018),
   three regions per repository from proxy strata R, T, Q (D-019), single labelling
   with a double-labelled quarter (D-024), full-level arm as a random half drawn by
-  slots (D-022); main-study columns of 6.5.
+  slots (D-022); main-study columns of 6.5. Coordinator rulings after the first main
+  draw: pilot exclusion limited to `pilot/units.csv`; take-all formed on the whole
+  frame with `pilot_overlap`; implicit stratification not applied; B38.
