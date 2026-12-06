@@ -37,3 +37,4 @@
 {"task_id": "T4877b7cc211a", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
 {"task_id": "T72aaebd4a7b0", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 1, "notes": "field assignments only; storing a String is not a site (R-EXCL-3)"}
 {"task_id": "T288f2c47cd7b", "status": "labelled", "sites": 3, "undetermined": 0, "rules": ["R-EXCL-3", "R-EXCL-11", "R-EXCL-7"], "minutes": 18, "notes": "array literals are constructions (R-EXCL-3); buf.writeBytes(array) passes whole containers to an unlisted external method (R-EXCL-11); decoder.append/nextFrame are repository methods (R-EXCL-7a)"}
+{"task_id": "Tf1147ce46527", "status": "labelled", "sites": 8, "undetermined": 2, "minutes": 25}

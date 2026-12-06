@@ -2,7 +2,7 @@ language,batch,labeller,workdir,log,session
 julia,b001,L-m-julia-b001,/home/user/research-work/labellers/labels/julia/b001,/home/user/research-work/labellers/logs/labels/julia-b001.jsonl,a170a0df2f1500297
 julia,b002,L-m-julia-b002,/home/user/research-work/labellers/labels/julia/b002,/home/user/research-work/labellers/logs/labels/julia-b002.jsonl,a5ff9c6524f588fa4
 julia,b003,L-m-julia-b003,/home/user/research-work/labellers/labels/julia/b003,/home/user/research-work/labellers/logs/labels/julia-b003.jsonl,ad9d3b5b3fb7d7818
-julia,b004,L-m-julia-b004,/home/user/research-work/labellers/labels/julia/b004,,
+julia,b004,L-m-julia-b004,/home/user/research-work/labellers/labels/julia/b004,/home/user/research-work/labellers/logs/labels/julia-b004.jsonl,ab13c61ce8676f894
 julia,b005,L-m-julia-b005,/home/user/research-work/labellers/labels/julia/b005,,
 julia,b006,L-m-julia-b006,/home/user/research-work/labellers/labels/julia/b006,,
 julia,b007,L-m-julia-b007,/home/user/research-work/labellers/labels/julia/b007,,

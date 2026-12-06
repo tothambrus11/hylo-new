@@ -10,3 +10,4 @@
 {"task_id": "T894d2765a3ac", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 2}
 {"task_id": "Tf9c759638994", "status": "nosite", "rules": [], "minutes": 1, "notes": "module declarations only"}
 {"task_id": "T182d3cc3cb80", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
+{"task_id": "T3e4a88cfd529", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}

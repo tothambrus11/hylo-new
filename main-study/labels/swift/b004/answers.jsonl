@@ -43,3 +43,4 @@
 {"task_id":"Te03332249c56","status":"nosite","rules":[],"minutes":1,"notes":"returns self.rawValue; no candidate"}
 {"task_id":"Tc05d54dd3b9f","status":"nosite","rules":[],"minutes":1,"notes":"dismiss(animated:) only"}
 {"task_id":"T223cf428a050","status":"labelled","sites":2,"undetermined":0,"minutes":12}
+{"task_id":"T4b5967da75f4","status":"nosite","rules":["R-EXCL-5","R-EXCL-7","R-EXCL-3"],"minutes":2,"notes":"XCTAssertEqual compares whole arrays with ==; adjustmentEvents is a repository helper; array literals"}

@@ -304,6 +304,10 @@ def greg_totals(repos, regions, Xtot, beta_y=None, beta_n=None):
         # Nhat_i ~ 0 and a second-stage variance of order 1e30 (fixed 2026-12-06): snap to 0
         o["Y"] = o["Y"] if o["Y"] > GREG_TOL else 0.0
         o["N"] = o["N"] if o["N"] > GREG_TOL else 0.0
+        # the two totals are regressed separately, so Yhat_i > Nhat_i (a repository share above
+        # 1, up to 2.9 on synthetic data, replicate estimates up to 1.5) was possible; clipped like
+        # the lower bound (fixed 2026-12-06)
+        o["Y"] = min(o["Y"], o["N"])
     return tot, by, bn
 
 

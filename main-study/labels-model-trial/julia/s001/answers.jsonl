@@ -17,3 +17,10 @@
 {"task_id": "S0e87af8dc9b", "status": "labelled", "sites": 7, "undetermined": 1, "minutes": 40}
 {"task_id": "S4ec678d070f", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 18}
 {"task_id": "S88f6ae7faac", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-6"], "minutes": 3}
+{"task_id": "S8f3a9b559fb", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 4, "notes": "ranges hold using statements, a struct, constructors and docstrings only"}
+{"task_id": "S415c00bf728", "status": "labelled", "sites": 4, "undetermined": 2, "minutes": 22}
+{"task_id": "S246247c7761", "status": "labelled", "sites": 11, "undetermined": 0, "minutes": 40}
+{"task_id": "S1590d90ebce", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 15}
+{"task_id": "Sc8286d4e495", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 10}
+{"task_id": "S9f84357b2a2", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 20}
+{"task_id": "S906ddd9ea48", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "both ranges are docstrings"}

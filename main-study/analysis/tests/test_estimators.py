@@ -177,6 +177,20 @@ class HandComputed(unittest.TestCase):
         self.assertEqual(r["n_used"], 4)
         self.assertLess(r["se"], 1.0)
 
+    def test_greg_repository_share_bounded(self):
+        # B_y = (0, 1) and B_n = (1, 0.5) fit the regions exactly (residuals 0); repository a with
+        # frame totals X = (2, 20) gets Yhat = 20 and Nhat = 2 + 10 = 12, a share of 1.67 before
+        # the fix; the repository share must stay in [0, 1] (defect fixed 2026-12-06)
+        repos = {"a": {"stratum": "h", "w": 1.0, "N_h": 1000}, "b": {"stratum": "h", "w": 1.0, "N_h": 1000}}
+        regs = [{"repo": "a", "pi": 0.5, "x": [1.0, 0.0], "y": 0.0, "n": 1.0},
+                {"repo": "a", "pi": 0.5, "x": [1.0, 2.0], "y": 2.0, "n": 2.0},
+                {"repo": "b", "pi": 0.5, "x": [1.0, 4.0], "y": 4.0, "n": 3.0},
+                {"repo": "b", "pi": 0.5, "x": [1.0, 0.0], "y": 0.0, "n": 1.0}]
+        tot, by, bn = E.greg_totals(repos, regs, {"a": [2.0, 20.0], "b": [2.0, 4.0]})
+        for o in tot.values():
+            self.assertLessEqual(o["Y"], o["N"] + 1e-12)
+        self.assertLessEqual(E.share_greg(repos, regs, {"a": [2.0, 20.0], "b": [2.0, 4.0]}, "repo")["est"], 1.0)
+
     def test_two_phase_exact(self):
         # p_i = 0.1 + 0.5 z_i exactly: the estimator returns 0.1 + 0.5 * mean_1(z), residual variance 0
         ph1 = {i: {"w1": 1.0, "z": z, "stratum": "h"} for i, z in enumerate([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])}
