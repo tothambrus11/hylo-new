@@ -23,7 +23,7 @@
 {"task_id": "T6c32a7c43ca4", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "construction with a size"}
 {"task_id": "T9305843e61c6", "status": "labelled", "labels": 1, "minutes": 8}
 {"task_id": "T7d397b88e557", "status": "labelled", "labels": 1, "minutes": 10}
-{"task_id": "T0514d75df858", "status": "labelled", "labels": 7, "minutes": 25}
+{"task_id": "T0514d75df858", "status": "labelled", "labels": 8, "minutes": 25}
 {"task_id": "T24bded41d2a8", "status": "labelled", "labels": 1, "minutes": 6}
 {"task_id": "T3a05063aa03c", "status": "labelled", "labels": 1, "minutes": 10}
 {"task_id": "T8cfd98da3413", "status": "labelled", "labels": 1, "minutes": 5}

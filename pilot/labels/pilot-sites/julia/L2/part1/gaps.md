@@ -50,7 +50,7 @@ G4 Operations with no id or R-OP row. Each was modelled as below, with conf=low:
 - `occursin(regex, s)`: search_subseq on the haystack only (Td0169151db69:64).
 - `strip`: drop_while plus a find-last of the final non-space, R-RW-13, so no backward
   capability (Tee9667bdaac1:310/320/326/337).
-- `only(v)`: front (Tee… / T8504e3196ab5:202).
+- `only(v)`: front (T8504e3196ab5:202).
 - `eachcol`: lazy chunk (Ta53e9191704b:54).
 - Index-vector gather `A[p, p]`: product mapped through A (Tbaf22b9d4f4e:160).
 - Column extraction `v[:, c]`: slice (T30821c1eccf2:71:42).
