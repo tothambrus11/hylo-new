@@ -35,6 +35,7 @@ import random
 from collections import defaultdict
 
 Z95 = 1.959963984540054
+GREG_TOL = 1e-9      # model-assisted repository totals at or below this are zero (rounding residue)
 
 
 # ---------------------------------------------------------------------------
@@ -298,7 +299,11 @@ def greg_totals(repos, regions, Xtot, beta_y=None, beta_n=None):
         en = sum(e for _, _, _, _, e in o["regs"])
         o["Y"] = dot(by, X) + ey
         o["N"] = dot(bn, X) + en
-        o["Y"], o["N"] = max(o["Y"], 0.0), max(o["N"], 0.0)
+        # a repository labelled whole has X_i = sum_r x_r, so its totals equal sum y and sum n up to
+        # rounding; a residue such as 2e-16 for a repository without any site made it "used" with
+        # Nhat_i ~ 0 and a second-stage variance of order 1e30 (fixed 2026-12-06): snap to 0
+        o["Y"] = o["Y"] if o["Y"] > GREG_TOL else 0.0
+        o["N"] = o["N"] if o["N"] > GREG_TOL else 0.0
     return tot, by, bn
 
 

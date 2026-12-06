@@ -643,7 +643,10 @@ def greg_compare(repos, rows, Xtot, lin, B):
     if g.get("se") == g.get("se") and g.get("se") is not None:
         lo, hi = E.ci(g)
         out.update(lo=lo, hi=hi)
-    if B > 0 and lin["est"] is not None:
+    if lin["est"] is not None and lin["n_hits"] == 0:
+        out.update(diff=lin["est"] - (g["est"] or 0.0), diff_se=0.0, B=0, differ=False,
+                   note="no site with the property: bootstrap not run")
+    elif B > 0 and lin["est"] is not None:
         def diff(rp, rg):
             try:
                 return E.share(rp, rg, "repo")["est"] - E.share_greg(rp, rg, Xtot, "repo")["est"]
@@ -876,15 +879,18 @@ class Analysis:
                     continue
                 for cname, num in s["cats"]:
                     rr = rows_for(self.regs, s["den"], num)
-                    for d in E.domain_contrasts(self.repos, rr, cov, "repo", q=0.05, min_repos=MIN_REPOS):
+                    dc = E.domain_contrasts(self.repos, rr, cov, "repo", q=0.05, min_repos=MIN_REPOS)
+                    for k, d in enumerate(dc):
                         lev = d["level"]
+                        mirror = len(dc) == 2 and k == 1    # same contrast as level 0, sign reversed
                         rs = {i for i, r in self.repos.items() if str(r.get(cov)) == lev}
                         sites = sum(x["n"] for x in rr if x["repo"] in rs)
                         row = {"covariate": cov, "level": lev, "estimand": s["id"], "category": cname,
                                "est": _f(d["est"]), "se": _f(d.get("se")), "n_repos": d.get("n_used", 0),
                                "n_sites": sites, "rest": _f(d.get("rest")), "diff": _f(d.get("diff")),
                                "diff_se": _f(d.get("diff_se")), "p": _f(d.get("p")),
-                               "tested": "p" in d, "readable": d.get("n_used", 0) >= MIN_REPOS and sites >= MIN_SITES}
+                               "tested": "p" in d and not mirror, "mirror_of_first_level": mirror,
+                               "readable": d.get("n_used", 0) >= MIN_REPOS and sites >= MIN_SITES}
                         if row["tested"]:
                             pv.append(d["p"])
                             idx.append(len(rows))
@@ -1054,7 +1060,7 @@ def write_markdown(path, lang, res):
     for b in R["confirmatory"]:
         for c, v in b["categories"].items():
             e, p, bt = v["repo"], v["primary"], v.get("bootstrap", {})
-            if e["n_sites"] == 0 and b["id"] in ("P5",):
+            if e["n_hits"] == 0 and b["id"] == "P5":
                 continue
             L.append(f"| {b['id']} | {c} | {fm(e['est'])} | [{fm(p['lo'])}, {fm(p['hi'])}] | "
                      f"{'bootstrap' if bt.get('switch') else 'linearised'} | {fm(e['se'])} | {fm(bt.get('ratio'), 2)} | "
@@ -1191,7 +1197,7 @@ def write_markdown(path, lang, res):
             continue
         lab = r["level"] + ("" if r["estimand"] == "P1" else f" ({r['estimand']} {r['category']})")
         L.append(f"| {r['covariate']} | {lab} | {fm(r['est'])} | {fm(r['rest'])} | {fm(r['diff'])} ({fm(r['diff_se'])}) | "
-                 f"{fm(r.get('p'))} | {fm(r.get('p_bh'))} | {fm(r.get('discovery')) if r['tested'] else 'not tested'} | "
+                 f"{fm(r.get('p'))} | {fm(r.get('p_bh'))} | {fm(r.get('discovery')) if r['tested'] else ('mirror of the other level' if r.get('mirror_of_first_level') else 'not tested')} | "
                  f"{r['n_repos']} | {fm(r['readable'])} |")
     bs = R["build_status"]
     L += ["", "## 11. Build status, duplicates", "",

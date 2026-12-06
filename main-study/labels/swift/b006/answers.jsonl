@@ -11,3 +11,4 @@
 {"task_id": "Tc2ebc248adfc", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 2, "notes": "hashValue of an integer rawValue: hashing, not a sequence"}
 {"task_id": "Tb11658066d3d", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
 {"task_id": "T2ec17520043c", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 7, "notes": "line 435 '+' joins two interpolated string literals: constant operands only (R-CANON-20, R-EXCL-5), not a candidate"}
+{"task_id": "T27071c52a981", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 14}

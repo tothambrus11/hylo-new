@@ -153,6 +153,30 @@ class HandComputed(unittest.TestCase):
         self.assertAlmostEqual(tot["b"]["N"], 80.0)
         self.assertAlmostEqual(E.share_greg(repos, regs, {"a": [100.0], "b": [40.0]}, "repo")["est"], 0.25)
 
+    def test_greg_repository_labelled_whole_without_site(self):
+        # repository z is labelled whole (pi = 1, X_z = sum of its x) and holds no site, so its
+        # model-assisted totals are 0 exactly; in floating point X'B + sum(n - x'B) left 8.9e-16,
+        # z counted as a used repository with Nhat ~ 0 and the second-stage term (f = 0.5 here)
+        # exploded to an se of 9.6e13 (defect fixed 2026-12-06 with GREG_TOL)
+        regs = [{"repo": "r0", "pi": 0.25, "x": [1.0, 1.0, 0.0], "y": 1, "n": 2},
+                {"repo": "r1", "pi": 0.25, "x": [1.0, 3.0, 3.0], "y": 1, "n": 4},
+                {"repo": "r2", "pi": 0.25, "x": [1.0, 3.0, 1.0], "y": 0, "n": 3},
+                {"repo": "r3", "pi": 0.25, "x": [1.0, 0.0, 3.0], "y": 1, "n": 4},
+                {"repo": "r0", "pi": 0.25, "x": [1.0, 0.0, 3.0], "y": 1, "n": 4},
+                {"repo": "r1", "pi": 0.25, "x": [1.0, 1.0, 0.0], "y": 1, "n": 2},
+                {"repo": "r2", "pi": 0.25, "x": [1.0, 0.0, 0.0], "y": 2, "n": 4},
+                {"repo": "r3", "pi": 0.25, "x": [1.0, 0.0, 3.0], "y": 2, "n": 2},
+                {"repo": "z", "pi": 1.0, "x": [1.0, 3.0, 1.0], "y": 0, "n": 0},
+                {"repo": "z", "pi": 1.0, "x": [1.0, 2.0, 2.0], "y": 0, "n": 0},
+                {"repo": "z", "pi": 1.0, "x": [1.0, 1.0, 0.0], "y": 0, "n": 0}]
+        repos = {r: {"stratum": "h", "w": 2.0, "N_h": 10} for r in ("r0", "r1", "r2", "r3", "z")}
+        Xtot = {"z": [3.0, 6.0, 3.0]}       # the others keep their HT totals
+        tot, _, _ = E.greg_totals(repos, regs, Xtot)
+        self.assertEqual(tot["z"]["N"], 0.0)
+        r = E.share_greg(repos, regs, Xtot, "repo")
+        self.assertEqual(r["n_used"], 4)
+        self.assertLess(r["se"], 1.0)
+
     def test_two_phase_exact(self):
         # p_i = 0.1 + 0.5 z_i exactly: the estimator returns 0.1 + 0.5 * mean_1(z), residual variance 0
         ph1 = {i: {"w1": 1.0, "z": z, "stratum": "h"} for i, z in enumerate([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])}

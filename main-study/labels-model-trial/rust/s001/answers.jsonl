@@ -14,3 +14,8 @@
 {"task_id":"S85be8b3e5d3","status":"nosite","rules":["R-EXCL-12"],"notes":"region is an attribute line only","minutes":1}
 {"task_id":"S44393c99b3a","status":"labelled","sites":0,"undetermined":1,"minutes":14}
 {"task_id":"Sb61757bdfbd","status":"labelled","sites":3,"undetermined":0,"minutes":10}
+{"task_id":"S86e0e21f81f","status":"nosite","rules":["R-EXCL-3","R-EXCL-7"],"minutes":2}
+{"task_id":"S61076343ae2","status":"labelled","sites":0,"undetermined":1,"minutes":10}
+{"task_id":"S09e93b75f75","status":"labelled","sites":1,"undetermined":0,"minutes":6}
+{"task_id":"S706bc1e5fa6","status":"labelled","sites":2,"undetermined":0,"minutes":8}
+{"task_id":"S8f60a0ddc6a","status":"labelled","sites":21,"undetermined":0,"minutes":40}

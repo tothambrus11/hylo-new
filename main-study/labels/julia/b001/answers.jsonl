@@ -29,3 +29,4 @@
 {"task_id": "T1cff75bd0355", "status": "labelled", "sites": 6, "undetermined": 1, "minutes": 20}
 {"task_id": "Te61c3b6674fc", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3}
 {"task_id": "Td0644badbad6", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 10}
+{"task_id": "Tb03a453619cc", "status": "labelled", "sites": 9, "undetermined": 4, "minutes": 35}
