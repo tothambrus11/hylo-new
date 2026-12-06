@@ -2,37 +2,41 @@
 import os
 import re
 
-CPP_SOURCE_EXT = {".cpp", ".cc", ".cxx", ".c++", ".C", ".cp", ".ino"}
-CPP_HEADER_EXT = {".h", ".hpp", ".hh", ".hxx", ".h++", ".ipp", ".tpp", ".inl", ".tcc", ".ixx", ".cppm"}
+CPP_SOURCE_EXT = {".cpp", ".cc", ".cxx", ".c++", ".cp", ".ino"}
+CPP_HEADER_EXT = {".h", ".hpp", ".hh", ".hxx", ".h++", ".ipp", ".tpp", ".inl", ".ixx", ".cppm"}
 SKIP_DIRS = {".git", ".hg", ".svn"}
 INCLUDE_RE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 
 
 def is_cpp(path):
     _, ext = os.path.splitext(path)
-    return ext in CPP_SOURCE_EXT or ext in CPP_HEADER_EXT
+    return ext.lower() in CPP_SOURCE_EXT or ext.lower() in CPP_HEADER_EXT
 
 
 def is_source(path):
     _, ext = os.path.splitext(path)
-    return ext in CPP_SOURCE_EXT
+    return ext.lower() in CPP_SOURCE_EXT
 
 
 def list_files(repo):
-    """Repository-relative paths of C++ files (sources and headers), '/'-separated, sorted.
-
-    Symlinks are not followed for directories; a symlinked file is listed under the path through
-    which it was found (schema.md section 2.1).
-    """
+    """Repository-relative paths of the C++ files by codebook v2 R-LANG ('/'-separated, sorted): the C++
+    extensions of the table, `.ino`, and `.h` files that R-LANG-2 assigns to C++ (a C++-only token, or no `.c`
+    file in the repository). `.c`, `.m`, `.mm`, `.cu` files are not C++. Symlinks are not followed."""
+    from .filectx import list_candidate_files, repo_has_c_files, language_of
+    cands = list_candidate_files(repo)
+    has_c = repo_has_c_files(cands)
     out = []
-    for dirpath, dirnames, filenames in os.walk(repo, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
-        for fn in sorted(filenames):
-            full = os.path.join(dirpath, fn)
-            rel = os.path.relpath(full, repo).replace(os.sep, "/")
-            if is_cpp(rel) and os.path.isfile(full):
-                out.append(rel)
-    return sorted(out)
+    for rel in cands:
+        data = None
+        if rel.lower().endswith(".h"):
+            try:
+                with open(os.path.join(repo, rel), "rb") as f:
+                    data = f.read()
+            except OSError:
+                continue
+        if language_of(rel, data, has_c)[0] == "cpp":
+            out.append(rel)
+    return out
 
 
 def submodule_paths(repo):

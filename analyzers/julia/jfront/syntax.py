@@ -40,6 +40,40 @@ KNOWN_FUNCTION_ARGS = {"iseven", "isodd", "isnothing", "ismissing", "identity", 
                        "*", "/", "&", "|", "xor", "!", "~", "vcat", "hcat", "push!", "tuple", "Ref", "Pair", "=>"}
 
 
+STD_MODULES = {"Base", "Core", "Iterators", "Statistics", "LinearAlgebra", "SparseArrays", "Random", "Dates", "Printf",
+               "Test", "DelimitedFiles", "Distributed", "Serialization", "Sockets", "SharedArrays", "Markdown",
+               "InteractiveUtils", "Pkg", "TOML", "UUIDs", "Unicode", "Logging", "Libdl", "Mmap", "Profile", "REPL",
+               "Base64", "CRC32c", "FileWatching", "Future", "LibGit2", "Downloads", "Tar", "ArgTools", "NetworkOptions",
+               "SHA", "StyledStrings", "Meta", "Threads", "Broadcast", "Sys", "Filesystem", "GC", "Math", "Libc",
+               "MathConstants", "Docs", "Experimental"}
+# string operations and the position of their pattern operand (R-SCOPE-TEXT; FE-julia-pattern-arg)
+PATTERN_FUNS = {"startswith": 1, "endswith": 1, "occursin": 0, "contains": 1, "findfirst": 0, "findlast": 0,
+                "findnext": 0, "findprev": 0, "findall": 0, "split": 1, "rsplit": 1, "count": 0, "replace": 1,
+                "strip": 1, "lstrip": 1, "rstrip": 1, "chopprefix": 1, "chopsuffix": 1, "eachsplit": 1}
+CURRYING_FUNS = {"startswith", "endswith", "occursin", "contains", "isequal", "in", "isless"}
+# macros of Base and the standard library (R-CTX-MACRO: not defined in the repository)
+STD_MACROS = {"test", "test_throws", "test_broken", "test_skip", "testset", "test_logs", "test_warn", "test_nowarn",
+              "inferred", "view", "views", "inbounds", "simd", "threads", "spawn", "async", "sync", "distributed",
+              "assert", "show", "time", "elapsed", "allocated", "timed", "info", "warn", "error", "debug", "eval",
+              "macroexpand", "generated", "inline", "noinline", "nospecialize", "specialize", "propagate_inbounds",
+              "boundscheck", "fastmath", "polly", "static", "goto", "label", "__dir__", "__FILE__", "__LINE__",
+              "__MODULE__", "doc", "enum", "kwdef", "r_str", "b_str", "s_str", "raw_str", "big_str", "cmd", "printf",
+              "sprintf", "everywhere", "fetchfrom", "preserve", "ccall", "cfunction", "lock", "atomic", "invokelatest",
+              "deprecate", "nloops", "nexprs", "ntuple", "ncall", "evalpoly", "code_warntype", "code_typed",
+              "code_llvm", "code_native", "which", "edit", "less", "functionloc", "isdefined", "locals", "something",
+              "coalesce", "allocations", "timev", "task", "ccallable", "constprop", "assume_effects", "invoke", "dot"}
+# operations whose sequence parameters accept only sequences (R-STATUS-1.2(b)); qualified Iterators.* too
+SEQ_ONLY_CALLS = {"push!", "append!", "pop!", "popfirst!", "pushfirst!", "insert!", "deleteat!", "splice!", "resize!",
+                  "sort!", "sort", "sortperm", "reverse!", "unique!", "unique", "filter!", "map!", "cumsum", "cumsum!",
+                  "cumprod", "accumulate", "accumulate!", "enumerate", "zip", "eachindex", "firstindex", "lastindex",
+                  "collect", "permute!", "circshift", "circshift!", "empty!", "keepat!", "popat!", "prepend!",
+                  "searchsortedfirst", "searchsortedlast", "searchsorted", "issorted", "partialsort", "partialsort!",
+                  "eachslice", "eachrow", "eachcol", "vec", "skipmissing", "foreach", "mapreduce", "foldl", "foldr",
+                  "Iterators.reverse", "Iterators.filter", "Iterators.map", "Iterators.take", "Iterators.drop",
+                  "Iterators.partition", "Iterators.flatten", "Iterators.product", "Iterators.cycle",
+                  "Iterators.takewhile", "Iterators.dropwhile", "Iterators.enumerate", "Iterators.zip", "view"}
+
+
 def lv(obj, level):
     obj["lvl"] = level
     return obj
@@ -60,6 +94,11 @@ class Scope:
         self.body = []
         line = fa.src.line(node) if node is not None else 0
         self.id = f"{fa.src.path}:{name}@{line}" if node is not None else f"{fa.src.path}:<toplevel>"
+        if node is not None:
+            used = fa.__dict__.setdefault("_scope_ids", set())
+            if self.id in used:          # two definitions with the same name on one line: keep ids unique
+                self.id = f"{self.id}:{fa.src.col(node)}"
+            used.add(self.id)
 
     def param(self, name):
         for p in self.params:
@@ -114,6 +153,10 @@ class FileAnalysis:
         self.includes = []
         self.counter = 0
         self.suppressed = set()      # node keys that must not become separate sites (recursion parts)
+        self.modules_here = set()    # modules defined in this file
+        self.consts = {}             # const global name -> value node (Julia `const`, R-ACCESS `constant`)
+        self.selected_imports = {}   # name -> module of `using M: name` / `import M: name`
+        self.project_name = None     # the repository's package name (Project.toml), set by the repository runner
         self.stats = {"error_nodes": 0}
 
     # ------------------------------------------------------------------ utilities
@@ -155,16 +198,23 @@ class FileAnalysis:
                     elif head.type == "parametrized_type_expression":
                         name = self.t(named(head)[0])
                         params = [self.t(x) for x in named(named(head)[1])] if len(named(head)) > 1 else []
-                fields = {}
+                fields, flines = {}, {}
                 for c in named(n):
                     if c.type == "typed_expression":
                         nm = named(c)
                         if len(nm) >= 2 and nm[0].type == "identifier":
                             fields[self.t(nm[0])] = self.t(nm[-1])
+                            flines[self.t(nm[0])] = self.src.line(c)
                     elif c.type == "identifier":
                         fields[self.t(c)] = None
+                        flines[self.t(c)] = self.src.line(c)
                 if name:
-                    self.structs[name] = {"params": params, "fields": fields}
+                    self.structs[name] = {"params": params, "fields": fields, "line": self.src.line(n), "lines": flines,
+                                          "mutable": self.t(n).lstrip().startswith("mutable")}
+            elif ty == "module_definition":
+                nm2 = [c for c in named(n) if c.type == "identifier"]
+                if nm2:
+                    self.modules_here.add(self.t(nm2[0]))
             elif ty == "abstract_definition":
                 th = child_of_type(n, "type_head")
                 if th is not None and named(th):
@@ -196,10 +246,49 @@ class FileAnalysis:
                 nm = self.def_name(n)
                 if nm:
                     self.functions.setdefault(nm, []).append(n)
+        # IR 2 facts: own (unqualified, not imported-from-Base) definitions, const globals, struct methods
+        self.own_defs = {}           # name -> line of the first unqualified definition that does not extend Base
+        imported_names = set()
+        for n in cst.walk(root):
+            if n.type in ("using_statement", "import_statement"):
+                for c in named(n):
+                    if c.type == "selected_import":
+                        mod = self.t(named(c)[0]) if named(c) else ""
+                        for x in named(c)[1:]:
+                            imported_names.add(self.t(x).split(".")[-1])
+                            self.selected_imports.setdefault(self.t(x).split(".")[-1], mod)
+        for nm, nodes in self.functions.items():
+            for d in nodes:
+                call, _ = self.signature_call(d)
+                if call is None:
+                    continue
+                cn, sp, q, _ = callee_parts(self.src, call)
+                if q is None and nm not in imported_names:
+                    self.own_defs.setdefault(nm, self.src.line(d))
+                    break
+        self.struct_defines = {}
+        for nm in ("iterate", "getindex"):
+            for d in self.functions.get(nm, []):
+                call, _ = self.signature_call(d)
+                if call is None:
+                    continue
+                pos, kw, _ = call_args(self.src, call)
+                if not pos:
+                    continue
+                p0 = self.param_of(pos[0], False)
+                if p0 is None or not p0.annot:
+                    continue
+                h, _ = jtypes.head_params(p0.annot)
+                h = h.split(".")[-1]
+                if nm == "getindex" and len(pos) < 2:
+                    continue
+                self.struct_defines.setdefault(h, set()).add("iteration_protocol" if nm == "iterate" else "int_subscript")
         for n in self.toplevel_statements(root):
             a = n
             if a.type == "const_statement" and named(a):
                 a = named(a)[0]
+                if a.type == "assignment" and named(a) and named(a)[0].type == "identifier":
+                    self.consts[self.t(named(a)[0])] = named(a)[-1]
             if a.type == "assignment" and not self.is_short_def(a):
                 lhs = named(a)[0] if named(a) else None
                 if lhs is not None and lhs.type == "identifier":
@@ -334,6 +423,7 @@ class FileAnalysis:
     def make_lambda_scope(self, n, parent):
         sc = Scope(self, n, "lambda", f"#lambda", parent)
         sc.id = f"{self.src.path}:#lambda@{self.src.line(n)}:{self.src.col(n)}"
+        self._scope_ids.add(sc.id)
         if n.type == "arrow_function_expression":
             p = n.children[0]
             ps = [p] if p.type in ("identifier", "typed_expression") else named(p) if p.type in ("tuple_expression", "argument_list", "parenthesized_expression") else []
@@ -451,12 +541,31 @@ class FileAnalysis:
         name = self.t(head)
         decl, sc, prm = self.resolve(name, head)
         if decl is None:
-            return None, None
+            if name in ("end", "begin", "nothing", "missing", "true", "false") or name in self.functions or \
+                    name in self.structs or name in jtypes.CONCRETE_HEADS or name in jtypes.ABSTRACT_HEADS:
+                return None, None
+            # a name with no declaration in this file (IR 2 section 16.2): the declaration is elsewhere
+            # (another file of the package, a dependency or Base); P0-P2 read one file
+            b = {"name": self.t(node) if node.type == "field_expression" else name, "declared_in": "other_file"}
+            if head is not node and node.type == "field_expression":
+                b["decl"] = "field"
+            return b, None
         b = {"name": name, "id": f"{sc.id}#{name}", "decl": decl if head is node else decl}
+        dline = self.decl_line(name, decl, sc, prm, head)
+        b["declared_in"] = "same_file"
+        if dline:
+            b["decl_at"] = {"path": self.src.path, "line": dline}
         if head is not node and node.type == "field_expression":
             b["decl"] = "field"
             b["name"] = self.t(node)
             b["id"] = f"{sc.id}#{self.t(node)}"
+            # the field's declaration: a struct of this file whose field list names it, else elsewhere
+            fl = self.field_decl_line(node)
+            if fl:
+                b["decl_at"] = {"path": self.src.path, "line": fl}
+            else:
+                b["declared_in"] = "other_file"
+                b.pop("decl_at", None)
         if decl in ("local", "global"):
             asg = [a for a in sc.assigns.get(name, []) if a[0] < site_node.start_byte]
             b["reassigned"] = len(asg) > 1
@@ -468,6 +577,170 @@ class FileAnalysis:
             later = [a for a in sc.assigns.get(name, []) if a[0] < site_node.start_byte]
             b["reassigned"] = bool(later)
         return b, (decl, sc, prm, name)
+
+    def decl_line(self, name, decl, sc, prm, at):
+        if prm is not None and prm.node is not None:
+            return self.src.line(prm.node)
+        if decl in ("local", "global") and sc is not None:
+            asg = sc.assigns.get(name) or []
+            if asg:
+                return self.src.line(asg[0][1])
+        if decl == "loop_var":
+            it = self.loop_var_iterable(name, at)
+            if it is not None:
+                return self.src.line(it)
+            if sc is not None and sc.loopvars.get(name):
+                return self.src.line(sc.loopvars[name][0])
+        return None
+
+    def field_decl_line(self, node):
+        """Line of the declaration of field `obj.f` when obj's declared type is a struct of this file."""
+        nm = named(node)
+        if len(nm) != 2 or nm[1].type != "identifier":
+            return None
+        fname = self.t(nm[1])
+        for b in self.expr_type_facts(nm[0], 1):
+            h, _ = jtypes.head_params(b.get("canonical", ""))
+            st = self.structs.get(h)
+            if st and fname in st["fields"]:
+                return st.get("lines", {}).get(fname) or st.get("line")
+        return None
+
+    def value_uses(self, sc):
+        """Uses of every variable of scope `sc` (cached): name -> [(byte, kind, anchor node, name)] for the kinds
+        R-STATUS-1.2 accepts (IR 2 `sequence_uses`), plus the bytes of its assignments."""
+        cache = self.__dict__.setdefault("_uses_cache", {})
+        if sc.id in cache:
+            return cache[sc.id]
+        uses = {}
+        root = sc.node if sc.node is not None else self.src.root
+        for n in cst.walk(root):
+            if n.type != "identifier":
+                continue
+            p = n.parent
+            if p is None:
+                continue
+            kind, name_s = None, None
+            if p.type == "for_binding" and len(named(p)) >= 2 and strip_parens(named(p)[-1]) == n:
+                kind = "foreach"
+            elif p.type == "argument_list" and p.parent is not None and p.parent.type == "call_expression":
+                cn, sp, q, _ = callee_parts(self.src, p.parent)
+                pos, kw, _ = call_args(self.src, p.parent)
+                if any(x == n for x in pos) and (sp in SEQ_ONLY_CALLS or cn in SEQ_ONLY_CALLS and q in (None, "Base")):
+                    kind, name_s = "seq_call", sp
+            elif p.type == "index_expression" and named(p) and named(p)[0] == n and len(named(p)) > 1:
+                items = named(named(p)[1])
+                if items and all(self.is_int_index(x) for x in items):
+                    kind = "int_subscript"
+            if kind is None:
+                continue
+            if self.scope_of(n) is not sc:
+                decl, dsc, _ = self.resolve(self.t(n), n)
+                if dsc is not sc:
+                    continue
+            uses.setdefault(self.t(n), []).append((n.start_byte, kind, n, name_s))
+        cache[sc.id] = uses
+        return uses
+
+    def is_int_index(self, x):
+        """An index that is an integer position as written: an integer literal, `end`/`begin` arithmetic, or an
+        induction variable of an integer range (R-STATUS-1.2(c)); keys and unknown expressions are not."""
+        x = strip_parens(x)
+        if x.type == "integer_literal":
+            return True
+        if x.type == "identifier":
+            nm = self.t(x)
+            if nm in ("end", "begin"):
+                return True
+            it = self.loop_var_iterable(nm, x)
+            return it is not None and self.int_range_kind(it) is not None
+        if x.type == "binary_expression":
+            op, _ = cst.op_text(self.src, x)
+            ops = [c for c in named(x) if c.type != "operator"]
+            return op in ("+", "-", "*", "÷") and len(ops) == 2 and all(self.is_int_index(o) for o in ops)
+        return False
+
+    def sequence_uses(self, site, node, binding):
+        """IR 2 `sequence_uses` of a variable value: its other uses in the enclosing function (same binding,
+        no assignment in between) that R-STATUS-1.2 accepts."""
+        name = binding.get("name")
+        if not name or binding.get("decl") == "field" or "." in name:
+            return []
+        decl, sc, prm = self.resolve(name, node)
+        if sc is None:
+            return []
+        fsc = self.scope_of(node)
+        uses = self.value_uses(fsc).get(name, [])
+        asg = sorted(a[0] for a in sc.assigns.get(name, []))
+        lo, hi = site.node.start_byte, site.node.end_byte
+        out = []
+        for byte, kind, n, nm in uses:
+            if lo <= byte < hi:
+                continue
+            a, b = sorted((byte, node.start_byte))
+            if any(a < x < b for x in asg):
+                continue
+            u = {"kind": kind, "anchor": self.src.anchor(n), "lvl": "P1"}
+            if nm:
+                u["name"] = nm
+            out.append(u)
+            if len(out) >= 5:
+                break
+        return out
+
+    def from_call(self, node):
+        """IR 2 `value.from_call`: the value is a call result or a field of one."""
+        c = node
+        while c.type == "field_expression" and named(c):
+            c = named(c)[0]
+        if c.type != "call_expression":
+            return None
+        nm, sp, q, _ = callee_parts(self.src, c)
+        if not nm:
+            return None
+        out = {"name": nm, "lvl": "P1"}
+        if sp and sp != nm:
+            out["qualified"] = sp
+        org = self.callee_origin(nm, q)
+        if org:
+            out.update(org)
+        return out
+
+    def callee_origin(self, nm, q):
+        """origin facts of a callee name: `repo` for an own definition in this file (P1), the module of an explicit
+        import (P2: `repo` for the package's own modules, `std` for the standard library, else `third_party`),
+        `std` for Base-qualified names."""
+        if q is None and nm in self.own_defs:
+            return {"origin": "repo"}
+        root = (q or "").split(".")[0]
+        if q and root in STD_MODULES:
+            return {"origin": "std"}
+        if q is None and nm in self.selected_imports:
+            mod = self.selected_imports[nm]
+            r = mod.lstrip(".").split(".")[0]
+            if mod.startswith(".") or r in self.repo_modules():
+                return {"origin": "repo", "x_via": "import", "x_lvl": "P2"}
+            if r in STD_MODULES:
+                return {"origin": "std", "x_via": "import", "x_lvl": "P2"}
+            if self.project_name is not None:     # the repository's packages are known: another module is a dependency
+                return {"origin": "third_party", "module": r, "x_via": "import", "x_lvl": "P2"}
+            return None
+        if q and root and root not in STD_MODULES:
+            if root in self.repo_modules():
+                return {"origin": "repo", "x_lvl": "P2"}
+            imp = {i.lstrip(".").split(".")[0] for i in self.imports}
+            if root in imp and self.project_name is not None:
+                return {"origin": "third_party", "module": root, "x_lvl": "P2"}
+        return None
+
+    def repo_modules(self):
+        names = set(self.modules_here)
+        pn = self.project_name
+        if isinstance(pn, str):
+            names.add(pn)
+        elif pn:
+            names |= set(pn)
+        return names
 
     def init_of(self, asg, site_node, name, sc):
         byte, anode, rhs, lhs, annot = asg
@@ -531,8 +804,22 @@ class FileAnalysis:
             decl, _, _ = self.resolve(name, obj)
             if decl is not None:
                 return False
-            return name[:1].isupper() and (name in jtypes.CONCRETE_HEADS or name in jtypes.ABSTRACT_HEADS or
-                                           name in self.structs or name in ("Any", "Symbol", "Number", "Real"))
+            if name[:1].isupper() and (name in jtypes.CONCRETE_HEADS or name in jtypes.ABSTRACT_HEADS or
+                                       name in self.structs or name in self.abstracts or
+                                       name in ("Any", "Symbol", "Number", "Real")):
+                return True
+            # `CircuitGate[]`, `CartesianIndex[]` (FE-typed-empty-literal): an empty bracket after an unbound
+            # CamelCase name is a typed empty array literal (Julia's naming convention: types are CamelCase,
+            # global constants such as `CACHE[]` (a Ref) are all upper case and stay subscripts)
+            vec = nm[1] if len(nm) > 1 else None
+            if vec is not None and not named(vec) and self.is_camel_type_name(name):
+                return True
+        return False
+
+    @staticmethod
+    def is_camel_type_name(name):
+        base = name.split(".")[-1]
+        return bool(re.match(r"^[A-Z][A-Za-z0-9]*$", base)) and any(ch.islower() for ch in base)
         return False
 
     # ------------------------------------------------------------------ P2 type facts
@@ -544,6 +831,38 @@ class FileAnalysis:
             t["element"] = el
         if generic_param:
             t["generic_param"] = generic_param
+        # IR 2 section 16.2: where the type is defined, what a same-file type defines, tuple shape, extent
+        h, ps = jtypes.head_params(can)
+        hb = h.split(".")[-1] if h else h
+        root = h.split(".")[0] if h and "." in h else None
+        if hb in self.structs and (root is None or root in self.modules_here):
+            t["origin"] = "repo"
+            t["decl_at"] = {"path": self.src.path, "line": self.structs[hb].get("line", 1)}
+            t["defines"] = sorted(self.struct_defines.get(hb, set()))
+            if self.structs[hb].get("mutable"):
+                t["x_mutable_struct"] = True
+        elif hb in self.abstracts:
+            t["origin"] = "repo"
+        elif h in jtypes.CONCRETE_HEADS or h in jtypes.ABSTRACT_HEADS or (root in STD_MODULES):
+            t["origin"] = "std"
+        elif root is not None:
+            imp = {i.lstrip(".").split(".")[0] for i in self.imports}
+            if root in self.repo_modules():
+                t["origin"] = "repo"
+            elif root in imp and self.project_name is not None:
+                t["origin"] = "third_party"
+                t["module"] = root
+        if hb in ("Tuple", "NTuple"):
+            if hb == "NTuple" and len(ps) == 2 and ps[0].isdigit():
+                t["tuple"] = {"elements": [ps[1]] * int(ps[0]), "vararg": False}
+                t["extent"] = int(ps[0])
+            elif hb == "Tuple" and ps and not any(p.startswith("Vararg") for p in ps):
+                t["tuple"] = {"elements": ps, "vararg": False}
+                t["extent"] = len(ps)
+            else:
+                t["tuple"] = {"elements": [], "vararg": True}
+        elif hb in ("SVector", "MVector", "SizedVector") and ps and ps[0].isdigit():
+            t["extent"] = int(ps[0])
         return t
 
     def param_type_facts(self, prm, sc):
@@ -566,6 +885,13 @@ class FileAnalysis:
         if ty in LITERALS:
             lt = jtypes.literal_type(ty, self.t(n))
             return [self.type_fact(lt, "literal")] if lt else []
+        if ty == "quote_expression" and named(n) and named(n)[0].type == "identifier":
+            # `:ToLower`: a Symbol literal (FE-tuple-literal-type)
+            return [self.type_fact("Symbol", "literal")]
+        if ty == "identifier" and self.resolve(self.t(n), n)[0] is None and \
+                (self.t(n) in jtypes.CONCRETE_HEADS or self.t(n) in jtypes.ABSTRACT_HEADS or self.t(n) in self.structs):
+            # an unbound type name used as a value (`(Float32, Float64)`): a DataType (FE-tuple-literal-type)
+            return [self.type_fact("DataType", "literal")]
         if ty == "vector_expression":
             els = named(n)
             kinds = {e.type for e in els}
@@ -601,7 +927,12 @@ class FileAnalysis:
                     return [self.type_fact(r["canonical"], "library_return")]
             return []
         if ty == "comprehension_expression":
-            t = self.type_fact("Vector{Any}", "literal")
+            # one `for` clause with N comma-separated bindings builds an N-dimensional array
+            # (`[f(i, j) for i in 1:I, j in 1:J]` is a Matrix; FE-comprehension-dims); several `for` clauses flatten
+            fcs = cst.children_of_type(n, "for_clause")
+            dims = len(cst.children_of_type(fcs[0], "for_binding")) if len(fcs) == 1 else 1
+            t = self.type_fact("Vector{Any}" if dims <= 1 else ("Matrix{Any}" if dims == 2 else f"Array{{Any, {dims}}}"),
+                               "literal")
             t.pop("element", None)
             return [t]
         if ty == "index_expression" and self.is_typed_literal(n):
@@ -640,6 +971,15 @@ class FileAnalysis:
             decl, sc, prm = self.resolve(name, n)
             if prm is not None:
                 return self.param_type_facts(prm, sc)
+            if decl == "loop_var":
+                # the element type of a declared/literal container a for-each loop or comprehension iterates
+                # (FE-loopvar-element-type): local inference, P2
+                it = self.loop_var_iterable(name, n)
+                if it is not None and depth < 4:
+                    et = self.iter_element_type(it)
+                    if et and et not in ("Any",):
+                        return [self.type_fact(et, "inference")]
+                return []
             if decl in ("local", "global") and sc is not None:
                 asg = [a for a in sc.assigns.get(name, []) if a[0] < n.start_byte] or sc.assigns.get(name, [])[:1]
                 out = []
@@ -669,6 +1009,104 @@ class FileAnalysis:
             return []
         return []
 
+    def loop_var_iterable(self, name, at):
+        """The iterable node of the innermost for-each loop, comprehension or generator that binds `name` (a
+        plain identifier binding, not a destructuring) around `at`; None if not found."""
+        p = at.parent
+        while p is not None:
+            fbs = []
+            if p.type == "for_statement":
+                fbs = cst.children_of_type(p, "for_binding")
+            elif p.type in ("comprehension_expression", "parenthesized_expression", "argument_list"):
+                for fc in cst.children_of_type(p, "for_clause"):
+                    fbs += cst.children_of_type(fc, "for_binding")
+            for fb in fbs:
+                nm = named(fb)
+                if len(nm) >= 2 and nm[0].type == "identifier" and self.t(nm[0]) == name:
+                    it = nm[-1]
+                    if it.start_byte <= at.start_byte < it.end_byte:
+                        continue
+                    return it
+            if p.type in FUNC_TYPES:
+                return None
+            p = p.parent
+        return None
+
+    SCALAR_CALLS = {"length", "lastindex", "firstindex", "ndims", "sqrt", "exp", "log", "log2", "log10", "sin", "cos",
+                    "tan", "abs", "abs2", "Int", "Float64", "Float32", "Int64", "floor", "ceil", "round", "trunc", "div",
+                    "rem", "mod", "fld", "cld", "hypot", "atan", "sign", "real", "imag", "conj", "angle", "cbrt", "sinh",
+                    "cosh", "tanh", "asin", "acos", "max", "min", "eps", "float", "deg2rad", "rad2deg"}
+    ARITH = {"+", "-", "*", "/", "^", "÷", "%", "\\"}
+
+    def scalar_vars(self, sc):
+        """Variables of scope `sc` that local inference shows to be numbers (P2, FE-numeric-juxtaposition): used
+        as a range endpoint through undotted arithmetic only (`0:0.1:da/2`), or every assignment is an undotted
+        arithmetic expression of numbers and such variables (`D = da + db`)."""
+        cache = self.__dict__.setdefault("_scalar_cache", {})
+        if sc.id in cache:
+            return cache[sc.id]
+        root = sc.node if sc.node is not None else self.src.root
+        known = set()
+
+        def endpoint_names(e, out):
+            e = strip_parens(e)
+            if e.type == "identifier":
+                out.add(self.t(e))
+            elif e.type == "binary_expression" and cst.op_text(self.src, e)[0] in self.ARITH:
+                for c in named(e):
+                    if c.type != "operator":
+                        endpoint_names(c, out)
+            elif e.type == "unary_expression" and cst.op_text(self.src, e)[0] in ("-", "+") and named(e):
+                endpoint_names(named(e)[-1], out)
+            elif e.type == "juxtaposition_expression":
+                for c in named(e):
+                    endpoint_names(c, out)
+
+        for x in cst.walk(root):
+            if x.type == "range_expression" and self.scope_of(x) is sc:
+                for part in self.range_parts(x):
+                    endpoint_names(part, known)
+        known = {k for k in known if self.resolve(k, root)[0] in ("local", "param", "global", None) and k not in ("end", "begin")}
+        changed = True
+        while changed:
+            changed = False
+            for name, asgs in sc.assigns.items():
+                if name in known or not asgs:
+                    continue
+                if all(a[2] is not None and a[1].type == "assignment" and a[3].type == "identifier" and
+                       self.is_scalar_expr(a[2], known) for a in asgs):
+                    known.add(name)
+                    changed = True
+        cache[sc.id] = known
+        return known
+
+    def is_scalar_expr(self, e, known):
+        e = strip_parens(e)
+        ty = e.type
+        if self.is_scalar_literal(e):
+            return True
+        if ty == "identifier":
+            return self.t(e) in known or self.t(e) in ("pi", "π", "im", "Inf", "NaN", "ℯ")
+        if ty == "binary_expression":
+            op, _ = cst.op_text(self.src, e)
+            ops = [c for c in named(e) if c.type != "operator"]
+            return op in self.ARITH and len(ops) == 2 and all(self.is_scalar_expr(o, known) for o in ops)
+        if ty == "unary_expression":
+            op, _ = cst.op_text(self.src, e)
+            return op in ("-", "+") and bool(named(e)) and self.is_scalar_expr(named(e)[-1], known)
+        if ty == "juxtaposition_expression":
+            nm = named(e)
+            return len(nm) == 2 and self.is_scalar_literal(nm[0]) and self.is_scalar_expr(nm[1], known)
+        if ty == "call_expression":
+            nm, sp, q, _ = callee_parts(self.src, e)
+            pos, kw, _ = call_args(self.src, e)
+            if nm in ("length", "lastindex", "firstindex", "ndims"):
+                return True
+            if nm == "size" and len(pos) == 2:
+                return True
+            return nm in self.SCALAR_CALLS and bool(pos) and all(self.is_scalar_expr(p, known) for p in pos)
+        return False
+
     def is_scalar_type(self, can):
         if not can:
             return False
@@ -692,6 +1130,15 @@ class FileAnalysis:
             v["binding"] = b
         if self.is_scalar_literal(node):
             v["is_scalar"] = True
+        if not v.get("is_scalar") and node.type in ("identifier", "juxtaposition_expression", "binary_expression",
+                                                      "unary_expression"):
+            sc0 = self.scope_of(node)
+            if node.type != "binary_expression" or cst.op_text(self.src, node)[0] in self.ARITH:
+                if self.is_scalar_expr(node, self.scalar_vars(sc0)) and not self.is_scalar_literal(node):
+                    # a number by local inference (P2): the value object carries the level (ir.md 13.4)
+                    v["is_scalar"] = True
+                    v["lvl"] = "P2"
+                    v["x_scalar_basis"] = "inference"
         types = self.expr_type_facts(node)
         if types:
             v["types"] = types
@@ -724,6 +1171,18 @@ class FileAnalysis:
         rs = self.root_site_at(node)
         if rs is not None and rs is not site:
             v["x_site_result"] = rs.id
+        # IR 2 section 16.2: what shows the value to be (or not to be) a sequence
+        fc = self.from_call(node)
+        if fc is not None:
+            if "x_lvl" in fc:
+                fc["lvl"] = fc.pop("x_lvl")
+            v["from_call"] = fc
+        if b is not None:
+            if node.type == "identifier" and b.get("declared_in") == "same_file":
+                su = self.sequence_uses(site, node, b)
+                if su:
+                    v["sequence_uses"] = su
+            v["searched"] = ["declaration", "uses"]
 
     # ------------------------------------------------------------------ candidate detection
     def stage_name(self, n):
@@ -764,7 +1223,30 @@ class FileAnalysis:
             mn, mi = macro_name(self.src, n)
             if mn in ("@view",) and self.table.is_candidate(mn):
                 return mn, mn, None, mi, "macro"
+        if ty == "vector_expression" and any(c.type == "splat_expression" for c in named(n)):
+            # `[xs..., y]` lowers to `vect(xs..., y)`: a construction from a splatted sequence (R-CANON-19)
+            return "vect", "vect", None, n.children[0], "call"
+        if ty == "matrix_expression" and self.is_vcat_literal(n):
+            # `[a; b]` lowers to `vcat(a, b)` (R-CANON-10; FE-vcat-literal)
+            return "vcat", "vcat", None, n.children[0], "call"
         return None
+
+    def literal_elements(self, n):
+        """Elements of a `[xs..., y]` or `[a; b]` literal candidate, in source order."""
+        if n.type == "matrix_expression":
+            return [named(r)[0] for r in named(n) if r.type == "matrix_row" and named(r)]
+        return named(n)
+
+    def is_vcat_literal(self, n):
+        """`[a; b]` (rows of one element each, at least two rows, no scalar literal): a vertical concatenation;
+        `[1 2; 3 4]` and `[1; 2]` are matrix/vector literals of scalars."""
+        rows = [r for r in named(n) if r.type == "matrix_row"]
+        if len(rows) < 2 or any(len(named(r)) != 1 for r in rows):
+            return False
+        if any(c.type not in ("matrix_row",) and c.is_named and c.type not in ("line_comment", "block_comment")
+               for c in named(n)):
+            return False
+        return not any(self.is_scalar_literal(named(r)[0]) or named(r)[0].type in LITERALS for r in rows)
 
     def is_range_index(self, vec):
         if vec is None:
@@ -809,6 +1291,10 @@ class FileAnalysis:
             # push!(out, v[1:3]) appends a sequence only for append!/prepend!
             if oname not in ("append!", "prepend!"):
                 return False
+        if outer.type in ("vector_expression", "matrix_expression"):
+            els = self.literal_elements(outer)
+            return any(strip_parens(e) == inner or (e.type == "splat_expression" and named(e) and
+                                                     strip_parens(named(e)[0]) == inner) for e in els)
         pos, kw, do = call_args(self.src, outer)
         return any(strip_parens(p) == inner for p in pos)
 
@@ -834,6 +1320,16 @@ class FileAnalysis:
         if p.type in ("index_expression", "binary_expression") and self.stage_name(p) is not None:
             if self.flows_into(n, p):
                 return p
+        container = None
+        if p.type == "splat_expression" and p.parent is not None:
+            container = p.parent
+        elif p.type == "matrix_row" and p.parent is not None:
+            container = p.parent
+        elif p.type == "vector_expression":
+            container = p
+        if container is not None and container.type in ("vector_expression", "matrix_expression") and \
+                self.stage_name(container) is not None and self.flows_into(n, container):
+            return container
         return None
 
     def generator_flow_parent(self, gen):
@@ -919,7 +1415,7 @@ class FileAnalysis:
             except Exception as e:   # one bad site must not lose the file: it is dropped and counted
                 s.failed = f"{type(e).__name__}: {e}"
                 self.stats.setdefault("site_errors", []).append({"line": self.src.line(s.node), "error": s.failed[:200]})
-        facts = [self.file_fact()]
+        facts = [self.file_fact()] + self.function_facts()
         for s in self.sites:
             if getattr(s, "failed", None):
                 continue
@@ -962,7 +1458,14 @@ class FileAnalysis:
             if self.key(n) in self.rec_sites:
                 pass
             return
-        if ty in ("string_literal", "line_comment", "block_comment", "prefixed_string_literal"):
+        if ty in ("string_literal", "command_literal"):
+            # candidates inside `$( ... )` interpolations are code (error analysis FE-interpolation-missing);
+            # the interpolation itself (formatting) is the engine's R-EXCL-5
+            for c in n.children:
+                if c.type == "string_interpolation":
+                    self.collect_roots(c, loop_ctx)
+            return
+        if ty in ("line_comment", "block_comment", "prefixed_string_literal"):
             return
         if ty in LOOP_TYPES:
             if loop_ctx is None:
@@ -1028,6 +1531,11 @@ class FileAnalysis:
             if loop_ctx is not None and self.is_loop_owned(n, sn, loop_ctx):
                 self.collect_roots(n, loop_ctx)
                 return
+            if sn[4] == "subscript" and self.comprehension_owner(n) is not None:
+                # an element access through an index variable of an enclosing comprehension or generator belongs
+                # to it (R-UNIT-3a: comprehension variables are loop variables; FE-comprehension-body-access)
+                self.collect_roots(n, loop_ctx)
+                return
             if ty == "index_expression" and self.is_dot_assign_target(n):
                 self.collect_roots(n, loop_ctx)
                 return
@@ -1038,6 +1546,36 @@ class FileAnalysis:
             if rs not in [x[1] for x in self.roots if x[0] == "recursion"]:
                 self.roots.append(("recursion", rs, {"call": n}))
         self.collect_roots(n, loop_ctx)
+
+    def comprehension_vars(self, comp):
+        """Index variables of a comprehension/generator node: names bound to integer ranges by its for clauses."""
+        out = set()
+        for fc in cst.children_of_type(comp, "for_clause"):
+            for fb in cst.children_of_type(fc, "for_binding"):
+                nm = named(fb)
+                if len(nm) >= 2 and self.int_range_kind(nm[-1]) is not None:
+                    out |= {a for a, _ in self.lhs_names(nm[0])}
+        return out
+
+    def comprehension_owner(self, n):
+        """The nearest enclosing comprehension or generator (same function) whose integer-range variable appears in
+        the index of subscript `n`, with `n` inside its element expression; else None."""
+        vec = named(n)[1] if len(named(n)) > 1 else None
+        if vec is None:
+            return None
+        used = {self.t(x) for x in cst.walk(vec) if x.type == "identifier"}
+        if not used:
+            return None
+        for a in cst.ancestors(n):
+            if a.type in FUNC_TYPES:
+                return None
+            if a.type == "comprehension_expression" or self.is_generator(a) or self.is_bare_generator_args(a):
+                inside_clause = any(c.start_byte <= n.start_byte < c.end_byte for c in cst.children_of_type(a, "for_clause"))
+                if inside_clause:
+                    continue
+                if used & self.comprehension_vars(a):
+                    return a
+        return None
 
     def is_tuple_swap(self, n):
         """`a[i], a[j] = a[j], a[i]` (R-CANON-8 is the engine's; this only recognises the shape)."""
@@ -1077,6 +1615,10 @@ class FileAnalysis:
         if syn == "subscript":
             vec = named(n)[1] if len(named(n)) > 1 else None
             if vec is not None and any(x.type == "identifier" and self.t(x) in ivars for x in cst.walk(vec)):
+                return True
+            # an index through a local derived from an induction variable (FE-derived-induction)
+            der = self.derived_locals(loop_ctx, ivars)
+            if vec is not None and der and any(x.type == "identifier" and self.t(x) in der for x in cst.walk(vec)):
                 return True
             if self.subscript_is_assign_target(n) and self.uses_any(n, ivars | self.element_names(loop_ctx)):
                 return True
@@ -1187,6 +1729,7 @@ class FileAnalysis:
         f["function"] = fn
         ctx = {"lvl": "P0"}
         attrs, mrole, mname, defined = [], "none", None, None
+        in_quote, expansion_time = False, False
         anchor_node = s.anchor_node if hasattr(s, "anchor_node") else s.node
         for a in cst.ancestors(anchor_node):
             if a.type == "macrocall_expression":
@@ -1200,9 +1743,14 @@ class FileAnalysis:
                 if mrole == "none":
                     mrole, mname = "argument", mn
             elif a.type == "macro_definition":
-                mrole, mname, defined = "body", "@" + (self.def_name(a) or ""), True
+                if in_quote:
+                    mrole, mname, defined = "body", "@" + (self.def_name(a) or ""), True
+                elif mrole == "none":
+                    # code of the macro function that runs at expansion time (IR 2 macro.expansion_time)
+                    expansion_time = True
                 break
             elif a.type == "quote_statement" or a.type == "quote_expression":
+                in_quote = True
                 if mrole == "none":
                     mrole, mname, defined = "body", "quote", True
         attrs.reverse()
@@ -1211,8 +1759,16 @@ class FileAnalysis:
         m = {"role": mrole, "lvl": "P1"}
         if mname:
             m["name"] = mname
+        if mrole == "argument" and mname:
+            bare_m = mname.split(".")[-1].lstrip("@")
+            if bare_m in self.functions and any(d.type == "macro_definition" for d in self.functions[bare_m]):
+                defined = True
+            elif bare_m in STD_MACROS or mname.split(".")[0].lstrip("@") in STD_MODULES and "." in mname:
+                defined = False
         if defined is not None:
             m["defined_in_repo"] = defined
+        if expansion_time:
+            m["expansion_time"] = True
         ctx["macro"] = m
         ctx["in_doc_comment"] = False
         f["context"] = ctx
@@ -1769,8 +2325,28 @@ class FileAnalysis:
             return {"kind": "keyword", "keyword": self.t(nm[0]), "arg": inner}
         if ty in ("arrow_function_expression",):
             return {"kind": "closure", "closure": self.closure_obj(a)}
+        if ty == "splat_expression" and named(a):
+            # `xs...` passed as an argument (IR 2 argument kind `splat`, R-CANON-19)
+            return {"kind": "splat", "value": s.vid_for(named(a)[0])}
+        if ty in ("string_literal", "character_literal", "prefixed_string_literal") and self.pattern_call(a) is not None:
+            # a literal pattern operand of a string operation (FE-julia-pattern-arg, IR 2 F3): a value whose literal
+            # type is known, with its literal kind; the engine decides pattern versus constant operand
+            vid = s.vid_for(a)
+            out = {"kind": "value", "value": vid,
+                   "literal_kind": "char" if ty == "character_literal" else
+                   ("regex" if ty == "prefixed_string_literal" and self.t(a).startswith("r") else
+                    ("string" if ty == "string_literal" else "other")),
+                   "operand_role": "pattern", "x_literal": self.t(a)}
+            return out
         if ty in LITERALS and ty not in ("string_literal",) or (ty == "string_literal" and not child_of_type(a, "string_interpolation")):
-            return {"kind": "literal", "literal": self.t(a)}
+            out = {"kind": "literal", "literal": self.t(a)}
+            lk = {"integer_literal": "integer", "float_literal": "float", "string_literal": "string",
+                  "character_literal": "char", "boolean_literal": "bool", "prefixed_string_literal": "other"}.get(ty)
+            if lk:
+                out["literal_kind"] = lk
+            return out
+        if ty == "quote_expression" and named(a) and named(a)[0].type == "identifier":
+            return {"kind": "literal", "literal": self.t(a), "literal_kind": "symbol"}
         if ty == "unary_expression" and self.is_scalar_literal(a):
             return {"kind": "literal", "literal": self.t(a)}
         if ty == "operator":
@@ -1781,6 +2357,14 @@ class FileAnalysis:
             if f.type == "operator" and len(pos) == 1 and not kw:
                 return {"kind": "function", "name": self.t(f), "curried": True}
             nm, sp, q, nn = callee_parts(self.src, a)
+            if nm in CURRYING_FUNS and len(pos) == 1 and not kw and self.looks_function_position(a):
+                # `filter(endswith(".md"), xs)`: a curried predicate (Base.Fix2) passed as the function argument
+                # (FE-curried-predicate); the `endswith(".md")` call stays its own candidate site
+                out = {"kind": "function", "name": nm, "curried": True}
+                rs = self.root_site_at(a)
+                if rs is not None:
+                    out["x_site"] = rs.id
+                return out
             if nm in ("Returns", "Fix1", "Fix2", "Base.Fix1", "Base.Fix2", "ComposedFunction"):
                 return {"kind": "function", "name": self.t(a)}
         if ty == "identifier":
@@ -1806,6 +2390,24 @@ class FileAnalysis:
             if op == "-":
                 return {"kind": "variable", "name": self.t(a), "constant": False}
         return {"kind": "value", "value": s.vid_for(a)}
+
+    def pattern_call(self, a):
+        """The string-operation call whose pattern operand `a` is (`endswith(s, ".json")`, `occursin("ab", s)`,
+        `startswith(".md")` curried), or None."""
+        p = a.parent
+        if p is None or p.type != "argument_list" or p.parent is None or p.parent.type != "call_expression":
+            return None
+        nm, sp, q, _ = callee_parts(self.src, p.parent)
+        if nm not in PATTERN_FUNS:
+            return None
+        pos, kw, _ = call_args(self.src, p.parent)
+        if a not in pos:
+            return None
+        i = pos.index(a)
+        slot = PATTERN_FUNS[nm]
+        if len(pos) == 1 and nm in CURRYING_FUNS:     # curried form: the only argument is the pattern
+            return p.parent
+        return p.parent if i == slot else None
 
     def looks_function_position(self, a):
         """An unbound lower-case identifier as the first of several positional arguments
@@ -1979,6 +2581,22 @@ class FileAnalysis:
             else:
                 st["args"] = [self.arg_obj(s, x) for x in ma]
                 st["arity"] = len(ma)
+        elif n.type in ("vector_expression", "matrix_expression"):
+            args = []
+            for e in self.literal_elements(n):
+                inner = strip_parens(named(e)[0]) if e.type == "splat_expression" and named(e) else strip_parens(e)
+                if self.flows_into(inner, n):
+                    a = {"kind": "stage", "stage": self.chain_stages(s, inner, stages)}
+                    if e.type == "splat_expression":
+                        a["x_splat"] = True
+                    args.append(a)
+                elif e.type == "splat_expression":
+                    args.append({"kind": "splat", "value": s.vid_for(inner)})
+                else:
+                    args.append(self.arg_obj(s, e))
+            st["args"] = args
+            st["arity"] = len(args)
+            st["x_literal"] = "[...]" if n.type == "vector_expression" else "[;]"
         else:
             pos, kw, do = call_args(self.src, n)
             args = []
@@ -2005,6 +2623,20 @@ class FileAnalysis:
             st["args"] = args
             st["arity"] = len(pos) + (1 if do is not None else 0)
         st["anchor"] = self.src.anchor(nn)
+        if syn in ("call", "pipe", "constructor"):
+            # IR 2 stage.decl (F6): a callee defined in this file (P1) or imported by name from a module (P2)
+            org = self.callee_origin(name, q)
+            if org and org.get("origin") in ("repo", "third_party", "std") and (org.get("origin") != "std" or q is None):
+                d = {"qualified": sp or name, "origin": org["origin"], "kind": "function",
+                     "lvl": org.get("x_lvl", "P1")}
+                if org["origin"] == "repo" and q is None and name in self.own_defs and "x_via" not in org:
+                    d["path"] = self.src.path
+                    d["line"] = self.own_defs[name]
+                if org.get("module"):
+                    d["module"] = org["module"]
+                if org.get("x_via"):
+                    d["x_via"] = org["x_via"]
+                st["decl"] = d
         stages.append(st)
         s.stage_anchor_nodes.append(nn)
         return f"stage:{len(stages) - 1}"
@@ -2093,6 +2725,16 @@ class FileAnalysis:
             init = (b or {}).get("init") or {}
             if init.get("kind") == "site_result":
                 return {"kind": "position", "site": init["site"], "value": self.t(x), "lvl": "P1"}
+            # a position destructured out of another site's result (`partix, ix = ua.ix_to_partix[i]`;
+            # FE-held-position-destructure)
+            decl, sc, prm = self.resolve(self.t(x), x)
+            if decl == "local" and sc is not None:
+                asg = [a for a in sc.assigns.get(self.t(x), []) if a[0] < x.start_byte]
+                if asg and asg[-1][3].type in ("open_tuple", "tuple_expression") and asg[-1][2] is not None:
+                    rs = self.root_site_at(asg[-1][2])
+                    if rs is not None:
+                        return {"kind": "position", "site": rs.id, "value": self.t(x), "lvl": "P1",
+                                "x_destructured": True}
         rs = self.root_site_at(x)
         if rs is not None:
             return {"kind": "position", "site": rs.id, "lvl": "P1"}
@@ -2109,13 +2751,31 @@ class FileAnalysis:
             out.update(d)
             return out
         base = recv if not str(recv).startswith("stage:") else None
+        key = self.literal_key(x)
+        if key is not None:
+            # a non-integer literal key (`d[:x]`, `d["k"]`): IR 2 index `key`, never reduced to {var: true}
+            return {"kind": "index", "index": {"key": key, "x_spelled": self.t(x)}, "lvl": "P1"}
         if x.type == "identifier" and self.t(x) in ("begin",):
-            d = {"kind": "index", "index": {"terms": [], "const": 0}}
+            d = {"kind": "index", "index": {"terms": [], "const": 0, "k": "literal"}}
         else:
             d = {"kind": "index", "index": self.index_nf(s, x, {}, None)}
-        if base:
-            d["value"] = base
+        if x.type in ("identifier", "field_expression") and self.t(x) not in ("end", "begin") and \
+                d["index"].get("var") and not d["index"].get("constant"):
+            # the index expression's value, so that its type (String key versus integer position) is known
+            d["index"]["value"] = s.vid_for(x)
         return d
+
+    def literal_key(self, x):
+        x = strip_parens(x)
+        if x.type in ("string_literal", "prefixed_string_literal"):
+            return "string"
+        if x.type == "quote_expression":
+            return "symbol"
+        if x.type == "character_literal":
+            return "char"
+        if x.type in ("float_literal", "boolean_literal"):
+            return "other"
+        return None
 
     def pos_spec(self, s, e, base_vid, upper):
         """bound_spec of a range end: {base, offset, k} relative to the subscripted value."""
@@ -2199,10 +2859,32 @@ class FileAnalysis:
             if decl == "local" and sc is not None:
                 asg = [a for a in sc.assigns.get(name, []) if a[0] < e.start_byte]
                 if len(asg) == 1 and asg[0][2] is not None and asg[0][1].type == "assignment":
-                    t, _ = self.size_target(asg[0][2])
+                    rhs = strip_parens(asg[0][2])
+                    t, _ = self.size_target(rhs)
                     if t is not None:
                         return t, name
+                    # `ncols = length(colptr) - 1` (FE-bound-local-size): size plus a constant offset
+                    if rhs.type == "binary_expression" and cst.op_text(self.src, rhs)[0] in ("+", "-"):
+                        ops = [c for c in named(rhs) if c.type != "operator"]
+                        if len(ops) == 2 and strip_parens(ops[1]).type == "integer_literal":
+                            t, _ = self.size_target(ops[0])
+                            if t is not None and strip_parens(ops[0]).type == "call_expression":
+                                return t, name
         return None, None
+
+    def size_local_rhs(self, e):
+        """For a local initialised once from a size plus a constant (`n = length(a) - 1`): its defining expression."""
+        name = self.t(e)
+        decl, sc, prm = self.resolve(name, e)
+        if decl != "local" or sc is None:
+            return None
+        asg = [a for a in sc.assigns.get(name, []) if a[0] < e.start_byte]
+        if len(asg) == 1 and asg[0][2] is not None and asg[0][1].type == "assignment" and \
+                len(sc.assigns.get(name, [])) == 1:
+            rhs = strip_parens(asg[0][2])
+            if rhs.type == "binary_expression":
+                return rhs
+        return None
 
     # ------------------------------------------------------------------ index normal form (ir.md 7.4)
     def linear(self, e, ivars):
@@ -2220,7 +2902,29 @@ class FileAnalysis:
                 return {}, 1, 0, True, []
             t, via = self.size_target(e)
             if t is not None:
+                srhs = self.size_local_rhs(e)
+                if srhs is not None and getattr(self, "_subst_depth", 0) < 4:
+                    self._subst_depth = getattr(self, "_subst_depth", 0) + 1
+                    try:
+                        r = self.linear(srhs, ivars)
+                    finally:
+                        self._subst_depth -= 1
+                    if r[3]:
+                        return r
                 return {}, 0, 1, True, [t]
+            der = getattr(self, "_cur_derived", None) or {}
+            if nm not in der and getattr(self, "_lin_invariants", None) is not None and nm not in ("end", "begin"):
+                # a loop-invariant variable offset (`D[r-j+2]`, FE-index-nf-variable-base): kept out of the terms
+                # and reported in x_offset_vars; the shape in the induction variables stays visible
+                self._lin_invariants.append(nm)
+                return {}, 0, 0, True, []
+            if nm in der and getattr(self, "_subst_depth", 0) < 4:
+                # substitute a single-assignment local derived from induction variables (R-UNIT-3b)
+                self._subst_depth = getattr(self, "_subst_depth", 0) + 1
+                try:
+                    return self.linear(der[nm], ivars)
+                finally:
+                    self._subst_depth -= 1
             return None, 0, 0, False, []
         if self.is_size_of(e, None):
             t, _ = self.size_target(e)
@@ -2266,11 +2970,66 @@ class FileAnalysis:
         return any(x.type == "identifier" and self.t(x) in ivars for x in cst.walk(n))
 
     def index_nf(self, s, e, ivars, mids):
+        nf = self._index_nf(s, e, ivars, mids)
+        # IR 2 section 16.3: the index kind as written
+        if "terms" in nf and not nf["terms"]:
+            nf.setdefault("k", "literal")
+        elif nf.get("var"):
+            names = self.const_names(e)
+            if names:
+                nf.update(constant=True, names=names, k="constant")
+            else:
+                nf.setdefault("k", "variable")
+        return nf
+
+    def reads_element_via_local(self, e, ivars):
+        """The index reads an element through a derived local (`a[ki+i]` with `ki = kdiag[i] - i`): a
+        data-dependent position (FE-index-nf-indirect-local)."""
+        if not ivars:
+            return False
+        der = getattr(self, "_cur_derived", None) or {}
+        for x in cst.walk(e):
+            if x.type == "identifier" and self.t(x) in der:
+                if any(y.type == "index_expression" for y in cst.walk(der[self.t(x)])):
+                    return True
+        return False
+
+    def const_names(self, e):
+        """Names of Julia `const` globals of this file that make up an index expression (with literals and
+        arithmetic only), or None."""
+        e = strip_parens(e)
+        names = []
+        for x in cst.walk(e):
+            if x.type == "identifier":
+                nm = self.t(x)
+                if nm not in self.consts or self.resolve(nm, x)[0] not in ("global", None):
+                    return None
+                names.append(nm)
+            elif x.is_named and x.type not in ("integer_literal", "binary_expression", "operator", "parenthesized_expression",
+                                               "unary_expression"):
+                return None
+        return names or None
+
+    def _index_nf(self, s, e, ivars, mids):
         e = strip_parens(e)
         if mids:
             if e.type == "identifier" and self.t(e) in mids:
                 return {"midpoint": mids[self.t(e)]}
-        tr, c, en, ok, targets = self.linear(e, ivars)
+        inv = None
+        if ivars and self.mentions_ivar(e, ivars) and not any(x.type == "index_expression" for x in cst.walk(e)):
+            self._lin_invariants = []
+        try:
+            tr, c, en, ok, targets = self.linear(e, ivars)
+        finally:
+            inv = self.__dict__.pop("_lin_invariants", None)
+        if ok and inv and not tr:
+            ok = False
+        if ok and inv:
+            nf = {"terms": [{"ivar": k, "coef": v} for k, v in tr.items() if v != 0], "const": c - (1 if en == 0 else en),
+                  "x_offset_vars": sorted(set(inv))}
+            if en > 0:
+                nf["base"] = "end"
+            return nf
         if ok:
             nf = {"terms": [{"ivar": k, "coef": v} for k, v in tr.items() if v != 0], "const": c}
             if en > 0:
@@ -2281,10 +3040,12 @@ class FileAnalysis:
                 if not nf["terms"]:
                     return nf
             return nf
-        if self.mentions_ivar(e, ivars):
+        if self.mentions_ivar(e, ivars) or self.reads_element_via_local(e, ivars):
             for x in cst.walk(e):
                 if x.type == "index_expression":
                     return {"indirect": True}
+            if self.reads_element_via_local(e, ivars):
+                return {"indirect": True}
             return {"unknown": True}
         return {"var": True}
 
@@ -2344,7 +3105,107 @@ class FileAnalysis:
                 names |= set(self.while_ivars(x).keys())
             if x.type in LOOP_TYPES:
                 names |= set(self.cursor_vars(x).keys())
+        # names destructured from an induction variable (`mm, nn = k.I`): loop variables (R-UNIT-3a, IR 2 F4)
+        for d in self.destructured(loop_root, names):
+            names |= set(d["names"])
         return names
+
+    def destructured(self, loop_root, ivars=None):
+        """IR 2 `element.destructured` of the loop statement `loop_root`: names bound by destructuring an
+        induction or element variable (`mm, nn = k.I`, `(a, b) = x`, `i, j = Tuple(k)`) in a statement of the
+        body that is not inside a nested loop."""
+        cache = self.__dict__.setdefault("_destr", {})
+        key = self.key(loop_root)
+        if key in cache:
+            return cache[key]
+        cache[key] = []
+        if loop_root.type != "for_statement":
+            return []
+        loopvars = set()
+        for fb in cst.children_of_type(loop_root, "for_binding"):
+            nm = named(fb)
+            if nm:
+                loopvars |= {a for a, _ in self.lhs_names(nm[0])}
+        out = []
+        body = [c for c in named(loop_root) if c.type != "for_binding"]
+        for st in body:
+            if st.type != "assignment" or len(named(st)) < 2:
+                continue
+            lhs, rhs = named(st)[0], strip_parens(named(st)[-1])
+            if lhs.type not in ("open_tuple", "tuple_expression"):
+                continue
+            src = rhs
+            how = "tuple"
+            if src.type == "field_expression" and len(named(src)) == 2 and self.t(named(src)[1]) == "I":
+                src, how = named(src)[0], "cartesian"
+            elif src.type == "call_expression" and callee_parts(self.src, src)[0] in ("Tuple",):
+                pos, _, _ = call_args(self.src, src)
+                src, how = (pos[0], "cartesian") if pos else (src, how)
+            src = strip_parens(src)
+            if src.type == "identifier" and self.t(src) in loopvars:
+                out.append({"names": [a for a, _ in self.lhs_names(lhs)], "from": self.t(src), "how": how})
+        cache[key] = out
+        return out
+
+    def elem_derived(self, loop_node, seeds):
+        """Locals assigned in the loop body from expressions that read the element or induction variables, directly
+        or through other such locals (transitive; any number of assignments)."""
+        cache = self.__dict__.setdefault("_ederived", {})
+        key = (self.key(loop_node), frozenset(seeds))
+        if key in cache:
+            return cache[key]
+        asg = []
+        for x in cst.walk(loop_node):
+            if x.type in ("assignment", "compound_assignment_expression") and len(named(x)) >= 2 and not self.is_short_def(x):
+                names = [a for a, _ in self.lhs_names(named(x)[0])]
+                if names:
+                    asg.append((names, named(x)[-1]))
+        known = set(seeds)
+        out = set()
+        changed = True
+        while changed:
+            changed = False
+            for names, rhs in asg:
+                if all(nm in known for nm in names):
+                    continue
+                if any(y.type == "identifier" and self.t(y) in known for y in cst.walk(rhs)):
+                    for nm in names:
+                        if nm not in known:
+                            known.add(nm)
+                            out.add(nm)
+                            changed = True
+        cache[key] = out
+        return out
+
+    def derived_locals(self, loop_root, ivars):
+        """Single-assignment locals of the loop body whose defining expression reads an induction variable
+        (`i = n + 2 - it`, `ki = kdiag[i] - i`): name -> defining expression (IR 2 loop `locals`)."""
+        sc = self.scope_of(loop_root)
+        out = {}
+        changed = True
+        known = set(ivars)
+        cands = []
+        for x in cst.walk(loop_root):
+            if x.type == "assignment" and len(named(x)) >= 2 and named(x)[0].type == "identifier" and \
+                    not self.is_short_def(x):
+                cands.append(x)
+        while changed:
+            changed = False
+            for x in cands:
+                nm = self.t(named(x)[0])
+                if nm in out or nm in ivars:
+                    continue
+                if sum(1 for y in cands if self.t(named(y)[0]) == nm) != 1:
+                    continue
+                if any(a[0] > loop_root.end_byte or a[0] < loop_root.start_byte for a in sc.assigns.get(nm, [])
+                       if a[1].type != "assignment"):
+                    continue
+                rhs = named(x)[-1]
+                if any(y.type == "identifier" and self.t(y) in known for y in cst.walk(rhs)):
+                    out[nm] = rhs
+                    known.add(nm)
+                    changed = True
+        return out
 
     def cursor_vars(self, loop):
         """Variables that index a source in the loop body and are stepped by the body (`a[w] = ...;
@@ -2430,8 +3291,28 @@ class FileAnalysis:
 
     def build_loop(self, s):
         s.all_ivars = self.loop_ivar_names(s.node)
-        loop = self.loop_obj(s, s.node, outer=True)
+        self._cur_derived = {}
+        for x in cst.walk(s.node):
+            if x.type in LOOP_TYPES:
+                self._cur_derived.update(self.derived_locals(x, s.all_ivars))
+        try:
+            loop = self.loop_obj(s, s.node, outer=True)
+        finally:
+            der = self._cur_derived
+            self._cur_derived = None
         loop.setdefault("accesses", []).extend(loop.pop("_bubble", []))
+        destr = self.destructured(s.node)
+        if destr:
+            loop.setdefault("element", {})["destructured"] = destr
+        idx_names = {self.t(y) for x in cst.walk(s.node) if x.type == "index_expression" and len(named(x)) > 1
+                     for y in cst.walk(named(x)[1]) if y.type == "identifier"}
+        der = {k: v for k, v in der.items() if k in idx_names}
+        if der:
+            loop["locals"] = [{"name": nm, "assigned_once": True, "before_loop": False, "expr": self.t(rhs)[:200],
+                               "reads": sorted({self.t(y) for y in cst.walk(rhs) if y.type == "identifier" and
+                                                self.t(y) in s.all_ivars}),
+                               **({"index": self.index_nf(s, rhs, s.all_ivars, None)} if True else {})}
+                              for nm, rhs in sorted(der.items())]
         s.fact["loop"] = loop
         s.anchor_node = s.node.children[0]
         # sites in the body (informative)
@@ -2923,7 +3804,9 @@ class FileAnalysis:
                         pa = POSITION_ARG.get(nm_)
                         c["position"] = self.index_nf(s, pos[pa], ivar_names_all - set(mids), mids) if pa is not None and len(pos) > pa else None
                         others = [p for i, p in enumerate(pos) if i != 0 and i != pa]
-                        c["args_from_elements"] = any(self.reads_elements(p, elems, ivars) for p in others)
+                        # a value built from the element over several statements counts (FE-sink-derivation)
+                        ederived = self.elem_derived(loop_node, elems | ivars | all_ivars)
+                        c["args_from_elements"] = any(self.reads_elements(p, elems | ederived, ivars) for p in others)
                         par = n.parent
                         if par is not None and par.type == "assignment" and named(par)[-1] == n and named(par)[0].type == "identifier" \
                                 and self.t(named(par)[0]) in ivars:
@@ -2937,7 +3820,7 @@ class FileAnalysis:
                         visit(p, conditional)
                     return
             if ty == "index_expression" and not self.is_typed_literal(n):
-                if self.uses_any(named(n)[1], ivar_names_all | counters | all_ivars) or (self.subscript_is_assign_target(n) and self.uses_any(n, ivar_names_all | elems)):
+                if self.uses_any(named(n)[1], ivar_names_all | counters | all_ivars | set(self._cur_derived or {})) or (self.subscript_is_assign_target(n) and self.uses_any(n, ivar_names_all | elems)):
                     mode = "read"
                     if self.subscript_is_assign_target(n):
                         mode = "readwrite" if n.parent.type == "compound_assignment_expression" else "write"
@@ -3321,6 +4204,23 @@ class FileAnalysis:
         filters += len(cst.children_of_type(n, "if_clause"))
         comp["generators"] = gens
         comp["filters"] = filters
+        cvars = self.comprehension_vars(n)
+        if cvars and elem is not None:
+            accs = []
+            for x in cst.walk(elem):
+                if x.type == "index_expression" and not self.is_typed_literal(x) and len(named(x)) > 1 and \
+                        self.comprehension_owner(x) is not None and self.key(self.comprehension_owner(x)) == self.key(n):
+                    items = named(named(x)[1])
+                    subs = [self.index_nf(s, it, cvars, None) for it in items]
+                    a = {"value": s.vid_for(named(x)[0]), "index": subs[0] if len(subs) == 1 else self.linearise(subs),
+                         "mode": "read", "syntax": "subscript", "anchor": self.src.anchor(named(x)[1].children[0]),
+                         "lvl": "P1"}
+                    if len(subs) > 1:
+                        a["subscripts"] = subs
+                    accs.append(a)
+            if accs:
+                # IR has no comprehension accesses yet (ir-requests.md R12): same shape as loop accesses
+                comp["x_accesses"] = accs
         comp["element_shape"] = {"params": len(params), "shape": self.shape(elem, params) if elem is not None else {"kind": "other"}}
         if n.type == "comprehension_expression":
             gcount = sum(len(cst.children_of_type(fc, "for_binding")) for fc in cst.children_of_type(n, "for_clause"))
@@ -3413,6 +4313,18 @@ class FileAnalysis:
         s.anchor_node = anchor if anchor is not None else n
         s.fact["anchor"] = self.src.anchor(s.anchor_node, token="@" if macro else ".")
         s.fact["result"] = self.result_of(s, n) if not in_place else {"use": "discarded", "lvl": "P1"} if not self.is_last_expression(n) else {"use": "returned", "lvl": "P1"}
+        # a fused broadcast that is a sequence argument of a candidate call (`all(y .== yg)`): the call consumes it
+        # (FE-broadcast-arg-not-split); `site` names the consumer, which lists the broadcast's value with x_site_result
+        if not in_place:
+            p = n.parent
+            while p is not None and p.type == "parenthesized_expression":
+                p = p.parent
+            if p is not None and p.type == "argument_list" and p.parent is not None and p.parent.type == "call_expression":
+                cs = self.root_site_at(p.parent) or self.chain_root_site(p.parent)
+                if cs is not None and cs is not s and cs.construct == "chain":
+                    r = s.fact["result"]
+                    r["use"] = "iterated"
+                    r["site"] = cs.id
 
     def bc_anchor(self, n):
         if n.type == "broadcast_call_expression":
@@ -3549,7 +4461,97 @@ class FileAnalysis:
         if self.imports:
             f["imports"] = {"value": sorted(set(self.imports)), "lvl": "P2"}
         f["x_parse"] = {"error_nodes": self.stats["error_nodes"], "parser": "tree-sitter-julia", "lvl": "P1"}
+        # IR 2 section 16.4: size, line count and the in-scope code lines (non-blank, not only comment)
+        f["size_bytes"] = len(self.src.data)
+        f["line_count"] = self.src.data.count(b"\n") + (0 if self.src.data.endswith(b"\n") or not self.src.data else 1)
+        f["code_lines"] = code_line_ranges(self.src)
+        f["analysed"] = True
         return f
+
+    # ------------------------------------------------------------------ function facts (IR 2 section 16.5)
+    def function_facts(self):
+        """One `function` fact per function-like definition (long and short form functions, macros, anonymous
+        functions, do-blocks), whether or not it holds a candidate. Ids equal the site facts' `function.id`."""
+        out = []
+        for key, sc in sorted(self.scopes.items(), key=lambda kv: kv[0][0]):
+            n = sc.node
+            if n is None:
+                continue
+            if n.type == "function_definition":
+                kind = "function"
+            elif n.type == "macro_definition":
+                kind = "macro"
+            elif n.type == "assignment":
+                kind = "short_form"
+            else:
+                kind = "closure"
+            par = sc.parent
+            while par is not None and par.kind == "toplevel":
+                par = par.parent
+            end_line, end_col = n.end_point[0] + 1, n.end_point[1]
+            if end_col == 0 and end_line > 1:      # a node ending at a line break: its last token is on the line before
+                end_line -= 1
+                lines = self.src.data.split(b"\n")
+                end_col = len(lines[end_line - 1]) if end_line - 1 < len(lines) else 1
+            f = {"fact": "function", "id": sc.id, "path": self.src.path, "kind": kind,
+                 "name": sc.name if kind != "closure" else ("do" if n.type == "do_clause" else "->"),
+                 "start": {"line": n.start_point[0] + 1, "col": n.start_point[1] + 1},
+                 "end": {"line": end_line, "col": max(1, end_col)},
+                 "parent": par.id if par is not None else None, "outermost": par is None, "lvl": "P1"}
+            if kind in ("function", "short_form", "macro"):
+                call, _ = self.signature_call(n)
+                if call is not None:
+                    nm, sp, q, _ = callee_parts(self.src, call)
+                    if sp and sp != nm:
+                        f["qualified"] = sp
+            ptype = None
+            for a in cst.ancestors(n):
+                if a.type in ("struct_definition", "module_definition"):
+                    th = child_of_type(a, "type_head") if a.type == "struct_definition" else None
+                    if a.type == "module_definition":
+                        nm2 = [c for c in named(a) if c.type == "identifier"]
+                        ptype = self.t(nm2[0]) if nm2 else None
+                    elif th is not None:
+                        ptype = self.t(th)
+                    break
+                if a.type in FUNC_TYPES:
+                    break
+            if ptype and par is None:
+                f["parent_type"] = ptype
+            out.append(f)
+        return out
+
+
+def code_line_ranges(src):
+    """In-scope code lines of a parsed file (region frame section 1.1): non-blank lines that are not only
+    comment, as inclusive 1-based ranges [[first, last], ...]. Comment bytes come from the tree's comment nodes."""
+    data = src.data
+    mask = bytearray(len(data))
+    stack = [src.root]
+    while stack:
+        n = stack.pop()
+        if n.type in ("line_comment", "block_comment"):
+            mask[n.start_byte:n.end_byte] = b"\x01" * (n.end_byte - n.start_byte)
+            continue
+        stack.extend(n.children)
+    ranges = []
+    pos = 0
+    line = 1
+    for raw in data.split(b"\n"):
+        end = pos + len(raw)
+        code = False
+        for i in range(pos, end):
+            if not mask[i] and data[i] not in b" \t\r\f\v":
+                code = True
+                break
+        if code:
+            if ranges and ranges[-1][1] == line - 1:
+                ranges[-1][1] = line
+            else:
+                ranges.append([line, line])
+        pos = end + 1
+        line += 1
+    return ranges
 
 
 def finish_links(fa):
@@ -3569,8 +4571,9 @@ def finish_links(fa):
                 v["element_of"] = eo
 
 
-def analyse_file(path, data, table, file_no, submodule=False, included_by=()):
+def analyse_file(path, data, table, file_no, submodule=False, included_by=(), project_name=None):
     fa = FileAnalysis(path, data, table, file_no, submodule, included_by)
+    fa.project_name = project_name
     facts = fa.run()
     finish_links(fa)
     return facts, fa

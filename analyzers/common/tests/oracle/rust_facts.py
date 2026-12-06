@@ -371,11 +371,12 @@ C.add("r-I93a", C.anc(F, "I93.a", "for"), "loop",
       fn={"id": "rs:sum_all", "name": "sum_all", "kind": "macro", "macro_name": "sum_all", "lvl": "P1"}, values=[V("v0", "$v")],
       ctx={"macro": {"role": "body", "name": "sum_all!", "defined_in_repo": True}, "lvl": "P1"})
 C.add("r-I94a", C.anc(F, "I94.a", "for"), "loop",
-      {"syntax": "for_in", "lvl": "P1", "header": {"stages": [M("as_ref", "v0")]}, "iterates": "stage:0",
-       "element": {"names": ["x"], "binding": "destructure"}, "effects": [upd("t", vt="i32")]},
-      fn=FN("rs:gsum", "gsum", generic=[{"name": "S", "constraint": "S: AsRef<[i32]>", "kind": "type"}]),
-      values=[V("v0", "s", T("S", gp="S", lvl="P1"), bid="rs:gsum#s")],
-      inst=[{"type_args": ["&Vec<i32>"], "at": C.anc(F, "I94.i", "gsum"),
+      {"syntax": "for_in", "lvl": "P1", "iterates": "v0",
+       "element": {"names": ["x"], "binding": "value"}, "effects": [upd("t", vt="i32")]},
+      fn=FN("rs:gsum", "gsum", generic=[{"name": "I", "constraint": "I: IntoIterator<Item = i32>, I::IntoIter: ExactSizeIterator + DoubleEndedIterator",
+                                         "kind": "type"}]),
+      values=[V("v0", "xs", T("I", gp="I", lvl="P1"), bid="rs:gsum#xs")],
+      inst=[{"type_args": ["Copied<std::slice::Iter<'_, i32>>"], "at": C.anc(F, "I94.i", "gsum"),
              "values": [{"vid": "v0", "types": [T("Vec<i32>", "i32", via="compiler", lvl="F")]}], "lvl": "F"}])
 n = "idiom_I101_index_write_single"
 chain("I101", n, "[", [S("[", "subscript", receiver="v0", args=[idx("v0", var=True)])], [pv(n, "v", vec(mut=True))], R("assignment_target"))

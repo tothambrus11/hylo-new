@@ -1,5 +1,5 @@
 {
- "table_version": "1",
+ "table_version": "2",
  "generated_by": "spec/tables/make_tables.py",
  "status_marks": {
   "V": "verified (schema)",
@@ -27,6 +27,344 @@
  },
  "element_rule": "always value (R-PROV-3); provided by method-table resolution plus the per-type table (R-PROV-JULIA)",
  "types": [
+  {
+   "pattern": [
+    "StepRangeLen{$...}",
+    "LinRange{$...}",
+    "StepRange{Float64, Float64}",
+    "StepRangeLen"
+   ],
+   "class": "float_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "unknown"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.4b float_range (Julia)"
+  },
+  {
+   "pattern": [
+    "SparseMatrixCSC{$...}",
+    "SparseVector{$...}",
+    "SparseArrays.SparseMatrixCSC{$...}"
+   ],
+   "class": "sparse_array",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "assign"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T5 sparse_array"
+  },
+  {
+   "pattern": [
+    "SVector{$N, $T}",
+    "SVector{$...}",
+    "MVector{$...}",
+    "StaticArrays.SVector{$...}",
+    "Point{$...}",
+    "Vec{$...}",
+    "Point2f",
+    "Point3f",
+    "Vec3f",
+    "Point2",
+    "Point3"
+   ],
+   "class": "fixed_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 StaticArrays / GeometryBasics fixed arrays",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "StaticArrays"
+  },
+  {
+   "pattern": [
+    "SMatrix{$...}",
+    "MMatrix{$...}",
+    "StaticArrays.SMatrix{$...}"
+   ],
+   "class": "multidim_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 StaticArrays matrices",
+   "module": "StaticArrays"
+  },
+  {
+   "pattern": [
+    "Deque{$T}",
+    "CircularBuffer{$T}",
+    "DataStructures.Deque{$T}"
+   ],
+   "class": "deque",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 DataStructures deques",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "DataStructures"
+  },
+  {
+   "pattern": [
+    "OrderedDict{$K, $V}",
+    "SortedDict{$K, $V}",
+    "Dict",
+    "Base.EnvDict"
+   ],
+   "class": "hash_map",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "structural"
+    ],
+    "element": "value",
+    "order": "none"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 DataStructures dicts; bare Dict; ENV (pilot/analysis/error-analysis/julia.md TAB-julia-returns)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "module": "DataStructures"
+  },
+  {
+   "pattern": [
+    "Array{$T, 1}",
+    "Vector{Any}",
+    "Vector"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-bare-type-pattern",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "BitArray{$...}",
+    "BitMatrix"
+   ],
+   "class": "bit_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns (falses/trues)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "Tuple{Vararg{$T}}",
+    "Tuple{Vararg{$T, $N}}"
+   ],
+   "class": "fixed_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-tuple-vararg-pattern",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "doc",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "Ptr{$T}"
+   ],
+   "class": "raw_buffer",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "none",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.4b raw_buffer (Julia Ptr)"
+  },
+  {
+   "pattern": [
+    "Base.RefValue{$T}",
+    "Ref{$T}",
+    "Base.Threads.Atomic{$T}",
+    "Figure",
+    "Makie.Figure",
+    "GridLayout",
+    "Makie.GridLayout"
+   ],
+   "class": "not_a_sequence",
+   "std": false,
+   "provided": null,
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T2 one-element boxes (R-EXCL-2), Makie layouts",
+   "non_sequence": true
+  },
   {
    "pattern": [
     "Vector{$T}",
@@ -687,6 +1025,70 @@
  ],
  "library_returns": [
   {
+   "callee": "zeros",
+   "returns": {
+    "canonical": "Vector{Float64}"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns (zeros(T, n): see arity)"
+  },
+  {
+   "callee": "falses",
+   "returns": {
+    "canonical": "BitVector"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns"
+  },
+  {
+   "callee": "trues",
+   "returns": {
+    "canonical": "BitVector"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns"
+  },
+  {
+   "callee": "range",
+   "returns": {
+    "canonical": "StepRangeLen"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns"
+  },
+  {
+   "callee": "LinRange",
+   "returns": {
+    "canonical": "LinRange{Float64}"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns"
+  },
+  {
+   "callee": "readdir",
+   "returns": {
+    "canonical": "Vector{String}"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns"
+  },
+  {
+   "callee": "task_local_storage",
+   "returns": {
+    "canonical": "IdDict{Any, Any}"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns"
+  },
+  {
+   "callee": "parsefile",
+   "returns": {
+    "canonical": "Dict{String, Any}"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-returns (TOML.parsefile)"
+  },
+  {
    "callee": "eachline",
    "returns": {
     "canonical": "Base.EachLine{$T}"
@@ -755,6 +1157,291 @@
   }
  ],
  "operations": [
+  {
+   "names": [
+    "size"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 size(A), size(A, d) (R-CANON-14 v2); pilot/analysis/error-analysis/julia.md TAB-julia-missing-ops",
+   "syntax": [
+    "call"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "axes",
+    "lastindex",
+    "ncodeunits",
+    "firstindex"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 axes/lastindex/ncodeunits (R-CANON-14 v2)",
+   "syntax": [
+    "call"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "join"
+   ],
+   "op": "flatten",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 joins (R-CANON-15 v2: flatten)",
+   "syntax": [
+    "call"
+   ],
+   "text_op": false
+  },
+  {
+   "names": [
+    "keys",
+    "values"
+   ],
+   "op": "map",
+   "form": "lazy",
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-missing-ops (map projections, R-PROV-7)",
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "split",
+    "eachsplit"
+   ],
+   "op": "split",
+   "form": "eager",
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-missing-ops",
+   "syntax": [
+    "call"
+   ],
+   "text_op": true
+  },
+  {
+   "names": [
+    "strip"
+   ],
+   "op": "trim",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 strip (R-CANON-22)",
+   "syntax": [
+    "call"
+   ],
+   "text_op": true,
+   "args": {
+    "ends": "both"
+   }
+  },
+  {
+   "names": [
+    "lstrip"
+   ],
+   "op": "trim",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 lstrip",
+   "syntax": [
+    "call"
+   ],
+   "text_op": true,
+   "args": {
+    "ends": "start"
+   }
+  },
+  {
+   "names": [
+    "rstrip",
+    "chomp",
+    "chop"
+   ],
+   "op": "trim",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 rstrip",
+   "syntax": [
+    "call"
+   ],
+   "text_op": true,
+   "args": {
+    "ends": "end"
+   }
+  },
+  {
+   "names": [
+    "uppercase",
+    "lowercase",
+    "titlecase",
+    "escape_string",
+    "escapeuri",
+    "unescapeuri"
+   ],
+   "op": "flat_map",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 case mapping, escaping (R-CANON-21)",
+   "syntax": [
+    "call"
+   ],
+   "text_op": true
+  },
+  {
+   "names": [
+    "replace"
+   ],
+   "op": "replace",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 eager replace(s, p => r)",
+   "syntax": [
+    "call"
+   ],
+   "text_op": true
+  },
+  {
+   "names": [
+    "findall"
+   ],
+   "op": "filter",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 findall (R-CANON-18)",
+   "syntax": [
+    "call"
+   ],
+   "position_output": true
+  },
+  {
+   "names": [
+    "only"
+   ],
+   "op": "front",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 only (R-CANON-12 v2)",
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "mean",
+    "Statistics.mean",
+    "median",
+    "std",
+    "var"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-missing-ops (Statistics)",
+   "syntax": [
+    "call"
+   ],
+   "args": {
+    "fold_op": "+"
+   }
+  },
+  {
+   "names": [
+    "resize!"
+   ],
+   "op": "resize",
+   "form": "in_place",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 resize!",
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "merge!"
+   ],
+   "op": "set_algebra",
+   "form": "in_place",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 merge! (bulk keyed insertion)",
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "Tuple",
+    "Dict",
+    "Set",
+    "NamedTuple",
+    "OrderedDict"
+   ],
+   "op": "collect",
+   "form": "eager",
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/julia.md TAB-julia-container-ctors (constructors from a sequence)",
+   "syntax": [
+    "call",
+    "constructor",
+    "pipe"
+   ],
+   "when": {
+    "has_sequence_input": true
+   }
+  },
+  {
+   "names": [
+    "pmap"
+   ],
+   "op": "map",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 pmap (R-PAR)",
+   "syntax": [
+    "call"
+   ],
+   "parallel": true
+  },
+  {
+   "names": [
+    "*"
+   ],
+   "op": "concat",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 R-CANON-20 string *",
+   "syntax": [
+    "operator",
+    "call"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   }
+  },
+  {
+   "names": [
+    "string"
+   ],
+   "op": "concat",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 R-CANON-20 string(s, t)",
+   "syntax": [
+    "call"
+   ],
+   "when": {
+    "arity_min": 2
+   }
+  },
   {
    "names": [
     "sum"
@@ -1674,6 +2361,20 @@
  "collisions": [
   {
    "names": [
+    "["
+   ],
+   "rule": "R-EXCL-2",
+   "when": {
+    "receiver_class": [
+     "not_a_sequence"
+    ]
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T2 Ref / Makie layouts",
+   "reason": "r[] / fig[i, j]"
+  },
+  {
+   "names": [
     "get",
     "get!",
     "haskey",
@@ -1771,7 +2472,8 @@
   "Threads.@threads",
   "@threads",
   "Threads.@spawn",
-  "@distributed"
+  "@distributed",
+  "pmap"
  ],
  "async_markers": [],
  "test_attrs": [
@@ -1787,5 +2489,161 @@
   "Base",
   "Core",
   "std"
+ ],
+ "third_party_modules": [
+  "StaticArrays",
+  "OffsetArrays",
+  "DataStructures",
+  "SparseArrays",
+  "Statistics",
+  "LinearAlgebra",
+  "GeometryBasics",
+  "Distributed",
+  "Base.Threads",
+  "Test"
+ ],
+ "sequence_only_calls": [
+  "sort!",
+  "reverse!",
+  "deleteat!",
+  "push!",
+  "append!",
+  "pop!",
+  "popfirst!",
+  "pushfirst!",
+  "eachindex",
+  "Iterators.reverse",
+  "Iterators.take",
+  "Iterators.drop",
+  "Iterators.flatten",
+  "Iterators.partition",
+  "enumerate",
+  "zip",
+  "firstindex",
+  "lastindex"
+ ],
+ "evaluating_macros": [
+  "@test",
+  "@test_throws",
+  "@testset",
+  "@threads",
+  "Threads.@threads",
+  "@distributed",
+  "@inbounds",
+  "@views",
+  "@.",
+  "@simd",
+  "@time",
+  "@show",
+  "@spawn",
+  "Threads.@spawn",
+  "@btime",
+  "@benchmark",
+  "@assert",
+  "@info",
+  "@warn",
+  "@debug",
+  "@error",
+  "@elapsed",
+  "@allocated",
+  "@sync",
+  "@async",
+  "@view",
+  "@inline",
+  "@noinline",
+  "@fastmath",
+  "@nospecialize",
+  "@generated",
+  "@eval"
+ ],
+ "non_evaluating_macros": [
+  "@sym",
+  "@variables",
+  "@formula",
+  "@model",
+  "@constraint",
+  "@variable",
+  "@objective",
+  "@expression",
+  "@NLconstraint",
+  "@parameters",
+  "@syms"
+ ],
+ "globals": {
+  "LOAD_PATH": "Vector{String}",
+  "ENV": "Base.EnvDict",
+  "ARGS": "Vector{String}"
+ },
+ "field_types": {
+  "Expr.args": "Vector{Any}",
+  "IOBuffer.data": "Vector{UInt8}",
+  "Core.CodeInfo.code": "Vector{Any}",
+  "Core.CodeInfo.slotnames": "Vector{Symbol}",
+  "Core.CodeInfo.slottypes": "Vector{Any}"
+ },
+ "iso_c_functions": [
+  "memcpy",
+  "memmove",
+  "memset",
+  "memcmp",
+  "memchr",
+  "strlen",
+  "strnlen",
+  "strcpy",
+  "strncpy",
+  "strcat",
+  "strncat",
+  "strcmp",
+  "strncmp",
+  "strchr",
+  "strrchr",
+  "strstr",
+  "strspn",
+  "strcspn",
+  "strpbrk",
+  "strtok",
+  "strcoll",
+  "strxfrm",
+  "strerror",
+  "strdup",
+  "printf",
+  "fprintf",
+  "sprintf",
+  "snprintf",
+  "vprintf",
+  "vsnprintf",
+  "puts",
+  "fputs",
+  "fgets",
+  "fwrite",
+  "fread",
+  "fopen",
+  "fclose",
+  "fflush",
+  "getline",
+  "sscanf",
+  "scanf",
+  "fscanf",
+  "atoi",
+  "atol",
+  "atof",
+  "strtol",
+  "strtoul",
+  "strtod",
+  "strtoll",
+  "strtoull",
+  "qsort",
+  "bsearch",
+  "malloc",
+  "calloc",
+  "realloc",
+  "free",
+  "wcslen",
+  "wcscpy",
+  "wcscmp",
+  "wmemcpy",
+  "wmemset",
+  "mbstowcs",
+  "wcstombs"
  ]
 }

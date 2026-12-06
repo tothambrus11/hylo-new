@@ -1,5 +1,5 @@
 {
- "table_version": "1",
+ "table_version": "2",
  "generated_by": "spec/tables/make_tables.py",
  "status_marks": {
   "V": "verified (schema)",
@@ -31,6 +31,848 @@
  },
  "element_rule": "per iter_reference_t (schema §7.1): reference for containers, value for prvalue views",
  "types": [
+  {
+   "pattern": [
+    "QString"
+   ],
+   "class": "string",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt QString (UTF-16 code units); pilot/analysis/error-analysis/cpp.md T-QT",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "code_unit",
+   "module": "Qt"
+  },
+  {
+   "pattern": [
+    "QByteArray"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt QByteArray",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Qt"
+  },
+  {
+   "pattern": [
+    "QByteArrayView",
+    "QStringView",
+    "QLatin1StringView"
+   ],
+   "class": "slice_view",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt views",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Qt"
+  },
+  {
+   "pattern": [
+    "QStringList",
+    "QList<$T>",
+    "QVector<$T>",
+    "QStack<$T>",
+    "QVarLengthArray<$T>",
+    "QVarLengthArray<$T, $N>"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt containers (Qt 6: contiguous)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Qt"
+  },
+  {
+   "pattern": [
+    "QQueue<$T>"
+   ],
+   "class": "deque",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 QQueue (a QList in Qt 6, deque-like use)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Qt"
+  },
+  {
+   "pattern": [
+    "QMap<$K, $V>",
+    "QMultiMap<$K, $V>"
+   ],
+   "class": "sorted_map",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "stable",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sorted"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 QMap",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "module": "Qt"
+  },
+  {
+   "pattern": [
+    "QHash<$K, $V>",
+    "QMultiHash<$K, $V>"
+   ],
+   "class": "hash_map",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "none",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "none"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 QHash",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "module": "Qt"
+  },
+  {
+   "pattern": [
+    "QSet<$T>"
+   ],
+   "class": "hash_set",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "none",
+    "mutation": [
+     "structural"
+    ],
+    "element": "reference",
+    "order": "none"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 QSet",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "module": "Qt"
+  },
+  {
+   "pattern": [
+    "Eigen::Vector2d",
+    "Eigen::Vector3d",
+    "Eigen::Vector4d",
+    "Eigen::Vector2f",
+    "Eigen::Vector3f",
+    "Eigen::Vector4f",
+    "Eigen::Vector2i",
+    "Eigen::Vector3i",
+    "Eigen::Matrix<$T, $R, 1>"
+   ],
+   "class": "fixed_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Eigen fixed-size vectors",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Eigen"
+  },
+  {
+   "pattern": [
+    "Eigen::VectorXd",
+    "Eigen::VectorXf",
+    "Eigen::VectorXi",
+    "Eigen::Matrix<$T, -1, 1>"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Eigen dynamic vectors (no append)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Eigen"
+  },
+  {
+   "pattern": [
+    "Eigen::MatrixXd",
+    "Eigen::MatrixXf",
+    "Eigen::MatrixXi",
+    "Eigen::Matrix<$T, $R, $C>",
+    "Eigen::Matrix2d",
+    "Eigen::Matrix3d",
+    "Eigen::Matrix4d",
+    "Eigen::Matrix3f",
+    "Eigen::Matrix4f"
+   ],
+   "class": "multidim_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Eigen matrices",
+   "module": "Eigen"
+  },
+  {
+   "pattern": [
+    "Eigen::SparseMatrix<$...>",
+    "Eigen::SparseVector<$...>"
+   ],
+   "class": "sparse_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "assign"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 / T5 sparse_array",
+   "module": "Eigen"
+  },
+  {
+   "pattern": [
+    "boost::container::small_vector<$T, $N>",
+    "boost::container::vector<$T>",
+    "absl::InlinedVector<$T, $N>",
+    "llvm::SmallVector<$T, $N>",
+    "llvm::SmallVector<$T>"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 small vectors",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "boost"
+  },
+  {
+   "pattern": [
+    "boost::container::static_vector<$T, $N>",
+    "boost::array<$T, $N>"
+   ],
+   "class": "fixed_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 static_vector (fixed capacity)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "boost"
+  },
+  {
+   "pattern": [
+    "boost::circular_buffer<$T>"
+   ],
+   "class": "deque",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 circular_buffer",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "boost"
+  },
+  {
+   "pattern": [
+    "llvm::ArrayRef<$T>",
+    "llvm::MutableArrayRef<$T>",
+    "absl::Span<$T>"
+   ],
+   "class": "slice_view",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 LLVM ArrayRef",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "llvm"
+  },
+  {
+   "pattern": [
+    "llvm::StringRef",
+    "absl::string_view"
+   ],
+   "class": "string",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 LLVM StringRef",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "code_unit",
+   "module": "llvm"
+  },
+  {
+   "pattern": [
+    "Poco::Process::Args",
+    "Rml::Vector<$T>",
+    "Rml::StringList"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 aliases of std::vector",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Poco"
+  },
+  {
+   "pattern": [
+    "Rml::String"
+   ],
+   "class": "string",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Rml::String alias of std::string",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "code_unit",
+   "module": "RmlUi"
+  },
+  {
+   "pattern": [
+    "std::ostream",
+    "std::basic_ostream<$T>",
+    "std::ofstream",
+    "std::ostringstream",
+    "std::ostream_iterator<$T>"
+   ],
+   "class": "io",
+   "std": false,
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "codebook R-OP copy v2: an output-stream sink is class io",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "boost::function0<$...>",
+    "boost::function1<$...>",
+    "boost::function2<$...>",
+    "boost::function3<$...>",
+    "boost::function4<$...>"
+   ],
+   "class": "not_a_sequence",
+   "std": false,
+   "provided": null,
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T2 boost::functionN",
+   "non_sequence": true
+  },
+  {
+   "pattern": [
+    "const $T*"
+   ],
+   "class": "raw_buffer",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "none",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.4b raw_buffer (pointer to const); T10: char* stays string",
+   "not": [
+    "const char*",
+    "const wchar_t*",
+    "const char16_t*",
+    "const char32_t*"
+   ]
+  },
+  {
+   "pattern": [
+    "$T*"
+   ],
+   "class": "raw_buffer",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "none",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.4b raw_buffer; T10: char* stays string",
+   "not": [
+    "char*",
+    "const char*",
+    "wchar_t*",
+    "const $T*"
+   ]
+  },
+  {
+   "pattern": [
+    "std::function<$...>",
+    "boost::function<$...>",
+    "std::shared_ptr<$T>",
+    "std::unique_ptr<$T>",
+    "std::weak_ptr<$T>",
+    "QSharedPointer<$T>",
+    "QScopedPointer<$T>",
+    "QPointer<$T>",
+    "std::error_code",
+    "boost::system::error_code",
+    "std::filesystem::path",
+    "boost::filesystem::path",
+    "QFile",
+    "QIODevice",
+    "QSortFilterProxyModel",
+    "QAbstractItemModel",
+    "QAbstractListModel",
+    "QStandardItemModel",
+    "Eigen::Transform<$...>",
+    "Eigen::Isometry3d",
+    "Eigen::Isometry3f",
+    "Eigen::Affine3d",
+    "Eigen::Quaterniond",
+    "Eigen::Quaternionf",
+    "Eigen::Quaternion<$T>",
+    "std::atomic<$T>",
+    "std::mutex"
+   ],
+   "class": "not_a_sequence",
+   "std": false,
+   "provided": null,
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T2 non-sequence rows; pilot/analysis/error-analysis/cpp.md C-EXCL7",
+   "non_sequence": true
+  },
   {
    "pattern": [
     "std::vector<bool>"
@@ -1134,6 +1976,382 @@
  "operations": [
   {
    "names": [
+    "next",
+    "prior",
+    "prev"
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 std::next/prev, boost::prior/next with literal counts (dereferenced: an element access; pilot/analysis/error-analysis/cpp.md T-OPS-CPP)",
+   "syntax": [
+    "call"
+   ],
+   "qualifiers": [
+    "std",
+    "boost"
+   ],
+   "k_arg": 1,
+   "k_default": "literal",
+   "args_by_name": {
+    "prev": {
+     "from_end_if_end": true
+    },
+    "prior": {
+     "from_end_if_end": true
+    }
+   },
+   "deref_access": true
+  },
+  {
+   "names": [
+    "advance"
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 std::advance",
+   "syntax": [
+    "call"
+   ],
+   "qualifiers": [
+    "std"
+   ],
+   "k_arg": 1
+  },
+  {
+   "names": [
+    "compare"
+   ],
+   "op": "compare",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 std::string::compare(pos, n, t) (R-CANON-16: slice then compare)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true
+  },
+  {
+   "names": [
+    "find_first_of",
+    "find_first_not_of"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 find with a set (R-OP v2)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true,
+   "position_result": true,
+   "set_arg": true
+  },
+  {
+   "names": [
+    "find_last_of",
+    "find_last_not_of"
+   ],
+   "op": "find_last",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 find_last with a set (R-OP v2)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true,
+   "position_result": true,
+   "set_arg": true
+  },
+  {
+   "names": [
+    "find_first_of"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 std::find_first_of (a set range)",
+   "syntax": [
+    "call"
+   ],
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "position_result": true,
+   "set_arg": true
+  },
+  {
+   "names": [
+    "+="
+   ],
+   "op": "append",
+   "form": "in_place",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 string operator+= (R-CANON-20)",
+   "syntax": [
+    "operator"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   }
+  },
+  {
+   "names": [
+    "+"
+   ],
+   "op": "concat",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 string operator+ (R-CANON-20)",
+   "syntax": [
+    "operator"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   }
+  },
+  {
+   "names": [
+    "append"
+   ],
+   "op": "append",
+   "form": "in_place",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 std::string::append (R-CANON-20)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   }
+  },
+  {
+   "names": [
+    "resize"
+   ],
+   "op": "resize",
+   "form": "in_place",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 resize (op resize, v2)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "isEmpty"
+   ],
+   "op": "is_empty",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt isEmpty",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "count",
+    "length"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt size()/count()/length() without arguments",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "arity": 0
+   },
+   "canon14": true
+  },
+  {
+   "names": [
+    "indexOf"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt indexOf",
+   "syntax": [
+    "method"
+   ],
+   "position_result": true,
+   "subseq_if_literal_string": true
+  },
+  {
+   "names": [
+    "split"
+   ],
+   "op": "split",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt split (eager)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true
+  },
+  {
+   "names": [
+    "join"
+   ],
+   "op": "flatten",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Qt join (R-CANON-15: a join is flatten)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "rows",
+    "cols"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 rows()/cols() (R-CANON-14 v2)",
+   "syntax": [
+    "method"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "data"
+   ],
+   "op": "raw_view",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Eigen data()",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "multidim_array",
+     "sparse_array"
+    ]
+   }
+  },
+  {
+   "names": [
+    "strlen",
+    "strnlen"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T3 ISO C strlen (a size query by scanning)",
+   "syntax": [
+    "call"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "*"
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "U",
+   "source": "codebook R-UNIT-10 v2: a dereferenced iterator at a literal step count (reported with an index argument, IR 2 §16.3)",
+   "syntax": [
+    "operator"
+   ],
+   "when": {
+    "has_index_arg": true
+   }
+  },
+  {
+   "names": [
+    "span"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "U",
+   "source": "codebook R-CANON-0/R-CANON-7 v2: std::span(v) over a whole container is an identity view",
+   "syntax": [
+    "constructor",
+    "call"
+   ],
+   "qualifiers": [
+    "std"
+   ]
+  },
+  {
+   "names": [
+    "regex_search",
+    "regex_match"
+   ],
+   "op": "search_subseq",
+   "form": "terminal",
+   "status": "U",
+   "source": "codebook R-SCOPE-TEXT v2 (regex: haystack only)",
+   "syntax": [
+    "call"
+   ],
+   "qualifiers": [
+    "std"
+   ],
+   "text_op": true
+  },
+  {
+   "names": [
+    "insert"
+   ],
+   "op": "set_algebra",
+   "form": "in_place",
+   "status": "U",
+   "source": "codebook R-CANON-15 v2: bulk insertion into a hash/sorted container",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "hash_map",
+     "hash_set",
+     "sorted_map",
+     "sorted_set"
+    ],
+    "iter_pair_args": true
+   },
+   "beats_collisions": true,
+   "sink_receiver": true
+  },
+  {
+   "names": [
     "accumulate"
    ],
    "op": "fold",
@@ -1921,7 +3139,7 @@
    "op": "merge",
    "form": "terminal",
    "status": "U",
-   "source": "schema §5.2 merge",
+   "source": "schema §5.2 merge; codebook R-OP merge v2 kinds",
    "qualifiers": [
     "std",
     "std::ranges"
@@ -1929,7 +3147,15 @@
    "args": {
     "merge_kind": "difference"
    },
-   "output_arg": true
+   "output_arg": true,
+   "args_by_name": {
+    "set_symmetric_difference": {
+     "merge_kind": "symmetric_difference"
+    },
+    "includes": {
+     "merge_kind": "includes"
+    }
+   }
   },
   {
    "names": [
@@ -2757,13 +3983,14 @@
    "op": "slice",
    "form": "lazy",
    "status": "corpus",
-   "source": "conformance cpp/idioms.cpp I77, I78",
+   "source": "conformance cpp/idioms.cpp I77, I78; v2 I113/I114: also on a span constructed in the same expression (an identity view, R-CANON-0)",
    "syntax": [
     "method"
    ],
    "when": {
     "receiver_class": [
-     "slice_view"
+     "slice_view",
+     "lazy_adaptor"
     ]
    }
   },
@@ -2784,6 +4011,37 @@
   }
  ],
  "collisions": [
+  {
+   "names": [
+    "find",
+    "count",
+    "contains",
+    "erase",
+    "insert",
+    "at",
+    "[",
+    "remove",
+    "value",
+    "values",
+    "keys"
+   ],
+   "rule": "R-EXCL-1",
+   "when": {
+    "syntax": [
+     "method",
+     "subscript"
+    ],
+    "receiver_class": [
+     "hash_map",
+     "hash_set",
+     "sorted_map",
+     "sorted_set"
+    ]
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 (Qt maps keyed)",
+   "reason": "keyed operation on a Qt map/set"
+  },
   {
    "names": [
     "find",
@@ -2933,5 +4191,114 @@
  ],
  "known_library_origins": [
   "std"
+ ],
+ "third_party_modules": [
+  "Qt",
+  "Qt5Core",
+  "Qt6Core",
+  "QtCore",
+  "Eigen",
+  "boost",
+  "llvm",
+  "absl",
+  "Poco",
+  "RmlUi",
+  "Rml"
+ ],
+ "sequence_only_calls": [
+  "std::sort",
+  "std::stable_sort",
+  "std::reverse",
+  "std::accumulate",
+  "std::copy",
+  "std::fill",
+  "std::ranges::sort",
+  "std::ranges::reverse",
+  "std::begin",
+  "std::end",
+  "std::size",
+  "std::data"
+ ],
+ "evaluating_macros": [
+  "assert",
+  "ASSERT",
+  "EXPECT_EQ",
+  "ASSERT_EQ",
+  "EXPECT_TRUE",
+  "ASSERT_TRUE",
+  "BOOST_TEST",
+  "BOOST_CHECK",
+  "BOOST_REQUIRE",
+  "CHECK",
+  "REQUIRE",
+  "Q_ASSERT",
+  "DCHECK",
+  "LOG"
+ ],
+ "non_evaluating_macros": [],
+ "iso_c_functions": [
+  "memcpy",
+  "memmove",
+  "memset",
+  "memcmp",
+  "memchr",
+  "strlen",
+  "strnlen",
+  "strcpy",
+  "strncpy",
+  "strcat",
+  "strncat",
+  "strcmp",
+  "strncmp",
+  "strchr",
+  "strrchr",
+  "strstr",
+  "strspn",
+  "strcspn",
+  "strpbrk",
+  "strtok",
+  "strcoll",
+  "strxfrm",
+  "strerror",
+  "strdup",
+  "printf",
+  "fprintf",
+  "sprintf",
+  "snprintf",
+  "vprintf",
+  "vsnprintf",
+  "puts",
+  "fputs",
+  "fgets",
+  "fwrite",
+  "fread",
+  "fopen",
+  "fclose",
+  "fflush",
+  "getline",
+  "sscanf",
+  "scanf",
+  "fscanf",
+  "atoi",
+  "atol",
+  "atof",
+  "strtol",
+  "strtoul",
+  "strtod",
+  "strtoll",
+  "strtoull",
+  "qsort",
+  "bsearch",
+  "malloc",
+  "calloc",
+  "realloc",
+  "free",
+  "wcslen",
+  "wcscpy",
+  "wcscmp",
+  "wmemcpy",
+  "wmemset",
+  "mbstowcs",
+  "wcstombs"
  ]
 }

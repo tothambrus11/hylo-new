@@ -1,5 +1,5 @@
 {
- "table_version": "1",
+ "table_version": "2",
  "generated_by": "spec/tables/make_tables.py",
  "status_marks": {
   "V": "verified (schema)",
@@ -29,6 +29,364 @@
  },
  "element_rule": "per Iterator::Item: &T reference, &mut T reference, T value (schema §7.2)",
  "types": [
+  {
+   "pattern": [
+    "SmallVec<[$T; $N]>",
+    "smallvec::SmallVec<[$T; $N]>",
+    "tinyvec::TinyVec<[$T; $N]>",
+    "TinyVec<[$T; $N]>",
+    "BytesMut",
+    "bytes::BytesMut"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 small vectors, BytesMut",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "smallvec"
+  },
+  {
+   "pattern": [
+    "ArrayVec<[$T; $N]>",
+    "arrayvec::ArrayVec<$T, $N>",
+    "ArrayVec<$T, $N>",
+    "tinyvec::ArrayVec<[$T; $N]>"
+   ],
+   "class": "fixed_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 ArrayVec (fixed capacity)",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "arrayvec"
+  },
+  {
+   "pattern": [
+    "Bytes",
+    "bytes::Bytes"
+   ],
+   "class": "slice_view",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 bytes::Bytes (slice_view of u8)",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "bytes"
+  },
+  {
+   "pattern": [
+    "DashMap<$K, $V>",
+    "dashmap::DashMap<$K, $V>",
+    "evmap::ReadHandle<$K, $V>"
+   ],
+   "class": "hash_map",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "none"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 DashMap (hash_map); pilot/analysis/error-analysis/rust.md T-RUSTLIB",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "module": "dashmap"
+  },
+  {
+   "pattern": [
+    "IndexMap<$K, $V>",
+    "indexmap::IndexMap<$K, $V>",
+    "serde_json::Map<$K, $V>",
+    "Map<String, Value>",
+    "serde_json::Map<String, serde_json::Value>"
+   ],
+   "class": "insertion_ordered_map",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 IndexMap / serde_json::Map (keyed); pilot/analysis/error-analysis/rust.md T-RUSTLIB",
+   "module": "indexmap"
+  },
+  {
+   "pattern": [
+    "IndexSet<$T>",
+    "indexmap::IndexSet<$T>"
+   ],
+   "class": "insertion_ordered_set",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 IndexSet",
+   "module": "indexmap"
+  },
+  {
+   "pattern": [
+    "ndarray::Array1<$T>",
+    "Array1<$T>",
+    "ndarray::ArrayView1<$...>",
+    "ArrayView1<$...>"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 ndarray 1-D (no append)",
+   "module": "ndarray"
+  },
+  {
+   "pattern": [
+    "ndarray::Array2<$T>",
+    "Array2<$T>",
+    "ndarray::Array<$T, $D>",
+    "Array<$T, $D>"
+   ],
+   "class": "multidim_array",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 ndarray",
+   "module": "ndarray"
+  },
+  {
+   "pattern": [
+    "Receiver<$T>",
+    "std::sync::mpsc::Receiver<$T>",
+    "mpsc::Receiver<$T>",
+    "crossbeam_channel::Receiver<$T>",
+    "tokio::sync::mpsc::Receiver<$T>"
+   ],
+   "class": "generator",
+   "std": false,
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1/T6 channels are generators (R-UNIT-3i)"
+  },
+  {
+   "pattern": [
+    "Incoming<$...>",
+    "std::net::Incoming<$...>",
+    "Repeat<$T>",
+    "std::iter::Repeat<$T>",
+    "Cycle<$T>"
+   ],
+   "class": "generator",
+   "std": true,
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "infinite",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T6 provided-infinite sources"
+  },
+  {
+   "pattern": [
+    "*const $T",
+    "*mut $T",
+    "NonNull<$T>"
+   ],
+   "class": "raw_buffer",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "none",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.4b raw_buffer (Rust raw pointers)"
+  },
+  {
+   "pattern": [
+    "serde_json::Value",
+    "Cell<$T>",
+    "RefCell<$T>",
+    "std::cell::Cell<$T>",
+    "std::cell::RefCell<$T>",
+    "PathBuf",
+    "std::path::PathBuf",
+    "std::path::Path",
+    "Rc<$T>",
+    "Arc<$T>",
+    "Box<$T>",
+    "Mutex<$T>",
+    "RwLock<$T>",
+    "tauri_plugin_store::Store<$...>"
+   ],
+   "class": "not_a_sequence",
+   "std": false,
+   "provided": null,
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T2 non-sequence rows; pilot/analysis/error-analysis/rust.md C-EXCL7, T-RUSTLIB",
+   "non_sequence": true
+  },
   {
    "pattern": [
     "Vec<$T>",
@@ -892,7 +1250,9 @@
     "direction": "forward",
     "access": "sequential",
     "size": "none",
-    "position": "none"
+    "position": "none",
+    "mutation": [],
+    "element": "value"
    },
    "status": "S",
    "source": "spec/schema.md §7.2 trait table, row Iterator"
@@ -1030,6 +1390,39 @@
  ],
  "library_returns": [
   {
+   "callee": "current_exe",
+   "returns": {
+    "canonical": "Result<PathBuf, std::io::Error>"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/rust.md T-RUSTLIB",
+   "qualifier": "std::env"
+  },
+  {
+   "callee": "as_str",
+   "returns": {
+    "canonical": "&str"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/rust.md T-RUSTLIB (String::as_str)"
+  },
+  {
+   "callee": "to_string",
+   "returns": {
+    "canonical": "String"
+   },
+   "status": "U",
+   "source": "ToString::to_string returns String (pilot/analysis/error-analysis/rust.md E-SCOPETEXT case)"
+  },
+  {
+   "callee": "as_bytes",
+   "returns": {
+    "canonical": "&[u8]"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T7 byte view"
+  },
+  {
    "callee": "$range_from",
    "returns": {
     "canonical": "RangeFrom<$T>"
@@ -1074,6 +1467,291 @@
   }
  ],
  "operations": [
+  {
+   "names": [
+    "replace",
+    "replacen"
+   ],
+   "op": "replace",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 eager str::replace (R-OP replace v2); pilot/analysis/error-analysis/rust.md C-STRREPLACE",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true
+  },
+  {
+   "names": [
+    "trim",
+    "trim_matches"
+   ],
+   "op": "trim",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 trim (R-CANON-22)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true,
+   "args": {
+    "ends": "both"
+   }
+  },
+  {
+   "names": [
+    "trim_start",
+    "trim_start_matches",
+    "trim_left"
+   ],
+   "op": "trim",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 trim_start",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true,
+   "args": {
+    "ends": "start"
+   }
+  },
+  {
+   "names": [
+    "trim_end",
+    "trim_end_matches",
+    "trim_right"
+   ],
+   "op": "trim",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 trim_end",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true,
+   "args": {
+    "ends": "end"
+   }
+  },
+  {
+   "names": [
+    "to_uppercase",
+    "to_lowercase",
+    "to_ascii_uppercase",
+    "to_ascii_lowercase"
+   ],
+   "op": "flat_map",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 case mapping (R-CANON-21)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true
+  },
+  {
+   "names": [
+    "escape_default",
+    "escape_debug",
+    "escape_unicode"
+   ],
+   "op": "flat_map",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 escaping (R-CANON-21)",
+   "syntax": [
+    "method"
+   ],
+   "text_op": true
+  },
+  {
+   "names": [
+    "push_str"
+   ],
+   "op": "append",
+   "form": "in_place",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 push_str (R-CANON-20)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "resize",
+    "resize_with",
+    "truncate"
+   ],
+   "op": "resize",
+   "form": "in_place",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 resize",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "copy_from_slice",
+    "clone_from_slice"
+   ],
+   "op": "copy",
+   "form": "terminal",
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/rust.md T-RUSTLIB: the receiver is the sink",
+   "syntax": [
+    "method"
+   ],
+   "receiver_is_sink": true
+  },
+  {
+   "names": [
+    "difference",
+    "symmetric_difference",
+    "intersection",
+    "union"
+   ],
+   "op": "merge",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 R-OP merge v2 (sorted sets); pilot/analysis/error-analysis/rust.md E-SETDIFF",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "sorted_set"
+    ]
+   },
+   "args_by_name": {
+    "difference": {
+     "merge_kind": "difference"
+    },
+    "symmetric_difference": {
+     "merge_kind": "symmetric_difference"
+    },
+    "intersection": {
+     "merge_kind": "intersection"
+    },
+    "union": {
+     "merge_kind": "union"
+    }
+   }
+  },
+  {
+   "names": [
+    "difference",
+    "symmetric_difference",
+    "intersection",
+    "union"
+   ],
+   "op": "set_algebra",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 (hash sets)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "hash_set"
+    ]
+   }
+  },
+  {
+   "names": [
+    "is_subset",
+    "is_superset"
+   ],
+   "op": "merge",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 R-OP merge includes",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "sorted_set"
+    ]
+   },
+   "args": {
+    "merge_kind": "includes"
+   }
+  },
+  {
+   "names": [
+    "recv",
+    "try_recv",
+    "recv_timeout"
+   ],
+   "op": "for_each",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T6 channel recv (draining loops, R-UNIT-3i)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "generator"
+    ]
+   },
+   "draining": true
+  },
+  {
+   "names": [
+    "buffer_unordered"
+   ],
+   "op": "map",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T9 futures buffer_unordered (args.unordered)",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "unordered": true
+   }
+  },
+  {
+   "names": [
+    "as_array"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 serde_json Value::as_array returns a sequence",
+   "syntax": [
+    "method"
+   ]
+  },
   {
    "names": [
     "iter",
@@ -2228,6 +2906,58 @@
  "collisions": [
   {
    "names": [
+    "get"
+   ],
+   "rule": "R-EXCL-7",
+   "when": {
+    "arity": 2
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/rust.md T-ARITY",
+   "reason": "get with two arguments is not slice::get"
+  },
+  {
+   "names": [
+    "position"
+   ],
+   "rule": "R-EXCL-7",
+   "when": {
+    "arity": 0
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/rust.md T-ARITY",
+   "reason": "position() without a closure is not Iterator::position"
+  },
+  {
+   "names": [
+    "get",
+    "get_mut",
+    "insert",
+    "remove",
+    "contains_key",
+    "entry",
+    "contains",
+    "[",
+    "shift_remove",
+    "swap_remove"
+   ],
+   "rule": "R-EXCL-1",
+   "when": {
+    "syntax": [
+     "method",
+     "subscript"
+    ],
+    "receiver_class": [
+     "insertion_ordered_map",
+     "insertion_ordered_set"
+    ]
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 IndexMap/serde_json::Map keyed",
+   "reason": "keyed operation on an insertion-ordered map"
+  },
+  {
+   "names": [
     "map",
     "and_then",
     "filter",
@@ -2358,5 +3088,124 @@
   "std",
   "core",
   "alloc"
+ ],
+ "third_party_modules": [
+  "itertools",
+  "rayon",
+  "smallvec",
+  "tinyvec",
+  "arrayvec",
+  "indexmap",
+  "bytes",
+  "ndarray",
+  "dashmap",
+  "serde_json",
+  "crossbeam_channel",
+  "futures",
+  "either",
+  "evmap"
+ ],
+ "sequence_only_calls": [],
+ "evaluating_macros": [
+  "assert!",
+  "assert_eq!",
+  "assert_ne!",
+  "debug_assert!",
+  "debug_assert_eq!",
+  "println!",
+  "print!",
+  "eprintln!",
+  "format!",
+  "write!",
+  "writeln!",
+  "vec!",
+  "panic!",
+  "dbg!",
+  "log::info!",
+  "info!",
+  "debug!",
+  "warn!",
+  "error!",
+  "trace!",
+  "tracing::info!",
+  "anyhow!",
+  "bail!",
+  "assert_matches!",
+  "pretty_assertions::assert_eq!",
+  "matches!"
+ ],
+ "non_evaluating_macros": [
+  "quote!",
+  "quote",
+  "html!",
+  "view!",
+  "sqlx::query!",
+  "query!",
+  "rsx!"
+ ],
+ "iso_c_functions": [
+  "memcpy",
+  "memmove",
+  "memset",
+  "memcmp",
+  "memchr",
+  "strlen",
+  "strnlen",
+  "strcpy",
+  "strncpy",
+  "strcat",
+  "strncat",
+  "strcmp",
+  "strncmp",
+  "strchr",
+  "strrchr",
+  "strstr",
+  "strspn",
+  "strcspn",
+  "strpbrk",
+  "strtok",
+  "strcoll",
+  "strxfrm",
+  "strerror",
+  "strdup",
+  "printf",
+  "fprintf",
+  "sprintf",
+  "snprintf",
+  "vprintf",
+  "vsnprintf",
+  "puts",
+  "fputs",
+  "fgets",
+  "fwrite",
+  "fread",
+  "fopen",
+  "fclose",
+  "fflush",
+  "getline",
+  "sscanf",
+  "scanf",
+  "fscanf",
+  "atoi",
+  "atol",
+  "atof",
+  "strtol",
+  "strtoul",
+  "strtod",
+  "strtoll",
+  "strtoull",
+  "qsort",
+  "bsearch",
+  "malloc",
+  "calloc",
+  "realloc",
+  "free",
+  "wcslen",
+  "wcscpy",
+  "wcscmp",
+  "wmemcpy",
+  "wmemset",
+  "mbstowcs",
+  "wcstombs"
  ]
 }

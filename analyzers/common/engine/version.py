@@ -7,7 +7,7 @@ import glob
 import hashlib
 import os
 
-RELEASE = "1.1.0"
+RELEASE = "2.0.0"
 DATE = "2026-12-06"
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _TABLES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(_HERE))), "spec", "tables")

@@ -221,6 +221,11 @@ class Enricher:
         cands = idx.at_start(e.start)
         if not cands:
             return None
+        # FE-f-implicit-self-type: a member used without `self.` has an implicit `self` reference at the same
+        # offset; its type is the enclosing type's, not the member's
+        explicit = [r for r in cands if not (r.get("implicit") and r["kind"] == "declref_expr")]
+        if explicit:
+            cands = explicit
         # the AST end is the start of the expression's last token
         best = None
         for r in cands:
@@ -332,7 +337,23 @@ class Enricher:
         r = self.decl_for_stage(idx, st_expr, tok, st.get("name"), st.get("syntax"))
         if r is not None and r.get("decl_usr"):
             q = self.dm.get(r["decl_usr"])
-            st["decl"] = {"qualified": q or r["decl_usr"], "origin": self.origin(r["decl_usr"], q), "lvl": self.level}
+            org = self.origin(r["decl_usr"], q)
+            dec = {"qualified": q or r["decl_usr"], "origin": org, "lvl": self.level}
+            # IR 2 (16.2): kind, owner and the module of a third-party declaration
+            nm = st.get("name")
+            syn = st.get("syntax")
+            dec["kind"] = "subscript" if syn == "subscript" else ("constructor" if syn == "constructor" or
+                                                                   (q or "").split("(")[0].endswith(".init")
+                                                                   else ("method" if syn in ("method", "property")
+                                                                         else "function"))
+            own = decl_owner(q)
+            if own:
+                dec["owner"] = own
+            if org == "dependency":
+                mod = decl_module(q)
+                if mod:
+                    dec["module"] = mod
+            st["decl"] = dec
             self.stats["stages_resolved"] += 1
         elif r is not None and r["kind"] in ("overloaded_decl_ref_expr", "unresolved_dot_expr",
                                              "unresolved_decl_ref_expr"):
@@ -413,6 +434,28 @@ class Enricher:
     def anchor_offset(self, ff, a):
         lines = ff.src.split(b"\n")
         return sum(len(l) + 1 for l in lines[:a["line"] - 1]) + a["col"] - 1
+
+
+def decl_module(q):
+    if not q:
+        return None
+    m = re.match(r"\(extension in ([\w.]+)\):", q) or re.match(r"([\w]+)\.", q)
+    return m.group(1) if m else None
+
+
+def decl_owner(q):
+    """`Swift.Dictionary.subscript(_:)` -> Dictionary; `(extension in Swift):Swift.Sequence.map` -> Sequence."""
+    if not q:
+        return None
+    q = re.sub(r"^\(extension in [\w.]+\):", "", q)
+    q = re.sub(r"<[^<>]*>", "", re.sub(r"<[^<>]*>", "", q))
+    head = q.split("(")[0]
+    parts = [x for x in head.split(".") if x]
+    if len(parts) >= 3:
+        return parts[-2]
+    if len(parts) == 2 and parts[0][:1].isupper() and parts[0] not in STD_MODULES:
+        return parts[0]
+    return None
 
 
 def enrich(level, ffs, ast_by_path, demangle_tool, repo_modules=()):

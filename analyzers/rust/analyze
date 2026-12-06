@@ -122,15 +122,27 @@ def run_engine(facts, level, repo_id, commit, out, log):
     return r.returncode
 
 
+FRONTEND_LIMIT = [0]
+
+
 def run_frontend(level, src_root, facts, stats, oracle=None, clippy=None, log=None, files_from=None):
     cmd = [sys.executable, "-m", "frontend", "--level", level, "--repo", src_root, "--facts", facts, "--stats", stats]
+    limit = FRONTEND_LIMIT[0]
+    if limit:
+        cmd += ["--time-limit", str(limit)]
     if files_from:
         cmd += ["--files-from", files_from]
     if oracle:
         cmd += ["--oracle", oracle]
     if clippy:
         cmd += ["--clippy", clippy]
-    r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
+    try:
+        # hard limit: the front end stops itself at `limit` (files not reached are recorded); a grace period
+        # covers the last file and the stats
+        r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True, timeout=(limit + 60) if limit else None)
+    except subprocess.TimeoutExpired:
+        log.append({"step": "frontend", "rc": None, "error": "hard time limit"})
+        raise RuntimeError("front end exceeded the hard time limit")
     log.append({"step": "frontend", "rc": r.returncode, "stderr_tail": r.stderr[-3000:]})
     if r.returncode != 0:
         raise RuntimeError("front end failed: " + r.stderr[-1000:])
@@ -140,7 +152,9 @@ def run_frontend(level, src_root, facts, stats, oracle=None, clippy=None, log=No
 def p3_extract(copy, odir, drv, env0, log, deadline):
     """Driver with guessed flags on every crate root; no dependencies, no build scripts or
     procedural macros; errors are recorded, not fatal."""
-    meta = B.cargo_metadata_no_deps(copy, log)
+    dirs, dropped = B.find_manifests(copy)
+    log.append({"step": "manifests", "dirs": dirs, "dropped_by_cap": dropped})
+    meta = B.cargo_metadata_all(copy, dirs, log) if dirs else None
     targets = B.p3_targets(copy, meta)
     results = []
     first_error = None
@@ -213,8 +227,12 @@ def toolchain_rule(repo):
     """Rule for crates that declare a toolchain (build-env.md section 4): a rust-toolchain file naming
     nightly/beta/a dated channel or a release newer than 1.97 cannot be honoured by a driver built on
     stable 1.97 -> toolchain-mismatch without a build; stable or a release <= 1.97 is built with 1.97."""
-    for name in ("rust-toolchain.toml", "rust-toolchain"):
-        p = os.path.join(repo, name)
+    dirs, _ = B.find_manifests(repo)
+    cands = []
+    for d in ["."] + [x for x in dirs if x != "."]:
+        for name in ("rust-toolchain.toml", "rust-toolchain"):
+            cands.append((os.path.normpath(os.path.join(d, name)), os.path.join(repo, d, name)))
+    for name, p in cands:
         if not os.path.isfile(p):
             continue
         txt = open(p, encoding="utf-8", errors="replace").read()
@@ -234,18 +252,42 @@ def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir, synth=Fals
     """`cargo check --workspace --all-targets` with the driver as RUSTC_WORKSPACE_WRAPPER, then
     `cargo clippy` for the needless_range_loop baseline; dependencies are fetched and built,
     build scripts and procedural macros run (recorded in run.json)."""
-    if not os.path.exists(os.path.join(copy, "Cargo.toml")):
-        if not synth:
-            BUILDLOG.append(("no build", "no Cargo.toml at the unit's root (build-env.md 3.1)"))
-            return {"outcome": "other", "first_error": "no Cargo.toml at the unit's root", "cargo_check_rc": None,
-                    "artifacts": 0, "build_scripts_run": 0, "fetched_dependencies": False, "fetch_rc": None,
-                    "clippy": [], "clippy_info": {"ran": False}, "kinds": {}, "members": []}
+    if synth and not os.path.exists(os.path.join(copy, "Cargo.toml")):
         B.synth_manifest(copy, log)
-    man = os.path.join(copy, "Cargo.toml")
+    dirs, dropped = B.find_manifests(copy)
+    log.append({"step": "manifests", "dirs": dirs, "dropped_by_cap": dropped})
+    if not dirs:
+        BUILDLOG.append(("no build", "no Cargo.toml in the unit (build-env.md 3.1)"))
+        return {"outcome": "other", "first_error": "no Cargo.toml in the unit", "cargo_check_rc": None,
+                "artifacts": 0, "build_scripts_run": 0, "fetched_dependencies": False, "fetch_rc": None,
+                "clippy": [], "clippy_info": {"ran": False}, "kinds": {}, "members": [], "manifests": []}
+    res = [f_extract_one(copy, os.path.join(copy, d), odir, drv, env0, log, deadline, jobs, target_dir)
+           for d in dirs]
+    outs = [r["outcome"] for r in res]
+    if all(o == "ok" for o in outs):
+        outcome = "ok"
+    elif any(o in ("ok", "partial") for o in outs):
+        outcome = "partial"
+    else:
+        outcome = outs[0]
+    first = next((r["first_error"] for r in res if r["first_error"]), None)
+    kinds = {}
+    for r in res:
+        kinds.update(r["kinds"])
+    return {"outcome": outcome, "first_error": first, "cargo_check_rc": [r["cargo_check_rc"] for r in res],
+            "artifacts": sum(r["artifacts"] for r in res), "build_scripts_run": sum(r["build_scripts_run"] for r in res),
+            "fetched_dependencies": any(r["fetched_dependencies"] for r in res), "fetch_rc": [r["fetch_rc"] for r in res],
+            "clippy": [m for r in res for m in r["clippy"]], "clippy_info": [r["clippy_info"] for r in res],
+            "kinds": kinds, "members": [m for r in res for m in r["members"]],
+            "manifests": [{"dir": d, "outcome": r["outcome"]} for d, r in zip(dirs, res)], "manifests_dropped": dropped}
+
+
+def f_extract_one(copy, mdir, odir, drv, env0, log, deadline, jobs, target_dir):
+    man = os.path.join(mdir, "Cargo.toml")
     env = dict(env0, CARGO_TARGET_DIR=target_dir, CARGO_BUILD_JOBS=str(jobs), CARGO_TERM_COLOR="never",
                CARGO_INCREMENTAL="0")
     meta = subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-deps", "--manifest-path", man],
-                          capture_output=True, text=True, env=env, cwd=copy)
+                          capture_output=True, text=True, env=env, cwd=mdir)
     members, kinds = [], {}
     try:
         md = json.loads(meta.stdout)
@@ -258,15 +300,15 @@ def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir, synth=Fals
     except ValueError:
         pass
     # fetch (network) with the lock file in the copy
-    fetch = B.run_limited(["cargo", "fetch", "--manifest-path", man], env=env, cwd=copy,
+    fetch = B.run_limited(["cargo", "fetch", "--manifest-path", man], env=env, cwd=mdir,
                           timeout=max(10, deadline - time.time()))
     BUILDLOG.append(("cargo fetch", fetch["stderr"]))
     log.append({"step": "cargo-fetch", "rc": fetch["rc"], "seconds": fetch["seconds"],
                 "stderr_tail": fetch["stderr"][-1500:]})
-    msgs_path = os.path.join(odir, "..", "cargo-check.jsonl")
+    msgs_path = os.path.join(odir, "..", "cargo-check-%d.jsonl" % abs(hash(mdir)))
     envw = dict(env, RUSTC_WORKSPACE_WRAPPER=drv, RSFACTS_OUT=odir, RSFACTS_MODE="F")
     chk = B.run_limited(["cargo", "check", "--workspace", "--all-targets", "--message-format", "json", "-j", str(jobs),
-                         "--manifest-path", man], env=envw, cwd=copy, timeout=max(10, deadline - time.time()),
+                         "--manifest-path", man], env=envw, cwd=mdir, timeout=max(10, deadline - time.time()),
                         stdout_path=msgs_path)
     BUILDLOG.append(("cargo check (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)", chk["stderr"]))
     log.append({"step": "cargo-check", "rc": chk["rc"], "seconds": chk["seconds"], "timed_out": chk["timed_out"],
@@ -281,10 +323,10 @@ def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir, synth=Fals
     clippy_msgs, clippy_info = [], {"ran": False}
     left = min(600.0, deadline + 600 - time.time())     # Clippy: extraction budget (10 min) after the build
     if left > 30 and not chk["timed_out"]:
-        cl_path = os.path.join(odir, "..", "cargo-clippy.jsonl")
+        cl_path = os.path.join(odir, "..", "cargo-clippy-%d.jsonl" % abs(hash(mdir)))
         cl = B.run_limited(["cargo", "clippy", "--workspace", "--all-targets", "--message-format", "json", "-j",
                             str(jobs), "--manifest-path", man, "--", "--force-warn", "clippy::needless_range_loop"],
-                           env=env, cwd=copy, timeout=left, stdout_path=cl_path)
+                           env=env, cwd=mdir, timeout=left, stdout_path=cl_path)
         clippy_msgs = [m for m in B.parse_messages(cl_path) if m.get("reason") == "compiler-message"]
         clippy_info = {"ran": True, "rc": cl["rc"], "seconds": cl["seconds"], "timed_out": cl["timed_out"]}
         BUILDLOG.append(("cargo clippy (needless_range_loop baseline)", cl["stderr"]))
@@ -310,8 +352,12 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=1200, help="wall-clock limit for one repository's build (s)")
     ap.add_argument("--synthesize-manifest", action="store_true",
                     help="F on a directory of loose .rs files without Cargo.toml (conformance corpus only)")
-    ap.add_argument("--extract-timeout", type=int, default=600, help="limit for P3 extraction and F's Clippy pass (s)")
+    ap.add_argument("--extract-timeout", type=int, default=900, help="limit for P3 extraction (main study: 15 min) "
+                    "and F's Clippy pass (s)")
+    ap.add_argument("--frontend-time-limit", type=float, default=0, help="seconds for the syntax front end (P1/P2; "
+                    "the main study gives P1 and P2 together 5 minutes); files not reached are recorded")
     a = ap.parse_args(argv)
+    FRONTEND_LIMIT[0] = a.frontend_time_limit
 
     # rustup overrides (rust-toolchain files in the analysed code) are ignored: every cargo/rustc call
     # uses the stable 1.97.0 toolchain the driver is built on (build-env.md); declared toolchains
@@ -384,8 +430,9 @@ def main(argv=None):
                                  "targets": res["targets"]}
             else:
                 res = f_extract(copy, odir, drv, env0, log, deadline, a.jobs, target_dir, synth=a.synthesize_manifest)
-                meta["build"] = {k: res[k] for k in ("outcome", "first_error", "cargo_check_rc", "artifacts",
-                                                     "build_scripts_run", "fetch_rc", "clippy_info")}
+                meta["build"] = {k: res.get(k) for k in ("outcome", "first_error", "cargo_check_rc", "artifacts",
+                                                         "build_scripts_run", "fetch_rc", "clippy_info", "manifests",
+                                                         "manifests_dropped")}
                 meta["build"]["mode"] = "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
                 meta["network"] = {"used": True, "fetched_dependencies": bool(res["fetched_dependencies"]),
                                    "note": "cargo fetch / check may download crates from the registry"}
@@ -398,7 +445,7 @@ def main(argv=None):
             hits = B.clippy_hits(res.get("clippy", []), copy)
             clippy_path = os.path.join(run_dir, "clippy.json")
             json.dump({"hits": sorted(hits), "ran": bool(res.get("clippy")) or (a.level == "F" and
-                                                                               res.get("clippy_info", {}).get("ran")),
+                                                                               any(c.get("ran") for c in (res.get("clippy_info") if isinstance(res.get("clippy_info"), list) else [res.get("clippy_info") or {}]))),
                        "tool": meta["tool_versions"].get("clippy")}, open(clippy_path, "w"))
             stats = run_frontend(a.level, copy, facts, stats_p, oracle=odir, clippy=clippy_path, log=log,
                                  files_from=files_from)

@@ -138,7 +138,17 @@ def main(argv=None):
     ap.add_argument("--registry", choices=["conan", "vcpkg"], default=None,
                     help="F: the unit comes from this registry; its recipe is tried as the build first")
     ap.add_argument("--packages", default=None, help="F: registry package names (';'-separated, as in units.csv)")
+    ap.add_argument("--also-level", default=None, choices=["P2"],
+                    help="with --level P1: also write the P2 facts in the same pass (facts.P2.jsonl, run.P2.json in "
+                         "--work); the time limit then covers both levels")
+    ap.add_argument("--time-limit", type=int, default=None,
+                    help="hard limit in seconds for the unit at this level (default: P1/P2 300 together, P3 900; "
+                         "F: --build-timeout for the build plus --extract-budget)")
     a = ap.parse_args(argv)
+    if a.time_limit is None and a.level in ("P1", "P2"):
+        a.time_limit = 300
+    if a.time_limit is None and a.level == "P3":
+        a.time_limit = 900
 
     repo = os.path.abspath(a.repo)
     a.out = os.path.abspath(a.out)
@@ -163,6 +173,7 @@ def main(argv=None):
             "repo": repo_id, "commit": commit, "level": a.level, "start_time": start_iso,
             "tool_versions": versions(), "network": {"used": False, "note": ""}, "executed_project_code": False}
     fstats = {}
+    extra_levels = {}
     try:
         if a.level == "P0":
             cmd = [sys.executable, "-m", "p0", "--language", "cpp", "--repo", repo, "--out", facts_path]
@@ -176,9 +187,15 @@ def main(argv=None):
             meta["network"]["note"] = "no network access"
         elif a.level in ("P1", "P2"):
             from cppfe.facts import extract, write
-            facts, fstats = extract(repo, a.level, time_budget=a.extract_budget)
+            lv = [a.level] + ([a.also_level] if a.also_level and a.also_level != a.level else [])
+            byl, fstats = extract(repo, a.level, levels=lv, deadline=start + a.time_limit - 15)
+            facts = byl[a.level]
             write(facts, facts_path)
             meta["network"]["note"] = "no network access; no project code run"
+            meta["time_limit_seconds"] = a.time_limit
+            meta["time_limit_scope"] = "+".join(lv)
+            if len(lv) > 1:
+                extra_levels = {L: byl[L] for L in lv[1:]}
         else:
             from cppfe.facts import extract, write
             from cppfe.repo import list_files
@@ -186,6 +203,7 @@ def main(argv=None):
             files = list_files(repo)
             cfi = None if a.no_tidy else c_for_index(repo, files)
             if a.level == "P3":
+                a.extract_budget = min(a.extract_budget, max(60, a.time_limit - 120))
                 sem, sstats = semantic.p3_semantics(repo, "P3", log, time_budget=a.extract_budget,
                                                     run_tidy=not a.no_tidy, c_for_index=cfi)
                 meta["build"] = {"outcome": "ok" if sstats["tus_fatal"] == 0 and sstats["tus_with_errors"] == 0 else
@@ -196,7 +214,9 @@ def main(argv=None):
                                  "tus_fatal": sstats["tus_fatal"], "headers_parsed_alone": sstats["headers_parsed_alone"],
                                  "timed_out": sstats["timed_out"], "clang_tidy_runs": sstats["tidy_runs"]}
                 meta["network"]["note"] = "no network access; no project code run; no dependency fetched"
-                facts, fstats = extract(repo, "P3", sem, time_budget=a.extract_budget)
+                facts, fstats = extract(repo, "P3", sem, deadline=start + a.time_limit - 15)
+                meta["time_limit_seconds"] = a.time_limit
+                meta["files_compiled"] = sorted(sem.compiled_files()) if hasattr(sem, "compiled_files") else None
             else:
                 if a.compile_db:
                     sem, sstats, info = f_from_db(repo, a.compile_db, cfi, not a.no_tidy)
@@ -227,6 +247,7 @@ def main(argv=None):
                                            "itself is not monitored, only declared fetching is reported"}
                 if info.get("outcome") in ("ok", "partial") or a.compile_db:
                     facts, fstats = extract(repo, "F", sem, only=sem.covered, time_budget=a.extract_budget)
+                    meta["files_compiled"] = sorted(sem.covered)
                 if not a.compile_db and not a.keep_build:
                     # the copy is kept until extraction (lambda instantiations are read from it), then deleted
                     for dd in (info.get("build"), info.get("src"), os.path.join(work, "fbuild")):
@@ -237,7 +258,7 @@ def main(argv=None):
                     pass
                 else:
                     # no build, no full analysis: F records exist only where the project builds
-                    facts, fstats = [{"fact": "run", "ir_version": "1",
+                    facts, fstats = [{"fact": "run", "ir_version": "2",
                                       "front_end": {"name": f"{NAME}-f", "version": VERSION}, "language": "cpp",
                                       "level": "F"}], {"files_seen": len(files), "files_analysed": 0,
                                                        "files_failed": 0, "files_skipped": len(files)}
@@ -273,6 +294,9 @@ def main(argv=None):
         "peak_memory_note": "max resident set size of this process and of its largest child (KB from getrusage / 1024)",
         "files_seen": fstats.get("files_seen", 0), "files_analysed": fstats.get("files_analysed", 0),
         "files_failed": fstats.get("files_failed", 0), "files_not_reached": fstats.get("files_skipped", 0),
+        "files_examined": fstats.get("files_examined"), "files_not_analysed": fstats.get("files_not_analysed"),
+        "function_facts": fstats.get("functions"),
+        "outcome": ("timeout" if fstats.get("budget_exhausted") else ("error" if meta.get("error") else "ok")),
         "extraction_budget_exhausted": fstats.get("budget_exhausted", False),
         "candidate_facts": fstats.get("sites"), "front_end_site_errors": fstats.get("site_errors"),
         "front_end_errors_sample": (fstats.get("errors") or [])[:10], "records": nrec,
@@ -280,11 +304,24 @@ def main(argv=None):
     })
     if a.level in ("P3", "F") and meta.get("build", {}).get("outcome") not in OUTCOMES:
         meta.setdefault("build", {})["outcome"] = "other"
+    if a.level in ("P1", "P2") and isinstance(meta.get("files_compiled"), type(None)):
+        meta.pop("files_compiled", None)
     with open(a.run_meta, "w") as f:
         json.dump(meta, f, indent=2)
+    for L, fl in extra_levels.items():
+        # the second syntax level of a combined pass: same pass, same costs (reported for the pass as a whole)
+        from cppfe.facts import write
+        write(fl, os.path.join(work, f"facts.{L}.jsonl"))
+        m2 = json.loads(json.dumps(meta))
+        m2["analyzer"] = {"name": f"{NAME}-{L.lower()}", "version": VERSION, "level": L}
+        m2["level"] = L
+        m2["candidate_facts"] = sum(1 for x in fl if x.get("fact") == "site")
+        m2["cost_note"] = f"P1 and {L} facts were produced in one pass; time, CPU and memory are those of the pass"
+        with open(os.path.join(os.path.dirname(a.run_meta), f"run.{L}.json"), "w") as f:
+            json.dump(m2, f, indent=2)
     if not a.work:
         shutil.rmtree(work, ignore_errors=True)
-    return 0 if os.path.exists(a.out) else 1
+    return 0 if (a.facts_only or os.path.exists(a.out)) else 1
 
 
 def f_from_db(repo, db_path, cfi, run_tidy):

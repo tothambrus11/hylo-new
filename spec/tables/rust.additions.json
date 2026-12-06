@@ -2,46 +2,194 @@
  "table_version": "1",
  "note": "Additions by the Rust front-end team (analyzers/rust). Same format as rust.json; the engine loads both, additions first. Std source lines are cited at rustc 1.97.0 (commit 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3), component rust-src, under library/.",
  "scalar_types": {
-  "integer": ["{integer}"],
+  "integer": [
+   "{integer}"
+  ],
   "boolean": [],
-  "float": ["{float}"]
+  "float": [
+   "{float}"
+  ]
  },
  "scalar_types_source": "rustc's own spelling of the type of an unsuffixed integer / float literal before inference fixes its width; the P2 front end gives it to accumulators initialised with such a literal. V: rustc 1.97.0 prints `the trait bound `{integer}: T` is not satisfied` and `the trait bound `{float}: T` is not satisfied` for `f(0)` and `f(0.5)` with `fn f<X: T>(_x: X)` (probe run in this session). Status V-table.",
  "library_returns": [
-  {"callee": "min", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:3287 `fn min(self) -> Option<Self::Item>`"},
-  {"callee": "max", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:3250 `fn max(self) -> Option<Self::Item>`"},
-  {"callee": "min_by_key", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:3372"},
-  {"callee": "max_by_key", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:3310"},
-  {"callee": "find", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:2959 `fn find<P>(&mut self, predicate: P) -> Option<Self::Item>`"},
-  {"callee": "position", "receiver": "Iterator", "returns": {"canonical": "Option<usize>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:3134"},
-  {"callee": "rposition", "receiver": "Iterator", "returns": {"canonical": "Option<usize>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:3200"},
-  {"callee": "last", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:257 `fn last(self) -> Option<Self::Item>`"},
-  {"callee": "nth", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:388"},
-  {"callee": "next", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:78"},
-  {"callee": "reduce", "receiver": "Iterator", "returns": {"canonical": "Option<$Item>"}, "status": "V-table",
-   "source": "core/src/iter/traits/iterator.rs:2701"},
-  {"callee": "first", "receiver": "[T]", "returns": {"canonical": "Option<&$T>"}, "status": "V-table",
-   "source": "core/src/slice/mod.rs:155 `pub const fn first(&self) -> Option<&T>`"},
-  {"callee": "last", "receiver": "[T]", "returns": {"canonical": "Option<&$T>"}, "status": "V-table",
-   "source": "core/src/slice/mod.rs:281"},
-  {"callee": "get", "receiver": "[T]", "returns": {"canonical": "Option<&$T>"}, "status": "V-table",
-   "source": "core/src/slice/mod.rs:572 (for a usize index)"},
-  {"callee": "binary_search", "receiver": "[T]", "returns": {"canonical": "Result<usize, usize>"}, "status": "V-table",
-   "source": "core/src/slice/mod.rs:2920 `pub fn binary_search(&self, x: &T) -> Result<usize, usize>`"},
-  {"callee": "pop", "receiver": "Vec<T>", "returns": {"canonical": "Option<$T>"}, "status": "V-table",
-   "source": "alloc/src/vec/mod.rs:2843 `pub fn pop(&mut self) -> Option<T>`"},
-  {"callee": "find", "receiver": "str", "returns": {"canonical": "Option<usize>"}, "status": "V-table",
-   "source": "core/src/str/mod.rs:1481 `pub fn find<P: Pattern>(&self, pat: P) -> Option<usize>`"}
+  {
+   "callee": "min",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:3287 `fn min(self) -> Option<Self::Item>`"
+  },
+  {
+   "callee": "max",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:3250 `fn max(self) -> Option<Self::Item>`"
+  },
+  {
+   "callee": "min_by_key",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:3372"
+  },
+  {
+   "callee": "max_by_key",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:3310"
+  },
+  {
+   "callee": "find",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:2959 `fn find<P>(&mut self, predicate: P) -> Option<Self::Item>`"
+  },
+  {
+   "callee": "position",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<usize>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:3134"
+  },
+  {
+   "callee": "rposition",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<usize>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:3200"
+  },
+  {
+   "callee": "last",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:257 `fn last(self) -> Option<Self::Item>`"
+  },
+  {
+   "callee": "nth",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:388"
+  },
+  {
+   "callee": "next",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:78"
+  },
+  {
+   "callee": "reduce",
+   "receiver": "Iterator",
+   "returns": {
+    "canonical": "Option<$Item>"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/traits/iterator.rs:2701"
+  },
+  {
+   "callee": "first",
+   "receiver": "[T]",
+   "returns": {
+    "canonical": "Option<&$T>"
+   },
+   "status": "V-table",
+   "source": "core/src/slice/mod.rs:155 `pub const fn first(&self) -> Option<&T>`"
+  },
+  {
+   "callee": "last",
+   "receiver": "[T]",
+   "returns": {
+    "canonical": "Option<&$T>"
+   },
+   "status": "V-table",
+   "source": "core/src/slice/mod.rs:281"
+  },
+  {
+   "callee": "get",
+   "receiver": "[T]",
+   "returns": {
+    "canonical": "Option<&$T>"
+   },
+   "status": "V-table",
+   "source": "core/src/slice/mod.rs:572 (for a usize index)"
+  },
+  {
+   "callee": "binary_search",
+   "receiver": "[T]",
+   "returns": {
+    "canonical": "Result<usize, usize>"
+   },
+   "status": "V-table",
+   "source": "core/src/slice/mod.rs:2920 `pub fn binary_search(&self, x: &T) -> Result<usize, usize>`"
+  },
+  {
+   "callee": "pop",
+   "receiver": "Vec<T>",
+   "returns": {
+    "canonical": "Option<$T>"
+   },
+   "status": "V-table",
+   "source": "alloc/src/vec/mod.rs:2843 `pub fn pop(&mut self) -> Option<T>`"
+  },
+  {
+   "callee": "find",
+   "receiver": "str",
+   "returns": {
+    "canonical": "Option<usize>"
+   },
+   "status": "V-table",
+   "source": "core/src/str/mod.rs:1481 `pub fn find<P: Pattern>(&self, pat: P) -> Option<usize>`"
+  },
+  {
+   "callee": "std::net::TcpListener::bind",
+   "returns": {
+    "canonical": "Result<TcpListener>"
+   },
+   "status": "V-table",
+   "source": "std/src/net/tcp.rs `pub fn bind<A: ToSocketAddrs>(addr: A) -> io::Result<TcpListener>` (rustc 1.97.0 rust-src); main-study repair, defect F-LOOPSRC (pilot case T2c6f3acf698e)"
+  },
+  {
+   "callee": "TcpListener::bind",
+   "returns": {
+    "canonical": "Result<TcpListener>"
+   },
+   "status": "V-table",
+   "source": "as above, spelled after `use std::net::TcpListener`"
+  },
+  {
+   "callee": "incoming",
+   "receiver": "TcpListener",
+   "returns": {
+    "canonical": "Incoming<'_>"
+   },
+   "status": "V-table",
+   "source": "std/src/net/tcp.rs `pub fn incoming(&self) -> Incoming<'_>` (rustc 1.97.0 rust-src); provided-infinite source (spec v2 T6)"
+  }
  ],
  "operations": [],
  "collisions": [],

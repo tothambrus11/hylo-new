@@ -72,6 +72,15 @@ def type_info(value, table, view=None):
             best = TypeInfo(cls, prov, basis, traits, unit, std, e, env, lv(t), None, t.get("canonical") or t.get("spelled"))
     if best is None:
         for t in value.get("types", []) or []:
+            d = t.get("defines")
+            if t.get("origin") == "repo" and isinstance(d, list) and d:
+                # R-PROV-6 / R-EXCL-7a exemption (E-USERDEF): a repository sequence type is class user_defined
+                mt = {"iterate": "ok" if "iteration_protocol" in d else "", "getindex": "ok" if "int_subscript" in d else ""}
+                ti = provided_from_method_table(mt, lv(t))
+                ti.element, ti.generic_param = element, gp
+                ti.canonical = t.get("canonical") or t.get("spelled")
+                return ti
+        for t in value.get("types", []) or []:
             mt = t.get("method_table")
             if isinstance(mt, dict) and mt:
                 ti = provided_from_method_table(mt, lv(t))

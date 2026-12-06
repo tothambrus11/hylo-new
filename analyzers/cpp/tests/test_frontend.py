@@ -161,10 +161,10 @@ class Chains(unittest.TestCase):
         fs = facts("void f(std::vector<int>& v, std::size_t k, int x){ v[k] = x; std::swap(v[k], v[0]); }")
         sub, swap = [f for f in fs if f["construct"] == "chain"]
         self.assertEqual(sub["result"]["use"], "assignment_target")
-        self.assertEqual(sub["chain"]["stages"][0]["args"][0]["index"], {"var": True})
+        self.assertEqual(sub["chain"]["stages"][0]["args"][0]["index"], {"var": True, "k": "variable"})
         args = swap["chain"]["stages"][0]["args"]
         self.assertEqual([a["kind"] for a in args], ["index", "index"])
-        self.assertEqual(args[1]["index"], {"terms": [], "const": 0})
+        self.assertEqual(args[1]["index"], {"terms": [], "const": 0, "k": "literal"})
 
     def test_erase_remove_nested_stage(self):
         fs = facts("void f(std::vector<int>& v){ v.erase(std::unique(v.begin(), v.end()), v.end()); }")

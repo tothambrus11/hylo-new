@@ -556,6 +556,277 @@ for f, iid in (("test/test_idioms.cpp", "I97"), ("third_party/vendored.cpp", "I9
             "I100": "idiom_I100_header_dedup"}[iid]
     C.add(f"c-{iid}a", C.anc(f, f"{iid}.a", "for"), "loop", foreach(effects=[upd("s")]), fn=fn(name), values=[pv(name, "v", vec())])
 
+
+# ======================================================================== spec v2 idioms (I111-I207), IR 2 facts
+def sv(name, var_, t, vid, decl="local", **kw):
+    return V(vid, var_, t, bid=b(name, var_), decl=decl, **kw)
+
+
+def lv(name, var_, t, vid="v1", **kw):
+    return sv(name, var_, t, vid, **kw)
+
+
+INT = T("int")
+SZ = T("std::size_t")
+n = "idiom_I111_bound_equals_creation_length"
+loop("I111", n, {"syntax": "c_for", "lvl": "P1",
+                 "induction": [IV("i", init=start(), bound={"kind": "var", "name": "n", "tokens": "n"}, updates=[{"delta": 1}])],
+                 "accesses": [acc("v0", ix("i"))], "effects": [upd("s", vt="long")]},
+     [sv(n, "a", T("std::vector<int>", "int"), "v0", init={"kind": "sized", "length": {"tokens": "n"}, "lvl": "P1"})])
+n = "idiom_I112_bound_unrelated_prefix"
+loop("I112", n, {"syntax": "c_for", "lvl": "P1",
+                 "induction": [IV("i", init=start(), bound={"kind": "var", "name": "n", "tokens": "n"}, updates=[{"delta": 1}])],
+                 "accesses": [acc("v0", ix("i"))], "effects": [upd("s", vt="double")]},
+     [pv(n, "p", T("const double*", "double", spelled="const double*"))])
+n = "idiom_I113_slice_local_multi"
+SPAN = T("std::span<const int>", "int")
+call("I113", n, "subspan", [S("span", "constructor", args=[val("v0")], q="std", spelled="std::span<const int>", origin=None),
+                            S("subspan", "method", receiver="stage:0", args=[var("lo"), var("hi")])],
+     [pv(n, "v", vec())], bound("s", b(n, "s"), [{"kind": "source_of", "site": "c-I113b"}, {"kind": "source_of", "site": "c-I113c"}]))
+loop("I113", n, foreach(effects=[upd("t")]), [sv(n, "s", SPAN, "v0", init={"kind": "site_result", "site": "c-I113a", "lvl": "P1"})],
+     rec="b")
+call("I113", n, "size", [S("size", "method", receiver="v0")],
+     [sv(n, "s", SPAN, "v0", init={"kind": "site_result", "site": "c-I113a", "lvl": "P1"})], R("operand"), rec="c")
+n = "idiom_I114_slice_passed_unknown"
+call("I114", n, "subspan", [S("span", "constructor", args=[val("v0")], q="std", spelled="std::span<const int>", origin=None),
+                            S("subspan", "method", receiver="stage:0", args=[var("k")])],
+     [pv(n, "v", vec())], R("passed", callee={"name": "consume_span", "origin": "repo", "known_library": False}))
+n = "idiom_I115_whole_range_view_trap"
+C.add("c-I115", C.ancl(F, "NOSITE I115", "span", nth=1), "chain",
+      {"stages": [S("span", "constructor", args=[val("v0")], q="std", spelled="std::span<const int>", origin=None)]},
+      fn=fn(n), values=[pv(n, "v", vec())], result=R("passed", callee={"name": "consume_span", "origin": "repo"}))
+n = "idiom_I116_const_bounds_slice_sum"
+call("I116", n, "accumulate", [S("accumulate", q="std", args=[it("v0", "begin", "+", "literal", 2), it("v0", "begin", "+", "literal", 5),
+                                                             lit(0)])], [pv(n, "v", vec())], R("returned"))
+n = "idiom_I117_raw_view_iso_c"
+call("I117", n, "c_str", [S("c_str", "method", receiver="v0")], [pv(n, "s", T("std::string", "char", spelled="const std::string&"))],
+     R("passed", callee={"name": "std::strlen", "origin": "std", "known_library": True}))
+n = "idiom_I119_string_concat_two"
+STR = T("std::string", "char", spelled="const std::string&")
+call("I119", n, "+", [S("+", "operator", receiver="v0", args=[val("v1")])], [pv(n, "a", STR), pv(n, "b", STR, vid="v1")], R("returned"))
+n = "idiom_I120_string_concat_literal"
+call("I120", n, "+", [S("+", "operator", receiver="v0", args=[A("literal", literal='".txt"', literal_kind="string")])],
+     [pv(n, "s", STR)], R("returned"))
+n = "idiom_I121_string_append_seq"
+call("I121", n, "+=", [S("+=", "operator", receiver="v0", args=[val("v1")])],
+     [pv(n, "s", T("std::string", "char", spelled="std::string&")), pv(n, "t", STR, vid="v1")], R("discarded"))
+n = "idiom_I122_string_decode_ctor"
+call("I122", n, "string", [S("string", "constructor", q="std", args=rng(), spelled="std::string")], [pv(n, "bytes", vec("char"))],
+     R("returned", into=T("std::string", "char", via="constructor", lvl="P1")))
+n = "idiom_I123_string_conversion_trap"
+C.add("c-I123", C.ancl(F, "NOSITE I123", "string"), "chain",
+      {"stages": [S("string", "constructor", q="std", args=[val("v0")], spelled="std::string")]}, fn=fn(n),
+      values=[pv(n, "sv", T("std::string_view", "char"))], result=R("returned"))
+n = "idiom_I128_retraversal_branches"
+call("I128", n, "find", [S("find", q="std", args=rng() + [var("x")])], [pv(n, "a", vec())], R("absence_test"))
+call("I128", n, "any_of", [S("any_of", q="std", args=rng() + [clo()])], [pv(n, "a", vec())], R("returned"), rec="b")
+n = "idiom_I129_nested_rerun_other_source"
+C.add("c-I129a", C.anc(F, "I129.a", "for"), "loop",
+      foreach("v0", effects=[], body_sites=["c-I129b"]), fn=fn(n), values=[pv(n, "a", vec())])
+C.add("c-I129b", C.anc(F, "I129.b", "for"), "loop",
+      foreach("v0", effects=[upd("n", rhs="const", vt="long", cond=True)]), fn=fn(n), values=[pv(n, "b", vec())])
+n = "idiom_I130_continued_cursor"
+loop("I130", n, {"syntax": "while", "lvl": "P1", "condition_reads": ["element"],
+                 "induction": [IV("it", "iterator", of="v0", init=start(), bound=end(), updates=[{"delta": 1}])],
+                 "accesses": [acc("v0", ix("it"), syntax="deref")], "effects": [],
+                 "exits": [{"kind": "condition", "depends": ["element"]}]}, [pv(n, "v", vec())], token="while")
+loop("I130", n, {"syntax": "c_for", "lvl": "P1",
+                 "induction": [IV("it", "iterator", of="v0", init={"kind": "var"}, bound=end(), updates=[{"delta": 1}])
+                               | {"continues": {"site": "c-I130a", "copied": False, "compared_other": False, "revisited": False}}],
+                 "accesses": [acc("v0", ix("it"), syntax="deref")], "effects": [upd("s")]}, [pv(n, "v", vec())], rec="b")
+n = "idiom_I131_secondary_cursor_compaction"
+loop("I131", n, {"syntax": "c_for", "lvl": "P1",
+                 "induction": [IV("i", init=start(), bound=end(), updates=[{"delta": 1}]),
+                               IV("k", init={"kind": "start", "of": "v1", "offset": 0}, bound={"kind": "none"},
+                                  updates=[{"delta": 1, "conditional": True}]) | {"secondary": True}],
+                 "accesses": [acc("v0", ix("i")), acc("v1", ix("k"), mode="write")], "effects": []},
+     [pv(n, "a", vec()), pv(n, "out", vec(const=False), vid="v1")])
+n = "idiom_I132_foreach_var_index"
+loop("I132", n, foreach("v1", effects=[upd("s")], accesses=[acc("v0", {"indirect": True})]),
+     [pv(n, "a", vec()), pv(n, "idxs", vec("std::size_t"), vid="v1")])
+n = "idiom_I133_derived_local_index"
+loop("I133", n, {"syntax": "c_for", "lvl": "P1",
+                 "induction": [IV("r", init=start(), bound={"kind": "var", "name": "rows", "from_size_of": "v0"}, updates=[{"delta": 1}])],
+                 "loops": [{"syntax": "c_for", "anchor": C.ancl(F, "for (std::size_t c = 0; c < cols", "for"), "lvl": "P1",
+                            "induction": [IV("c", init=start(), bound={"kind": "var", "name": "cols"}, updates=[{"delta": 1}])],
+                            "accesses": [acc("v0", ix(("r", "var"), "c"))], "effects": [upd("s")]}], "effects": []},
+     [pv(n, "a", vec())])
+n = "idiom_I134_header_subscript_outer"
+ROW = V("v1", "m[i]", T("std::vector<int>", "int"), derived={"from": "v0", "how": "index", "index": ix("i")})
+C.add("c-I134a", C.anc(F, "I134.a", "for"), "loop",
+      {"syntax": "c_for", "lvl": "P1", "induction": [IV("i", init=start(), bound=end(), updates=[{"delta": 1}])],
+       "accesses": [acc("v0", ix("i"))], "effects": [], "body_sites": ["c-I134b"]},
+      fn=fn(n), values=[pv(n, "m", vec("std::vector<int>")), ROW])
+C.add("c-I134b", C.anc(F, "I134.b", "for"), "loop", foreach("v1", effects=[upd("s")]), fn=fn(n),
+      values=[pv(n, "m", vec("std::vector<int>")), ROW])
+n = "idiom_I135_bounds_check_guard"
+call("I135", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"var": True, "k": "variable"})], origin=None)],
+     [pv(n, "a", vec())], R("returned"))
+C.add("c-I135size", C.anc(F, "I135.a", "size"), "chain", {"stages": [S("size", "method", receiver="v0")]}, fn=fn(n),
+      values=[pv(n, "a", vec())], result=R("guard", site="c-I135a"))
+n = "idiom_I136_erase_remove_two_statements"
+C.add("c-I136rm", C.ancl(F, "auto it = std::remove_if(v.begin()", "remove_if"), "chain",
+      {"stages": [S("remove_if", q="std", args=rng() + [clo()])]}, fn=fn(n), values=[pv(n, "v", vec(const=False))],
+      result=bound("it", b(n, "it"), [{"kind": "position_arg", "site": "c-I136a"}]))
+call("I136", n, "erase", [S("erase", "method", receiver="v0", args=[A("position", site="c-I136rm", value="it"), it("v0", "end")])],
+     [pv(n, "v", vec(const=False))], R("discarded"))
+n = "idiom_I137_resize_vec"
+call("I137", n, "resize", [S("resize", "method", receiver="v0", args=[var("n")])], [pv(n, "v", vec(const=False))], R("discarded"))
+n = "idiom_I138_find_first_of_set"
+call("I138", n, "find_first_of", [S("find_first_of", "method", receiver="v0", args=[A("literal", literal='" \\t"', literal_kind="string",
+                                                                                     charset=True)])],
+     [pv(n, "s", STR)], R("returned"))
+n = "idiom_I139_generic_element_only"
+loop("I139", n, foreach(effects=[upd("n", rhs="const", vt="std::size_t")], binding="ref"),
+     [pv(n, "v", T("std::vector<T>", "T", spelled="const std::vector<T>&"))])
+n = "idiom_I141_reference_element_field_write"
+loop("I141", n, foreach(effects=[{"kind": "other", "text": "w->alpha = 0"}], accesses=[acc("v0", None, mode="write", syntax="element",
+                                                                                          through="field")]),
+     [pv(n, "ws", T("std::vector<Obj*>", "Obj*", spelled="const std::vector<Obj*>&") | {"element_is_reference": True})])
+n = "idiom_I142_assert_in_loop"
+loop("I142", n, foreach(effects=[upd("s")], exits=[{"kind": "assert", "depends": ["element"]}]), [pv(n, "v", vec())])
+n = "idiom_I143_throwing_check_in_loop"
+loop("I143", n, foreach(effects=[upd("s")], exits=[{"kind": "throw", "depends": ["element"]}]), [pv(n, "v", vec())])
+n = "idiom_I144_infinite_source_loop"
+C.add("c-I144a", C.anc(F, "I144.a", "for"), "loop",
+      {"syntax": "range_for", "lvl": "P1", "header": {"stages": [S("iota", q="std::views", args=[lit("0L")],
+                                                                 result_type=T("std::ranges::iota_view<long, std::unreachable_sentinel_t>",
+                                                                               "long", via="library_return"))]},
+       "iterates": "stage:0", "element": {"names": ["n"], "binding": "value"},
+       "calls": [{"value": "v0", "name": "push_back", "args_from_elements": True}], "effects": []},
+      fn=fn(n), values=[pv(n, "log", vec("long", const=False))])
+n = "idiom_I146_counting_foreach_trap"
+C.add("c-I146", C.ancl(F, "NOSITE I146", "for_each"), "chain",
+      {"stages": [S("iota", q="std::views", args=[lit(0), lit(3)],
+                    result_type=T("std::ranges::iota_view<int, int>", "int", via="library_return")),
+                  S("for_each", q="std::ranges", args=[stg(0), clo("other")])]}, fn=fn(n), result=R("discarded"))
+n = "idiom_I147_repo_wrapper_call_trap"
+C.add("c-I147", C.ancl(F, "NOSITE I147", "contains"), "chain",
+      {"stages": [S("contains", args=[val("v0"), var("x")], origin="repo") | {"decl": {"qualified": "contains", "origin": "repo",
+                                                                                       "path": F, "line": 795, "lvl": "P1"}}]},
+      fn=fn(n), values=[pv(n, "v", vec())], result=R("returned"))
+n = "idiom_I148_user_method_trap"
+C.add("c-I148", C.ancl(F, "NOSITE I148", "size"), "chain",
+      {"stages": [S("size", "method", receiver="v0", origin="repo") | {"decl": {"qualified": "Counter::size", "origin": "repo",
+                                                                               "path": F, "line": 805, "lvl": "P1"}}]},
+      fn=fn(n), values=[pv(n, "c", T("Counter", spelled="const Counter&") | {"origin": "repo", "defines": []})],
+      result=R("returned"))
+n = "idiom_I150_first_element"
+call("I150", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"terms": [], "const": 0})], origin=None)],
+     [pv(n, "v", vec())], R("returned"))
+n = "idiom_I151_const_index_named"
+call("I151", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"var": True, "constant": True, "names": ["CENTER"]})],
+                        origin=None)], [pv(n, "v", vec())], R("returned"))
+n = "idiom_I156_fixed_pair_record"
+ARR2 = T("std::array<int, 2>", "int") | {"extent": 2}
+call("I156", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"terms": [], "const": 0})], origin=None)],
+     [sv(n, "sp", ARR2, "v0", init={"kind": "literal"})], R("bound"))
+call("I156", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"terms": [], "const": 1})], origin=None)],
+     [sv(n, "sp", ARR2, "v0", init={"kind": "literal"})], R("bound"), rec="b")
+n = "idiom_I158_generic_method_undetermined"
+call("I158", n, "push_back", [S("push_back", "method", receiver="v0", args=[lit(1)], origin=None)],
+     [pv(n, "t", T("T", spelled="T&", gp="T", lvl="P1"))], R("discarded"))
+C.facts[-1]["function"]["generic_params"] = [{"name": "T", "constraint": "unconstrained", "kind": "type"}]
+n = "idiom_I159_repo_type_positional_subscript"
+call("I159", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"var": True})], origin=None)
+                      | {"decl": {"qualified": "Ring::operator[]", "origin": "repo", "kind": "subscript", "lvl": "P1"}}],
+     [pv(n, "r", T("Ring", spelled="const Ring&") | {"origin": "repo", "defines": ["int_subscript"]})], R("returned"))
+n = "idiom_I160_straight_line_cursor"
+for rec in ("a", "b"):
+    call("I160", n, "*", [S("*", "operator", receiver="v0", args=[A("index", index={"terms": [], "const": 0 if rec == "a" else 1,
+                                                                                   "k": "literal"})], origin=None)],
+         [pv(n, "v", vec())], R("bound"), rec=rec)
+n = "idiom_I161_back_via_prev_end"
+call("I161", n, "*", [S("*", "operator", receiver="v0", args=[A("index", index={"terms": [], "const": -1, "base": "end"})], origin=None)],
+     [pv(n, "v", vec())], R("returned"))
+n = "idiom_I163_slice_assign_dest"
+call("I163", n, "copy", [S("copy", q="std", args=rng("v1") + [it("v0", "begin", "+", "literal", 2)])],
+     [pv(n, "v", vec(const=False)), pv(n, "x", vec(), vid="v1")], R("discarded"))
+n = "idiom_I164_merge_maps"
+call("I164", n, "insert", [S("insert", "method", receiver="v0", args=rng("v1"))],
+     [pv(n, "m1", T("std::unordered_map<int, int>")), pv(n, "m2", T("std::unordered_map<int, int>"), vid="v1")], R("discarded"))
+n = "idiom_I165_size_compare_zero"
+call("I165", n, "size", [S("size", "method", receiver="v0")], [pv(n, "v", vec())], R("operand", zero_test=True))
+n = "is_prefix"
+C.add("c-I169a", C.anc(F, "I169.a", "is_prefix"), "recursion",
+      {"param": "v0", "lvl": "P1", "calls": [{"derivation": {"kind": "drop_front", "k": 1}}], "base_case": "empty",
+       "combine": {"shape": {"kind": "other"}}, "exits": [{"kind": "return", "depends": ["element"], "returns": "const"}]},
+      fn=fn(n), values=[pv(n, "p", SPAN), pv(n, "s", SPAN, vid="v1")], result=R("returned"))
+n = "idiom_I170_worklist_loop"
+loop("I170", n, {"syntax": "while", "lvl": "P1", "condition_tests_empty": "v0", "condition_reads": ["traversal"],
+                 "induction": [IV("st", "state", of="v0")],
+                 "calls": [{"value": "v0", "name": "back"}, {"value": "v0", "name": "pop_back"},
+                           {"value": "v0", "name": "push_back", "args_from_elements": True, "conditional": True}],
+                 "effects": [upd("n", rhs="const")]}, [pv(n, "st", vec(const=False))], token="while")
+n = "idiom_I171_descending_interior_start"
+loop("I171", n, {"syntax": "c_for", "lvl": "P1",
+                 "induction": [IV("i", init={"kind": "param"}, bound={"kind": "start", "of": "v0", "offset": 0, "inclusive": True},
+                                  updates=[{"delta": -1}])],
+                 "accesses": [acc("v0", ix("i"))], "calls": [{"value": "v1", "name": "push_back", "args_from_elements": True}],
+                 "effects": []}, [pv(n, "a", vec()), pv(n, "out", vec(const=False), vid="v1")])
+n = "idiom_I172_modulo_wrap_neighbour"
+loop("I172", n, {"syntax": "c_for", "lvl": "P1",
+                 "induction": [IV("i", init=start(), bound=end(via_local="n"), updates=[{"delta": 1}])],
+                 "accesses": [acc("v0", ix("i")), acc("v0", {"unknown": True, "x_modulo": True})], "effects": [upd("s", rhs="elements", vt="long")]},
+     [pv(n, "a", vec())])
+n = "idiom_I173_reversed_lockstep"
+loop("I173", n, {"syntax": "c_for", "lvl": "P1",
+                 "induction": [IV("i", init=end(), bound={"kind": "start", "of": "v0", "offset": 0, "inclusive": True},
+                                  updates=[{"delta": -1}])],
+                 "accesses": [acc("v0", ix("i", const=-1)), acc("v1", ix("i", const=-1))],
+                 "calls": [{"value": "v2", "name": "push_back", "args_from_elements": True}], "effects": []},
+     [pv(n, "a", vec()), pv(n, "b", vec(), vid="v1"), pv(n, "out", vec(const=False), vid="v2")])
+n = "idiom_I174_stream_sink_copy"
+call("I174", n, "copy", [S("copy", q="std", args=rng() + [A("inserter", name="std::ostream_iterator", value="v1")])],
+     [pv(n, "v", vec()), pv(n, "os", T("std::ostream", spelled="std::ostream&"), vid="v1")], R("discarded"))
+n = "idiom_I175_escaping_loop_position"
+loop("I175", n, {"syntax": "c_for", "lvl": "P1", "induction": [IV("i", init=start(), bound=end(), updates=[{"delta": 1}])],
+                 "accesses": [], "effects": [{"kind": "call", "callee": "use_at", "origin": "repo", "args_from_elements": False}],
+                 "calls": [{"value": "v0", "name": "use_at", "position": ix("i"), "syntax": "call"}]},
+     [pv(n, "v", vec())])
+n = "idiom_I176_conditional_compilation"
+for rec in ("a", "b"):
+    loop("I176", n, foreach(effects=[upd("s")]), [pv(n, "v", vec())], rec=rec,
+         ctx={"conditional": True, "lvl": "P0"})
+n = "idiom_I181_key_range_erase_trap"
+C.add("c-I181", C.ancl(F, "NOSITE I181", "erase"), "chain",
+      {"stages": [S("erase", "method", receiver="v0", args=[A("position", value="r"), A("position", value="r")])]}, fn=fn(n),
+      values=[pv(n, "m", T("std::multimap<int, int>", spelled="std::multimap<int, int>&"))], result=R("discarded"))
+n = "idiom_I182_substring_copy"
+call("I182", n, "substr", [S("substr", "method", receiver="v0", args=[var("pos"), var("n")])], [pv(n, "s", STR)], R("returned"))
+n = "idiom_I183_destructure_pair"
+C.add("c-I183a", C.anc(F, "I183.a", "arr"), "chain",
+      {"stages": [S("=", "pattern", receiver="v0", args=[A("index", index={"terms": [], "const": 0, "k": "literal"})], origin=None)
+                  | {"arity": 2}]}, fn=fn(n), values=[pv(n, "arr", T("std::array<int, 2>", "int") | {"extent": 2})], result=R("bound"))
+n = "idiom_I185_shift_left_in_place"
+loop("I185", n, {"syntax": "c_for", "lvl": "P1", "induction": [IV("i", init=start(), bound=end(off=-1), updates=[{"delta": 1}])],
+                 "accesses": [acc("v0", ix("i"), mode="write"), acc("v0", ix("i", const=1))], "effects": []},
+     [pv(n, "a", vec(const=False))])
+n = "idiom_I189_sorted_difference"
+call("I189", n, "set_difference", [S("set_difference", q="std", args=rng() + rng("v1") + [A("inserter", name="std::back_inserter", value="v2")])],
+     [pv(n, "a", vec()), pv(n, "b", vec(), vid="v1"), sv(n, "out", T("std::vector<int>", "int"), "v2")], R("discarded"))
+n = "idiom_I197_size_local_two_reads"
+for rec, c_ in (("a", -1), ("b", -2)):
+    call("I197", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"terms": [], "const": c_, "base": "end"})], origin=None)],
+         [pv(n, "v", vec())], R("operand"), rec=rec, nth=0 if rec == "a" else 1)
+C.add("c-I197size", C.ancl(F, "auto n = v.size();", "size"), "chain", {"stages": [S("size", "method", receiver="v0")]}, fn=fn(n),
+      values=[pv(n, "v", vec())], result=bound("n", b(n, "n"), [{"kind": "index_expr", "site": "c-I197a"},
+                                                               {"kind": "index_expr", "site": "c-I197b"}]))
+n = "idiom_I198_last_element_test_in_loop"
+loop("I198", n, {"syntax": "c_for", "lvl": "P1", "induction": [IV("i", init=start(), bound=end(), updates=[{"delta": 1}])],
+                 "accesses": [acc("v0", ix("i"))], "calls": [{"value": "v1", "name": "push_back", "args_from_elements": True}],
+                 "effects": []}, [pv(n, "a", vec()), pv(n, "out", vec(const=False), vid="v1")])
+C.add("c-I198size", C.anc(F, "I198.a", "size", nth=1), "chain", {"stages": [S("size", "method", receiver="v0")]}, fn=fn(n),
+      values=[pv(n, "a", vec())], result=R("last_element_test", site="c-I198a"))
+n = "idiom_I200_regex_search"
+call("I200", n, "regex_search", [S("regex_search", q="std", args=[val("v0"), A("literal", literal='"[0-9]+"', literal_kind="regex")])],
+     [pv(n, "s", STR)], R("returned"))
+for f, iid, nm in (("Examples/example_sum.cpp", "I177", "idiom_I177_example_dir_capitalised"),
+                   ("cython/cython_module.cpp", "I178", "idiom_I178_cython_generated"),
+                   ("zfp-0.5.5/zfp_sum.cpp", "I179", "idiom_I179_versioned_vendor_dir")):
+    C.add(f"c-{iid}a", C.anc(f, f"{iid}.a", "for"), "loop", foreach(effects=[upd("s")]), fn=fn(nm), values=[pv(nm, "v", vec())])
+    C.file_fact(f)
+
 for f in ("idioms.cpp", "test/test_idioms.cpp", "third_party/vendored.cpp", "gen/generated_sum.cpp", "tu_a.cpp", "tu_b.cpp"):
     C.file_fact(f)
 C.file_fact("header_site.h", included_by=["tu_a.cpp", "tu_b.cpp"])

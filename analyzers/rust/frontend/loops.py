@@ -698,10 +698,12 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                 if not involved:
                     # a subscript without induction variables in the body: still listed (ir.md 7.2)
                     pass
-                if idx is not None and idx.type == "range_expression":
-                    nf = {"unknown": True}
-                    if involved:
-                        nf = self.index_nf(field(idx, "start") or named_children(idx)[0], ivnames, midpoints, ctx)
+                if (idx is not None and idx.type == "range_expression") or self._range_index(cs[1], ctx)[0] is not None:
+                    # spec v2 R-UNIT-3a: only element accesses are absorbed into a loop; a range subscript in the
+                    # body starts a body site of its own (emitted as a chain fact, listed in body_sites)
+                    continue
+                if False:
+                    pass
                 else:
                     nf = self.index_nf(cs[1], ivnames, midpoints, ctx, source_txt=text(unparen(cs[0])))
                 mode = _access_mode(x)

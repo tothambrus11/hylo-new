@@ -45,7 +45,8 @@ class Stage:
                 ins.append(f"stage:{x}")
         if ins:
             d["inputs"] = ins
-        args = {k: v for k, v in self.args.items() if k in ("k", "stable", "key", "commutative", "dims", "hashed")}
+        args = {k: v for k, v in self.args.items() if k in ("k", "stable", "key", "commutative", "dims", "hashed", "from_end",
+                                                             "lo", "hi", "ends", "unordered")}
         if args:
             d["args"] = args
         if self.form == "lazy":
@@ -188,6 +189,11 @@ class Mapper:
             elif k == "arity":
                 n = st.get("arity", len(st.get("args") or []))
                 comb(n == want)
+            elif k == "has_index_arg":
+                comb(any(a.get("kind") == "index" for a in st.get("args") or []) == want)
+            elif k == "arity_min":
+                n = st.get("arity", len(st.get("args") or []))
+                comb(n >= want)
             elif k == "value_inputs_min":
                 n = self.count_ranges(st)
                 comb(n >= want)
@@ -221,6 +227,23 @@ class Mapper:
             else:
                 comb(None)
         return res
+
+    def unqualified_std_only(self, st):
+        """C++: every row for this name is std-qualified and no argument shows ADL into std (an iterator pair or a
+        value of a std type)."""
+        ents = [e for e in self.table.op_candidates(st) if not e.get("syntax") or "call" in e["syntax"]]
+        if not ents or not all(e.get("qualifiers") for e in ents):
+            return False
+        for a in st.get("args") or []:
+            if a.get("kind") in ("iter", "range", "stage", "exec_policy", "inserter"):
+                return False
+            if a.get("kind") == "value" and a.get("value") in self.values:
+                ti = self.vinfo(a["value"])
+                if ti.known and ti.std is not False:
+                    return False
+                if not ti.known and not (self.values[a["value"]].get("types")):
+                    return False          # facts do not show the type: keep the candidate
+        return True
 
     def receiver_direction(self, st, depth=0):
         """Provided direction of a stage's receiver, through adaptor rows (as_base, min:X) down to the base value."""
@@ -275,6 +298,35 @@ class Mapper:
 
     def map(self, st):
         """-> ('op', entry) | ('excl', rule) | ('none', None) | ('ambiguous', [entries])."""
+        from . import v2 as V2
+        if st.get("syntax") == "subscript" and V2.keyed_subscript(st, self.values, self.table):
+            return "excl", "R-EXCL-1"
+        if st.get("syntax") == "subscript" and (st.get("arity") == 0 or (st.get("arity") is None and not st.get("args"))) \
+                and self.eng.lang == "julia":
+            r = st.get("receiver")
+            ti = self.vinfo(r) if r and not str(r).startswith("stage:") else None
+            if ti is None or not ti.known or ti.cls not in ("contiguous_growable", "fixed_array"):
+                return "excl", "R-EXCL-2"     # r[] on a Ref / zero-dimensional box (R-EXCL-2 v2)
+        d = st.get("decl") or {}
+        if d and st.get("syntax") not in ("subscript", "comprehension_clause"):
+            origin = d.get("origin")
+            # R-EXCL-7a / R-EXCL-11 (E-DECL): not a sequence operation; a chain or loop that only consumes its
+            # result keeps going with that result as an opaque value, a site made only of such calls is rejected
+            if origin == "repo":
+                st["_excl_callee"] = "R-EXCL-7"
+                return "none", None
+            if origin in ("dependency", "third_party") and not self.table.listed_third_party(d, st):
+                st["_excl_callee"] = "R-EXCL-11"
+                return "none", None
+        if self.eng.lang == "cpp" and st.get("syntax") == "call" and not st.get("qualifier") and self.unqualified_std_only(st):
+            return "none", None               # E-UNQUAL: an unqualified call with no std argument is not std's algorithm
+        if st.get("syntax") == "pattern":
+            # R-UNIT-11: destructuring a sequence into a fixed number of names is one index_read access
+            return "op", {"op": "index_read", "form": "terminal", "names": [st.get("name")], "status": "codebook",
+                          "source": "codebook R-UNIT-11 v2"}
+        for e in self.table.op_candidates(st):
+            if e.get("beats_collisions") and self.cond(e.get("when"), st) is True:
+                return "op", e
         for c in self.table.collisions(st):
             if self.cond(c["when"], st) is True:
                 return "excl", c["rule"]

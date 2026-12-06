@@ -110,7 +110,7 @@ class Chains(unittest.TestCase):
         wr, rd = s
         self.assertEqual(wr["result"]["use"], "assignment_target")
         self.assertEqual(wr["anchor"]["token"], "[")
-        self.assertEqual(rd["chain"]["stages"][0]["args"][0]["index"], {"terms": [], "const": -1, "base": "end"})
+        self.assertEqual(rd["chain"]["stages"][0]["args"][0]["index"], {"terms": [], "const": -1, "base": "end", "k": "literal"})
 
     def test_tuple_swap(self):
         s = facts("function sw(v::Vector{Int}, i::Int, j::Int)\n    v[i], v[j] = v[j], v[i]\nend\n")

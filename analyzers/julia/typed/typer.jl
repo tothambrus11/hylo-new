@@ -661,6 +661,7 @@ function main()
             end
         end
         status["tests"] = "not_run"
+        pre_globals = Set(names(Main; all = true, imported = true))
         if WORKLOAD !== nothing && isfile(WORKLOAD) && (PKG === nothing || status["load"] == "ok")
             tw = time()
             try
@@ -681,7 +682,48 @@ function main()
                 end
             end
             status["test_seconds"] = round(time() - tw, digits = 1)
+            # top-level (global) variables the test suite left in Main: their run-time types (`via: trace`). Locals of
+            # `@testset` blocks are gone by now and stay untyped (README "Limits").
+            ng = 0
+            for nm in names(Main; all = true, imported = false)
+                nm in pre_globals && continue
+                s_nm = string(nm)
+                (startswith(s_nm, "#") || s_nm in ("exit", "eval", "include")) && continue
+                v = try
+                    Base.invokelatest(getglobal, Main, nm)
+                catch
+                    continue
+                end
+                (v isa Module || v isa Function || v isa Type) && continue
+                T = typeof(v)
+                note_type!(T)
+                emit(Dict("kind" => "global", "name" => s_nm, "type" => tstr(T), "concrete" => isconcretetype(T)))
+                ng += 1
+                ng >= 5000 && break
+            end
+            status["globals_typed"] = ng
         end
+        # global constants and variables of the analysed package's modules (e.g. `const TEMP_CLEANUP = Dict(...)`)
+        npg = 0
+        for m in unique(PKGMODS)
+            for nm in names(m; all = true, imported = false)
+                s_nm = string(nm)
+                startswith(s_nm, "#") && continue
+                v = try
+                    Base.invokelatest(getglobal, m, nm)
+                catch
+                    continue
+                end
+                (v isa Module || v isa Function || v isa Type) && continue
+                T = typeof(v)
+                note_type!(T)
+                emit(Dict("kind" => "global", "name" => s_nm, "module" => string(m), "type" => tstr(T),
+                          "concrete" => isconcretetype(T), "const" => isconst(m, nm)))
+                npg += 1
+                npg >= 20000 && break
+            end
+        end
+        status["package_globals_typed"] = npg
         for m in Base.loaded_modules_array()
             p = try
                 pathof(m)

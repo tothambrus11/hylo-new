@@ -59,6 +59,31 @@ def has_error(n):
 
 
 # Macros whose token trees are not expressions (patterns, items, DSLs); not re-parsed.
+def place_prefix(buf, tokens, limit):
+    """Write the wrapper tokens (`fn`, `__rsf`, `(`, `)`, `{`) into the blank part of `buf` before byte
+    `limit` without overwriting a line break (defect F-MACROLINE: the wrapper used to overwrite the
+    first line break of files whose first line is shorter than the wrapper, which moved every re-parsed
+    node one line up). Each token goes into the next run of blank, non-newline bytes long enough to hold
+    it with a separating blank. Returns False when the tokens do not fit before `limit`."""
+    i = 0
+    for tok in tokens:
+        while True:
+            if i + len(tok) > limit:
+                return False
+            seg = buf[i:i + len(tok)]
+            if 10 in seg:
+                i += seg.index(10) + 1
+                continue
+            break
+        buf[i:i + len(tok)] = tok
+        i += len(tok) + 1
+    return True
+
+
+WRAP_F = [b"fn", b"__rsf", b"(", b")", b"{"]
+WRAP_M = [b"fn", b"__rsm", b"(", b")", b"{"]
+
+
 NOT_EXPR_MACROS = {"matches", "macro_rules", "quote", "quote_spanned", "html", "view", "rsx", "thread_local",
                    "lazy_static", "include", "include_str", "include_bytes", "concat", "stringify", "env",
                    "option_env", "cfg", "compile_error", "module_path", "file", "line", "column", "bitflags",
@@ -92,7 +117,6 @@ class MacroArgs:
         for i, b in enumerate(src):
             if b == 10:
                 buf[i] = 10
-        prefix = b"fn __rsf(){"
         placed = []
         for n in invs:
             name = macro_name(n)
@@ -100,7 +124,7 @@ class MacroArgs:
             if tt is None or name.split("::")[-1] in NOT_EXPR_MACROS:
                 continue
             s, e = tt.start_byte, tt.end_byte
-            if n.start_byte < len(prefix) + 1 or s - n.start_byte < 2:
+            if s - n.start_byte < 2:
                 continue
             delim = src[s:s + 1]
             buf[s:e] = src[s:e]
@@ -110,7 +134,9 @@ class MacroArgs:
             placed.append((n, tt, delim))
         if not placed:
             return
-        buf[0:len(prefix)] = prefix
+        if not place_prefix(buf, WRAP_F, min(n.start_byte for n, _, _ in placed)):
+            self.stats["macro_regions_failed"] += len(placed)
+            return
         buf += b"\n;}\n"
         tree = parse(bytes(buf))
         self.trees.append(tree)
@@ -258,10 +284,8 @@ def macro_rule_bodies(src, tree, stats=None):
             for k, b in enumerate(src):
                 if b == 10:
                     buf[k] = 10
-            prefix = b"fn __rsm(){"
-            if s < len(prefix) + 1:
+            if not place_prefix(buf, WRAP_M, s):
                 continue
-            buf[0:len(prefix)] = prefix
             buf[s:e] = body
             buf[s] = ord("{")
             buf[e - 1] = ord("}")

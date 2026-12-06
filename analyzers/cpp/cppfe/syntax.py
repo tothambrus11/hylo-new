@@ -33,6 +33,7 @@ COMPARE_OPS = {"<", "<=", ">", ">=", "!=", "=="}
 ASSIGN_OPS = {"+=": "+", "-=": "-", "*=": "*", "/=": "/", "%=": "%", "&=": "&", "|=": "|", "^=": "^", "<<=": "<<", ">>=": ">>"}
 EXEC_POLICIES = {"par", "par_unseq", "seq", "unseq"}
 INSERTERS = {"back_inserter", "front_inserter", "inserter", "ostream_iterator"}
+APPENDERS = {"push_back", "emplace_back", "push_front", "emplace_front", "append", "push", "insert", "emplace"}
 
 
 def _int(s):
@@ -98,7 +99,29 @@ class Values:
             v["binding"] = ex.binding_obj(decl, node, self)
             if isinstance(decl.range_of, tuple) and decl.range_of[0] == "element_of":
                 v["element_of"] = {"site": decl.range_of[1], "stage": decl.range_of[2]}
-        elif node is not None and node.type == "subscript_expression":
+            v["searched"] = ["declaration", "uses"]
+            su = ex.sequence_uses(decl, node)
+            if su:
+                v["sequence_uses"] = su
+        elif node is not None and node.type == "identifier" and text not in ex.defined_functions:
+            # no declaration in this file (a member or global declared in a header, or a dependency)
+            fid = self.func.id if self.func is not None else ex.path
+            v["binding"] = {"name": text, "id": f"{fid}#?{text}", "declared_in": "not_found", "lvl": "P1"}
+            v["searched"] = ["declaration", "uses"]
+        elif node is not None and node.type == "field_expression":
+            fc = ex.from_call_of(node)
+            if fc:
+                v["from_call"] = fc
+            if ex.p2:
+                mt = ex.member_type_fact(node, self.func)
+                if mt:
+                    v.setdefault("types", []).append(mt)
+            v["searched"] = ["declaration"]
+        elif node is not None and node.type == "call_expression":
+            fc = ex.from_call_of(node)
+            if fc:
+                v["from_call"] = fc
+        if node is not None and node.type == "subscript_expression" and "derived" not in v:
             base = field(node, "argument")
             idx = self.ex.subscript_index_node(node)
             bvid = self.vid(base)
@@ -159,6 +182,10 @@ class Extractor:
         self.loop_infos = {}
         self.chain_roots = []
         self.stats = {"sites": 0, "site_errors": 0}
+        self.cond_lines = set()      # lines inside a branch of conditional compilation (preproc.py), F7
+        self.enumerators = set()
+        self.class_methods = {}      # class (qualified) -> method names declared or defined in its body
+        self.class_decl_line = {}    # class (qualified) -> line of its definition
 
     # ------------------------------------------------------------------ helpers
     def key(self, n):
@@ -181,6 +208,19 @@ class Extractor:
     # ------------------------------------------------------------------ pass 0: file-level declarations
     def collect(self):
         self._collect(self.root, None, [], None)
+        self.enumerators = set()
+        stack = [self.root]
+        while stack:
+            x = stack.pop()
+            if x.type == "enumerator":
+                nm = field(x, "name")
+                if nm is not None:
+                    self.enumerators.add(self.t(nm))
+                continue
+            if x.type in ("compound_statement",) and x.parent is not None and x.parent.type == "function_definition":
+                # enumerators of local enums are still visible in the function: keep walking
+                pass
+            stack.extend(x.children)
 
     def _qual(self, ns, name):
         return "::".join([x for x in ns if x] + [name])
@@ -249,7 +289,33 @@ class Extractor:
 
     def _collect_fields(self, body, cls):
         fmap = self.fields.setdefault(cls, {})
-        for c in body.children:
+        meths = self.class_methods.setdefault(cls, set())
+        if body.parent is not None:
+            self.class_decl_line.setdefault(cls, body.parent.start_point[0] + 1)
+        for c in walk(body):
+            if c.type == "field_declaration_list" and c is not body:
+                continue
+            if c.parent is not None and c.parent.type not in ("field_declaration_list", "preproc_if", "preproc_ifdef",
+                                                               "preproc_else", "preproc_elif"):
+                continue
+            if c.type in ("field_declaration", "declaration", "function_definition", "template_declaration"):
+                for x in walk(c):
+                    if x.type == "function_declarator":
+                        dn = field(x, "declarator")
+                        if dn is not None:
+                            meths.add(self.squash(dn).replace(" ", ""))
+                        break
+                    if x.type == "field_declaration_list":
+                        break
+        kids = []
+        stack = list(reversed(body.children))
+        while stack:                     # members inside #if/#ifdef branches of the class body count too
+            c = stack.pop()
+            if c.type in ("preproc_if", "preproc_ifdef", "preproc_else", "preproc_elif", "preproc_elifdef"):
+                stack.extend(reversed(c.children))
+                continue
+            kids.append(c)
+        for c in kids:
             if c.type == "field_declaration":
                 ty = field(c, "type")
                 for d in c.children_by_field_name("declarator"):
@@ -570,7 +636,8 @@ class Extractor:
         return True
 
     def binding_obj(self, decl, node, values):
-        b = {"name": decl.name, "id": decl.id, "decl": decl.kind}
+        b = {"name": decl.name, "id": decl.id, "decl": decl.kind, "declared_in": "same_file",
+             "decl_at": {"line": decl.line, "col": decl.col}}
         if decl.kind not in ("param", "field", "global", "closure_param"):
             b["reassigned"] = self.reassigned(decl, node.start_byte)
         values._use_pos = node.start_byte
@@ -626,6 +693,200 @@ class Extractor:
         if init.type == "call_expression":
             return {"kind": "call", "lvl": "P1"}
         return {"kind": "other", "lvl": "P1"}
+
+    # ------------------------------------------------------------------ site status facts (IR 2, 16.2)
+    SEQ_ONLY_STD = {"sort", "stable_sort", "partial_sort", "nth_element", "reverse", "rotate", "shuffle", "unique",
+                    "for_each", "transform", "accumulate", "reduce", "copy", "copy_if", "fill", "iota", "find",
+                    "find_if", "count", "count_if", "all_of", "any_of", "none_of", "min_element", "max_element",
+                    "minmax_element", "lower_bound", "upper_bound", "equal_range", "binary_search", "remove",
+                    "remove_if", "partition", "stable_partition", "is_sorted", "equal", "mismatch", "search",
+                    "inner_product", "partial_sum", "adjacent_difference", "begin", "end", "size", "data", "empty",
+                    "next_permutation", "prev_permutation", "make_heap", "push_heap", "pop_heap", "sort_heap",
+                    "merge", "includes", "set_union", "set_intersection", "set_difference", "replace", "replace_if",
+                    "generate", "swap_ranges", "distance", "adjacent_find", "rbegin", "rend", "cbegin", "cend"}
+
+    def sequence_uses(self, decl, at_node):
+        """R-STATUS-1.2 uses of the same variable in the enclosing function (not reassigned in between is left to
+        the engine with `reassigned`): iterated by a range-for, passed to a std:: sequence-only operation (also
+        through `x.begin()`/`std::begin(x)`), subscripted by an integer literal."""
+        f = decl.func
+        body = f.body if f is not None else None
+        if body is None:
+            return []
+        out, seen = [], set()
+        for x in walk(body):
+            if x.type != "identifier" or self.t(x) != decl.name:
+                continue
+            if self.lookup(decl.name, x.start_byte, self.func_at(x) or f) is not decl:
+                continue
+            p = x.parent
+            while p is not None and p.type == "parenthesized_expression":
+                p = p.parent
+            if p is None:
+                continue
+            u = None
+            if p.type == "for_range_loop" and self.key(strip_parens(field(p, "right")) or p) == self.key(x):
+                u = {"kind": "foreach", "anchor": self.anchor(self.loop_keyword(p))}
+            elif p.type == "subscript_expression" and self.key(strip_parens(field(p, "argument"))) == self.key(x):
+                idx = strip_parens(self.subscript_index_node(p))
+                if idx is not None and idx.type == "number_literal":
+                    u = {"kind": "int_subscript", "anchor": self.anchor(self.subscript_bracket(p), "[")}
+            else:
+                call, arg = None, x
+                if p.type == "field_expression":     # x.begin() / x.end() handed to an algorithm
+                    gp = p.parent
+                    fld = field(p, "field")
+                    if gp is not None and gp.type == "call_expression" and fld is not None and \
+                            self.t(fld) in ITER_BEGIN:
+                        arg = gp
+                        p = gp.parent
+                if p is not None and p.type == "argument_list":
+                    call = p.parent
+                elif p is not None and p.type == "call_expression" and arg is not x:
+                    call = None
+                if call is not None and call.type == "call_expression":
+                    cp = self.call_parts(call)
+                    if cp is None and call.parent is not None and call.parent.type == "argument_list":
+                        cp = None
+                    if cp is not None and cp["syntax"] == "call" and cp["name"] in ITER_BEGIN and \
+                            call.parent is not None and call.parent.type == "argument_list":
+                        call = call.parent.parent
+                        cp = self.call_parts(call)
+                    if cp is not None and cp["syntax"] == "call" and (cp["qualifier"] or "").startswith("std") and \
+                            cp["name"] in self.SEQ_ONLY_STD and cp["name"] not in ITER_BEGIN:
+                        u = {"kind": "seq_call", "name": cp["spelled"], "anchor": self.anchor(cp["name_node"])}
+            if u is not None:
+                k = (u["kind"], u["anchor"]["line"], u["anchor"]["col"])
+                if k not in seen:
+                    seen.add(k)
+                    u["lvl"] = "P1"
+                    out.append(u)
+        return out
+
+    def from_call_of(self, node):
+        """value.from_call: the value is a call's result or a field of one (`f().x`, `obj.get()->items`)."""
+        cur = strip_parens(node)
+        while cur is not None and cur.type == "field_expression":
+            cur = strip_parens(field(cur, "argument"))
+        if cur is None or cur.type != "call_expression":
+            return None
+        cp = self.call_parts(cur)
+        if cp is None:
+            return None
+        o = {"name": cp["name"], "lvl": "P1"}
+        if cp.get("qualifier"):
+            o["qualified"] = cp["qualifier"] + "::" + cp["name"]
+            if cp["qualifier"].split("::")[0] == "std":
+                o["origin"] = "std"
+        elif cp["syntax"] == "call" and cp["name"] in self.defined_functions:
+            o["origin"] = "repo"
+        return o
+
+    def class_key(self, canon):
+        """The same-file class a canonical type names (through pointers and smart pointers), or None."""
+        c = T.strip_cv_ref(canon or "").rstrip("*").strip()
+        head, args = T.split_template(c)
+        if head.split("::")[-1] in ("shared_ptr", "unique_ptr", "intrusive_ptr", "weak_ptr", "scoped_ptr",
+                                     "QSharedPointer", "QScopedPointer", "Ptr", "RefPtr", "ComPtr") and args:
+            c = T.strip_cv_ref(args[0]).rstrip("*").strip()
+            head, args = T.split_template(c)
+        name = head.split("::")[-1] if head else c.split("::")[-1]
+        for k in self.fields:
+            if k == head or k.split("::")[-1] == name:
+                return k
+        for k in self.class_methods:
+            if k == head or k.split("::")[-1] == name:
+                return k
+        return None
+
+    def expr_declared_type(self, n, func, depth=0):
+        """P2: canonical declared type of an expression from declarations in this file (identifiers, `this`,
+        member chains `a.b`, `p->b`, element of a subscript), or None."""
+        n = strip_parens(n)
+        if n is None or depth > 6:
+            return None
+        if n.type == "identifier":
+            d = self.lookup(self.t(n), n.start_byte, func)
+            if d is None:
+                return None
+            tf = self.declared_type_fact(d) if not d.is_auto else self.inferred_type_fact(d, None)
+            return (tf or {}).get("canonical")
+        if n.type == "this":
+            cls = func.cls if func is not None else None
+            if cls is None and func is not None and "::" in func.qualified:
+                cls = func.qualified.rsplit("::", 1)[0]
+            return (cls + "*") if cls else None
+        if n.type == "field_expression":
+            base = self.expr_declared_type(field(n, "argument"), func, depth + 1)
+            if base is None:
+                return None
+            ck = self.class_key(base)
+            if ck is None:
+                return None
+            fd = self.fields.get(ck, {}).get(self.t(field(n, "field")))
+            if fd is None:
+                return None
+            tf = self.declared_type_fact(fd)
+            return (tf or {}).get("canonical")
+        if n.type == "subscript_expression":
+            base = self.expr_declared_type(field(n, "argument"), func, depth + 1)
+            return T.element_of(base) if base else None
+        return None
+
+    def member_type_fact(self, node, func):
+        """F-SAMEFILE: type of a member chain whose classes are defined in this file (`m_imp->m_stack`)."""
+        arg = strip_parens(field(node, "argument"))
+        if arg is not None and arg.type == "this":
+            return None          # handled through the field's own declaration
+        canon = self.expr_declared_type(node, func)
+        if not canon:
+            return None
+        tf = {"canonical": canon, "via": "declaration", "lvl": "P2"}
+        el = T.element_of(canon)
+        if el:
+            tf["element"] = el
+        self.add_origin(tf)
+        return tf
+
+    def add_origin(self, tf):
+        """types[].origin / decl_at / defines / extent / element_is_reference from what this file shows (P2)."""
+        canon = tf.get("canonical") or ""
+        c = T.strip_cv_ref(canon)
+        base = re.sub(r"\[[^\]]*\]$", "", c).rstrip("*").strip()
+        head, args = T.split_template(base)
+        if c.startswith("std::") or head.startswith("std::"):
+            tf.setdefault("origin", "std")
+        elif base in T.FUNDAMENTAL or (c != base and base in T.FUNDAMENTAL):
+            tf.setdefault("origin", "builtin")
+        else:
+            ck = self.class_key(base)
+            if ck is not None and (c.endswith("*") is False or True):
+                if not c.rstrip().endswith("*") and not re.search(r"\[[^\]]*\]$", c):
+                    tf.setdefault("origin", "repo")
+                    if ck in self.class_decl_line:
+                        tf["decl_at"] = {"path": self.path, "line": self.class_decl_line[ck]}
+                    meths = self.class_methods.get(ck, set())
+                    d = []
+                    if {"begin", "end"} <= meths:
+                        d.append("iteration_protocol")
+                    if "operator[]" in meths:
+                        d.append("int_subscript")
+                    tf["defines"] = d
+            elif re.search(r"\[[^\]]*\]$", c) or c.endswith("*"):
+                tf.setdefault("origin", "builtin")
+        m = re.search(r"\[\s*(\d+)\s*\](?:\[[^\]]*\])*$", c)
+        if m:
+            tf["extent"] = int(m.group(1))
+        elif head in ("std::array",) and args and len(args) == 2 and args[1].strip().isdigit():
+            tf["extent"] = int(args[1].strip())
+        el = tf.get("element")
+        if el:
+            e = T.strip_cv_ref(el)
+            eh, _ = T.split_template(e)
+            if e.endswith("*") or eh.split("::")[-1] in ("shared_ptr", "unique_ptr", "weak_ptr", "intrusive_ptr",
+                                                        "reference_wrapper"):
+                tf["element_is_reference"] = True
+        return tf
 
     # ------------------------------------------------------------------ types (P2 / P3 / F)
     def canonical_declared(self, spelled):
@@ -687,6 +948,8 @@ class Extractor:
         gp = self.generic_param_of(decl.spelled, decl.func)
         if gp:
             tf["generic_param"] = gp
+        else:
+            self.add_origin(tf)
         return tf
 
     def inferred_type_fact(self, decl, values, depth=0):
@@ -737,6 +1000,19 @@ class Extractor:
                 return {"spelled": self.squash(ty), "canonical": canon, "via": "constructor", "lvl": "P2"}
         if init.type == "string_literal":
             return {"canonical": "const char*", "element": "char", "via": "literal", "lvl": "P2"}
+        if init.type == "new_expression":
+            # F-NEWARR: `auto p = new int[100][200]` allocates an array of 100 rows of int[200]
+            ty = field(init, "type")
+            dcl = field(init, "declarator")
+            if ty is not None and dcl is not None and dcl.type == "new_declarator":
+                dims = re.findall(r"\[([^\]]*)\]", self.t(dcl))
+                if dims:
+                    base = self.canonical_declared(self.squash(ty))
+                    spell = base + "".join(f"[{d.strip()}]" if re.fullmatch(r"\s*\d+\s*", d) else "[]" for d in dims)
+                    tf = {"canonical": spell, "via": "constructor",
+                          "element": base + "".join(f"[{d.strip()}]" for d in dims[1:]), "lvl": "P2"}
+                    self.add_origin(tf)
+                    return tf
         return None
 
     def enclosing_named_function(self, f):
@@ -857,10 +1133,51 @@ class Extractor:
             tf["element"] = el
         return tf
 
+    def temporary_type_fact(self, node):
+        """F-TEMPTYPE: a temporary built by naming a standard type: `std::string("c")`, `std::vector<int>(n)`."""
+        cp = self.call_parts(node)
+        if cp is None:
+            return None
+        spelled = None
+        if cp["syntax"] == "constructor":
+            spelled = cp["spelled"]
+        elif cp["syntax"] == "call" and cp["qualifier"] == "std" and cp["name"] in self.tab.std_type_names:
+            spelled = cp["spelled"]
+        elif cp["syntax"] == "call" and not cp["qualifier"] and self.using_std and cp["name"] in self.tab.std_type_names \
+                and cp["name"] not in self.defined_functions:
+            spelled = "std::" + cp["name"]
+        if not spelled:
+            return None
+        canon = self.canonical_declared(spelled)
+        if "::" not in canon and "<" not in canon:
+            return None
+        tf = {"spelled": spelled, "canonical": canon, "via": "constructor", "origin": "std" if canon.startswith("std::")
+              else "unknown", "lvl": "P2"}
+        el = T.element_of(canon)
+        if el:
+            tf["element"] = el
+        return tf
+
+    def braced_list_type_fact(self, node):
+        """F-TEMPTYPE: a braced list of literals iterated or passed on: std::initializer_list of the literal type."""
+        els = children(node)
+        if not els:
+            return None
+        tys = {self.literal_type(e) or ("const char*" if strip_parens(e).type == "string_literal" else None) for e in els}
+        if len(tys) != 1 or None in tys:
+            return None
+        el = tys.pop()
+        return {"canonical": f"std::initializer_list<{el}>", "element": el, "via": "literal", "origin": "std",
+                "extent": len(els), "lvl": "P2"}
+
     def type_facts(self, node, decl, values):
         out = []
         if self.p2 and decl is None and node is not None and node.type == "call_expression":
-            tf = self.library_return_fact(node)
+            tf = self.library_return_fact(node) or self.temporary_type_fact(node)
+            if tf is not None:
+                out.append(tf)
+        if self.p2 and decl is None and node is not None and node.type == "initializer_list":
+            tf = self.braced_list_type_fact(node)
             if tf is not None:
                 out.append(tf)
         if self.p2 and decl is not None:
@@ -1005,8 +1322,23 @@ class Extractor:
         return {"sign": op, "k": "variable", "x_name": self.squash(r)}
 
     def size_call_of(self, n):
-        """a.size() / a.length() / std::size(a) -> node of a."""
+        """a.size() / a.length() / std::size(a) / sizeof(a) / sizeof(a)/sizeof(a[0]) -> node of a."""
         n = strip_parens(n)
+        so = self.sizeof_operand(n)
+        if so is not None and so.type in ("identifier", "field_expression"):
+            return so
+        if n is not None and n.type == "binary_expression" and self.t(field(n, "operator")) == "/":
+            a = self.sizeof_operand(strip_parens(field(n, "left")))
+            b = self.sizeof_operand(strip_parens(field(n, "right")))
+            if a is not None and b is not None:
+                bb = strip_parens(b)
+                inner = None
+                if bb.type == "subscript_expression":
+                    inner = field(bb, "argument")
+                elif bb.type == "pointer_expression" and self.t(bb).startswith("*"):
+                    inner = field(bb, "argument")
+                if inner is not None and self.squash(strip_parens(inner)) == self.squash(strip_parens(a)):
+                    return a
         cp = self.call_parts(n)
         if cp is None:
             return None
@@ -1016,6 +1348,18 @@ class Extractor:
                 cp["qualifier"] in ("std", "std::ranges"):
             return cp["args"][0]
         return None
+
+    def sizeof_operand(self, n):
+        """F-SIZEOF: `sizeof(x)` / `sizeof x` of an expression (not of a type) -> node of x."""
+        if n is None or n.type != "sizeof_expression":
+            return None
+        v = field(n, "value")
+        if v is None:
+            return None
+        v = strip_parens(v)
+        if v is None or v.type not in ("identifier", "field_expression", "subscript_expression", "pointer_expression"):
+            return None
+        return v
 
     def end_call_of(self, n):
         f = self.iter_form(n)
@@ -1094,6 +1438,29 @@ class Extractor:
                 return None
             return {"name": self.t(nm_node), "qualifier": q, "spelled": self.squash(ty), "syntax": "constructor",
                     "receiver": None, "args": args, "name_node": nm_node, "node": n}
+        if n.type == "pointer_expression" and self.t(n).startswith("&"):
+            rv = self.addr_raw_view(n)
+            if rv is not None:
+                return rv
+            return None
+        if n.type == "sizeof_expression":
+            so = self.sizeof_operand(n)
+            if so is None or so.type not in ("identifier", "field_expression"):
+                return None
+            p = n.parent
+            while p is not None and p.type == "parenthesized_expression":
+                p = p.parent
+            if p is not None and p.type == "binary_expression" and self.t(field(p, "operator")) == "/" and \
+                    self.size_call_of(p) is not None:
+                return None          # sizeof(a)/sizeof(a[0]): the division is the size query
+            return {"name": "sizeof", "qualifier": None, "spelled": "sizeof", "syntax": "call", "receiver": None,
+                    "args": [so], "name_node": n.children[0], "node": n}
+        if n.type == "binary_expression" and self.t(field(n, "operator")) == "/":
+            a = self.sizeof_operand(strip_parens(field(n, "left")))
+            if a is not None and self.size_call_of(n) is not None:
+                lft = strip_parens(field(n, "left"))
+                return {"name": "sizeof", "qualifier": None, "spelled": "sizeof/sizeof", "syntax": "call",
+                        "receiver": None, "args": [a], "name_node": lft.children[0], "node": n}
         if n.type == "subscript_expression":
             return {"name": "[", "qualifier": None, "spelled": "[]", "syntax": "subscript",
                     "receiver": field(n, "argument"), "args": [n], "name_node": self.subscript_bracket(n), "node": n,
@@ -1111,6 +1478,36 @@ class Extractor:
                     return None
                 return cp
         return None
+
+    def addr_raw_view(self, n):
+        """F-ADDROF: `&v[0]` (also `&v.front()`, `&*v.begin()`) handed on as a pointer (argument, initialiser,
+        assignment, return): a raw view of v, anchored at the `[` (or the method name)."""
+        inner = strip_parens(field(n, "argument"))
+        if inner is None:
+            return None
+        p = n.parent
+        while p is not None and p.type == "parenthesized_expression":
+            p = p.parent
+        if p is None or p.type not in ("argument_list", "init_declarator", "assignment_expression", "return_statement",
+                                       "cast_expression", "initializer_list"):
+            return None
+        base, name_node = None, None
+        if inner.type == "subscript_expression":
+            idx = strip_parens(self.subscript_index_node(inner))
+            if idx is not None and idx.type == "number_literal" and _int(self.t(idx)) == 0:
+                base, name_node = field(inner, "argument"), self.subscript_bracket(inner)
+        elif inner.type == "call_expression":
+            cp = self.call_parts(inner)
+            if cp and cp["syntax"] == "method" and cp["name"] == "front" and not cp["args"]:
+                base, name_node = cp["receiver"], cp["name_node"]
+        elif inner.type == "pointer_expression" and self.t(inner).startswith("*"):
+            itf = self.iter_form(field(inner, "argument"))
+            if itf is not None and itf[1] == "begin" and itf[2] is None:
+                base, name_node = itf[0], inner.children[0]
+        if base is None:
+            return None
+        return {"name": "&", "qualifier": None, "spelled": "&" + self.squash(inner), "syntax": "operator",
+                "receiver": base, "args": [], "name_node": name_node, "node": n}
 
     def is_library_source_call(self, cp):
         """Callees listed in the table's library_returns (std::views::iota, ...) produce sources, not stages."""
@@ -1149,9 +1546,31 @@ class Extractor:
         return n
 
     # ------------------------------------------------------------------ index normal form
+    def strip_cast(self, n):
+        """F-INDEXNORM: `(int)i`, `static_cast<size_t>(i)`, `size_t(i)` -> i."""
+        n = strip_parens(n)
+        for _ in range(4):
+            if n is None:
+                return n
+            if n.type == "cast_expression":
+                n = strip_parens(field(n, "value"))
+                continue
+            if n.type == "call_expression":
+                fn = field(n, "function")
+                args = children(field(n, "arguments")) if field(n, "arguments") is not None else []
+                if fn is not None and len(args) == 1 and (
+                        (fn.type == "template_function" and self.t(field(fn, "name")) in
+                         ("static_cast", "reinterpret_cast", "const_cast")) or
+                        (fn.type in ("primitive_type", "type_identifier") or
+                         self.t(fn) in ("size_t", "std::size_t", "int", "unsigned", "long", "ptrdiff_t", "std::ptrdiff_t"))):
+                    n = strip_parens(args[0])
+                    continue
+            break
+        return n
+
     def linear(self, n, ivars):
         """Return (terms dict ivar->coef, const, other) for an integer expression; other=True if non-linear parts."""
-        n = strip_parens(n)
+        n = self.strip_cast(n)
         if n is None:
             return {}, 0, True
         t = n.type
@@ -1162,6 +1581,14 @@ class Extractor:
             nm = self.t(n)
             if nm in ivars:
                 return {nm: 1}, 0, False
+            al = getattr(self, "cur_aliases", None) or {}
+            if nm in al and al[nm] is not n:
+                saved = self.cur_aliases
+                self.cur_aliases = {k: v for k, v in al.items() if k != nm}
+                try:
+                    return self.linear(al[nm], ivars)
+                finally:
+                    self.cur_aliases = saved
             return {}, 0, True
         if t == "update_expression":
             a = strip_parens(field(n, "argument"))
@@ -1210,6 +1637,115 @@ class Extractor:
         return a * k
 
     def index_form(self, n, ivars, ctx):
+        """Index normal form (ir.md 7.4) with the IR 2 index kind (16.3): `k`, `constant`/`names`, `key`."""
+        ix = self._index_form(n, ivars, ctx)
+        try:
+            self.annotate_index(ix, strip_parens(n), ivars)
+        except Exception as e:          # never lose the index because of the annotation
+            self.errors.append(f"index kind: {e}")
+        return ix
+
+    def annotate_index(self, ix, n, ivars):
+        if n is None or not isinstance(ix, dict):
+            return
+        if n.type in ("string_literal", "raw_string_literal", "concatenated_string"):
+            ix.clear()
+            ix["key"] = "string"
+            return
+        if "terms" in ix and not ix["terms"] and not ix.get("unknown"):
+            ix["k"] = "literal"
+            return
+        if ix.get("var"):
+            kind, names = self.constness(n)
+            if kind == "constant":
+                ix["constant"] = True
+                ix["names"] = names
+                ix["k"] = "constant"
+            elif kind == "variable":
+                ix["k"] = "variable"
+
+    INT_CONST_MACRO = re.compile(r"^[\s()0-9xXa-fA-FuUlL+\-*/%<>&|^~]*$")
+
+    def constness(self, n):
+        """('constant', names) when every name of the expression is a compile-time constant visible in this file
+        (const/constexpr variable, enumerator, integer object-like macro; sizeof); ('variable', names) when some
+        name is a same-file non-constant variable or parameter; (None, names) when a name is not declared here."""
+        names, unknown, variable = [], False, False
+        stack = [n]
+        while stack:
+            x = stack.pop()
+            if x.type == "sizeof_expression":
+                names.append(self.squash(x))
+                continue
+            if x.type in ("call_expression", "field_expression", "subscript_expression", "pointer_expression"):
+                if x.type == "field_expression" or x.type == "subscript_expression" or x.type == "pointer_expression":
+                    return "variable", names
+                return None, names           # a call: value not known
+            if x.type == "qualified_identifier":
+                nm = self.squash(x)
+                last = nm.split("::")[-1]
+                names.append(nm)
+                if last in self.enumerators:
+                    continue
+                unknown = True
+                continue
+            if x.type == "identifier":
+                nm = self.t(x)
+                names.append(nm)
+                d = self.lookup(nm, x.start_byte, self.func_at(x))
+                if d is not None:
+                    if self.is_constexpr_decl(d, depth=len(names)):
+                        continue
+                    variable = True
+                    continue
+                if nm in self.enumerators:
+                    continue
+                m = self.macros.get(nm)
+                if m is not None and m[0] is None:
+                    val = field(m[1], "value")
+                    if val is not None and self.INT_CONST_MACRO.match(self.t(val)) and re.search(r"[0-9]", self.t(val)):
+                        continue
+                unknown = True
+                continue
+            stack.extend(x.named_children)
+        if variable:
+            return "variable", names
+        if unknown or not names:
+            return None, names
+        return "constant", names
+
+    def is_constexpr_decl(self, d, depth=0):
+        """A variable whose value is fixed at compile time: `constexpr`, or `const` (not a parameter, pointer, array
+        or reference) initialised by a constant expression."""
+        node = d.node
+        if node is None or d.kind in ("param", "closure_param", "loop_var") or d.is_pointer or d.array is not None \
+                or d.is_ref:
+            return False
+        quals = {self.t(c) for c in node.children if c.type in ("type_qualifier", "storage_class_specifier")}
+        if quals & {"constexpr", "consteval", "constinit"}:
+            return True
+        if "const" in quals or (d.spelled or "").startswith("const "):
+            init = strip_parens(d.init) if d.init is not None else None
+            if init is None and d.declarator is not None and d.declarator.type == "init_declarator":
+                init = strip_parens(field(d.declarator, "value"))
+            if init is None or depth > 20:
+                return False
+            if init.type in ("number_literal", "char_literal", "true", "false"):
+                return True
+            if init.type in ("initializer_list", "argument_list") and len(init.named_children) == 1:
+                init = init.named_children[0]
+            guard = getattr(self, "_const_guard", set())
+            if d.id in guard or len(guard) > 8:
+                return False
+            guard.add(d.id)
+            self._const_guard = guard
+            try:
+                return self.constness(init)[0] == "constant"
+            finally:
+                guard.discard(d.id)
+        return False
+
+    def _index_form(self, n, ivars, ctx):
         """Index normal form (ir.md section 7.4). ctx: {'midpoints': {name: [lo, hi]}, 'size_locals': {...}}."""
         n = strip_parens(n)
         if n is None:
@@ -1221,9 +1757,26 @@ class Extractor:
             inner = self.subscript_index_node(n)
             if inner is not None and self.mentions(inner, ivars):
                 return {"indirect": True}
+        if n is not None and self.mentions(n, ivars) and self.ivars_only_in_element_reads(n, ivars):
+            return {"indirect": True}
+        n = self.strip_cast(n)
+        # F-INDEXNORM: `(i + 1) % a.size()` (wrap-around over a source): the linear part, marked
+        if n is not None and n.type == "binary_expression" and self.t(field(n, "operator")) == "%" and \
+                self.size_call_of(strip_parens(field(n, "right"))) is not None and self.mentions(n, ivars):
+            inner = self._index_form(field(n, "left"), ivars, ctx)
+            if "terms" in inner:
+                inner["x_wrap"] = "size"
+                return inner
+            return {"unknown": True}
         # base end: expressions mentioning a size of a source: n - 1 - i, a.size() - 1 - i
         end_base = False
         terms, const, other = self.linear_with_size(n, ivars, ctx)
+        if other and terms and isinstance(terms, tuple) is False and ctx and ctx.get("modified") is not None:
+            pass
+        if other and ctx and ctx.get("modified") is not None and self.mentions(n, ivars):
+            inv = self.invariant_offset_form(n, ivars, ctx)
+            if inv is not None:
+                return inv
         if terms is None:
             return {"unknown": True}
         if isinstance(terms, tuple):
@@ -1244,6 +1797,62 @@ class Extractor:
         if end_base:
             out["base"] = "end"
         return out
+
+    def ivars_only_in_element_reads(self, n, ivars):
+        """Every mention of an induction variable in n is inside a dereference or subscript (an element read)
+        within n: `t[(crc ^ *p++) & 0xFF]` reads t at a position given by an element (indirect)."""
+        found = False
+        for x in walk(n):
+            if x.type != "identifier" or self.t(x) not in ivars:
+                continue
+            inside = False
+            p = x
+            while p is not None and contains(n, p):
+                if (p.type == "pointer_expression" and self.t(p).startswith("*")) or \
+                        (p.type == "subscript_expression" and p is not x):
+                    inside = True
+                    break
+                if self.key(p) == self.key(n):
+                    break
+                p = p.parent
+            if not inside:
+                return False
+            found = True
+        return found
+
+    def invariant_offset_form(self, n, ivars, ctx):
+        """F-INDEXNORM: `hs_offset[0] + i`, `base + 2*i + 1`: the linear part in the induction variables plus
+        additive terms that the loop never modifies; the invariant part is reported in `x_invariant_offset`."""
+        terms, const, inv = {}, 0, []
+        modified = ctx.get("modified") or set()
+
+        def rec(e, sign):
+            nonlocal const
+            e = self.strip_cast(e)
+            if e is None:
+                return False
+            if e.type == "binary_expression" and self.t(field(e, "operator")) in ("+", "-"):
+                s2 = 1 if self.t(field(e, "operator")) == "+" else -1
+                return rec(field(e, "left"), sign) and rec(field(e, "right"), sign * s2)
+            if self.mentions(e, ivars):
+                tt, cc, oo = self.linear(e, ivars)
+                if oo:
+                    return False
+                for k, v in tt.items():
+                    terms[k] = self._addc(terms.get(k, 0), v if sign > 0 else self._mulc(v, -1), 1)
+                const += sign * cc
+                return True
+            if self.idents(e) & modified:
+                return False
+            if any(x.type in ("call_expression", "assignment_expression", "update_expression") for x in walk(e)):
+                return False
+            inv.append(("-" if sign < 0 else "") + self.squash(e))
+            return True
+
+        if not rec(n, 1) or not terms or not inv:
+            return None
+        return {"terms": [{"ivar": k, "coef": v} for k, v in terms.items() if v != 0], "const": const,
+                "x_invariant_offset": inv}
 
     def linear_with_size(self, n, ivars, ctx):
         """Like linear(), but a size of a source (or a local holding it) counts as the end base."""
@@ -1277,10 +1886,47 @@ class Extractor:
     def mentions(self, n, names):
         if n is None or not names:
             return False
+        al = getattr(self, "cur_aliases", None) or {}
         for x in walk(n):
-            if x.type == "identifier" and self.t(x) in names:
-                return True
+            if x.type == "identifier":
+                t = self.t(x)
+                if t in names or (t in al and self.idents(al[t]) & set(names)):
+                    return True
         return False
+
+    def loop_aliases(self, lp, ivars):
+        """Locals assigned exactly once in the loop nest's bodies (plain `=`, or a declaration) from an expression
+        that reads an induction variable linearly and holds no call, and modified nowhere else in the nest."""
+        out, count = {}, {}
+        for x in self.body_nodes(lp, stop_loops=False):
+            nm, rhs = None, None
+            if x.type == "assignment_expression":
+                left = strip_parens(field(x, "left"))
+                if left is not None and left.type == "identifier":
+                    nm = self.t(left)
+                    rhs = field(x, "right") if self.t(field(x, "operator")) == "=" else None
+            elif x.type == "init_declarator":
+                dn = field(x, "declarator")
+                if dn is not None and dn.type == "identifier":
+                    nm, rhs = self.t(dn), field(x, "value")
+            elif x.type == "update_expression":
+                a = strip_parens(field(x, "argument"))
+                if a is not None and a.type == "identifier":
+                    count[self.t(a)] = count.get(self.t(a), 0) + 2
+                continue
+            if nm is None:
+                continue
+            count[nm] = count.get(nm, 0) + 1
+            if rhs is None or nm in ivars:
+                continue
+            r = self.strip_cast(rhs)
+            if r is None or not (self.idents(r) & ivars) or any(y.type == "call_expression" and
+                                                                  self.strip_cast(y) is y for y in walk(r)):
+                continue
+            tt, cc, oo = self.linear(r, ivars)
+            if not oo and tt:
+                out[nm] = r
+        return {k: v for k, v in out.items() if count.get(k) == 1}
 
     def idents(self, n):
         out = set()
@@ -1436,6 +2082,10 @@ class Extractor:
         for L in nest:
             all_ivars |= set(infos[self.key(L)]["names"])
             mids |= set(infos[self.key(L)]["mids"])
+        # F-ALIAS (R-UNIT-3b): locals assigned once in the body from an expression linear in the induction
+        # variables (`__pyx_v_d = __pyx_t_13;`, `j = i + 1;`) are substituted in indices
+        aliases = self.loop_aliases(lp, all_ivars | mids)
+        self.cur_aliases = aliases
         # absorbed nodes: subscripts/derefs through ivars, mutating calls on sources, size calls in headers
         for L in nest:
             li = infos[self.key(L)]
@@ -1444,9 +2094,9 @@ class Extractor:
                 if part is None:
                     continue
                 for x in walk(part):
-                    self._absorb_access(x, all_ivars | mids)
+                    self._absorb_access(x, all_ivars | mids | set(aliases))
             for x in self.body_nodes(body):
-                self._absorb_access(x, all_ivars | mids)
+                self._absorb_access(x, all_ivars | mids | set(aliases))
             if L.type == "for_range_loop":
                 rng = field(L, "right")
                 if rng is not None:
@@ -1454,7 +2104,8 @@ class Extractor:
                         if x.type == "lambda_expression":
                             break
                     self._absorb_header(rng)
-        info = {"nest": nest, "ivars": infos, "all_ivars": all_ivars | mids, "func": f}
+        self.cur_aliases = {}
+        info = {"nest": nest, "ivars": infos, "all_ivars": all_ivars | mids, "func": f, "aliases": aliases}
         srcs = self.loop_sources(lp, info, None)
         elem_set = set()
         for L in nest:
@@ -1467,7 +2118,7 @@ class Extractor:
                 cp = self.call_parts(x)
                 if cp is None:
                     continue
-                if self.is_loop_call(cp, srcs, all_ivars | mids, elem_set):
+                if self.is_loop_call(cp, srcs, all_ivars | mids, elem_set, lp):
                     self.absorbed.add(self.key(x))
                 elif cp["syntax"] == "method" and cp["name"] == "at" and cp["args"] and \
                         self.mentions(cp["args"][0], all_ivars | mids):
@@ -1488,13 +2139,19 @@ class Extractor:
             return [self.t(x) for x in children(nn) if x.type == "identifier"]
         return [self.t(nn)]
 
-    def is_loop_call(self, cp, srcs, ivars, elem_set):
+    def is_loop_call(self, cp, srcs, ivars, elem_set, L=None):
         if cp["syntax"] != "method" or cp["name"] not in MUTATING_METHODS:
             return False
         recv = strip_parens(cp["receiver"])
         rtxt = self.squash(recv) if recv is not None else ""
         from_elems = any(self.reads_loop_elements(a, ivars, elem_set) for a in cp["args"])
-        return rtxt in srcs or from_elems
+        return rtxt in srcs or from_elems or (L is not None and cp["name"] in APPENDERS and
+                                               self.controlled_by_elements(cp["node"], L, ivars, elem_set))
+
+    def controlled_by_elements(self, x, L, ivars, elem_set):
+        """F-SINK: the call is under a condition of the loop body that reads elements of the loop's sources
+        (`if (A[i] == '1') res.push_back('1')`): what is appended is chosen by the elements."""
+        return any(self.reads_loop_elements(c, ivars, elem_set) for c in self.enclosing_conditions(x, L) if c is not None)
 
     def nested_loops_all(self, lp):
         out = []
@@ -1503,14 +2160,43 @@ class Extractor:
             out.extend(self.nested_loops_all(n))
         return out
 
+    def call_index_parts(self, x, ivars):
+        """F-CALLIDX: `T(i, j)` where T is a variable of this file (Eigen-style call-syntax element access) and an
+        argument reads an induction variable -> (value node, [index nodes]) or None."""
+        if x.type != "call_expression":
+            return None
+        fn = strip_parens(field(x, "function"))
+        if fn is None or fn.type not in ("identifier", "field_expression"):
+            return None
+        args = children(field(x, "arguments")) if field(x, "arguments") is not None else []
+        if not 1 <= len(args) <= 3 or not any(self.mentions(a, ivars) for a in args):
+            return None
+        if fn.type == "identifier":
+            d = self.lookup(self.t(fn), fn.start_byte, self.func_at(x))
+            if d is None or d.kind not in ("local", "param", "field", "global", "static") or d.is_pointer:
+                return None
+            ty = (d.spelled or "").replace(" ", "")
+            if re.search(r"(function<|\(\*|lambda|auto$)", ty) or d.is_auto:
+                return None
+        else:
+            return None
+        return fn, args
+
     def _absorb_access(self, x, ivars):
+        if x.type == "call_expression" and self.call_index_parts(x, ivars) is not None:
+            self.absorbed.add(self.key(x))
+            return
         if x.type == "subscript_expression":
             idx = self.subscript_index_node(x)
             if idx is not None and self.mentions(idx, ivars):
                 self.absorbed.add(self.key(x))
                 base = strip_parens(field(x, "argument"))
+                # F-DPROW: the row base of `a[0][i]` is absorbed only when its own index is a loop position;
+                # a constant outer subscript stays a candidate of its own (an access site)
                 if base is not None and base.type == "subscript_expression":
-                    self.absorbed.add(self.key(base))
+                    bidx = self.subscript_index_node(base)
+                    if bidx is not None and self.mentions(bidx, ivars):
+                        self.absorbed.add(self.key(base))
 
     def _absorb_header(self, rng):
         rng = strip_parens(rng)
@@ -1570,11 +2256,25 @@ class Extractor:
         order = {nm: i for i, nm in enumerate(cond_order)}
         names = list(dict.fromkeys(n_init + sorted(n_upd, key=lambda z: (order.get(z, 99), z))))
         own = list(names)
+        # F-INDVAR: a variable declared in the body, or one that the body only ever assigns afresh (the
+        # right-hand side does not read it: `lastjoy = open(i)`, `onOpen = NULL`), is not carried from one
+        # iteration to the next and is not an induction variable.
+        body_decl = self.declared_names(body) if body is not None else set()
+        fresh = {nm for nm in body_mod if self.only_fresh_assignments(nm, body)}
+        not_carried = body_decl | fresh
         for nm in sorted(n_cond & (body_mod | n_upd | cond_mod), key=lambda z: (order.get(z, 99), z)):
             if nm not in names:
                 names.append(nm)
         for nm in sorted(n_index & (body_mod | cond_mod)):
-            if nm not in names:
+            if nm not in names and (nm not in not_carried or nm in cond_mod):
+                names.append(nm)
+        # F-PTRCHASE: a pointer declared before the loop and stepped in the body (`ip++`, `p += k`, `p = p->next`)
+        # is a cursor even when it is only handed to calls (`Load64(ip)`)
+        for nm in sorted(body_mod - body_decl - set(names)):
+            if nm in fresh:
+                continue
+            d = self.lookup(nm, L.start_byte, f)
+            if d is not None and d.is_pointer and d.kind in ("local", "param") and self.self_stepped(nm, body):
                 names.append(nm)
         # midpoints computed in the body from two ivars
         mids = {}
@@ -1594,6 +2294,56 @@ class Extractor:
         # drop names that are clearly not positions: those used only as containers (receivers)
         return {"names": names, "own": own, "init_vals": init_vals, "mids": mids, "cond": cond, "upd": upd,
                 "body": body, "init": init, "loop": L}
+
+    def declared_names(self, n):
+        """Names declared by declarations inside n (not inside lambdas)."""
+        out = set()
+        for x in self.body_nodes(n, stop_loops=False):
+            if x.type == "declaration":
+                for d in x.children_by_field_name("declarator"):
+                    nn, _ = self._declarator_name(d)
+                    if nn is not None and nn.type == "identifier":
+                        out.add(self.t(nn))
+        return out
+
+    def self_stepped(self, nm, body):
+        for x in self.body_nodes(body, stop_loops=False):
+            if x.type == "update_expression":
+                a = strip_parens(field(x, "argument"))
+                if a is not None and a.type == "identifier" and self.t(a) == nm:
+                    return True
+            elif x.type == "assignment_expression":
+                left = strip_parens(field(x, "left"))
+                if left is not None and left.type == "identifier" and self.t(left) == nm:
+                    op = self.t(field(x, "operator"))
+                    r = self.strip_cast(field(x, "right"))
+                    if op in ("+=", "-="):
+                        return True
+                    if op == "=" and r is not None and r.type == "field_expression" and \
+                            self.t(strip_parens(field(r, "argument")) or r) == nm:
+                        return True
+        return False
+
+    def only_fresh_assignments(self, nm, body):
+        """Every modification of nm in body is a plain `nm = e` whose e does not mention nm."""
+        seen = False
+        for x in self.body_nodes(body, stop_loops=False):
+            if x.type == "update_expression":
+                a = strip_parens(field(x, "argument"))
+                if a is not None and a.type == "identifier" and self.t(a) == nm:
+                    return False
+            elif x.type == "assignment_expression":
+                left = strip_parens(field(x, "left"))
+                if left is not None and left.type == "identifier" and self.t(left) == nm:
+                    if self.t(field(x, "operator")) != "=" or self.mentions(field(x, "right"), {nm}):
+                        return False
+                    seen = True
+            elif x.type == "call_expression":
+                cp = self.call_parts(x)
+                if cp and cp["syntax"] == "call" and cp["name"] == "advance" and cp["args"] and \
+                        self.t(strip_parens(cp["args"][0])) == nm:
+                    return False
+        return seen
 
     def midpoint_of(self, val, names):
         """(lo + hi) / 2, lo + (hi - lo) / 2, (lo + hi) >> 1 -> [lo, hi]."""
@@ -1698,6 +2448,15 @@ class Extractor:
         if p.type == "subscript_expression" and self.key(field(p, "argument")) == self.key(child):
             if self.stage_of(p) is not None:
                 return p
+        if p.type == "pointer_expression" and self.t(p).startswith("&") and self.stage_of(p) is not None:
+            return p            # &v[0]: the subscript is part of the raw-view stage
+        if p.type == "pointer_expression" and self.t(p).startswith("*"):
+            gp = p.parent
+            while gp is not None and gp.type == "parenthesized_expression":
+                gp = gp.parent
+            if gp is not None and gp.type == "pointer_expression" and self.t(gp).startswith("&") and \
+                    self.stage_of(gp) is not None:
+                return gp
         if p.type == "subscript_argument_list":
             sub = p.parent
             if sub is not None and self.stage_of(sub) is not None and n.type == "subscript_expression":
@@ -1717,6 +2476,20 @@ class Extractor:
         if ctx:
             fact["context"] = ctx
         res = self.result_obj(root, f, values, sid)
+        mode, through = self.lvalue_mode_through(root)
+        if through and mode != "read" and stages[-1]["syntax"] in ("subscript", "method", "call"):
+            # F-FIELDWRITE: `v[0].x = e`, `v.back().x = e` write into the element (R-MUT decides by element storage)
+            stages[-1]["mode"] = mode
+            stages[-1]["through"] = through
+            res = {"use": "assignment_target", "lvl": "P1"}
+            if mode == "readwrite":
+                q = root.parent
+                while q is not None and q.type not in ("assignment_expression", "update_expression"):
+                    q = q.parent
+                if q is not None and q.type == "assignment_expression":
+                    res["compound_op"] = self.t(field(q, "operator")).rstrip("=")
+                elif q is not None:
+                    res["compound_op"] = "+" if "++" in self.t(q) else "-"
         if res:
             last = stages[-1]
             if last["syntax"] == "constructor" and self.p2 and "into" not in res:
@@ -1791,6 +2564,27 @@ class Extractor:
                     rt = {"canonical": d["result_type"], "via": "compiler", "lvl": self.tlvl}
                     stage["result_type"] = rt
                 return
+        if stage["syntax"] in ("call",) and not stage.get("qualifier") and stage["name"] in self.defined_functions:
+            # IR 2 (16.2): a callee defined in this file is visible at P1 (R-EXCL-7a): a free function of the
+            # file, or a method of the enclosing class called without a receiver
+            nm = stage["name"]
+            caller = self.func_at(name_node)
+            ccls = None
+            cur = caller
+            while cur is not None and ccls is None:
+                ccls = cur.cls or (cur.qualified.rsplit("::", 1)[0] if cur.kind == "method" and "::" in cur.qualified
+                                   else None)
+                cur = cur.parent
+            for g in self.funcs:
+                if g.name != nm or g.kind == "lambda":
+                    continue
+                gcls = g.cls or (g.qualified.rsplit("::", 1)[0] if g.kind == "method" and "::" in g.qualified else None)
+                if g.kind == "function" and not gcls or (gcls and ccls and (gcls == ccls or gcls.endswith("::" + ccls)
+                                                                              or ccls.endswith("::" + gcls))):
+                    stage["decl"] = {"qualified": g.qualified, "origin": "repo", "path": self.path,
+                                     "line": g.node.start_point[0] + 1, "kind": "method" if gcls else "function",
+                                     "lvl": "P1"}
+                    return
         if self.p2 and stage["syntax"] in ("call",) and not stage.get("qualifier"):
             nm = stage["name"]
             if (self.using_std or nm in self.using_names) and nm in self.tab.op_names and nm not in self.defined_functions:
@@ -1819,17 +2613,35 @@ class Extractor:
             stage["result_type"] = rt
 
     def lvalue_mode(self, n):
+        return self.lvalue_mode_through(n)[0]
+
+    def lvalue_mode_through(self, n):
+        """(mode, through): through is "field" when the write goes through a member of the element
+        (`v[i].x = e`, `v.back().x += e`; F-FIELDWRITE), else None."""
         p = n.parent
         child = n
-        while p is not None and p.type == "parenthesized_expression":
-            child, p = p, p.parent
+        through = None
+        while p is not None:
+            if p.type == "parenthesized_expression":
+                child, p = p, p.parent
+                continue
+            if p.type == "field_expression" and self.key(strip_parens(field(p, "argument")) or p) == \
+                    self.key(strip_parens(child)) and not self.t(p)[len(self.t(field(p, "argument"))):].lstrip().startswith("->"):
+                through = "field"
+                child, p = p, p.parent
+                continue
+            if through and p.type == "subscript_expression" and \
+                    self.key(strip_parens(field(p, "argument"))) == self.key(strip_parens(child)):
+                child, p = p, p.parent        # v[i].arr[k] = e: still a write into the element
+                continue
+            break
         if p is None:
-            return "read"
+            return "read", None
         if p.type == "assignment_expression" and self.key(field(p, "left")) == self.key(child):
-            return "write" if self.t(field(p, "operator")) == "=" else "readwrite"
+            return ("write" if self.t(field(p, "operator")) == "=" else "readwrite"), through
         if p.type == "update_expression":
-            return "readwrite"
-        return "read"
+            return "readwrite", through
+        return "read", None
 
     def arg_obj(self, a, values, stages, sid, st, stage_idx):
         a0 = a
@@ -2459,6 +3271,41 @@ class Extractor:
             o["generic_params"] = gps
         return o
 
+    def function_facts(self):
+        """Region frame (ir.md 16.5): one `function` fact per function-like definition of the file, whether or
+        not it holds a candidate; ids are the strings the site facts carry in `function.id`."""
+        if not self.funcs and not self.macros:
+            self.collect()
+        out = []
+        for f in self.funcs:
+            node = f.node
+            start_node = node
+            p = node.parent
+            while p is not None and p.type == "template_declaration":
+                start_node = p
+                p = p.parent
+            kind = "closure" if f.kind == "lambda" else f.kind
+            o = {"fact": "function", "id": f.id, "path": self.path, "kind": kind, "name": f.name,
+                 "qualified": f.qualified,
+                 "start": {"line": start_node.start_point[0] + 1, "col": start_node.start_point[1] + 1},
+                 "end": {"line": node.end_point[0] + 1, "col": max(1, node.end_point[1])},
+                 "parent": f.parent.id if f.parent is not None else None, "outermost": f.parent is None, "lvl": "P1"}
+            if f.cls:
+                o["parent_type"] = f.cls
+            if f.generic_params:
+                o["generic_params"] = [dict(g) for g in f.generic_params]
+            out.append(o)
+        for name, (params, node) in self.macros.items():
+            if params is None:
+                continue
+            out.append({"fact": "function", "id": f"{self.path}:#define {name}", "path": self.path, "kind": "macro",
+                        "name": name, "qualified": name,
+                        "start": {"line": node.start_point[0] + 1, "col": node.start_point[1] + 1},
+                        "end": {"line": node.end_point[0] + (0 if node.end_point[1] == 0 else 1),
+                                "col": max(1, node.end_point[1])},
+                        "parent": None, "outermost": True, "lvl": "P1"})
+        return out
+
     def context_obj(self, n, f):
         ctx = {}
         attrs = []
@@ -2468,6 +3315,8 @@ class Extractor:
             cur = cur.parent
         if attrs:
             ctx["enclosing_attrs"] = attrs
+        if n is not None and (n.start_point[0] + 1) in self.cond_lines:
+            ctx["conditional"] = True
         if self.macro_body is not None:
             ctx["macro"] = {"role": "body", "name": self.macro_body[0], "defined_in_repo": True}
         else:
@@ -2510,8 +3359,18 @@ class Extractor:
         mids = {}
         for li in info["ivars"].values():
             mids.update(li["mids"])
-        values.ctx = {"midpoints": mids, "size_locals": self.size_locals(f, lp)}
-        loop = self.loop_obj(lp, f, info, values, sid, outer=True)
+        values.ctx = {"midpoints": mids, "size_locals": self.size_locals(f, lp),
+                      "modified": self.modified_names(lp, stop_loops=False) | set(info["all_ivars"])}
+        self.cur_aliases = info.get("aliases") or {}
+        try:
+            loop = self.loop_obj(lp, f, info, values, sid, outer=True)
+        finally:
+            self.cur_aliases = {}
+        if info.get("aliases"):
+            loop["locals"] = [{"name": nm, "assigned_once": True, "before_loop": False,
+                               "index": self.index_form(node, set(info["all_ivars"]), {}),
+                               "reads": sorted(self.idents(node) & set(info["all_ivars"])), "lvl": "P1"}
+                              for nm, node in sorted(info["aliases"].items())]
         fact = {"fact": "site", "id": sid, "lvl": "P0", "anchor": self.anchor(self.loop_keyword(lp)),
                 "construct": "loop", "function": self.function_obj(f), "loop": loop}
         ctx = self.context_obj(lp, f)
@@ -2537,7 +3396,8 @@ class Extractor:
         o = {"syntax": LOOP_TYPES[L.type], "lvl": "P1"}
         if not outer:
             o["anchor"] = self.anchor(self.loop_keyword(L))
-        ctx = {"midpoints": dict(li["mids"]), "size_locals": self.size_locals(f, L)}
+        ctx = {"midpoints": dict(li["mids"]), "size_locals": self.size_locals(f, L),
+               "modified": self.modified_names(info["nest"][0], stop_loops=False) | set(nest_ivars)}
         for k, li2 in info["ivars"].items():
             ctx["midpoints"].update(li2["mids"])
         # range-for header
@@ -2757,8 +3617,10 @@ class Extractor:
                 itp = self.iter_form(init_node)
                 if itp is not None:
                     src_node = itp[0]
-                elif strip_parens(init_node).type == "identifier":
-                    src_node = strip_parens(init_node)
+                else:
+                    base = self.pointer_base(init_node, f, L)
+                    if base is not None:
+                        src_node = base
             elif d is not None and d.kind == "param":
                 src_node = d.node and self._param_ident(d)
         o = {"name": nm, "kind": kind}
@@ -2769,6 +3631,32 @@ class Extractor:
         o["bound"] = self.norm_bound(nm, li["cond"], src_node, values, ctx, f, L, kind, post_dec)
         o["updates"] = self.updates_of(nm, L, li, ctx, post_dec)
         return o
+
+    def pointer_base(self, init_node, f, L, depth=0):
+        """F-ALIAS: the storage a pointer cursor starts in, through casts (`(const uint8_t*) this->p`), offsets
+        (`argnames + num_pos_args`) and locals that alias another pointer and are not reassigned
+        (`first_kw_arg = argnames + k; name = first_kw_arg`)."""
+        n = self.strip_cast(init_node)
+        if n is None or depth > 3:
+            return None
+        if n.type == "binary_expression" and self.t(field(n, "operator")) in ("+", "-"):
+            return self.pointer_base(field(n, "left"), f, L, depth + 1)
+        if n.type == "pointer_expression" and self.t(n).startswith("&"):
+            inner = strip_parens(field(n, "argument"))
+            if inner is not None and inner.type == "subscript_expression":
+                return strip_parens(field(inner, "argument"))
+            return None
+        if n.type == "identifier":
+            d = self.lookup(self.t(n), n.start_byte, f)
+            if d is not None and d.kind == "local" and d.is_pointer and d.init is not None and \
+                    not self.reassigned(d, L.start_byte):
+                b = self.pointer_base(d.init, f, L, depth + 1)
+                if b is not None:
+                    return b
+            return n
+        if n.type == "field_expression":
+            return n
+        return None
 
     def direct_index_sources(self, nm, L, li):
         """Sources indexed by `nm + c` alone (coefficient 1, no other term)."""
@@ -3094,6 +3982,12 @@ class Extractor:
             if cp["name"] in ("next",) and cp["args"] and self.t(strip_parens(cp["args"][0])) == nm:
                 return {"delta": 1}
             return {"delta": "call", "_call_node": self.key(r)}
+        rr = self.strip_cast(r)
+        if rr is not None and rr.type == "field_expression":
+            a = strip_parens(field(rr, "argument"))
+            if a is not None and a.type == "identifier" and self.t(a) == nm:
+                # F-PTRCHASE: `p = p->next` moves one link along the structure: a step, not a jump
+                return {"delta": 1, "x_step": "link", "x_field": self.t(field(rr, "field"))}
         return {"delta": "data"}
 
     def reads_elements(self, n):
@@ -3194,8 +4088,11 @@ class Extractor:
                 cond_row = in_cond and p is not None and p.type == "field_expression"
                 if (is_row_base or cond_row) and ids and not (ids & own):
                     continue   # attributed to the outer loop that owns the index
+                mode, through = self.lvalue_mode_through(x)
                 acc = {"value": values.vid(base), "index": self.index_form(idx, nest_ivars, ctx),
-                       "mode": self.lvalue_mode(x), "syntax": "subscript", "anchor": self.anchor(self.subscript_bracket(x), "[")}
+                       "mode": mode, "syntax": "subscript", "anchor": self.anchor(self.subscript_bracket(x), "[")}
+                if through:
+                    acc["through"] = through
                 if self.element_ref_kept(x):
                     acc["element_ref"] = "kept"
                 accesses.append(acc)
@@ -3223,6 +4120,27 @@ class Extractor:
                 mode = self.lvalue_mode(x)
                 accesses.append({"value": of, "index": {"terms": [{"ivar": self.t(a), "coef": 1}], "const": 0},
                                  "mode": mode, "syntax": "arrow"})
+            elif x.type == "call_expression" and self.call_index_parts(x, nest_ivars) is not None:
+                fn, args = self.call_index_parts(x, nest_ivars)
+                forms = [self.index_form(a, nest_ivars, ctx) for a in args]
+                if len(forms) == 1:
+                    lin = forms[0]
+                else:
+                    # column-major linearisation (Eigen's default storage): first index unit stride, others "var"
+                    terms, ok = [], True
+                    for k, fm in enumerate(forms):
+                        if "terms" not in fm:
+                            ok = False
+                            break
+                        for t in fm["terms"]:
+                            terms.append({"ivar": t["ivar"], "coef": t["coef"] if k == 0 else "var"})
+                    lin = {"terms": terms, "const": forms[0].get("const", 0)} if ok else {"unknown": True}
+                mode, through = self.lvalue_mode_through(x)
+                acc = {"value": values.vid(fn), "index": lin, "mode": mode, "syntax": "call",
+                       "anchor": self.anchor(fn), "x_call_index": True}
+                if len(forms) > 1:
+                    acc["subscripts"] = forms
+                accesses.append(acc)
             elif x.type == "call_expression":
                 cp = self.call_parts(x)
                 if cp and cp["syntax"] == "method" and cp["name"] == "at" and cp["args"] and \
@@ -3347,9 +4265,11 @@ class Extractor:
             if cp["syntax"] == "method" and cp["name"] in MUTATING_METHODS:
                 recv = strip_parens(cp["receiver"])
                 from_elems = any(self.reads_loop_elements(a, nest_ivars, elem_set) for a in cp["args"])
-                if self.is_loop_call(cp, srcs, nest_ivars | set(ctx["midpoints"]), elem_set):
+                if self.is_loop_call(cp, srcs, nest_ivars | set(ctx["midpoints"]), elem_set, L):
                     c = {"value": values.vid(recv), "name": cp["name"], "spelled": cp["spelled"],
                          "args_from_elements": from_elems, "anchor": self.anchor(cp["name_node"]), "_node": self.key(x)}
+                    if not from_elems and self.controlled_by_elements(x, L, nest_ivars, elem_set):
+                        c["x_chosen_by_elements"] = True
                     pos = None
                     if cp["args"] and cp["name"] in ("insert", "erase", "emplace", "erase_after", "insert_after", "splice"):
                         a0 = strip_parens(cp["args"][0])

@@ -88,9 +88,10 @@ def _unbox(obj):
         _unbox(v)
 
 
-def load(path, level, bad=None):
+def load(path, level, bad=None, functions=None):
     """Return (run, files_by_path, sites list) after the level filter. Gzip input is read when the name ends in
-    .gz. Unreadable lines are skipped and listed in `bad` (a list) when given, else raise."""
+    .gz. Unreadable lines are skipped and listed in `bad` (a list) when given, else raise. `function` facts (IR 2
+    §16.5) are appended to `functions` when a list is given (else ignored)."""
     import gzip
     run, files, sites = None, {}, []
     opener = gzip.open if path.endswith(".gz") else open
@@ -130,6 +131,9 @@ def load(path, level, bad=None):
                 files[filt["path"]] = filt
             elif kind == "site":
                 sites.append(filt)
+            elif kind == "function":
+                if functions is not None:
+                    functions.append(filt)
             else:
                 if bad is None:
                     raise ValueError(f"{path}:{ln}: unknown fact kind {kind!r}")

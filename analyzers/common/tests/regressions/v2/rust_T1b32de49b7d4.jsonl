@@ -1,0 +1,2 @@
+{"fact": "run", "ir_version": "1", "front_end": {"name": "rust-frontend", "version": "0.1.0"}, "language": "rust", "level": "P2", "lvl": "P0"}
+{"fact": "file", "path": "src/lib.rs", "language": "rust", "lvl": "P0", "head_comments": [], "is_submodule": false}

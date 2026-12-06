@@ -177,7 +177,17 @@ def p3(repo, ffs, work, opts):
     asts = {}
     errs = []
     t0 = time.time()
+    # hard limit for the whole unit (D-023: 15 minutes for P3, syntax facts included), not per module
+    unit_start = getattr(opts, "unit_start", t0)
+    unit_limit = getattr(opts, "unit_time_limit", 900)
+    timed_out = False
+    skipped_mods = 0
     for name, mfiles in sorted(mods.items()):
+        remaining = unit_limit - (time.time() - unit_start)
+        if remaining <= 5:
+            timed_out = True
+            skipped_mods += 1
+            continue
         cmd = [tool("swiftc"), "-frontend", "-dump-ast", "-dump-ast-format", "json", "-module-name", name]
         if not name.startswith("Script_"):
             cmd.append("-parse-as-library")
@@ -185,7 +195,9 @@ def p3(repo, ffs, work, opts):
             sdk = subprocess.run(["xcrun", "--show-sdk-path"], capture_output=True, text=True).stdout.strip()
             if sdk:
                 cmd += ["-sdk", sdk]
-        a, e = dump_module(cmd, mfiles, src_dir, opts.jobs, min(opts.timeout, 600))
+        a, e = dump_module(cmd, mfiles, src_dir, opts.jobs, int(min(opts.timeout, 600, remaining)))
+        if any(x.get("rc") == -9 for x in e) and unit_limit - (time.time() - unit_start) <= 5:
+            timed_out = True
         with open(os.path.join(work, "build.log"), "a") as lf:
             lf.write(f"module {name}: {len(mfiles)} files, {len(a)} dumped\n")
             for x in e:
@@ -194,13 +206,21 @@ def p3(repo, ffs, work, opts):
         for x in e:
             x["module"] = name
         errs.extend(e)
+    typed = sorted(p for p in asts if p in ffs)
     stats = {"compiler_seconds": round(time.time() - t0, 2), "modules": len(mods),
-             "files_typechecked": len(asts), "imports_blanked": blanked,
+             "files_typechecked": len(typed), "typed_files": typed,
+             "typed_share": round(len(typed) / len(files), 4) if files else 0.0,
+             "unit_time_limit_seconds": unit_limit, "unit_timed_out": timed_out, "modules_skipped_time": skipped_mods,
+             "imports_blanked": blanked,
              "compiler_errors": sum(x["errors"] for x in errs),
              "compiler_first_error": next((x["first"] for x in errs if x.get("first")), None),
              "network_used": False, "project_code_run": False}
     # outcome for P3: ok when every file was dumped without errors
-    if not asts:
+    if timed_out and not asts:
+        stats["build_outcome"] = "timeout"
+    elif timed_out:
+        stats["build_outcome"] = "partial"
+    elif not asts:
         stats["build_outcome"] = "other"
     elif errs:
         stats["build_outcome"] = "partial"
@@ -500,6 +520,13 @@ def full(repo, ffs, work, opts):
     if os.path.exists(log_path):
         os.remove(log_path)
     has_manifest = os.path.exists(os.path.join(pkg, "Package.swift"))
+    if not has_manifest and scan.get("manifests"):
+        # D-023: a manifest below the repository root (the shallowest one) is the package to build
+        sub = os.path.dirname(scan["manifests"][0])
+        if sub:
+            pkg = os.path.join(pkg, sub)
+            has_manifest = True
+            stats["manifest"] = scan["manifests"][0]
     if not has_manifest and not scan["xcode_projects"] and getattr(opts, "synth_package", False):
         # a directory of loose Swift files (the conformance corpus): build it as one SwiftPM target
         with open(os.path.join(pkg, "Package.swift"), "w") as fh:
@@ -617,12 +644,21 @@ def full(repo, ffs, work, opts):
             x["module"] = mod
         errs.extend(e)
     stats["dump_seconds"] = round(time.time() - t1, 2)
-    stats["files_typechecked"] = len(asts)
+    typed = sorted(p for p in asts if p in ffs)
+    stats["files_typechecked"] = len(typed)
+    stats["typed_files"] = typed
+    stats["typed_share"] = round(len(typed) / len(ffs), 4) if ffs else 0.0
+    # FE-f-dump-coverage: the share of the unit's files the build actually type-checked; the analysis
+    # conditions on it (a build that typed under half of the files is not counted as reaching the unit)
+    stats["reach"] = "full" if stats["typed_share"] >= 0.999 else ("majority" if stats["typed_share"] >= 0.5
+                                                                    else ("minority" if typed else "none"))
     stats["dump_errors"] = sum(x["errors"] for x in errs)
     stats["dump_first_error"] = next((x["first"] for x in errs if x.get("first")), None)
-    if stats["build_outcome"] == "ok" and not asts:
+    if stats["build_outcome"] in ("ok", "partial") and not typed:
+        # the build ran but no file of the unit was type-checked: F has not reached the unit
+        stats["first_error"] = stats.get("first_error") or "build finished but no compiler invocation of the unit's files could be replayed"
+        stats["build_outcome_raw"] = stats["build_outcome"]
         stats["build_outcome"] = "other"
-        stats["first_error"] = "build succeeded but no compiler invocation could be replayed"
     return asts, stats, repo_mods
 
 
@@ -636,6 +672,9 @@ def compiler_facts(level, repo, ffs, facts, opts):
         asts = {k: v for k, v in asts.items()}
     else:
         asts, stats, mods = full(repo, ffs, work, opts)
+        stats.setdefault("typed_files", [])
+        stats.setdefault("files_typechecked", 0)
+        stats.setdefault("typed_share", 0.0)
     stats["toolchain"] = toolchain_version()
     if asts:
         st = compiler.enrich(level, ffs, asts, tool("swift-demangle"), mods)

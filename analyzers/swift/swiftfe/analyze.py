@@ -24,7 +24,7 @@ SWIFT_DIR = os.path.dirname(HERE)
 RESEARCH = os.path.abspath(os.path.join(SWIFT_DIR, "..", ".."))
 COMMON = os.path.join(RESEARCH, "analyzers", "common")
 ANALYZER_NAME = "swift-analyzer"
-ANALYZER_VERSION = "0.1.0"
+ANALYZER_VERSION = "0.2.0"
 OUTCOMES = {"ok", "partial", "dependency-failure", "toolchain-mismatch", "platform-unsupported",
             "build-script-failure", "timeout", "other"}
 
@@ -82,7 +82,9 @@ def main(argv=None):
     ap.add_argument("--front-stats")
     ap.add_argument("--synth-package", action="store_true")
     ap.add_argument("--jobs", type=int, default=2)
-    ap.add_argument("--timeout", type=int, default=1200)
+    ap.add_argument("--timeout", type=int, default=1200, help="F: build limit in seconds (D-023: 20 minutes)")
+    ap.add_argument("--syntax-time-limit", type=int, default=300, help="P1/P2: whole-unit limit (D-023: 5 minutes)")
+    ap.add_argument("--unit-time-limit", type=int, default=900, help="P3: whole-unit limit (D-023: 15 minutes)")
     a = ap.parse_args(argv)
 
     repo = os.path.abspath(a.repo)
@@ -115,7 +117,8 @@ def main(argv=None):
                  "front_end": "analyzers/common/p0"}
     else:
         cmd = [sys.executable, "-m", "swiftfe", "facts", "--level", a.level, "--repo", repo, "--out", facts,
-               "--stats", stats_path, "--work", work, "--jobs", str(a.jobs), "--timeout", str(a.timeout)]
+               "--stats", stats_path, "--work", work, "--jobs", str(a.jobs), "--timeout", str(a.timeout),
+               "--syntax-time-limit", str(a.syntax_time_limit), "--unit-time-limit", str(a.unit_time_limit)]
         if a.allow_network:
             cmd.append("--allow-network")
         if a.synth_package:
@@ -163,6 +166,10 @@ def main(argv=None):
     meta["files_failed"] = front.get("files_failed")
     meta["functions_failed"] = front.get("functions_failed")
     meta["parse_errors"] = front.get("parse_errors")
+    for k in ("parse_error_regions", "files_size_cap", "files_generated", "files_time_limit", "timed_out",
+              "time_limit_seconds", "syntax_wall_seconds", "failures"):
+        if k in front:
+            meta[k] = front[k]
     meta["records"] = records
     meta["facts"] = os.path.relpath(facts, os.path.dirname(os.path.abspath(a.run_meta)))
     if a.level in ("P3", "F"):
@@ -177,7 +184,8 @@ def main(argv=None):
         for k in ("build_system", "build_seconds", "dump_seconds", "compiler_seconds", "files_typechecked",
                   "compiler_errors", "dump_errors", "imports_blanked", "modules", "build_modules", "enrichment",
                   "toolchain", "platform_scan", "host_platform", "xcodebuild", "built_tests", "synthesized_manifest",
-                  "dump_first_error"):
+                  "dump_first_error", "typed_share", "reach", "unit_timed_out", "unit_time_limit_seconds",
+                  "modules_skipped_time", "build_outcome_raw"):
             if k in front:
                 meta[k] = front[k]
     else:

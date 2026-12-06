@@ -298,8 +298,9 @@ cpp = {
           args={"merge_kind": "union"}, output_arg=True),
         O(["set_intersection"], "merge", "terminal", "corpus", "conformance cpp/idioms.cpp I74", qualifiers=["std", "std::ranges"],
           args={"merge_kind": "intersection"}, output_arg=True),
-        O(["set_difference", "set_symmetric_difference", "includes"], "merge", "terminal", "U", "schema §5.2 merge",
-          qualifiers=["std", "std::ranges"], args={"merge_kind": "difference"}, output_arg=True),
+        O(["set_difference", "set_symmetric_difference", "includes"], "merge", "terminal", "U", "schema §5.2 merge; codebook R-OP merge v2 kinds",
+          qualifiers=["std", "std::ranges"], args={"merge_kind": "difference"}, output_arg=True,
+          args_by_name={"set_symmetric_difference": {"merge_kind": "symmetric_difference"}, "includes": {"merge_kind": "includes"}}),
         # writing
         O(["fill", "fill_n", "generate", "generate_n", "iota"], "fill", "in_place", "U", "schema §5.2 fill", qualifiers=["std", "std::ranges"],
           syntax=["call"], when={"no_sink_value": True}),
@@ -379,8 +380,9 @@ cpp = {
         O(["starts_with", "ends_with"], "compare", "terminal", "U", "std::string::starts_with/ends_with (C++20)", syntax=["method"],
           when={"receiver_class": ["string"]}, text_op=True),
         O(["substr"], "slice", "eager", "U", "std::string::substr", syntax=["method"], when={"receiver_class": ["string"]}),
-        O(["subspan", "first", "last"], "slice", "lazy", "corpus", "conformance cpp/idioms.cpp I77, I78", syntax=["method"],
-          when={"receiver_class": ["slice_view"]}),
+        O(["subspan", "first", "last"], "slice", "lazy", "corpus", "conformance cpp/idioms.cpp I77, I78; v2 I113/I114: also on a "
+          "span constructed in the same expression (an identity view, R-CANON-0)", syntax=["method"],
+          when={"receiver_class": ["slice_view", "lazy_adaptor"]}),
         # constructors
         O(["$container"], "collect", "eager", "unmarked", S76 + " collect (vector(b, e)); codebook R-EXCL-3 (construction from a range)",
           syntax=["constructor"], when={"iter_pair_args": True}),
@@ -501,7 +503,8 @@ rust = {
           note="zero-or-one containers and tuples are never sources"),
     ],
     "protocols": [
-        P("Iterator", {"passes": "single", "direction": "forward", "access": "sequential", "size": "none", "position": "none"},
+        P("Iterator", {"passes": "single", "direction": "forward", "access": "sequential", "size": "none", "position": "none",
+                       "mutation": [], "element": "value"},
           "S", S72 + " trait table, row Iterator"),
         P("DoubleEndedIterator", {"direction": "double_ended"}, "S", S72 + " trait table, row DoubleEndedIterator", implies=["Iterator"]),
         P("ExactSizeIterator", {"size": "exact"}, "S", S72 + " trait table, row ExactSizeIterator (basis doc: may lie)", implies=["Iterator"]),
@@ -1031,7 +1034,405 @@ julia = {
     "known_library_origins": ["Base", "Core", "std"],
 }
 
-HEADER = {"table_version": "1", "generated_by": "spec/tables/make_tables.py",
+# ----------------------------------------------------------------------------------- spec v2 rows (CHANGELOG v2 §7 T1-T10)
+# and the table defects of the pilot error analyses (pilot/analysis/error-analysis/<lang>.md, "Tables").
+# Every row: status U unless verified, source names the instruction or defect.
+import copy as _copy
+
+CL7 = "spec/CHANGELOG.md v2 §7"
+S74B = "spec/schema.md §7.4b"
+EA = "pilot/analysis/error-analysis/"
+
+
+def _like(t, pat, newpat, status, source, **kw):
+    for e in t["types"]:
+        if pat in e["pattern"]:
+            n = _copy.deepcopy(e)
+            n["pattern"] = newpat if isinstance(newpat, list) else [newpat]
+            n["status"], n["source"], n["std"] = status, source, False
+            n.pop("not", None)
+            n.pop("when_param", None)
+            n.update(kw)
+            return n
+    raise KeyError(pat)
+
+
+def _nonseq(pats, source, module=None):
+    e = T(pats, "not_a_sequence", None, "U", source, std=False)
+    e["non_sequence"] = True
+    if module:
+        e["module"] = module
+    return e
+
+
+RAWBUF = V("multi", "reverse_step", "contiguous", "none", "ordered", "none", "swap assign", "reference", "sequenced")
+RAWBUF_C = V("multi", "reverse_step", "contiguous", "none", "ordered", "none", [], "reference", "sequenced")
+FLOATR = V("multi", "reverse_step", "random", "exact", "ordered", "none", [], "value", "unknown")
+FLOATR_SW = V("restartable", "forward", "sequential", "none", "none", "none", [], "value", "unknown")
+SPARSE = V("multi", "reverse_step", "sequential", "exact", "ordered", "none", "assign", "value", "sequenced")
+ISO_C = ("memcpy memmove memset memcmp memchr strlen strnlen strcpy strncpy strcat strncat strcmp strncmp strchr strrchr "
+         "strstr strspn strcspn strpbrk strtok strcoll strxfrm strerror strdup printf fprintf sprintf snprintf vprintf "
+         "vsnprintf puts fputs fgets fwrite fread fopen fclose fflush getline sscanf scanf fscanf atoi atol atof strtol "
+         "strtoul strtod strtoll strtoull qsort bsearch malloc calloc realloc free wcslen wcscpy wcscmp wmemcpy "
+         "wmemset mbstowcs wcstombs").split()
+
+V2_COMMON = {"iso_c_functions": ISO_C}
+
+V2 = {
+ "cpp": {
+  "types": [
+    # T1 Qt (Qt 6 layout; U)
+    _like(cpp, "std::string", ["QString"], "U", CL7 + " T1 Qt QString (UTF-16 code units); " + EA + "cpp.md T-QT",
+          element_unit="code_unit", module="Qt"),
+    _like(cpp, "std::vector<$T>", ["QByteArray"], "U", CL7 + " T1 Qt QByteArray", module="Qt"),
+    _like(cpp, "std::span<const $T>", ["QByteArrayView", "QStringView", "QLatin1StringView"], "U", CL7 + " T1 Qt views", module="Qt"),
+    _like(cpp, "std::vector<$T>", ["QStringList", "QList<$T>", "QVector<$T>", "QStack<$T>", "QVarLengthArray<$T>",
+                                   "QVarLengthArray<$T, $N>"], "U", CL7 + " T1 Qt containers (Qt 6: contiguous)", module="Qt"),
+    _like(cpp, "std::deque<$T>", ["QQueue<$T>"], "U", CL7 + " T1 QQueue (a QList in Qt 6, deque-like use)", module="Qt"),
+    _like(cpp, "std::map<$K, $V>", ["QMap<$K, $V>", "QMultiMap<$K, $V>"], "U", CL7 + " T1 QMap", module="Qt"),
+    _like(cpp, "std::unordered_map<$K, $V>", ["QHash<$K, $V>", "QMultiHash<$K, $V>"], "U", CL7 + " T1 QHash", module="Qt"),
+    _like(cpp, "std::unordered_set<$T>", ["QSet<$T>"], "U", CL7 + " T1 QSet", module="Qt"),
+    # Eigen, Boost, LLVM, Poco, RmlUi, ROS
+    _like(cpp, "std::array<$T, $N>", ["Eigen::Vector2d", "Eigen::Vector3d", "Eigen::Vector4d", "Eigen::Vector2f",
+                                      "Eigen::Vector3f", "Eigen::Vector4f", "Eigen::Vector2i", "Eigen::Vector3i",
+                                      "Eigen::Matrix<$T, $R, 1>"], "U", CL7 + " T1 Eigen fixed-size vectors", module="Eigen"),
+    _like(cpp, "std::vector<$T>", ["Eigen::VectorXd", "Eigen::VectorXf", "Eigen::VectorXi", "Eigen::Matrix<$T, -1, 1>"],
+          "U", CL7 + " T1 Eigen dynamic vectors (no append)", module="Eigen",
+          provided=V("multi", "reverse_step", "contiguous", "exact", "ordered", "none", "swap assign structural",
+                     "reference", "sequenced")),
+    T(["Eigen::MatrixXd", "Eigen::MatrixXf", "Eigen::MatrixXi", "Eigen::Matrix<$T, $R, $C>", "Eigen::Matrix2d",
+       "Eigen::Matrix3d", "Eigen::Matrix4d", "Eigen::Matrix3f", "Eigen::Matrix4f"], "multidim_array",
+      V("multi", "reverse_step", "contiguous", "exact", "ordered", "none", "swap assign", "reference", "sequenced"),
+      "U", CL7 + " T1 Eigen matrices", std=False, module="Eigen"),
+    T(["Eigen::SparseMatrix<$...>", "Eigen::SparseVector<$...>"], "sparse_array", SPARSE, "U", CL7 + " T1 / T5 sparse_array",
+      std=False, module="Eigen"),
+    _like(cpp, "std::vector<$T>", ["boost::container::small_vector<$T, $N>", "boost::container::vector<$T>",
+                                   "absl::InlinedVector<$T, $N>", "llvm::SmallVector<$T, $N>", "llvm::SmallVector<$T>"],
+          "U", CL7 + " T1 small vectors", module="boost"),
+    _like(cpp, "std::array<$T, $N>", ["boost::container::static_vector<$T, $N>", "boost::array<$T, $N>"], "U",
+          CL7 + " T1 static_vector (fixed capacity)", module="boost"),
+    _like(cpp, "std::deque<$T>", ["boost::circular_buffer<$T>"], "U", CL7 + " T1 circular_buffer", module="boost"),
+    _like(cpp, "std::span<const $T>", ["llvm::ArrayRef<$T>", "llvm::MutableArrayRef<$T>", "absl::Span<$T>"], "U",
+          CL7 + " T1 LLVM ArrayRef", module="llvm"),
+    _like(cpp, "std::string_view", ["llvm::StringRef", "absl::string_view"], "U", CL7 + " T1 LLVM StringRef", module="llvm"),
+    _like(cpp, "std::vector<$T>", ["Poco::Process::Args", "Rml::Vector<$T>", "Rml::StringList"], "U",
+          CL7 + " T1 aliases of std::vector", module="Poco"),
+    _like(cpp, "std::string", ["Rml::String"], "U", CL7 + " T1 Rml::String alias of std::string", module="RmlUi"),
+    _like(cpp, "std::istream", ["std::ostream", "std::basic_ostream<$T>", "std::ofstream", "std::ostringstream",
+                                "std::ostream_iterator<$T>"], "U", "codebook R-OP copy v2: an output-stream sink is class io"),
+    _nonseq(["boost::function0<$...>", "boost::function1<$...>", "boost::function2<$...>", "boost::function3<$...>",
+             "boost::function4<$...>"], CL7 + " T2 boost::functionN"),
+    # T5 raw buffers (non-character T*)
+    T(["const $T*"], "raw_buffer", RAWBUF_C, "U", S74B + " raw_buffer (pointer to const); T10: char* stays string",
+      std=True, nots=["const char*", "const wchar_t*", "const char16_t*", "const char32_t*"]),
+    T(["$T*"], "raw_buffer", RAWBUF, "U", S74B + " raw_buffer; T10: char* stays string", std=True,
+      nots=["char*", "const char*", "wchar_t*", "const $T*"]),
+    # T2 non-sequences
+    _nonseq(["std::function<$...>", "boost::function<$...>", "std::shared_ptr<$T>", "std::unique_ptr<$T>",
+             "std::weak_ptr<$T>", "QSharedPointer<$T>", "QScopedPointer<$T>", "QPointer<$T>", "std::error_code",
+             "boost::system::error_code", "std::filesystem::path", "boost::filesystem::path", "QFile", "QIODevice",
+             "QSortFilterProxyModel", "QAbstractItemModel", "QAbstractListModel", "QStandardItemModel",
+             "Eigen::Transform<$...>", "Eigen::Isometry3d", "Eigen::Isometry3f", "Eigen::Affine3d", "Eigen::Quaterniond",
+             "Eigen::Quaternionf", "Eigen::Quaternion<$T>", "std::atomic<$T>", "std::mutex"],
+            CL7 + " T2 non-sequence rows; " + EA + "cpp.md C-EXCL7"),
+  ],
+  "operations": [
+    # T8 positional access through iterators (R-UNIT-8, R-UNIT-10, R-CANON-12 v2)
+    O(["next", "prior", "prev"], "index_read", "terminal", "U", CL7 + " T8 std::next/prev, boost::prior/next with literal "
+      "counts (dereferenced: an element access; " + EA + "cpp.md T-OPS-CPP)", syntax=["call"],
+      qualifiers=["std", "boost"], k_arg=1, k_default="literal", args_by_name={"prev": {"from_end_if_end": True},
+                                                                             "prior": {"from_end_if_end": True}},
+      deref_access=True),
+    O(["advance"], "index_read", "terminal", "U", CL7 + " T8 std::advance", syntax=["call"], qualifiers=["std"], k_arg=1),
+    O(["compare"], "compare", "terminal", "U", CL7 + " T8 std::string::compare(pos, n, t) (R-CANON-16: slice then compare)",
+      syntax=["method"], when={"receiver_class": ["string"]}, text_op=True),
+    O(["find_first_of", "find_first_not_of"], "find", "terminal", "U", CL7 + " T8 find with a set (R-OP v2)",
+      syntax=["method"], when={"receiver_class": ["string"]}, text_op=True, position_result=True, set_arg=True),
+    O(["find_last_of", "find_last_not_of"], "find_last", "terminal", "U", CL7 + " T8 find_last with a set (R-OP v2)",
+      syntax=["method"], when={"receiver_class": ["string"]}, text_op=True, position_result=True, set_arg=True),
+    O(["find_first_of"], "find", "terminal", "U", CL7 + " T8 std::find_first_of (a set range)", syntax=["call"],
+      qualifiers=["std", "std::ranges"], position_result=True, set_arg=True),
+    O(["+="], "append", "in_place", "U", CL7 + " T8 string operator+= (R-CANON-20)", syntax=["operator"],
+      when={"receiver_class": ["string"]}),
+    O(["+"], "concat", "eager", "U", CL7 + " T8 string operator+ (R-CANON-20)", syntax=["operator"],
+      when={"receiver_class": ["string"]}),
+    O(["append"], "append", "in_place", "U", CL7 + " T8 std::string::append (R-CANON-20)", syntax=["method"],
+      when={"receiver_class": ["string"]}),
+    O(["resize"], "resize", "in_place", "U", CL7 + " T8 resize (op resize, v2)", syntax=["method"]),
+    O(["isEmpty"], "is_empty", "terminal", "U", CL7 + " T1 Qt isEmpty", syntax=["method"]),
+    O(["count", "length"], "size", "terminal", "U", CL7 + " T1 Qt size()/count()/length() without arguments",
+      syntax=["method"], when={"arity": 0}, canon14=True),
+    O(["indexOf"], "find", "terminal", "U", CL7 + " T1 Qt indexOf", syntax=["method"], position_result=True,
+      subseq_if_literal_string=True),
+    O(["split"], "split", "eager", "U", CL7 + " T1 Qt split (eager)", syntax=["method"], when={"receiver_class": ["string"]},
+      text_op=True),
+    O(["join"], "flatten", "eager", "U", CL7 + " T1 Qt join (R-CANON-15: a join is flatten)", syntax=["method"]),
+    O(["rows", "cols"], "size", "terminal", "U", CL7 + " T8 rows()/cols() (R-CANON-14 v2)", syntax=["method"], canon14=True),
+    O(["data"], "raw_view", "terminal", "U", CL7 + " T1 Eigen data()", syntax=["method"],
+      when={"receiver_class": ["multidim_array", "sparse_array"]}),
+    O(["strlen", "strnlen"], "size", "terminal", "U", CL7 + " T3 ISO C strlen (a size query by scanning)", syntax=["call"],
+      canon14=True),
+    O(["*"], "index_read", "terminal", "U", "codebook R-UNIT-10 v2: a dereferenced iterator at a literal step count "
+      "(reported with an index argument, IR 2 §16.3)", syntax=["operator"], when={"has_index_arg": True}),
+    O(["span"], "view", "lazy", "U", "codebook R-CANON-0/R-CANON-7 v2: std::span(v) over a whole container is an identity view",
+      syntax=["constructor", "call"], qualifiers=["std"]),
+    O(["regex_search", "regex_match"], "search_subseq", "terminal", "U", "codebook R-SCOPE-TEXT v2 (regex: haystack only)",
+      syntax=["call"], qualifiers=["std"], text_op=True),
+    O(["insert"], "set_algebra", "in_place", "U", "codebook R-CANON-15 v2: bulk insertion into a hash/sorted container",
+      syntax=["method"], when={"receiver_class": ["hash_map", "hash_set", "sorted_map", "sorted_set"], "iter_pair_args": True},
+      beats_collisions=True, sink_receiver=True),
+  ],
+  "collisions": [
+    C(["find", "count", "contains", "erase", "insert", "at", "[", "remove", "value", "values", "keys"], "R-EXCL-1",
+      {"syntax": ["method", "subscript"], "receiver_class": ["hash_map", "hash_set", "sorted_map", "sorted_set"]},
+      "U", CL7 + " T1 (Qt maps keyed)", "keyed operation on a Qt map/set"),
+  ],
+  "library_returns": [],
+  "third_party_modules": ["Qt", "Qt5Core", "Qt6Core", "QtCore", "Eigen", "boost", "llvm", "absl", "Poco", "RmlUi", "Rml"],
+  "sequence_only_calls": ["std::sort", "std::stable_sort", "std::reverse", "std::accumulate", "std::copy", "std::fill",
+                          "std::ranges::sort", "std::ranges::reverse", "std::begin", "std::end", "std::size", "std::data"],
+  "evaluating_macros": ["assert", "ASSERT", "EXPECT_EQ", "ASSERT_EQ", "EXPECT_TRUE", "ASSERT_TRUE", "BOOST_TEST",
+                        "BOOST_CHECK", "BOOST_REQUIRE", "CHECK", "REQUIRE", "Q_ASSERT", "DCHECK", "LOG"],
+  "non_evaluating_macros": [],
+ },
+ "rust": {
+  "types": [
+    _like(rust, "Vec<$T>", ["SmallVec<[$T; $N]>", "smallvec::SmallVec<[$T; $N]>", "tinyvec::TinyVec<[$T; $N]>",
+                            "TinyVec<[$T; $N]>", "BytesMut", "bytes::BytesMut"], "U", CL7 + " T1 small vectors, BytesMut",
+          module="smallvec"),
+    _like(rust, "[$T; $N]", ["ArrayVec<[$T; $N]>", "arrayvec::ArrayVec<$T, $N>", "ArrayVec<$T, $N>",
+                             "tinyvec::ArrayVec<[$T; $N]>"], "U", CL7 + " T1 ArrayVec (fixed capacity)", module="arrayvec"),
+    _like(rust, "&[$T]", ["Bytes", "bytes::Bytes"], "U", CL7 + " T1 bytes::Bytes (slice_view of u8)", module="bytes"),
+    _like(rust, "HashMap<$K, $V>", ["DashMap<$K, $V>", "dashmap::DashMap<$K, $V>", "evmap::ReadHandle<$K, $V>"], "U",
+          CL7 + " T1 DashMap (hash_map); " + EA + "rust.md T-RUSTLIB", module="dashmap"),
+    T(["IndexMap<$K, $V>", "indexmap::IndexMap<$K, $V>", "serde_json::Map<$K, $V>", "Map<String, Value>",
+       "serde_json::Map<String, serde_json::Value>"], "insertion_ordered_map",
+      V("multi", "double_ended", "random", "exact", "ordered", "none", "assign append structural", "reference", "sequenced"),
+      "U", CL7 + " T1 IndexMap / serde_json::Map (keyed); " + EA + "rust.md T-RUSTLIB", std=False, module="indexmap"),
+    T(["IndexSet<$T>", "indexmap::IndexSet<$T>"], "insertion_ordered_set",
+      V("multi", "double_ended", "random", "exact", "ordered", "none", "append structural", "reference", "sequenced"),
+      "U", CL7 + " T1 IndexSet", std=False, module="indexmap"),
+    T(["ndarray::Array1<$T>", "Array1<$T>", "ndarray::ArrayView1<$...>", "ArrayView1<$...>"], "contiguous_growable",
+      V("multi", "reverse_step", "random", "exact", "ordered", "none", "swap assign", "reference", "sequenced"),
+      "U", CL7 + " T1 ndarray 1-D (no append)", std=False, module="ndarray"),
+    T(["ndarray::Array2<$T>", "Array2<$T>", "ndarray::Array<$T, $D>", "Array<$T, $D>"], "multidim_array",
+      V("multi", "reverse_step", "random", "exact", "ordered", "none", "swap assign", "reference", "sequenced"),
+      "U", CL7 + " T1 ndarray", std=False, module="ndarray"),
+    T(["Receiver<$T>", "std::sync::mpsc::Receiver<$T>", "mpsc::Receiver<$T>", "crossbeam_channel::Receiver<$T>",
+       "tokio::sync::mpsc::Receiver<$T>"], "generator",
+      V("single", "forward", "sequential", "none", "none", "none", [], "value", "sequenced"),
+      "U", CL7 + " T1/T6 channels are generators (R-UNIT-3i)", std=False),
+    T(["Incoming<$...>", "std::net::Incoming<$...>", "Repeat<$T>", "std::iter::Repeat<$T>", "Cycle<$T>"], "generator",
+      V("single", "forward", "sequential", "infinite", "none", "none", [], "value", "sequenced"),
+      "U", CL7 + " T6 provided-infinite sources", std=True),
+    T(["*const $T", "*mut $T", "NonNull<$T>"], "raw_buffer", RAWBUF, "U", S74B + " raw_buffer (Rust raw pointers)"),
+    _nonseq(["serde_json::Value", "Cell<$T>", "RefCell<$T>", "std::cell::Cell<$T>", "std::cell::RefCell<$T>",
+             "PathBuf", "std::path::PathBuf", "std::path::Path", "Rc<$T>", "Arc<$T>", "Box<$T>",
+             "Mutex<$T>", "RwLock<$T>", "tauri_plugin_store::Store<$...>"],
+            CL7 + " T2 non-sequence rows; " + EA + "rust.md C-EXCL7, T-RUSTLIB"),
+  ],
+  "operations": [
+    O(["replace", "replacen"], "replace", "eager", "U", CL7 + " T8 eager str::replace (R-OP replace v2); " + EA + "rust.md C-STRREPLACE",
+      syntax=["method"], when={"receiver_class": ["string"]}, text_op=True),
+    O(["trim", "trim_matches"], "trim", "lazy", "U", CL7 + " T8 trim (R-CANON-22)", syntax=["method"],
+      when={"receiver_class": ["string"]}, text_op=True, args={"ends": "both"}),
+    O(["trim_start", "trim_start_matches", "trim_left"], "trim", "lazy", "U", CL7 + " T8 trim_start", syntax=["method"],
+      when={"receiver_class": ["string"]}, text_op=True, args={"ends": "start"}),
+    O(["trim_end", "trim_end_matches", "trim_right"], "trim", "lazy", "U", CL7 + " T8 trim_end", syntax=["method"],
+      when={"receiver_class": ["string"]}, text_op=True, args={"ends": "end"}),
+    O(["to_uppercase", "to_lowercase", "to_ascii_uppercase", "to_ascii_lowercase"], "flat_map", "eager", "U",
+      CL7 + " T8 case mapping (R-CANON-21)", syntax=["method"], when={"receiver_class": ["string"]}, text_op=True),
+    O(["escape_default", "escape_debug", "escape_unicode"], "flat_map", "lazy", "U", CL7 + " T8 escaping (R-CANON-21)",
+      syntax=["method"], text_op=True),
+    O(["push_str"], "append", "in_place", "U", CL7 + " T8 push_str (R-CANON-20)", syntax=["method"]),
+    O(["resize", "resize_with", "truncate"], "resize", "in_place", "U", CL7 + " T8 resize", syntax=["method"]),
+    O(["copy_from_slice", "clone_from_slice"], "copy", "terminal", "U", EA + "rust.md T-RUSTLIB: the receiver is the sink",
+      syntax=["method"], receiver_is_sink=True),
+    O(["difference", "symmetric_difference", "intersection", "union"], "merge", "lazy", "U",
+      CL7 + " R-OP merge v2 (sorted sets); " + EA + "rust.md E-SETDIFF", syntax=["method"],
+      when={"receiver_class": ["sorted_set"]},
+      args_by_name={"difference": {"merge_kind": "difference"}, "symmetric_difference": {"merge_kind": "symmetric_difference"},
+                    "intersection": {"merge_kind": "intersection"}, "union": {"merge_kind": "union"}}),
+    O(["difference", "symmetric_difference", "intersection", "union"], "set_algebra", "lazy", "U", CL7 + " (hash sets)",
+      syntax=["method"], when={"receiver_class": ["hash_set"]}),
+    O(["is_subset", "is_superset"], "merge", "terminal", "U", CL7 + " R-OP merge includes", syntax=["method"],
+      when={"receiver_class": ["sorted_set"]}, args={"merge_kind": "includes"}),
+    O(["recv", "try_recv", "recv_timeout"], "for_each", "terminal", "U", CL7 + " T6 channel recv (draining loops, R-UNIT-3i)",
+      syntax=["method"], when={"receiver_class": ["generator"]}, draining=True),
+    O(["buffer_unordered"], "map", "lazy", "U", CL7 + " T9 futures buffer_unordered (args.unordered)", syntax=["method"],
+      args={"unordered": True}),
+    O(["as_array"], "view", "lazy", "U", CL7 + " T1 serde_json Value::as_array returns a sequence", syntax=["method"]),
+  ],
+  "collisions": [
+    C(["get"], "R-EXCL-7", {"arity": 2}, "U", EA + "rust.md T-ARITY", "get with two arguments is not slice::get"),
+    C(["position"], "R-EXCL-7", {"arity": 0}, "U", EA + "rust.md T-ARITY", "position() without a closure is not Iterator::position"),
+    C(["get", "get_mut", "insert", "remove", "contains_key", "entry", "contains", "[", "shift_remove", "swap_remove"],
+      "R-EXCL-1", {"syntax": ["method", "subscript"], "receiver_class": ["insertion_ordered_map", "insertion_ordered_set"]},
+      "U", CL7 + " T1 IndexMap/serde_json::Map keyed", "keyed operation on an insertion-ordered map"),
+  ],
+  "library_returns": [
+    R("current_exe", {"canonical": "Result<PathBuf, std::io::Error>"}, "U", EA + "rust.md T-RUSTLIB", qualifier="std::env"),
+    R("as_str", {"canonical": "&str"}, "U", EA + "rust.md T-RUSTLIB (String::as_str)"),
+    R("to_string", {"canonical": "String"}, "U", "ToString::to_string returns String (" + EA + "rust.md E-SCOPETEXT case)"),
+    R("as_bytes", {"canonical": "&[u8]"}, "U", CL7 + " T7 byte view"),
+  ],
+  "third_party_modules": ["itertools", "rayon", "smallvec", "tinyvec", "arrayvec", "indexmap", "bytes", "ndarray",
+                          "dashmap", "serde_json", "crossbeam_channel", "futures", "either", "evmap"],
+  "sequence_only_calls": [],
+  "evaluating_macros": ["assert!", "assert_eq!", "assert_ne!", "debug_assert!", "debug_assert_eq!", "println!", "print!",
+                        "eprintln!", "format!", "write!", "writeln!", "vec!", "panic!", "dbg!", "log::info!", "info!",
+                        "debug!", "warn!", "error!", "trace!", "tracing::info!", "anyhow!", "bail!", "assert_matches!",
+                        "pretty_assertions::assert_eq!", "matches!"],
+  "non_evaluating_macros": ["quote!", "quote", "html!", "view!", "sqlx::query!", "query!", "rsx!"],
+ },
+ "swift": {
+  "types": [
+    _like(swift, "Array<$T>", ["Data", "Foundation.Data", "ContiguousArray<$T>"], "U", CL7 + " T1 Foundation Data", module="Foundation"),
+    _like(swift, "Array<$T>", ["Deque<$T>", "Collections.Deque<$T>"], "U", CL7 + " T1 swift-collections Deque",
+          module="Collections", **{"class": "deque"}),
+    _like(swift, "Set<$T>", ["OrderedSet<$T>"], "U", CL7 + " T1 OrderedSet", module="Collections",
+          **{"class": "insertion_ordered_set"}),
+    _like(swift, "Dictionary<$K, $V>", ["OrderedDictionary<$K, $V>"], "U", CL7 + " T1 OrderedDictionary", module="Collections",
+          **{"class": "insertion_ordered_map"}),
+    T(["Heap<$T>"], "heap", V("multi", "forward", "sequential", "exact", "none", "none", "append structural", "value", "none"),
+      "U", CL7 + " T1 swift-collections Heap", std=False, module="Collections"),
+    T(["UnsafePointer<$T>", "UnsafeBufferPointer<$T>", "UnsafeRawPointer"], "raw_buffer", RAWBUF_C, "U", S74B),
+    T(["UnsafeMutablePointer<$T>", "UnsafeMutableBufferPointer<$T>", "UnsafeMutableRawPointer"], "raw_buffer", RAWBUF, "U", S74B),
+    T(["StrideTo<Double>", "StrideTo<Float>", "StrideThrough<Double>", "StrideThrough<Float>", "StrideTo<CGFloat>"],
+      "float_range", FLOATR_SW, "U", S74B + " float_range (Swift)", std=True),
+    _like(swift, "Array<$T>", ["[String]"], "U", EA + "swift.md TAB-components-split (components(separatedBy:) returns [String])"),
+    _nonseq(["AnyPublisher<$...>", "Publishers.$...", "PassthroughSubject<$...>", "CurrentValueSubject<$...>",
+             "EventLoopFuture<$T>", "Future<$...>", "ForEach<$...>"], CL7 + " T2 Combine publishers, NIO futures, SwiftUI ForEach"),
+  ],
+  "operations": [
+    O(["components"], "split", "eager", "U", CL7 + " T1 components(separatedBy:) (eager split); " + EA + "swift.md TAB-components-split",
+      syntax=["method"], when={"label": "separatedBy"}, text_op=True, eager_into="contiguous_growable"),
+    O(["trimmingCharacters"], "trim", "eager", "U", CL7 + " T1 trimmingCharacters(in:) (R-CANON-22)", syntax=["method"],
+      text_op=True, args={"ends": "both"}),
+    O(["replacingOccurrences", "replacing"], "replace", "eager", "U", CL7 + " T1 replacingOccurrences(of:with:)",
+      syntax=["method"], text_op=True),
+    O(["addingPercentEncoding", "removingPercentEncoding", "uppercased", "lowercased", "capitalized"], "flat_map", "eager",
+      "U", CL7 + " T1 percent-encoding and case mapping (R-CANON-21)", syntax=["method", "property"], text_op=True),
+    O(["formUnion", "subtract", "formIntersection", "formSymmetricDifference"], "set_algebra", "in_place", "U",
+      CL7 + " T8 set_algebra bulk insertion", syntax=["method"]),
+  ],
+  "collisions": [
+    C(["map", "flatMap", "compactMap", "filter", "sink", "store"], "R-EXCL-2", {"receiver_class": ["not_a_sequence"]},
+      "U", CL7 + " T2", "publishers and futures"),
+  ],
+  "library_returns": [
+    R("trimmingCharacters", {"canonical": "String"}, "U", EA + "swift.md TAB-std-returns"),
+    R("lowercased", {"canonical": "String"}, "U", EA + "swift.md TAB-std-returns"),
+    R("uppercased", {"canonical": "String"}, "U", EA + "swift.md TAB-std-returns"),
+    R("components", {"canonical": "Array<String>"}, "U", EA + "swift.md TAB-components-split"),
+    R("urls", {"canonical": "Array<URL>"}, "U", EA + "swift.md TAB-std-returns (FileManager.urls)"),
+    R("path", {"canonical": "String"}, "U", EA + "swift.md TAB-std-returns (URL.path)"),
+  ],
+  "third_party_modules": ["Foundation", "Collections", "Algorithms", "OrderedCollections", "DequeModule"],
+  "sequence_only_calls": ["zip"],
+  "evaluating_macros": ["#expect", "#require", "precondition", "assert"],
+  "non_evaluating_macros": [],
+ },
+ "julia": {
+  "types": [
+    T(["StepRangeLen{$...}", "LinRange{$...}", "StepRange{Float64, Float64}", "StepRangeLen"], "float_range", FLOATR, "U",
+      S74B + " float_range (Julia)", std=True),
+    T(["SparseMatrixCSC{$...}", "SparseVector{$...}", "SparseArrays.SparseMatrixCSC{$...}"], "sparse_array", SPARSE, "U",
+      CL7 + " T5 sparse_array", std=True),
+    _like(julia, "NTuple{$N, $T}", ["SVector{$N, $T}", "SVector{$...}", "MVector{$...}", "StaticArrays.SVector{$...}",
+                                    "Point{$...}", "Vec{$...}", "Point2f", "Point3f", "Vec3f", "Point2", "Point3"],
+          "U", CL7 + " T1 StaticArrays / GeometryBasics fixed arrays", module="StaticArrays"),
+    T(["SMatrix{$...}", "MMatrix{$...}", "StaticArrays.SMatrix{$...}"], "multidim_array",
+      V("multi", "reverse_step", "random", "exact", "ordered", "none", [], "value", "sequenced"),
+      "U", CL7 + " T1 StaticArrays matrices", std=False, module="StaticArrays"),
+    _like(julia, "Vector{$T}", ["Deque{$T}", "CircularBuffer{$T}", "DataStructures.Deque{$T}"], "U",
+          CL7 + " T1 DataStructures deques", module="DataStructures", **{"class": "deque"}),
+    _like(julia, "Dict{$K, $V}", ["OrderedDict{$K, $V}", "SortedDict{$K, $V}", "Dict", "Base.EnvDict"], "U",
+          CL7 + " T1 DataStructures dicts; bare Dict; ENV (" + EA + "julia.md TAB-julia-returns)", module="DataStructures"),
+    _like(julia, "Vector{$T}", ["Array{$T, 1}", "Vector{Any}", "Vector"], "U", EA + "julia.md TAB-bare-type-pattern"),
+    _like(julia, "BitVector", ["BitArray{$...}", "BitMatrix"], "U", EA + "julia.md TAB-julia-returns (falses/trues)"),
+    _like(julia, "NTuple{$N, $T}", ["Tuple{Vararg{$T}}", "Tuple{Vararg{$T, $N}}"], "U", EA + "julia.md TAB-tuple-vararg-pattern"),
+    T(["Ptr{$T}"], "raw_buffer", RAWBUF, "U", S74B + " raw_buffer (Julia Ptr)"),
+    _nonseq(["Base.RefValue{$T}", "Ref{$T}", "Base.Threads.Atomic{$T}", "Figure", "Makie.Figure", "GridLayout",
+             "Makie.GridLayout"], CL7 + " T2 one-element boxes (R-EXCL-2), Makie layouts"),
+  ],
+  "operations": [
+    O(["size"], "size", "terminal", "U", CL7 + " T8 size(A), size(A, d) (R-CANON-14 v2); " + EA + "julia.md TAB-julia-missing-ops",
+      syntax=["call"], canon14=True),
+    O(["axes", "lastindex", "ncodeunits", "firstindex"], "size", "terminal", "U", CL7 + " T8 axes/lastindex/ncodeunits (R-CANON-14 v2)",
+      syntax=["call"], canon14=True),
+    O(["join"], "flatten", "eager", "U", CL7 + " T8 joins (R-CANON-15 v2: flatten)", syntax=["call"], text_op=False),
+    O(["keys", "values"], "map", "lazy", "U", EA + "julia.md TAB-julia-missing-ops (map projections, R-PROV-7)", syntax=["call"]),
+    O(["split", "eachsplit"], "split", "eager", "U", EA + "julia.md TAB-julia-missing-ops", syntax=["call"], text_op=True),
+    O(["strip"], "trim", "lazy", "U", CL7 + " T8 strip (R-CANON-22)", syntax=["call"], text_op=True, args={"ends": "both"}),
+    O(["lstrip"], "trim", "lazy", "U", CL7 + " T8 lstrip", syntax=["call"], text_op=True, args={"ends": "start"}),
+    O(["rstrip", "chomp", "chop"], "trim", "lazy", "U", CL7 + " T8 rstrip", syntax=["call"], text_op=True, args={"ends": "end"}),
+    O(["uppercase", "lowercase", "titlecase", "escape_string", "escapeuri", "unescapeuri"], "flat_map", "eager", "U",
+      CL7 + " T8 case mapping, escaping (R-CANON-21)", syntax=["call"], text_op=True),
+    O(["replace"], "replace", "eager", "U", CL7 + " T8 eager replace(s, p => r)", syntax=["call"], text_op=True),
+    O(["findall"], "filter", "eager", "U", CL7 + " T8 findall (R-CANON-18)", syntax=["call"], position_output=True),
+    O(["only"], "front", "terminal", "U", CL7 + " T8 only (R-CANON-12 v2)", syntax=["call"]),
+    O(["mean", "Statistics.mean", "median", "std", "var"], "fold", "terminal", "U", EA + "julia.md TAB-julia-missing-ops (Statistics)",
+      syntax=["call"], args={"fold_op": "+"}),
+    O(["resize!"], "resize", "in_place", "U", CL7 + " T8 resize!", syntax=["call"]),
+    O(["merge!"], "set_algebra", "in_place", "U", CL7 + " T8 merge! (bulk keyed insertion)", syntax=["call"]),
+    O(["Tuple", "Dict", "Set", "NamedTuple", "OrderedDict"], "collect", "eager", "U",
+      EA + "julia.md TAB-julia-container-ctors (constructors from a sequence)", syntax=["call", "constructor", "pipe"],
+      when={"has_sequence_input": True}),
+    O(["pmap"], "map", "eager", "U", CL7 + " T8 pmap (R-PAR)", syntax=["call"], parallel=True),
+    O(["*"], "concat", "eager", "U", CL7 + " R-CANON-20 string *", syntax=["operator", "call"],
+      when={"receiver_class": ["string"]}),
+    O(["string"], "concat", "eager", "U", CL7 + " R-CANON-20 string(s, t)", syntax=["call"], when={"arity_min": 2}),
+  ],
+  "collisions": [
+    C(["["], "R-EXCL-2", {"receiver_class": ["not_a_sequence"]}, "U", CL7 + " T2 Ref / Makie layouts", "r[] / fig[i, j]"),
+  ],
+  "library_returns": [
+    R("zeros", {"canonical": "Vector{Float64}"}, "U", EA + "julia.md TAB-julia-returns (zeros(T, n): see arity)"),
+    R("falses", {"canonical": "BitVector"}, "U", EA + "julia.md TAB-julia-returns"),
+    R("trues", {"canonical": "BitVector"}, "U", EA + "julia.md TAB-julia-returns"),
+    R("range", {"canonical": "StepRangeLen"}, "U", EA + "julia.md TAB-julia-returns"),
+    R("LinRange", {"canonical": "LinRange{Float64}"}, "U", EA + "julia.md TAB-julia-returns"),
+    R("readdir", {"canonical": "Vector{String}"}, "U", EA + "julia.md TAB-julia-returns"),
+    R("task_local_storage", {"canonical": "IdDict{Any, Any}"}, "U", EA + "julia.md TAB-julia-returns"),
+    R("parsefile", {"canonical": "Dict{String, Any}"}, "U", EA + "julia.md TAB-julia-returns (TOML.parsefile)"),
+  ],
+  "globals": {"LOAD_PATH": "Vector{String}", "ENV": "Base.EnvDict", "ARGS": "Vector{String}"},
+  "field_types": {"Expr.args": "Vector{Any}", "IOBuffer.data": "Vector{UInt8}", "Core.CodeInfo.code": "Vector{Any}",
+                  "Core.CodeInfo.slotnames": "Vector{Symbol}", "Core.CodeInfo.slottypes": "Vector{Any}"},
+  "third_party_modules": ["StaticArrays", "OffsetArrays", "DataStructures", "SparseArrays", "Statistics", "LinearAlgebra",
+                          "GeometryBasics", "Distributed", "Base.Threads", "Test"],
+  "sequence_only_calls": ["sort!", "reverse!", "deleteat!", "push!", "append!", "pop!", "popfirst!", "pushfirst!", "eachindex",
+                          "Iterators.reverse", "Iterators.take", "Iterators.drop", "Iterators.flatten", "Iterators.partition",
+                          "enumerate", "zip", "firstindex", "lastindex"],
+  "evaluating_macros": ["@test", "@test_throws", "@testset", "@threads", "Threads.@threads", "@distributed", "@inbounds",
+                        "@views", "@.", "@simd", "@time", "@show", "@spawn", "Threads.@spawn", "@btime", "@benchmark",
+                        "@assert", "@info", "@warn", "@debug", "@error", "@elapsed", "@allocated", "@sync", "@async",
+                        "@view", "@inline", "@noinline", "@fastmath", "@nospecialize", "@generated", "@eval"],
+  "non_evaluating_macros": ["@sym", "@variables", "@formula", "@model", "@constraint", "@variable", "@objective",
+                            "@expression", "@NLconstraint", "@parameters", "@syms"],
+ },
+}
+
+
+def _apply_v2(t):
+    add = V2[t["language"]]
+    for key in ("types", "operations", "collisions", "library_returns"):
+        t[key] = list(add.get(key, [])) + t.get(key, [])
+    for key in ("third_party_modules", "sequence_only_calls", "evaluating_macros", "non_evaluating_macros", "globals",
+                "field_types"):
+        if key in add:
+            t[key] = add[key]
+    t.update(V2_COMMON)
+    if t["language"] == "julia":
+        t["parallel_markers"] = list(dict.fromkeys(t.get("parallel_markers", []) + ["@distributed", "pmap"]))
+    t["table_version"] = "2"
+
+
+for _t in (cpp, rust, swift, julia):
+    _apply_v2(_t)
+
+HEADER = {"table_version": "2", "generated_by": "spec/tables/make_tables.py",
           "status_marks": {"V": "verified (schema)", "S": "secondary (schema)", "U": "unverified", "unmarked": "schema row without a mark",
                            "corpus": "attested by the conformance corpus and its expected records",
                            "V-table": "verified while writing this table (source given)"},
@@ -1042,6 +1443,7 @@ if __name__ == "__main__":
     for t in (cpp, rust, swift, julia):
         out = dict(HEADER)
         out.update(t)
+        out["table_version"] = "2"
         with open(os.path.join(HERE, t["language"] + ".json"), "w") as f:
             json.dump(out, f, indent=1, ensure_ascii=False)
             f.write("\n")

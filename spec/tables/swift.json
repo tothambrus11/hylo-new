@@ -1,5 +1,5 @@
 {
- "table_version": "1",
+ "table_version": "2",
  "generated_by": "spec/tables/make_tables.py",
  "status_marks": {
   "V": "verified (schema)",
@@ -29,6 +29,309 @@
  },
  "element_rule": "always value (R-PROV-3)",
  "types": [
+  {
+   "pattern": [
+    "Data",
+    "Foundation.Data",
+    "ContiguousArray<$T>"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 Foundation Data",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "doc",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Foundation"
+  },
+  {
+   "pattern": [
+    "Deque<$T>",
+    "Collections.Deque<$T>"
+   ],
+   "class": "deque",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 swift-collections Deque",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "doc",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "module": "Collections"
+  },
+  {
+   "pattern": [
+    "OrderedSet<$T>"
+   ],
+   "class": "insertion_ordered_set",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "structural"
+    ],
+    "element": "value",
+    "order": "none"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 OrderedSet",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "module": "Collections"
+  },
+  {
+   "pattern": [
+    "OrderedDictionary<$K, $V>"
+   ],
+   "class": "insertion_ordered_map",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "value",
+    "order": "none"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 OrderedDictionary",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true,
+    "costs": [
+     "linear_first"
+    ]
+   },
+   "module": "Collections"
+  },
+  {
+   "pattern": [
+    "Heap<$T>"
+   ],
+   "class": "heap",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "none"
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 swift-collections Heap",
+   "module": "Collections"
+  },
+  {
+   "pattern": [
+    "UnsafePointer<$T>",
+    "UnsafeBufferPointer<$T>",
+    "UnsafeRawPointer"
+   ],
+   "class": "raw_buffer",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "none",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.4b"
+  },
+  {
+   "pattern": [
+    "UnsafeMutablePointer<$T>",
+    "UnsafeMutableBufferPointer<$T>",
+    "UnsafeMutableRawPointer"
+   ],
+   "class": "raw_buffer",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "none",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.4b"
+  },
+  {
+   "pattern": [
+    "StrideTo<Double>",
+    "StrideTo<Float>",
+    "StrideThrough<Double>",
+    "StrideThrough<Float>",
+    "StrideTo<CGFloat>"
+   ],
+   "class": "float_range",
+   "std": true,
+   "provided": {
+    "passes": "restartable",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "unknown"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.4b float_range (Swift)"
+  },
+  {
+   "pattern": [
+    "[String]"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/swift.md TAB-components-split (components(separatedBy:) returns [String])",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "doc",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "AnyPublisher<$...>",
+    "Publishers.$...",
+    "PassthroughSubject<$...>",
+    "CurrentValueSubject<$...>",
+    "EventLoopFuture<$T>",
+    "Future<$...>",
+    "ForEach<$...>"
+   ],
+   "class": "not_a_sequence",
+   "std": false,
+   "provided": null,
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T2 Combine publishers, NIO futures, SwiftUI ForEach",
+   "non_sequence": true
+  },
   {
    "pattern": [
     "Array<$T>",
@@ -605,6 +908,54 @@
  ],
  "library_returns": [
   {
+   "callee": "trimmingCharacters",
+   "returns": {
+    "canonical": "String"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/swift.md TAB-std-returns"
+  },
+  {
+   "callee": "lowercased",
+   "returns": {
+    "canonical": "String"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/swift.md TAB-std-returns"
+  },
+  {
+   "callee": "uppercased",
+   "returns": {
+    "canonical": "String"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/swift.md TAB-std-returns"
+  },
+  {
+   "callee": "components",
+   "returns": {
+    "canonical": "Array<String>"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/swift.md TAB-components-split"
+  },
+  {
+   "callee": "urls",
+   "returns": {
+    "canonical": "Array<URL>"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/swift.md TAB-std-returns (FileManager.urls)"
+  },
+  {
+   "callee": "path",
+   "returns": {
+    "canonical": "String"
+   },
+   "status": "U",
+   "source": "pilot/analysis/error-analysis/swift.md TAB-std-returns (URL.path)"
+  },
+  {
    "callee": "$partial_range_from",
    "returns": {
     "canonical": "PartialRangeFrom<$T>"
@@ -687,6 +1038,86 @@
   }
  ],
  "operations": [
+  {
+   "names": [
+    "components"
+   ],
+   "op": "split",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 components(separatedBy:) (eager split); pilot/analysis/error-analysis/swift.md TAB-components-split",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "label": "separatedBy"
+   },
+   "text_op": true,
+   "eager_into": "contiguous_growable"
+  },
+  {
+   "names": [
+    "trimmingCharacters"
+   ],
+   "op": "trim",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 trimmingCharacters(in:) (R-CANON-22)",
+   "syntax": [
+    "method"
+   ],
+   "text_op": true,
+   "args": {
+    "ends": "both"
+   }
+  },
+  {
+   "names": [
+    "replacingOccurrences",
+    "replacing"
+   ],
+   "op": "replace",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 replacingOccurrences(of:with:)",
+   "syntax": [
+    "method"
+   ],
+   "text_op": true
+  },
+  {
+   "names": [
+    "addingPercentEncoding",
+    "removingPercentEncoding",
+    "uppercased",
+    "lowercased",
+    "capitalized"
+   ],
+   "op": "flat_map",
+   "form": "eager",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T1 percent-encoding and case mapping (R-CANON-21)",
+   "syntax": [
+    "method",
+    "property"
+   ],
+   "text_op": true
+  },
+  {
+   "names": [
+    "formUnion",
+    "subtract",
+    "formIntersection",
+    "formSymmetricDifference"
+   ],
+   "op": "set_algebra",
+   "form": "in_place",
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 set_algebra bulk insertion",
+   "syntax": [
+    "method"
+   ]
+  },
   {
    "names": [
     "reduce"
@@ -1390,6 +1821,25 @@
     "map",
     "flatMap",
     "compactMap",
+    "filter",
+    "sink",
+    "store"
+   ],
+   "rule": "R-EXCL-2",
+   "when": {
+    "receiver_class": [
+     "not_a_sequence"
+    ]
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T2",
+   "reason": "publishers and futures"
+  },
+  {
+   "names": [
+    "map",
+    "flatMap",
+    "compactMap",
     "filter"
    ],
    "rule": "R-EXCL-2",
@@ -1490,5 +1940,87 @@
   "std",
   "Swift",
   "Foundation"
+ ],
+ "third_party_modules": [
+  "Foundation",
+  "Collections",
+  "Algorithms",
+  "OrderedCollections",
+  "DequeModule"
+ ],
+ "sequence_only_calls": [
+  "zip"
+ ],
+ "evaluating_macros": [
+  "#expect",
+  "#require",
+  "precondition",
+  "assert"
+ ],
+ "non_evaluating_macros": [],
+ "iso_c_functions": [
+  "memcpy",
+  "memmove",
+  "memset",
+  "memcmp",
+  "memchr",
+  "strlen",
+  "strnlen",
+  "strcpy",
+  "strncpy",
+  "strcat",
+  "strncat",
+  "strcmp",
+  "strncmp",
+  "strchr",
+  "strrchr",
+  "strstr",
+  "strspn",
+  "strcspn",
+  "strpbrk",
+  "strtok",
+  "strcoll",
+  "strxfrm",
+  "strerror",
+  "strdup",
+  "printf",
+  "fprintf",
+  "sprintf",
+  "snprintf",
+  "vprintf",
+  "vsnprintf",
+  "puts",
+  "fputs",
+  "fgets",
+  "fwrite",
+  "fread",
+  "fopen",
+  "fclose",
+  "fflush",
+  "getline",
+  "sscanf",
+  "scanf",
+  "fscanf",
+  "atoi",
+  "atol",
+  "atof",
+  "strtol",
+  "strtoul",
+  "strtod",
+  "strtoll",
+  "strtoull",
+  "qsort",
+  "bsearch",
+  "malloc",
+  "calloc",
+  "realloc",
+  "free",
+  "wcslen",
+  "wcscpy",
+  "wcscmp",
+  "wmemcpy",
+  "wmemset",
+  "mbstowcs",
+  "wcstombs"
  ]
 }

@@ -10,11 +10,11 @@ Detection over the corpus's marker lines: recall = expected records found on the
 
 | Level | idioms passed | pass rate | records found / expected | recall | precision (strict) | precision (marked) | extra on SITE lines | on NOSITE lines | on unmarked lines | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|
-| P0 | 0 / 85 | 0.0% | 88 / 92 | 95.7% | 59.1% | 81.5% | 18 | 2 | 41 | 0.102 |
-| P1 | 0 / 85 | 0.0% | 91 / 92 | 98.9% | 92.9% | 97.8% | 0 | 2 | 5 | 0.15 |
-| P2 | 84 / 85 | 98.8% | 91 / 92 | 98.9% | 94.8% | 100.0% | 0 | 0 | 5 | 0.125 |
-| P3 | 84 / 85 | 98.8% | 91 / 92 | 98.9% | 94.8% | 100.0% | 0 | 0 | 5 | 0.489 |
-| F | 84 / 85 | 98.8% | 92 / 92 | 100.0% | 93.9% | 98.9% | 1 | 0 | 5 | 2.832 |
+| P0 | 3 / 139 | 2.2% | 140 / 148 | 94.6% | 59.8% | 80.5% | 29 | 5 | 60 | 0.157 |
+| P1 | 3 / 139 | 2.2% | 142 / 148 | 95.9% | 89.3% | 94.7% | 3 | 5 | 9 | 0.236 |
+| P2 | 104 / 139 | 74.8% | 144 / 148 | 97.3% | 91.1% | 96.6% | 3 | 2 | 9 | 0.297 |
+| P3 | 104 / 139 | 74.8% | 143 / 148 | 96.6% | 91.1% | 96.6% | 3 | 2 | 9 | 0.802 |
+| F | 105 / 139 | 75.5% | 144 / 148 | 97.3% | 91.1% | 96.6% | 3 | 2 | 9 | 3.113 |
 
 ## Per-field agreement and unknown share
 
@@ -23,54 +23,59 @@ Agreement over matched records where the expected record defines the field (`unk
 | Field | P0 | P1 | P2 | P3 | F |
 |---|---|---|---|---|---|
 | record_type | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| kind_family | 83.5% (0.0%) | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| kind | 49.4% (32.5%) | 97.7% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| stages.ops | 73.9% (1.1%) | 96.7% (2.2%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| stages.forms | 86.4% (0.0%) | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| uses | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources | 0.0% (0.0%) | 0.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.count | 86.4% (0.0%) | 96.7% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.role | 62.5% (28.7%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.class | 2.3% (85.1%) | 2.0% (95.2%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required | 33.0% (35.6%) | 70.3% (4.8%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.passes | 56.8% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.direction | 64.8% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.access | 61.4% (34.1%) | 96.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.size | 54.5% (34.1%) | 96.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.position | 62.5% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.stability | 65.9% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.mutation | 61.4% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.element | 65.9% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required.order | 52.3% (40.9%) | 72.3% (5.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min | 37.5% (35.6%) | 71.3% (4.8%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.passes | 61.4% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.direction | 65.9% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.access | 65.9% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.size | 54.5% (34.1%) | 96.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.position | 62.5% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.stability | 65.9% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.mutation | 61.4% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.element | 65.9% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.required_min.order | 52.3% (40.9%) | 72.3% (5.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| consumption.mode | 44.3% (51.1%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| consumption.into | 90.9% (0.0%) | 95.6% (4.4%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| early_exit | 62.5% (34.1%) | 95.6% (3.3%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| mutation | 60.2% (34.1%) | 96.7% (3.3%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| execution | 98.9% (0.0%) | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| escapes | 4.5% (95.5%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| escape_kinds | 95.5% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| idiom | 63.6% (33.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| nest_depth | 97.7% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| site_status | 3.6% (0.0%) | 56.3% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| kind_family | 83.9% (0.0%) | 99.3% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| kind | 48.1% (34.8%) | 97.8% (0.0%) | 99.3% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| stages.ops | 70.0% (0.7%) | 93.7% (1.4%) | 95.8% (0.0%) | 95.8% (0.0%) | 95.8% (0.0%) |
+| stages.forms | 85.0% (0.0%) | 97.2% (0.0%) | 97.9% (0.0%) | 97.9% (0.0%) | 97.9% (0.0%) |
+| uses | 99.3% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources | 0.0% (0.0%) | 0.0% (0.0%) | 83.3% (0.0%) | 83.9% (0.0%) | 84.0% (0.0%) |
+| sources.count | 84.3% (0.0%) | 93.7% (0.0%) | 95.8% (0.0%) | 96.5% (0.0%) | 96.5% (0.0%) |
+| sources.role | 62.1% (29.9%) | 98.7% (0.0%) | 98.8% (0.0%) | 99.4% (0.0%) | 99.4% (0.0%) |
+| sources.class | 1.4% (84.1%) | 1.3% (94.5%) | 98.2% (1.2%) | 98.8% (0.6%) | 98.8% (0.6%) |
+| sources.required | 31.4% (34.1%) | 64.6% (3.0%) | 88.6% (0.0%) | 89.1% (0.0%) | 89.1% (0.0%) |
+| sources.required.passes | 55.7% (35.7%) | 93.0% (1.9%) | 94.6% (0.0%) | 94.5% (0.0%) | 94.5% (0.0%) |
+| sources.required.direction | 61.4% (35.7%) | 97.5% (1.9%) | 99.4% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources.required.access | 56.4% (35.7%) | 96.2% (1.9%) | 98.8% (0.0%) | 98.8% (0.0%) | 98.8% (0.0%) |
+| sources.required.size | 53.6% (35.7%) | 92.4% (1.9%) | 94.6% (0.0%) | 94.5% (0.0%) | 94.5% (0.0%) |
+| sources.required.position | 62.1% (35.7%) | 98.1% (1.9%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources.required.stability | 64.3% (35.7%) | 98.1% (1.9%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources.required.mutation | 60.7% (35.7%) | 96.8% (1.9%) | 98.8% (0.0%) | 99.4% (0.0%) | 99.4% (0.0%) |
+| sources.required.element | 63.6% (35.7%) | 97.5% (1.9%) | 99.4% (0.0%) | 99.4% (0.0%) | 99.4% (0.0%) |
+| sources.required.order | 50.0% (40.0%) | 73.4% (3.2%) | 98.2% (0.0%) | 98.2% (0.0%) | 98.2% (0.0%) |
+| sources.required_min | 37.9% (34.1%) | 67.1% (3.0%) | 92.2% (0.0%) | 92.7% (0.0%) | 92.7% (0.0%) |
+| sources.required_min.passes | 61.4% (35.7%) | 97.5% (1.9%) | 99.4% (0.0%) | 99.4% (0.0%) | 99.4% (0.0%) |
+| sources.required_min.direction | 64.3% (35.7%) | 98.1% (1.9%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources.required_min.access | 63.6% (35.7%) | 97.5% (1.9%) | 99.4% (0.0%) | 99.4% (0.0%) | 99.4% (0.0%) |
+| sources.required_min.size | 52.9% (35.7%) | 92.4% (1.9%) | 94.6% (0.0%) | 94.5% (0.0%) | 94.5% (0.0%) |
+| sources.required_min.position | 62.1% (35.7%) | 98.1% (1.9%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources.required_min.stability | 64.3% (35.7%) | 98.1% (1.9%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources.required_min.mutation | 60.7% (35.7%) | 96.8% (1.9%) | 98.8% (0.0%) | 99.4% (0.0%) | 99.4% (0.0%) |
+| sources.required_min.element | 63.6% (35.7%) | 97.5% (1.9%) | 99.4% (0.0%) | 99.4% (0.0%) | 99.4% (0.0%) |
+| sources.required_min.order | 50.0% (40.0%) | 73.4% (3.2%) | 98.2% (0.0%) | 98.2% (0.0%) | 98.2% (0.0%) |
+| consumption.mode | 42.9% (49.3%) | 98.6% (0.0%) | 98.6% (0.0%) | 98.6% (0.0%) | 98.6% (0.0%) |
+| consumption.into | 90.7% (0.0%) | 93.7% (5.6%) | 99.3% (0.0%) | 99.3% (0.7%) | 99.3% (0.7%) |
+| early_exit | 59.3% (35.7%) | 93.0% (2.1%) | 95.8% (0.0%) | 95.8% (0.0%) | 95.8% (0.0%) |
+| mutation | 59.3% (35.7%) | 95.8% (2.1%) | 97.9% (0.0%) | 98.6% (0.0%) | 98.6% (0.0%) |
+| execution | 99.3% (0.0%) | 99.3% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| escapes | 4.3% (95.0%) | 99.3% (0.0%) | 99.3% (0.0%) | 99.3% (0.0%) | 99.3% (0.0%) |
+| escape_kinds | 95.0% (0.0%) | 99.3% (0.0%) | 99.3% (0.0%) | 99.3% (0.0%) | 99.3% (0.0%) |
+| idiom | 59.3% (35.0%) | 96.5% (0.0%) | 96.5% (0.0%) | 96.5% (0.0%) | 96.5% (0.0%) |
+| nest_depth | 97.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | joint | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| retraversal_group | 90.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| retraversal_group | 92.9% (0.0%) | 97.2% (0.0%) | 97.2% (0.0%) | 97.2% (0.0%) | 97.2% (0.0%) |
 | context.code_role | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| context.macro | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| context.macro | 99.3% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | context.vendored | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | context.generated | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.inner_required | 0.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| access_class | 59.1% (0.0%) | 91.3% (0.0%) | 91.3% (0.0%) | 91.3% (0.0%) | 91.3% (0.0%) |
+| stages.args.k | 100.0% (0.0%) | 92.9% (0.0%) | 92.9% (0.0%) | 92.9% (0.0%) | 92.9% (0.0%) |
+| stages.args.from_end | 78.6% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources.inner_required | 0.0% (0.0%) | 50.0% (0.0%) | 50.0% (0.0%) | 50.0% (0.0%) | 50.0% (0.0%) |
 | context.text_op | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.declared | 0.0% (0.0%) | 0.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| context.generic | 0.0% (0.0%) | 0.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| sources.declared | 0.0% (0.0%) | 0.0% (0.0%) | 66.7% (0.0%) | 66.7% (0.0%) | 66.7% (0.0%) |
+| context.generic | 33.3% (0.0%) | 33.3% (0.0%) | 66.7% (0.0%) | 66.7% (0.0%) | 66.7% (0.0%) |
+| context.conditional | n/a (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 
 ## Failures and their causes
 
@@ -78,24 +83,57 @@ P0 and P1 fail every idiom for one reason that is inherent to the level: without
 
 | Idiom | failing at | failing fields (F, or the highest failing level) | cause | note |
 |---|---|---|---|---|
-| I44 | F | extra instantiation record at idioms.swift:180 | suspected error in the expected record | at F only: an instantiation record of the generic helper `projectHelper`, instantiated by this idiom's call; R-CTX-GENERIC 4 prescribes it, the expected records omit it |
+| I68 | P2, P3, F | I68.b: sources, sources.required, sources.required.passes, sources.required_min, sources.required_min.passes | missing fact (front end) | not yet classified |
 | I94 | P2, P3 | I94.i: no record at idioms.swift:471 | inherent to the level | the instantiation record I94.i is emitted only at F (ir.md §5.5) |
+| I99 | P2, P3, F | I99.a: no record at gen/GeneratedSum.swift:4 | missing fact (front end) | not yet classified |
+| I102 | P2, P3, F | I102.a: access_class, stages.args.k | missing fact (front end) | not yet classified |
+| I111 | P2, P3, F | I111.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size | missing fact (front end) | not yet classified |
+| I116 | P2, P3, F | I116.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops | missing fact (front end) | not yet classified |
+| I118 | P2, P3, F | I118.a: access_class, consumption.mode, escape_kinds, escapes, sources, sources.required, sources.required.access, sources.required.element, sources.required_mi | missing fact (front end) | not yet classified |
+| I120 | P2, P3, F | I120.a: sources, sources.count | missing fact (front end) | not yet classified |
+| I123 | P2, P3, F | record on NOSITE line idioms.swift:591 | missing fact (front end) | not yet classified |
+| I125 | P2, P3, F | I125.a: sources, sources.count, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size | missing fact (front end) | not yet classified |
+| I126 | P2, P3, F | I126.a: consumption.into, consumption.mode, stages.forms, stages.ops | missing fact (front end) | not yet classified |
+| I129 | P2, P3, F | I129.b: sources, sources.required, sources.required.passes | missing fact (front end) | not yet classified |
+| I130 | P2, P3, F | I130.a: retraversal_group, sources, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.required, sources.required.passes | missing fact (front end) | not yet classified |
+| I131 | P2, P3, F | I131.a: idiom | missing fact (front end) | not yet classified |
+| I132 | P2, P3, F | I132.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role | missing fact (front end) | not yet classified |
+| I133 | P2, P3, F | I133.a: idiom | missing fact (front end) | not yet classified |
+| I134 | P2, P3, F | I134.a: retraversal_group, sources, sources.required, sources.required.passes; I134.b: retraversal_group, sources, sources.required, sources.required.access, so | missing fact (front end) | not yet classified |
+| I135 | P2, P3, F | I135.a: sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size; extra site record at idioms.swift:670 | missing fact (front end) | not yet classified |
+| I139 | P2, P3, F | I139.a: context.generic, sources, sources.class, sources.declared | missing fact (front end) | not yet classified |
+| I141 | P2, P3, F | I141.a: mutation, sources, sources.required, sources.required.mutation, sources.required.order, sources.required_min, sources.required_min.mutation, sources.req | missing fact (front end) | not yet classified |
+| I143 | P2, P3, F | I143.a: early_exit, idiom, sources, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.r | missing fact (front end) | not yet classified |
+| I144 | P2, P3, F | I144.a: no record at idioms.swift:709 | missing fact (front end) | not yet classified |
+| I146 | P2, P3, F | record on NOSITE line idioms.swift:715 | missing fact (front end) | not yet classified |
+| I154 | P2, P3, F | I154.a: sources, sources.class | missing fact (front end) | not yet classified |
+| I164 | P2, P3, F | I164.a: mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role | missing fact (front end) | not yet classified |
+| I165 | P2, P3, F | I165.a: sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops | missing fact (front end) | not yet classified |
+| I169 | P2, P3, F | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.size, sources.required_min, sources.required_min.size, sour | missing fact (front end) | not yet classified |
+| I170 | P2, P3, F | I170.a: no record at idioms.swift:782 | missing fact (front end) | not yet classified |
+| I171 | P2, P3, F | I171.a: idiom | missing fact (front end) | not yet classified |
+| I173 | P2, P3, F | I173.a: early_exit, sources, sources.required, sources.required.size | missing fact (front end) | not yet classified |
+| I175 | P2, P3, F | I175.a: no record at idioms.swift:806 | missing fact (front end) | not yet classified |
+| I187 | P2, P3, F | I187.a: sources, sources.inner_required | missing fact (front end) | not yet classified |
+| I192 | P2, P3, F | I192.a: early_exit | missing fact (front end) | not yet classified |
+| I198 | P2, P3, F | extra site record at idioms.swift:846 | missing fact (front end) | not yet classified |
+| I200 | P2, P3, F | I200.a: sources, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order, stages.ops | missing fact (front end) | not yet classified |
 
-Failures at F by cause: suspected error in the expected record: 1.
+Failures at F by cause: missing fact (front end): 34.
 
 ## What changes between levels (observed)
 
-- P0 → P1: the syntax tree removes P0's spurious candidates (records on unmarked lines drop from 41 to 5) and fixes kinds and stage sequences; classes stay unknown.
+- P0 → P1: the syntax tree removes P0's spurious candidates (records on unmarked lines drop from 60 to 9) and fixes kinds and stage sequences; classes stay unknown.
 - P1 → P2: declared types of parameters and locals give classes and element types, which decide R-EXCL-1/2 (the two traps pass only from P2 on), R-ORDER-2 and most `provided` vectors.
 - P2 → P3/F: the compiler adds resolved declarations (`decl.qualified`, `origin`), stage result types and the types of values that have no declaration in the file; on this corpus every value already has a declared type, so the gain is small; the F-only gain is the instantiation record (I94.i). On real code the gain is larger (see `pilot-runs/README.md`).
 
 
-## Level P0: swift-analyzer-P0 1; engine 1.1.0+2026-12-06.4726eeb08697, level P0: language `swift`
+## Level P0: swift-analyzer-P0 1; engine 2.0.0+2026-12-06.3c72af5be4d6, level P0: language `swift`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **0 / 85** (0.0%).
-- Expected records: 92 (91 site, 1 instantiation); traps: 2.
-- Found on their SITE line: 88; missing: 4; extra records on SITE lines: 18; records on NOSITE lines: 2; HELPER-SITE records ignored: 2; records on unmarked lines: 41.
+- Idioms passed: **3 / 139** (2.2%).
+- Expected records: 148 (147 site, 1 instantiation); traps: 8.
+- Found on their SITE line: 140; missing: 8; extra records on SITE lines: 29; records on NOSITE lines: 5; HELPER-SITE records ignored: 7; records on unmarked lines: 60.
 
 ### Per-field agreement (over matched records)
 
@@ -103,152 +141,212 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 85 | 71 | 14 | 0 | 0 | 83.5% | 83.5% | 0.0% | 0.0% |
-| `kind` | 83 | 41 | 15 | 27 | 0 | 49.4% | 73.2% | 32.5% | 0.0% |
-| `stages.ops` | 88 | 65 | 22 | 1 | 0 | 73.9% | 74.7% | 1.1% | 0.0% |
-| `stages.forms` | 88 | 76 | 12 | 0 | 0 | 86.4% | 86.4% | 0.0% | 0.0% |
-| `uses` | 88 | 87 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `sources` | 88 | 0 | 88 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
-| `sources.count` | 88 | 76 | 12 | 0 | 0 | 86.4% | 86.4% | 0.0% | 0.0% |
-| `sources.role` | 101 | 55 | 4 | 29 | 13 | 62.5% | 93.2% | 28.7% | 12.9% |
-| `sources.class` | 101 | 2 | 0 | 86 | 13 | 2.3% | 100.0% | 85.1% | 12.9% |
-| `sources.required` | 101 | 29 | 23 | 36 | 13 | 33.0% | 55.8% | 35.6% | 12.9% |
-| `sources.required.passes` | 88 | 50 | 8 | 30 | 0 | 56.8% | 86.2% | 34.1% | 0.0% |
-| `sources.required.direction` | 88 | 57 | 1 | 30 | 0 | 64.8% | 98.3% | 34.1% | 0.0% |
-| `sources.required.access` | 88 | 54 | 4 | 30 | 0 | 61.4% | 93.1% | 34.1% | 0.0% |
-| `sources.required.size` | 88 | 48 | 10 | 30 | 0 | 54.5% | 82.8% | 34.1% | 0.0% |
-| `sources.required.position` | 88 | 55 | 3 | 30 | 0 | 62.5% | 94.8% | 34.1% | 0.0% |
-| `sources.required.stability` | 88 | 58 | 0 | 30 | 0 | 65.9% | 100.0% | 34.1% | 0.0% |
-| `sources.required.mutation` | 88 | 54 | 4 | 30 | 0 | 61.4% | 93.1% | 34.1% | 0.0% |
-| `sources.required.element` | 88 | 58 | 0 | 30 | 0 | 65.9% | 100.0% | 34.1% | 0.0% |
-| `sources.required.order` | 88 | 46 | 6 | 36 | 0 | 52.3% | 88.5% | 40.9% | 0.0% |
-| `sources.required_min` | 101 | 33 | 19 | 36 | 13 | 37.5% | 63.5% | 35.6% | 12.9% |
-| `sources.required_min.passes` | 88 | 54 | 4 | 30 | 0 | 61.4% | 93.1% | 34.1% | 0.0% |
-| `sources.required_min.direction` | 88 | 58 | 0 | 30 | 0 | 65.9% | 100.0% | 34.1% | 0.0% |
-| `sources.required_min.access` | 88 | 58 | 0 | 30 | 0 | 65.9% | 100.0% | 34.1% | 0.0% |
-| `sources.required_min.size` | 88 | 48 | 10 | 30 | 0 | 54.5% | 82.8% | 34.1% | 0.0% |
-| `sources.required_min.position` | 88 | 55 | 3 | 30 | 0 | 62.5% | 94.8% | 34.1% | 0.0% |
-| `sources.required_min.stability` | 88 | 58 | 0 | 30 | 0 | 65.9% | 100.0% | 34.1% | 0.0% |
-| `sources.required_min.mutation` | 88 | 54 | 4 | 30 | 0 | 61.4% | 93.1% | 34.1% | 0.0% |
-| `sources.required_min.element` | 88 | 58 | 0 | 30 | 0 | 65.9% | 100.0% | 34.1% | 0.0% |
-| `sources.required_min.order` | 88 | 46 | 6 | 36 | 0 | 52.3% | 88.5% | 40.9% | 0.0% |
-| `consumption.mode` | 88 | 39 | 4 | 45 | 0 | 44.3% | 90.7% | 51.1% | 0.0% |
-| `consumption.into` | 88 | 80 | 8 | 0 | 0 | 90.9% | 90.9% | 0.0% | 0.0% |
-| `early_exit` | 88 | 55 | 3 | 30 | 0 | 62.5% | 94.8% | 34.1% | 0.0% |
-| `mutation` | 88 | 53 | 5 | 30 | 0 | 60.2% | 91.4% | 34.1% | 0.0% |
-| `execution` | 88 | 87 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `escapes` | 88 | 4 | 0 | 84 | 0 | 4.5% | 100.0% | 95.5% | 0.0% |
-| `escape_kinds` | 88 | 84 | 4 | 0 | 0 | 95.5% | 95.5% | 0.0% | 0.0% |
-| `idiom` | 88 | 56 | 3 | 29 | 0 | 63.6% | 94.9% | 33.0% | 0.0% |
-| `nest_depth` | 88 | 86 | 2 | 0 | 0 | 97.7% | 97.7% | 0.0% | 0.0% |
-| `joint` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 88 | 80 | 8 | 0 | 0 | 90.9% | 90.9% | 0.0% | 0.0% |
-| `context.code_role` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 88 | 87 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `context.vendored` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.inner_required` | 2 | 0 | 2 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 140 | 140 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 140 | 5 | 135 | 0 | 0 | 3.6% | 3.6% | 0.0% | 0.0% |
+| `kind_family` | 137 | 115 | 22 | 0 | 0 | 83.9% | 83.9% | 0.0% | 0.0% |
+| `kind` | 135 | 65 | 23 | 47 | 0 | 48.1% | 73.9% | 34.8% | 0.0% |
+| `stages.ops` | 140 | 98 | 41 | 1 | 0 | 70.0% | 70.5% | 0.7% | 0.0% |
+| `stages.forms` | 140 | 119 | 21 | 0 | 0 | 85.0% | 85.0% | 0.0% | 0.0% |
+| `uses` | 140 | 139 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `sources` | 140 | 0 | 140 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `sources.count` | 140 | 118 | 22 | 0 | 0 | 84.3% | 84.3% | 0.0% | 0.0% |
+| `sources.role` | 164 | 87 | 4 | 49 | 24 | 62.1% | 95.6% | 29.9% | 14.6% |
+| `sources.class` | 164 | 2 | 0 | 138 | 24 | 1.4% | 100.0% | 84.1% | 14.6% |
+| `sources.required` | 164 | 44 | 40 | 56 | 24 | 31.4% | 52.4% | 34.1% | 14.6% |
+| `sources.required.passes` | 140 | 78 | 12 | 50 | 0 | 55.7% | 86.7% | 35.7% | 0.0% |
+| `sources.required.direction` | 140 | 86 | 4 | 50 | 0 | 61.4% | 95.6% | 35.7% | 0.0% |
+| `sources.required.access` | 140 | 79 | 11 | 50 | 0 | 56.4% | 87.8% | 35.7% | 0.0% |
+| `sources.required.size` | 140 | 75 | 15 | 50 | 0 | 53.6% | 83.3% | 35.7% | 0.0% |
+| `sources.required.position` | 140 | 87 | 3 | 50 | 0 | 62.1% | 96.7% | 35.7% | 0.0% |
+| `sources.required.stability` | 140 | 90 | 0 | 50 | 0 | 64.3% | 100.0% | 35.7% | 0.0% |
+| `sources.required.mutation` | 140 | 85 | 5 | 50 | 0 | 60.7% | 94.4% | 35.7% | 0.0% |
+| `sources.required.element` | 140 | 89 | 1 | 50 | 0 | 63.6% | 98.9% | 35.7% | 0.0% |
+| `sources.required.order` | 140 | 70 | 14 | 56 | 0 | 50.0% | 83.3% | 40.0% | 0.0% |
+| `sources.required_min` | 164 | 53 | 31 | 56 | 24 | 37.9% | 63.1% | 34.1% | 14.6% |
+| `sources.required_min.passes` | 140 | 86 | 4 | 50 | 0 | 61.4% | 95.6% | 35.7% | 0.0% |
+| `sources.required_min.direction` | 140 | 90 | 0 | 50 | 0 | 64.3% | 100.0% | 35.7% | 0.0% |
+| `sources.required_min.access` | 140 | 89 | 1 | 50 | 0 | 63.6% | 98.9% | 35.7% | 0.0% |
+| `sources.required_min.size` | 140 | 74 | 16 | 50 | 0 | 52.9% | 82.2% | 35.7% | 0.0% |
+| `sources.required_min.position` | 140 | 87 | 3 | 50 | 0 | 62.1% | 96.7% | 35.7% | 0.0% |
+| `sources.required_min.stability` | 140 | 90 | 0 | 50 | 0 | 64.3% | 100.0% | 35.7% | 0.0% |
+| `sources.required_min.mutation` | 140 | 85 | 5 | 50 | 0 | 60.7% | 94.4% | 35.7% | 0.0% |
+| `sources.required_min.element` | 140 | 89 | 1 | 50 | 0 | 63.6% | 98.9% | 35.7% | 0.0% |
+| `sources.required_min.order` | 140 | 70 | 14 | 56 | 0 | 50.0% | 83.3% | 40.0% | 0.0% |
+| `consumption.mode` | 140 | 60 | 11 | 69 | 0 | 42.9% | 84.5% | 49.3% | 0.0% |
+| `consumption.into` | 140 | 127 | 13 | 0 | 0 | 90.7% | 90.7% | 0.0% | 0.0% |
+| `early_exit` | 140 | 83 | 7 | 50 | 0 | 59.3% | 92.2% | 35.7% | 0.0% |
+| `mutation` | 140 | 83 | 7 | 50 | 0 | 59.3% | 92.2% | 35.7% | 0.0% |
+| `execution` | 140 | 139 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `escapes` | 140 | 6 | 1 | 133 | 0 | 4.3% | 85.7% | 95.0% | 0.0% |
+| `escape_kinds` | 140 | 133 | 7 | 0 | 0 | 95.0% | 95.0% | 0.0% | 0.0% |
+| `idiom` | 140 | 83 | 8 | 49 | 0 | 59.3% | 91.2% | 35.0% | 0.0% |
+| `nest_depth` | 140 | 137 | 3 | 0 | 0 | 97.9% | 97.9% | 0.0% | 0.0% |
+| `joint` | 140 | 140 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 140 | 130 | 10 | 0 | 0 | 92.9% | 92.9% | 0.0% | 0.0% |
+| `context.code_role` | 140 | 140 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 140 | 139 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `context.vendored` | 140 | 140 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 140 | 140 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 22 | 13 | 9 | 0 | 0 | 59.1% | 59.1% | 0.0% | 0.0% |
+| `stages.args.k` | 14 | 3 | 0 | 0 | 11 | 100.0% | 100.0% | 0.0% | 78.6% |
+| `stages.args.from_end` | 14 | 11 | 3 | 0 | 0 | 78.6% | 78.6% | 0.0% | 0.0% |
+| `sources.inner_required` | 3 | 0 | 3 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `context.text_op` | 7 | 4 | 0 | 0 | 3 | 100.0% | 100.0% | 0.0% | 42.9% |
 | `sources.declared` | 2 | 0 | 2 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
-| `context.generic` | 2 | 0 | 2 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `context.generic` | 3 | 1 | 2 | 0 | 0 | 33.3% | 33.3% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 0 | 0 | 0 | 2 | n/a | n/a | 0.0% | 100.0% |
 
 ### Idioms
 
 | Idiom | Result | Failing fields / reasons |
 |---|---|---|
-| I01 | FAIL | I01.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I02 | FAIL | I02.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I03 | FAIL | I03.a: consumption.mode, escapes, sources, sources.class |
+| I01 | FAIL | I01.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I02 | FAIL | I02.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I03 | FAIL | I03.a: consumption.mode, escapes, site_status, sources, sources.class |
 | I04 | FAIL | I04.a: no record at idioms.swift:26 |
-| I05 | FAIL | I05.a: consumption.mode, escape_kinds, escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position |
-| I06 | FAIL | I06.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position; I06.b: escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position |
-| I07 | FAIL | I07.a: consumption.mode, escapes, sources, sources.class, stages.ops |
-| I08 | FAIL | I08.a: consumption.mode, escapes, sources, sources.class |
-| I09 | FAIL | I09.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I10 | FAIL | I10.a: consumption.mode, escapes, sources, sources.class |
-| I11 | FAIL | I11.a: escapes, sources, sources.class |
-| I12 | FAIL | I12.a: escapes, sources, sources.class |
-| I13 | FAIL | I13.a: consumption.into, consumption.mode, escapes, sources, sources.class |
-| I16 | FAIL | I16.a: escapes, sources, sources.class |
-| I17 | FAIL | I17.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:73 |
-| I18 | FAIL | I18.a: consumption.into, consumption.mode, early_exit, escapes, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.ops |
-| I20 | FAIL | I20.a: escapes, sources, sources.class |
-| I22 | FAIL | I22.a: escapes, kind, kind_family, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
-| I25 | FAIL | I25.a: escapes, kind, kind_family, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I05 | FAIL | I05.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position |
+| I06 | FAIL | I06.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position; I06.b: escapes, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position, stages.args.k |
+| I07 | FAIL | I07.a: consumption.mode, escapes, site_status, sources, sources.class, stages.ops |
+| I08 | FAIL | I08.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I09 | FAIL | I09.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I10 | FAIL | I10.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I11 | FAIL | I11.a: escapes, site_status, sources, sources.class |
+| I12 | FAIL | I12.a: escapes, site_status, sources, sources.class |
+| I13 | FAIL | I13.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class |
+| I16 | FAIL | I16.a: escapes, site_status, sources, sources.class |
+| I17 | FAIL | I17.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:73 |
+| I18 | FAIL | I18.a: consumption.into, consumption.mode, early_exit, escapes, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.ops |
+| I20 | FAIL | I20.a: escapes, site_status, sources, sources.class |
+| I22 | FAIL | I22.a: escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I25 | FAIL | I25.a: escapes, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
 | I26 | FAIL | I26.a: consumption.mode, escapes, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required_min, sources.required_min.order, sources.role |
 | I27 | FAIL | I27.a: consumption.into, consumption.mode, early_exit, escapes, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
 | I28 | FAIL | I28.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:105 |
-| I29 | FAIL | I29.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.swift:113 |
-| I30 | FAIL | I30.a: consumption.into, consumption.mode, escapes, sources, sources.class |
+| I29 | FAIL | I29.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.swift:113 |
+| I30 | FAIL | I30.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class |
 | I33 | FAIL | I33.a: consumption.into, consumption.mode, escapes, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
-| I35 | FAIL | I35.a: consumption.into, consumption.mode, escapes, sources, sources.class, sources.inner_required, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size |
-| I37 | FAIL | I37.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.count, sources.inner_required, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:133 |
-| I38 | FAIL | I38.a: consumption.into, consumption.mode, escapes, sources, sources.class |
-| I39 | FAIL | I39.a: consumption.mode, escapes, kind, sources, sources.class, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, uses |
-| I40 | FAIL | I40.a: consumption.mode, escapes, kind, sources, sources.class, sources.required, sources.required.access, stages.forms, stages.ops |
-| I41 | FAIL | I41.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:156 |
-| I42 | FAIL | I42.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops |
-| I43 | FAIL | I43.a: consumption.mode, escape_kinds, escapes, sources, sources.class |
-| I44 | FAIL | I44.a: consumption.mode, escape_kinds, escapes, sources, sources.class |
-| I45 | FAIL | I45.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I46 | FAIL | I46.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I47 | FAIL | I47.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I48 | FAIL | I48.a: consumption.mode, idiom, kind, kind_family, sources, sources.class, stages.ops; extra site record at idioms.swift:208 |
-| I49 | FAIL | I49.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I50 | FAIL | I50.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I51 | FAIL | I51.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; extra site record at idioms.swift:229 |
-| I52 | FAIL | I52.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I53 | FAIL | I53.a: consumption.mode, escapes, kind, kind_family, mutation, sources, sources.class, sources.count, sources.required, sources.required.size, sources.required_min, sources.required_min.size, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:246 |
-| I54 | FAIL | I54.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I55 | FAIL | I55.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I56 | FAIL | I56.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I56.b: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I57 | FAIL | I57.a: early_exit, escapes, idiom, kind, mutation, nest_depth, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I58 | FAIL | I58.a: early_exit, escapes, idiom, kind, mutation, nest_depth, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I59 | FAIL | I59.a: consumption.mode, kind_family, mutation, sources, sources.class, sources.required, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role, stages.ops; extra site record at idioms.swift:307 |
-| I60 | FAIL | I60.a: consumption.mode, kind, kind_family, mutation, sources, sources.class, sources.required, sources.required.mutation, sources.required.order, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.role, stages.ops; extra site record at idioms.swift:314 |
-| I62 | FAIL | I62.a: consumption.mode, escapes, sources, sources.class; I62.b: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I62.c: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I63 | FAIL | I63.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I64 | FAIL | I64.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I66 | FAIL | I66.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I67 | FAIL | I67.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.access |
-| I68 | FAIL | I68.a: consumption.mode, escapes, kind, kind_family, retraversal_group, sources, sources.class, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.swift:365; I68.b: consumption.mode, early_exit, escapes, kind, kind_family, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.role, stages.ops; extra site record at idioms.swift:368 |
-| I69 | FAIL | I69.a: consumption.mode, escape_kinds, escapes, sources, sources.class |
-| I72 | FAIL | I72.a: consumption.mode, escapes, retraversal_group, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role; I72.b: consumption.mode, escapes, retraversal_group, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
-| I73 | FAIL | I73.a: consumption.mode, escapes, sources, sources.class |
-| I76 | FAIL | I76.a: early_exit, escapes, execution, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I77 | FAIL | I77.a: consumption.mode, escapes, idiom, kind, kind_family, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops; extra site record at idioms.swift:406; extra site record at idioms.swift:406; extra site record at idioms.swift:406 |
-| I78 | FAIL | I78.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, stages.ops; extra site record at idioms.swift:412 |
-| I79 | FAIL | I79.a: early_exit, escapes, idiom, mutation, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I80 | FAIL | I80.a: consumption.into, consumption.mode, escapes, sources, sources.class |
-| I81 | FAIL | I81.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I35 | FAIL | I35.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class, sources.inner_required, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size |
+| I37 | FAIL | I37.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.count, sources.inner_required, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:133 |
+| I38 | FAIL | I38.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class |
+| I39 | FAIL | I39.a: consumption.mode, escapes, kind, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, uses |
+| I40 | FAIL | I40.a: consumption.mode, escapes, kind, site_status, sources, sources.class, sources.required, sources.required.access, stages.forms, stages.ops |
+| I41 | FAIL | I41.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:156 |
+| I42 | FAIL | I42.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops |
+| I43 | FAIL | I43.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class |
+| I44 | FAIL | I44.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class |
+| I45 | FAIL | I45.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I46 | FAIL | I46.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I47 | FAIL | I47.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I48 | FAIL | I48.a: consumption.mode, idiom, kind, kind_family, site_status, sources, sources.class, stages.ops; extra site record at idioms.swift:208 |
+| I49 | FAIL | I49.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I50 | FAIL | I50.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I51 | FAIL | I51.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; extra site record at idioms.swift:229 |
+| I52 | FAIL | I52.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I53 | FAIL | I53.a: consumption.mode, escapes, kind, kind_family, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:246 |
+| I54 | FAIL | I54.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I55 | FAIL | I55.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I56 | FAIL | I56.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I56.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I57 | FAIL | I57.a: early_exit, escapes, idiom, kind, mutation, nest_depth, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I58 | FAIL | I58.a: early_exit, escapes, idiom, kind, mutation, nest_depth, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I59 | FAIL | I59.a: consumption.mode, kind_family, mutation, site_status, sources, sources.class, sources.required, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role, stages.ops; extra site record at idioms.swift:307 |
+| I60 | FAIL | I60.a: consumption.mode, kind, kind_family, mutation, site_status, sources, sources.class, sources.required, sources.required.mutation, sources.required.order, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.role, stages.ops; extra site record at idioms.swift:314 |
+| I62 | FAIL | I62.a: consumption.mode, escapes, site_status, sources, sources.class; I62.b: early_exit, escapes, idiom, kind, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I62.c: early_exit, escapes, idiom, kind, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I63 | FAIL | I63.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I64 | FAIL | I64.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I66 | FAIL | I66.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I67 | FAIL | I67.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k |
+| I68 | FAIL | I68.a: consumption.mode, escapes, kind, kind_family, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.swift:365; I68.b: consumption.mode, early_exit, escapes, kind, kind_family, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.role, stages.ops; extra site record at idioms.swift:368 |
+| I69 | FAIL | I69.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class |
+| I72 | FAIL | I72.a: consumption.mode, escapes, retraversal_group, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role; I72.b: consumption.mode, escapes, retraversal_group, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I73 | FAIL | I73.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I76 | FAIL | I76.a: early_exit, escapes, execution, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I77 | FAIL | I77.a: consumption.mode, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops; extra site record at idioms.swift:406; extra site record at idioms.swift:406; extra site record at idioms.swift:406 |
+| I78 | FAIL | I78.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, stages.ops; extra site record at idioms.swift:412 |
+| I79 | FAIL | I79.a: early_exit, escapes, idiom, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I80 | FAIL | I80.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class |
+| I81 | FAIL | I81.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I85 | FAIL | record on NOSITE line idioms.swift:431 |
 | I86 | FAIL | record on NOSITE line idioms.swift:435 |
 | I87 | FAIL | I87.a: no record at idioms.swift:439 |
-| I88 | FAIL | I88.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I91 | FAIL | I91.a: early_exit, escapes, idiom, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I92 | FAIL | I92.a: consumption.mode, context.macro, escapes, sources, sources.class |
-| I94 | FAIL | I94.a: context.generic, early_exit, escapes, idiom, kind, mutation, sources, sources.declared, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I94.i: no record at idioms.swift:471 |
-| I95 | FAIL | I95.a: consumption.mode, context.generic, escapes, sources, sources.declared, sources.required, sources.required.access, stages.ops; extra site record at idioms.swift:475 |
-| I97 | FAIL | I97.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I98 | FAIL | I98.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I99 | FAIL | I99.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I101 | FAIL | I101.a: consumption.mode, escapes, mutation, sources, sources.class, sources.required, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role, stages.forms, stages.ops |
-| I102 | FAIL | I102.a: escapes, sources, sources.class |
-| I103 | FAIL | I103.a: consumption.mode, early_exit, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.forms, stages.ops |
-| I104 | FAIL | I104.a: consumption.mode, escapes, sources, sources.class |
-| I105 | FAIL | I105.a: consumption.mode, escapes, sources, sources.class; I105.b: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I106 | FAIL | I106.a: escapes, sources, sources.class |
-| I107 | FAIL | I107.a: escapes, sources, sources.class |
-| I109 | FAIL | I109.a: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I109.b: consumption.mode, idiom, kind, kind_family, retraversal_group, sources, sources.class, sources.required, sources.required.passes, stages.ops; extra site record at idioms.swift:513 |
+| I88 | FAIL | I88.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I91 | FAIL | I91.a: early_exit, escapes, idiom, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I92 | FAIL | I92.a: consumption.mode, context.macro, escapes, site_status, sources, sources.class |
+| I94 | FAIL | I94.a: context.generic, early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.declared, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I94.i: no record at idioms.swift:471 |
+| I95 | FAIL | I95.a: consumption.mode, context.generic, escapes, site_status, sources, sources.declared, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.args.k; extra site record at idioms.swift:475 |
+| I97 | FAIL | I97.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I98 | FAIL | I98.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I99 | FAIL | I99.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I101 | FAIL | I101.a: consumption.mode, escapes, mutation, site_status, sources, sources.class, sources.required, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role, stages.args.k, stages.forms, stages.ops |
+| I102 | FAIL | I102.a: escapes, site_status, sources, sources.class |
+| I103 | FAIL | I103.a: consumption.mode, early_exit, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.forms, stages.ops |
+| I104 | FAIL | I104.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I105 | FAIL | I105.a: consumption.mode, escapes, site_status, sources, sources.class; I105.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I106 | FAIL | I106.a: escapes, site_status, sources, sources.class |
+| I107 | FAIL | I107.a: escapes, site_status, sources, sources.class |
+| I109 | FAIL | I109.a: early_exit, escapes, idiom, kind, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I109.b: consumption.mode, idiom, kind, kind_family, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.passes, stages.ops; extra site record at idioms.swift:513 |
 | I110 | FAIL | I110.a: no record at idioms.swift:521 |
+| I111 | FAIL | I111.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I112 | FAIL | I112.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I113 | FAIL | I113.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, stages.forms, stages.ops; I113.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I113.c: consumption.mode, escapes, site_status, sources, sources.class |
+| I114 | FAIL | I114.a: access_class, consumption.mode, escape_kinds, escapes, site_status, sources, sources.class, stages.forms, stages.ops |
+| I115 | FAIL | record on NOSITE line idioms.swift:557 |
+| I116 | FAIL | I116.a: consumption.mode, early_exit, escapes, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.order, sources.required_min, sources.required_min.order, stages.forms, stages.ops |
+| I118 | FAIL | I118.a: access_class, consumption.mode, escape_kinds, escapes, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.element, sources.required_min, sources.required_min.access, sources.required_min.element, sources.required_min.size, stages.ops |
+| I119 | FAIL | I119.a: no record at idioms.swift:575 |
+| I120 | FAIL | I120.a: no record at idioms.swift:579 |
+| I121 | FAIL | I121.a: no record at idioms.swift:583 |
+| I122 | FAIL | I122.a: no record at idioms.swift:587 |
+| I123 | pass |  |
+| I125 | FAIL | I125.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class, sources.count, sources.required, sources.required.passes, sources.required_min, sources.role |
+| I126 | FAIL | I126.a: consumption.mode, context.text_op, escapes, site_status, sources, sources.class, stages.forms, stages.ops |
+| I128 | FAIL | I128.a: consumption.mode, escapes, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.passes; I128.b: consumption.mode, escapes, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.passes, stages.ops |
+| I129 | FAIL | I129.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I129.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I130 | FAIL | I130.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I130.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I131 | FAIL | I131.a: consumption.mode, idiom, kind, kind_family, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required_min, sources.required_min.order, sources.role, stages.ops; extra site record at idioms.swift:634 |
+| I132 | FAIL | I132.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I133 | FAIL | I133.a: early_exit, escapes, idiom, kind, mutation, nest_depth, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I134 | FAIL | I134.a: consumption.mode, kind, kind_family, site_status, sources, sources.class, stages.ops; extra site record at idioms.swift:663; I134.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I135 | FAIL | I135.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k, stages.ops; extra site record at idioms.swift:670 |
+| I139 | FAIL | I139.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I141 | FAIL | I141.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I142 | FAIL | I142.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I143 | FAIL | I143.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I144 | FAIL | I144.a: consumption.mode, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:709 |
+| I146 | FAIL | record on NOSITE line idioms.swift:715 |
+| I147 | pass |  |
+| I148 | FAIL | record on NOSITE line idioms.swift:732 |
+| I150 | FAIL | I150.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k, stages.ops |
+| I151 | FAIL | I151.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k |
+| I154 | FAIL | I154.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class |
+| I159 | FAIL | I159.a: consumption.mode, escapes, site_status, sources, sources.class, stages.args.k |
+| I161 | FAIL | I161.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.size, sources.required_min, sources.required_min.size, stages.args.from_end, stages.args.k, stages.ops |
+| I164 | FAIL | I164.a: escapes, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I165 | FAIL | I165.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I169 | FAIL | I169.a: consumption.mode, early_exit, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required_min, sources.required_min.order, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:772; extra site record at idioms.swift:772 |
+| I170 | FAIL | I170.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.mutation, sources.required.order, sources.required_min, sources.required_min.mutation, sources.required_min.order, stages.forms, stages.ops; extra site record at idioms.swift:782 |
+| I171 | FAIL | I171.a: consumption.mode, early_exit, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:790 |
+| I172 | FAIL | I172.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I173 | FAIL | I173.a: consumption.mode, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.swift:801; extra site record at idioms.swift:801 |
+| I175 | FAIL | I175.a: consumption.mode, escape_kinds, escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.ops; extra site record at idioms.swift:806 |
+| I176 | FAIL | I176.a: context.conditional, early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I176.b: context.conditional, early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I177 | FAIL | I177.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I185 | FAIL | I185.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I186 | FAIL | I186.a: consumption.into, consumption.mode, context.text_op, escapes, site_status, sources, sources.class |
+| I187 | FAIL | I187.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class, sources.inner_required |
+| I191 | FAIL | I191.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class |
+| I192 | FAIL | I192.a: consumption.mode, early_exit, escapes, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I197 | FAIL | I197.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.size, sources.required_min, sources.required_min.size, stages.args.from_end, stages.args.k, stages.ops; I197.b: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.size, sources.required_min, sources.required_min.size, stages.args.from_end, stages.args.k |
+| I198 | FAIL | I198.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I200 | FAIL | I200.a: consumption.mode, context.text_op, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order, stages.ops |
+| I201 | pass |  |
 
-### Records on unmarked lines (41)
+### Records on unmarked lines (60)
 
 Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
 
 - `idioms.swift:287` col 9 kind unknown (idiom I57)
 - `idioms.swift:298` col 9 kind unknown (idiom I58)
+- `idioms.swift:653` col 9 kind unknown (idiom I133)
 - `idioms.swift:33` col 50 kind access (idiom I06)
 - `idioms.swift:55` col 53 kind access (idiom I11)
 - `idioms.swift:59` col 53 kind access (idiom I12)
@@ -288,14 +386,32 @@ Not counted against an idiom unless `--strict-unmarked` is given; `attributed_id
 - `idioms.swift:482` col 44 kind access (idiom I102)
 - `idioms.swift:502` col 44 kind access (idiom I106)
 - `idioms.swift:506` col 45 kind access (idiom I107)
+- `idioms.swift:632` col 77 kind access (idiom I131)
+- `idioms.swift:636` col 16 kind access (idiom I131)
+- `idioms.swift:650` col 18 kind access (idiom I133)
+- `idioms.swift:655` col 19 kind access (idiom I133)
+- `idioms.swift:708` col 58 kind access (idiom I144)
+- `idioms.swift:761` col 47 kind access (idiom I164)
+- `idioms.swift:771` col 10 kind access (idiom I165)
+- `idioms.swift:771` col 23 kind access (idiom I165)
+- `idioms.swift:776` col 15 kind access (idiom I169)
+- `idioms.swift:776` col 23 kind access (idiom I169)
+- `idioms.swift:783` col 23 kind access (idiom I170)
+- `idioms.swift:789` col 85 kind access (idiom I171)
+- `idioms.swift:794` col 15 kind access (idiom I172)
+- `idioms.swift:800` col 79 kind access (idiom I173)
+- `idioms.swift:819` col 55 kind access (idiom I185)
+- `idioms.swift:831` col 42 kind access (idiom I187)
+- `idioms.swift:841` col 15 kind access (idiom I197)
+- `idioms.swift:845` col 75 kind access (idiom I198)
 
 
-## Level P1: swift-analyzer-P1 0.1.0; engine 1.1.0+2026-12-06.4726eeb08697, level P1: language `swift`
+## Level P1: swift-analyzer-P1 0.2.0; engine 2.0.0+2026-12-06.3c72af5be4d6, level P1: language `swift`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **0 / 85** (0.0%).
-- Expected records: 92 (91 site, 1 instantiation); traps: 2.
-- Found on their SITE line: 91; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 2; HELPER-SITE records ignored: 2; records on unmarked lines: 5.
+- Idioms passed: **3 / 139** (2.2%).
+- Expected records: 148 (147 site, 1 instantiation); traps: 8.
+- Found on their SITE line: 142; missing: 6; extra records on SITE lines: 3; records on NOSITE lines: 5; HELPER-SITE records ignored: 6; records on unmarked lines: 9.
 
 ### Per-field agreement (over matched records)
 
@@ -303,95 +419,100 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 88 | 87 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `kind` | 86 | 84 | 2 | 0 | 0 | 97.7% | 97.7% | 0.0% | 0.0% |
-| `stages.ops` | 91 | 88 | 1 | 2 | 0 | 96.7% | 98.9% | 2.2% | 0.0% |
-| `stages.forms` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `uses` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 91 | 0 | 91 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
-| `sources.count` | 91 | 88 | 3 | 0 | 0 | 96.7% | 96.7% | 0.0% | 0.0% |
-| `sources.role` | 104 | 101 | 0 | 0 | 3 | 100.0% | 100.0% | 0.0% | 2.9% |
-| `sources.class` | 104 | 2 | 0 | 99 | 3 | 2.0% | 100.0% | 95.2% | 2.9% |
-| `sources.required` | 104 | 71 | 25 | 5 | 3 | 70.3% | 74.0% | 4.8% | 2.9% |
-| `sources.required.passes` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required.direction` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required.access` | 101 | 97 | 1 | 3 | 0 | 96.0% | 99.0% | 3.0% | 0.0% |
-| `sources.required.size` | 101 | 97 | 1 | 3 | 0 | 96.0% | 99.0% | 3.0% | 0.0% |
-| `sources.required.position` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required.stability` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required.mutation` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required.element` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required.order` | 101 | 73 | 23 | 5 | 0 | 72.3% | 76.0% | 5.0% | 0.0% |
-| `sources.required_min` | 104 | 72 | 24 | 5 | 3 | 71.3% | 75.0% | 4.8% | 2.9% |
-| `sources.required_min.passes` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required_min.direction` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required_min.access` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required_min.size` | 101 | 97 | 1 | 3 | 0 | 96.0% | 99.0% | 3.0% | 0.0% |
-| `sources.required_min.position` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required_min.stability` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required_min.mutation` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required_min.element` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
-| `sources.required_min.order` | 101 | 73 | 23 | 5 | 0 | 72.3% | 76.0% | 5.0% | 0.0% |
-| `consumption.mode` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.into` | 91 | 87 | 0 | 4 | 0 | 95.6% | 100.0% | 4.4% | 0.0% |
-| `early_exit` | 91 | 87 | 1 | 3 | 0 | 95.6% | 98.9% | 3.3% | 0.0% |
-| `mutation` | 91 | 88 | 0 | 3 | 0 | 96.7% | 100.0% | 3.3% | 0.0% |
-| `execution` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `escapes` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 142 | 142 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 142 | 80 | 62 | 0 | 0 | 56.3% | 56.3% | 0.0% | 0.0% |
+| `kind_family` | 139 | 138 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `kind` | 137 | 134 | 3 | 0 | 0 | 97.8% | 97.8% | 0.0% | 0.0% |
+| `stages.ops` | 142 | 133 | 7 | 2 | 0 | 93.7% | 95.0% | 1.4% | 0.0% |
+| `stages.forms` | 142 | 138 | 4 | 0 | 0 | 97.2% | 97.2% | 0.0% | 0.0% |
+| `uses` | 142 | 142 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 142 | 0 | 142 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `sources.count` | 142 | 133 | 9 | 0 | 0 | 93.7% | 93.7% | 0.0% | 0.0% |
+| `sources.role` | 165 | 156 | 2 | 0 | 7 | 98.7% | 98.7% | 0.0% | 4.2% |
+| `sources.class` | 165 | 2 | 0 | 156 | 7 | 1.3% | 100.0% | 94.5% | 4.2% |
+| `sources.required` | 165 | 102 | 51 | 5 | 7 | 64.6% | 66.7% | 3.0% | 4.2% |
+| `sources.required.passes` | 158 | 147 | 8 | 3 | 0 | 93.0% | 94.8% | 1.9% | 0.0% |
+| `sources.required.direction` | 158 | 154 | 1 | 3 | 0 | 97.5% | 99.4% | 1.9% | 0.0% |
+| `sources.required.access` | 158 | 152 | 3 | 3 | 0 | 96.2% | 98.1% | 1.9% | 0.0% |
+| `sources.required.size` | 158 | 146 | 9 | 3 | 0 | 92.4% | 94.2% | 1.9% | 0.0% |
+| `sources.required.position` | 158 | 155 | 0 | 3 | 0 | 98.1% | 100.0% | 1.9% | 0.0% |
+| `sources.required.stability` | 158 | 155 | 0 | 3 | 0 | 98.1% | 100.0% | 1.9% | 0.0% |
+| `sources.required.mutation` | 158 | 153 | 2 | 3 | 0 | 96.8% | 98.7% | 1.9% | 0.0% |
+| `sources.required.element` | 158 | 154 | 1 | 3 | 0 | 97.5% | 99.4% | 1.9% | 0.0% |
+| `sources.required.order` | 158 | 116 | 37 | 5 | 0 | 73.4% | 75.8% | 3.2% | 0.0% |
+| `sources.required_min` | 165 | 106 | 47 | 5 | 7 | 67.1% | 69.3% | 3.0% | 4.2% |
+| `sources.required_min.passes` | 158 | 154 | 1 | 3 | 0 | 97.5% | 99.4% | 1.9% | 0.0% |
+| `sources.required_min.direction` | 158 | 155 | 0 | 3 | 0 | 98.1% | 100.0% | 1.9% | 0.0% |
+| `sources.required_min.access` | 158 | 154 | 1 | 3 | 0 | 97.5% | 99.4% | 1.9% | 0.0% |
+| `sources.required_min.size` | 158 | 146 | 9 | 3 | 0 | 92.4% | 94.2% | 1.9% | 0.0% |
+| `sources.required_min.position` | 158 | 155 | 0 | 3 | 0 | 98.1% | 100.0% | 1.9% | 0.0% |
+| `sources.required_min.stability` | 158 | 155 | 0 | 3 | 0 | 98.1% | 100.0% | 1.9% | 0.0% |
+| `sources.required_min.mutation` | 158 | 153 | 2 | 3 | 0 | 96.8% | 98.7% | 1.9% | 0.0% |
+| `sources.required_min.element` | 158 | 154 | 1 | 3 | 0 | 97.5% | 99.4% | 1.9% | 0.0% |
+| `sources.required_min.order` | 158 | 116 | 37 | 5 | 0 | 73.4% | 75.8% | 3.2% | 0.0% |
+| `consumption.mode` | 142 | 140 | 2 | 0 | 0 | 98.6% | 98.6% | 0.0% | 0.0% |
+| `consumption.into` | 142 | 133 | 1 | 8 | 0 | 93.7% | 99.3% | 5.6% | 0.0% |
+| `early_exit` | 142 | 132 | 7 | 3 | 0 | 93.0% | 95.0% | 2.1% | 0.0% |
+| `mutation` | 142 | 136 | 3 | 3 | 0 | 95.8% | 97.8% | 2.1% | 0.0% |
+| `execution` | 142 | 141 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `escapes` | 142 | 141 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `escape_kinds` | 142 | 141 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `idiom` | 142 | 137 | 5 | 0 | 0 | 96.5% | 96.5% | 0.0% | 0.0% |
+| `nest_depth` | 142 | 142 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 142 | 142 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 142 | 138 | 4 | 0 | 0 | 97.2% | 97.2% | 0.0% | 0.0% |
+| `context.code_role` | 142 | 142 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 142 | 142 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 142 | 142 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 142 | 142 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 23 | 21 | 2 | 0 | 0 | 91.3% | 91.3% | 0.0% | 0.0% |
+| `stages.args.k` | 14 | 13 | 1 | 0 | 0 | 92.9% | 92.9% | 0.0% | 0.0% |
+| `stages.args.from_end` | 14 | 14 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.inner_required` | 2 | 1 | 1 | 0 | 0 | 50.0% | 50.0% | 0.0% | 0.0% |
+| `context.text_op` | 7 | 4 | 0 | 0 | 3 | 100.0% | 100.0% | 0.0% | 42.9% |
 | `sources.declared` | 2 | 0 | 2 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
-| `context.generic` | 2 | 0 | 2 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `context.generic` | 3 | 1 | 2 | 0 | 0 | 33.3% | 33.3% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 
 ### Idioms
 
 | Idiom | Result | Failing fields / reasons |
 |---|---|---|
-| I01 | FAIL | I01.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I02 | FAIL | I02.a: sources, sources.class |
-| I03 | FAIL | I03.a: sources, sources.class |
-| I04 | FAIL | I04.a: sources, sources.class |
-| I05 | FAIL | I05.a: sources, sources.class |
-| I06 | FAIL | I06.a: sources, sources.class; I06.b: sources, sources.class |
-| I07 | FAIL | I07.a: sources, sources.class |
-| I08 | FAIL | I08.a: sources, sources.class |
-| I09 | FAIL | I09.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I10 | FAIL | I10.a: sources, sources.class |
-| I11 | FAIL | I11.a: sources, sources.class |
-| I12 | FAIL | I12.a: sources, sources.class |
-| I13 | FAIL | I13.a: sources, sources.class |
-| I16 | FAIL | I16.a: sources, sources.class |
+| I01 | FAIL | I01.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I02 | FAIL | I02.a: site_status, sources, sources.class |
+| I03 | FAIL | I03.a: site_status, sources, sources.class |
+| I04 | FAIL | I04.a: site_status, sources, sources.class |
+| I05 | FAIL | I05.a: site_status, sources, sources.class |
+| I06 | FAIL | I06.a: site_status, sources, sources.class; I06.b: site_status, sources, sources.class |
+| I07 | FAIL | I07.a: site_status, sources, sources.class |
+| I08 | FAIL | I08.a: site_status, sources, sources.class |
+| I09 | FAIL | I09.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I10 | FAIL | I10.a: site_status, sources, sources.class |
+| I11 | FAIL | I11.a: site_status, sources, sources.class |
+| I12 | FAIL | I12.a: site_status, sources, sources.class |
+| I13 | FAIL | I13.a: site_status, sources, sources.class |
+| I16 | FAIL | I16.a: site_status, sources, sources.class |
 | I17 | FAIL | I17.a: early_exit, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.ops |
-| I18 | FAIL | I18.a: consumption.into, early_exit, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.forms, stages.ops |
-| I20 | FAIL | I20.a: sources, sources.class |
-| I22 | FAIL | I22.a: sources, sources.class |
-| I25 | FAIL | I25.a: kind, kind_family, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I18 | FAIL | I18.a: consumption.into, early_exit, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.forms, stages.ops |
+| I20 | FAIL | I20.a: site_status, sources, sources.class |
+| I22 | FAIL | I22.a: site_status, sources, sources.class |
+| I25 | FAIL | I25.a: kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
 | I26 | FAIL | I26.a: sources, sources.class |
 | I27 | FAIL | I27.a: consumption.into, early_exit, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
 | I28 | FAIL | I28.a: sources, sources.class |
 | I29 | FAIL | I29.a: sources, sources.class |
-| I30 | FAIL | I30.a: consumption.into, sources, sources.class |
+| I30 | FAIL | I30.a: consumption.into, site_status, sources, sources.class |
 | I33 | FAIL | I33.a: sources, sources.class |
-| I35 | FAIL | I35.a: consumption.into, sources, sources.class |
+| I35 | FAIL | I35.a: consumption.into, site_status, sources, sources.class |
 | I37 | FAIL | I37.a: sources, sources.class |
-| I38 | FAIL | I38.a: sources, sources.class |
-| I39 | FAIL | I39.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I40 | FAIL | I40.a: sources, sources.class |
+| I38 | FAIL | I38.a: site_status, sources, sources.class |
+| I39 | FAIL | I39.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I40 | FAIL | I40.a: site_status, sources, sources.class |
 | I41 | FAIL | I41.a: early_exit, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.ops |
 | I42 | FAIL | I42.a: sources, sources.class |
-| I43 | FAIL | I43.a: sources, sources.class |
-| I44 | FAIL | I44.a: sources, sources.class |
-| I45 | FAIL | I45.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I43 | FAIL | I43.a: site_status, sources, sources.class |
+| I44 | FAIL | I44.a: site_status, sources, sources.class |
+| I45 | FAIL | I45.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I46 | FAIL | I46.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I47 | FAIL | I47.a: sources, sources.class |
 | I48 | FAIL | I48.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
@@ -410,40 +531,94 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I62 | FAIL | I62.a: sources, sources.class; I62.b: sources, sources.class; I62.c: sources, sources.class |
 | I63 | FAIL | I63.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I64 | FAIL | I64.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I66 | FAIL | I66.a: sources, sources.class |
-| I67 | FAIL | I67.a: sources, sources.class, sources.required, sources.required.access |
-| I68 | FAIL | I68.a: sources, sources.class; I68.b: sources, sources.class |
-| I69 | FAIL | I69.a: sources, sources.class |
-| I72 | FAIL | I72.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role; I72.b: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
-| I73 | FAIL | I73.a: sources, sources.class |
+| I66 | FAIL | I66.a: site_status, sources, sources.class |
+| I67 | FAIL | I67.a: site_status, sources, sources.class, sources.required, sources.required.access |
+| I68 | FAIL | I68.a: sources, sources.class; I68.b: sources, sources.class, sources.required, sources.required.passes, sources.required_min, sources.required_min.passes |
+| I69 | FAIL | I69.a: site_status, sources, sources.class |
+| I72 | FAIL | I72.a: site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role; I72.b: site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I73 | FAIL | I73.a: site_status, sources, sources.class |
 | I76 | FAIL | I76.a: execution, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I77 | FAIL | I77.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I78 | FAIL | I78.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I79 | FAIL | I79.a: sources, sources.class |
-| I80 | FAIL | I80.a: sources, sources.class |
-| I81 | FAIL | I81.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I80 | FAIL | I80.a: site_status, sources, sources.class |
+| I81 | FAIL | I81.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I85 | FAIL | record on NOSITE line idioms.swift:431 |
 | I86 | FAIL | record on NOSITE line idioms.swift:435 |
-| I87 | FAIL | I87.a: sources, sources.class |
+| I87 | FAIL | I87.a: site_status, sources, sources.class |
 | I88 | FAIL | I88.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I91 | FAIL | I91.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I92 | FAIL | I92.a: sources, sources.class |
+| I92 | FAIL | I92.a: site_status, sources, sources.class |
 | I94 | FAIL | I94.a: context.generic, sources, sources.declared, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I94.i: no record at idioms.swift:471 |
 | I95 | FAIL | I95.a: context.generic, sources, sources.declared |
 | I97 | FAIL | I97.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I98 | FAIL | I98.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I99 | FAIL | I99.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I101 | FAIL | I101.a: sources, sources.class |
-| I102 | FAIL | I102.a: sources, sources.class |
+| I99 | FAIL | I99.a: no record at gen/GeneratedSum.swift:4 |
+| I101 | FAIL | I101.a: site_status, sources, sources.class |
+| I102 | FAIL | I102.a: access_class, site_status, sources, sources.class, stages.args.k |
 | I103 | FAIL | I103.a: sources, sources.class |
-| I104 | FAIL | I104.a: sources, sources.class |
+| I104 | FAIL | I104.a: site_status, sources, sources.class |
 | I105 | FAIL | I105.a: sources, sources.class; I105.b: sources, sources.class |
-| I106 | FAIL | I106.a: sources, sources.class |
-| I107 | FAIL | I107.a: sources, sources.class |
+| I106 | FAIL | I106.a: site_status, sources, sources.class |
+| I107 | FAIL | I107.a: site_status, sources, sources.class |
 | I109 | FAIL | I109.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I109.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I110 | FAIL | I110.a: sources, sources.class |
+| I110 | FAIL | I110.a: site_status, sources, sources.class |
+| I111 | FAIL | I111.a: early_exit, sources, sources.class, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size |
+| I112 | FAIL | I112.a: sources, sources.class |
+| I113 | FAIL | I113.a: site_status, sources, sources.class; I113.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I113.c: sources, sources.class |
+| I114 | FAIL | I114.a: site_status, sources, sources.class |
+| I115 | pass |  |
+| I116 | FAIL | I116.a: early_exit, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I118 | FAIL | I118.a: access_class, consumption.mode, escape_kinds, escapes, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.element, sources.required_min, sources.required_min.access, sources.required_min.element, sources.required_min.size, stages.ops |
+| I119 | FAIL | I119.a: no record at idioms.swift:575 |
+| I120 | FAIL | I120.a: consumption.into, site_status, sources, sources.class, sources.count |
+| I121 | FAIL | I121.a: no record at idioms.swift:583 |
+| I122 | FAIL | I122.a: consumption.into, site_status, sources, sources.class |
+| I123 | FAIL | record on NOSITE line idioms.swift:591 |
+| I125 | FAIL | I125.a: consumption.into, site_status, sources, sources.class, sources.count, sources.required, sources.required.passes, sources.required_min, sources.role |
+| I126 | FAIL | I126.a: consumption.into, consumption.mode, context.text_op, site_status, sources, sources.class, stages.forms, stages.ops |
+| I128 | FAIL | I128.a: site_status, sources, sources.class; I128.b: site_status, sources, sources.class |
+| I129 | FAIL | I129.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I129.b: sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order |
+| I130 | FAIL | I130.a: retraversal_group, sources, sources.class, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order |
+| I131 | FAIL | I131.a: idiom, sources, sources.class |
+| I132 | FAIL | I132.a: sources, sources.class, sources.count, sources.required, sources.required.order, sources.required_min, sources.required_min.order, sources.role |
+| I133 | FAIL | I133.a: idiom, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I134 | FAIL | I134.a: retraversal_group, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order; I134.b: retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I135 | FAIL | I135.a: site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size; extra site record at idioms.swift:670 |
+| I139 | FAIL | I139.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I141 | FAIL | I141.a: mutation, sources, sources.class, sources.required, sources.required.mutation, sources.required.order, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.role |
+| I142 | FAIL | I142.a: sources, sources.class |
+| I143 | FAIL | I143.a: early_exit, idiom, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
+| I144 | FAIL | I144.a: no record at idioms.swift:709 |
+| I146 | FAIL | record on NOSITE line idioms.swift:715 |
+| I147 | pass |  |
+| I148 | FAIL | record on NOSITE line idioms.swift:732 |
+| I150 | FAIL | I150.a: sources, sources.class |
+| I151 | FAIL | I151.a: site_status, sources, sources.class |
+| I154 | FAIL | I154.a: site_status, sources, sources.class |
+| I159 | FAIL | I159.a: site_status, sources, sources.class |
+| I161 | FAIL | I161.a: sources, sources.class |
+| I164 | FAIL | I164.a: mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I165 | FAIL | I165.a: site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I169 | FAIL | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.size, sources.required_min, sources.required_min.size, sources.role; extra site record at idioms.swift:772 |
+| I170 | FAIL | I170.a: kind, mutation, sources, sources.class, sources.count, sources.required, sources.required.direction, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role |
+| I171 | FAIL | I171.a: idiom, sources, sources.class |
+| I172 | FAIL | I172.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I173 | FAIL | I173.a: early_exit, sources, sources.class, sources.required, sources.required.size |
+| I175 | FAIL | I175.a: no record at idioms.swift:806 |
+| I176 | FAIL | I176.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I176.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I177 | FAIL | I177.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I185 | FAIL | I185.a: sources, sources.class |
+| I186 | FAIL | I186.a: context.text_op, site_status, sources, sources.class |
+| I187 | FAIL | I187.a: consumption.into, site_status, sources, sources.class, sources.inner_required |
+| I191 | FAIL | I191.a: site_status, sources, sources.class |
+| I192 | FAIL | I192.a: early_exit, sources, sources.class |
+| I197 | FAIL | I197.a: sources, sources.class; I197.b: sources, sources.class |
+| I198 | FAIL | I198.a: sources, sources.class; extra site record at idioms.swift:846 |
+| I200 | FAIL | I200.a: context.text_op, site_status, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order, stages.ops |
+| I201 | pass |  |
 
-### Records on unmarked lines (5)
+### Records on unmarked lines (9)
 
 Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
 
@@ -452,14 +627,18 @@ Not counted against an idiom unless `--strict-unmarked` is given; `attributed_id
 - `idioms.swift:284` col 18 kind access (idiom I57)
 - `idioms.swift:295` col 18 kind access (idiom I58)
 - `idioms.swift:372` col 10 kind access (idiom I68)
+- `idioms.swift:650` col 18 kind access (idiom I133)
+- `idioms.swift:771` col 10 kind access (idiom I165)
+- `idioms.swift:771` col 34 kind access (idiom I165)
+- `idioms.swift:831` col 42 kind access (idiom I187)
 
 
-## Level P2: swift-analyzer-P2 0.1.0; engine 1.1.0+2026-12-06.4726eeb08697, level P2: language `swift`
+## Level P2: swift-analyzer-P2 0.2.0; engine 2.0.0+2026-12-06.3c72af5be4d6, level P2: language `swift`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **84 / 85** (98.8%).
-- Expected records: 92 (91 site, 1 instantiation); traps: 2.
-- Found on their SITE line: 91; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 5.
+- Idioms passed: **104 / 139** (74.8%).
+- Expected records: 148 (147 site, 1 instantiation); traps: 8.
+- Found on their SITE line: 144; missing: 4; extra records on SITE lines: 3; records on NOSITE lines: 2; HELPER-SITE records ignored: 6; records on unmarked lines: 9.
 
 ### Per-field agreement (over matched records)
 
@@ -467,55 +646,60 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind` | 86 | 86 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.ops` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.forms` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `uses` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.count` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.role` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.mode` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.into` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `early_exit` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `mutation` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `execution` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escapes` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generic` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `kind_family` | 141 | 141 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `kind` | 139 | 138 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `stages.ops` | 144 | 138 | 6 | 0 | 0 | 95.8% | 95.8% | 0.0% | 0.0% |
+| `stages.forms` | 144 | 141 | 3 | 0 | 0 | 97.9% | 97.9% | 0.0% | 0.0% |
+| `uses` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 144 | 120 | 24 | 0 | 0 | 83.3% | 83.3% | 0.0% | 0.0% |
+| `sources.count` | 144 | 138 | 6 | 0 | 0 | 95.8% | 95.8% | 0.0% | 0.0% |
+| `sources.role` | 169 | 164 | 2 | 0 | 3 | 98.8% | 98.8% | 0.0% | 1.8% |
+| `sources.class` | 169 | 163 | 1 | 2 | 3 | 98.2% | 99.4% | 1.2% | 1.8% |
+| `sources.required` | 169 | 147 | 19 | 0 | 3 | 88.6% | 88.6% | 0.0% | 1.8% |
+| `sources.required.passes` | 166 | 157 | 9 | 0 | 0 | 94.6% | 94.6% | 0.0% | 0.0% |
+| `sources.required.direction` | 166 | 165 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required.access` | 166 | 164 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `sources.required.size` | 166 | 157 | 9 | 0 | 0 | 94.6% | 94.6% | 0.0% | 0.0% |
+| `sources.required.position` | 166 | 166 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.stability` | 166 | 166 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.mutation` | 166 | 164 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `sources.required.element` | 166 | 165 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required.order` | 166 | 163 | 3 | 0 | 0 | 98.2% | 98.2% | 0.0% | 0.0% |
+| `sources.required_min` | 169 | 153 | 13 | 0 | 3 | 92.2% | 92.2% | 0.0% | 1.8% |
+| `sources.required_min.passes` | 166 | 165 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.direction` | 166 | 166 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.access` | 166 | 165 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.size` | 166 | 157 | 9 | 0 | 0 | 94.6% | 94.6% | 0.0% | 0.0% |
+| `sources.required_min.position` | 166 | 166 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.stability` | 166 | 166 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.mutation` | 166 | 164 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `sources.required_min.element` | 166 | 165 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.order` | 166 | 163 | 3 | 0 | 0 | 98.2% | 98.2% | 0.0% | 0.0% |
+| `consumption.mode` | 144 | 142 | 2 | 0 | 0 | 98.6% | 98.6% | 0.0% | 0.0% |
+| `consumption.into` | 144 | 143 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `early_exit` | 144 | 138 | 6 | 0 | 0 | 95.8% | 95.8% | 0.0% | 0.0% |
+| `mutation` | 144 | 141 | 3 | 0 | 0 | 97.9% | 97.9% | 0.0% | 0.0% |
+| `execution` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escapes` | 144 | 143 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `escape_kinds` | 144 | 143 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `idiom` | 144 | 139 | 5 | 0 | 0 | 96.5% | 96.5% | 0.0% | 0.0% |
+| `nest_depth` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 144 | 140 | 4 | 0 | 0 | 97.2% | 97.2% | 0.0% | 0.0% |
+| `context.code_role` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 23 | 21 | 2 | 0 | 0 | 91.3% | 91.3% | 0.0% | 0.0% |
+| `stages.args.k` | 14 | 13 | 1 | 0 | 0 | 92.9% | 92.9% | 0.0% | 0.0% |
+| `stages.args.from_end` | 14 | 14 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.inner_required` | 2 | 1 | 1 | 0 | 0 | 50.0% | 50.0% | 0.0% | 0.0% |
+| `context.text_op` | 7 | 7 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 3 | 2 | 1 | 0 | 0 | 66.7% | 66.7% | 0.0% | 0.0% |
+| `context.generic` | 3 | 2 | 1 | 0 | 0 | 66.7% | 66.7% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 
 ### Idioms
 
@@ -576,7 +760,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I64 | pass |  |
 | I66 | pass |  |
 | I67 | pass |  |
-| I68 | pass |  |
+| I68 | FAIL | I68.b: sources, sources.required, sources.required.passes, sources.required_min, sources.required_min.passes |
 | I69 | pass |  |
 | I72 | pass |  |
 | I73 | pass |  |
@@ -596,9 +780,9 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I95 | pass |  |
 | I97 | pass |  |
 | I98 | pass |  |
-| I99 | pass |  |
+| I99 | FAIL | I99.a: no record at gen/GeneratedSum.swift:4 |
 | I101 | pass |  |
-| I102 | pass |  |
+| I102 | FAIL | I102.a: access_class, stages.args.k |
 | I103 | pass |  |
 | I104 | pass |  |
 | I105 | pass |  |
@@ -606,8 +790,62 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I107 | pass |  |
 | I109 | pass |  |
 | I110 | pass |  |
+| I111 | FAIL | I111.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
+| I112 | pass |  |
+| I113 | pass |  |
+| I114 | pass |  |
+| I115 | pass |  |
+| I116 | FAIL | I116.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I118 | FAIL | I118.a: access_class, consumption.mode, escape_kinds, escapes, sources, sources.required, sources.required.access, sources.required.element, sources.required_min, sources.required_min.access, sources.required_min.element, sources.required_min.size, stages.ops |
+| I119 | pass |  |
+| I120 | FAIL | I120.a: sources, sources.count |
+| I121 | pass |  |
+| I122 | pass |  |
+| I123 | FAIL | record on NOSITE line idioms.swift:591 |
+| I125 | FAIL | I125.a: sources, sources.count, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size |
+| I126 | FAIL | I126.a: consumption.into, consumption.mode, stages.forms, stages.ops |
+| I128 | pass |  |
+| I129 | FAIL | I129.b: sources, sources.required, sources.required.passes |
+| I130 | FAIL | I130.a: retraversal_group, sources, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.required, sources.required.passes |
+| I131 | FAIL | I131.a: idiom |
+| I132 | FAIL | I132.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I133 | FAIL | I133.a: idiom |
+| I134 | FAIL | I134.a: retraversal_group, sources, sources.required, sources.required.passes; I134.b: retraversal_group, sources, sources.required, sources.required.access, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I135 | FAIL | I135.a: sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size; extra site record at idioms.swift:670 |
+| I139 | FAIL | I139.a: context.generic, sources, sources.class, sources.declared |
+| I141 | FAIL | I141.a: mutation, sources, sources.required, sources.required.mutation, sources.required.order, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.role |
+| I142 | pass |  |
+| I143 | FAIL | I143.a: early_exit, idiom, sources, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size |
+| I144 | FAIL | I144.a: no record at idioms.swift:709 |
+| I146 | FAIL | record on NOSITE line idioms.swift:715 |
+| I147 | pass |  |
+| I148 | pass |  |
+| I150 | pass |  |
+| I151 | pass |  |
+| I154 | FAIL | I154.a: sources, sources.class |
+| I159 | pass |  |
+| I161 | pass |  |
+| I164 | FAIL | I164.a: mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I165 | FAIL | I165.a: sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I169 | FAIL | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.size, sources.required_min, sources.required_min.size, sources.role; extra site record at idioms.swift:772 |
+| I170 | FAIL | I170.a: kind, mutation, sources, sources.class, sources.count, sources.required, sources.required.direction, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role |
+| I171 | FAIL | I171.a: idiom |
+| I172 | pass |  |
+| I173 | FAIL | I173.a: early_exit, sources, sources.required, sources.required.size |
+| I175 | FAIL | I175.a: no record at idioms.swift:806 |
+| I176 | pass |  |
+| I177 | pass |  |
+| I185 | pass |  |
+| I186 | pass |  |
+| I187 | FAIL | I187.a: sources, sources.inner_required |
+| I191 | pass |  |
+| I192 | FAIL | I192.a: early_exit |
+| I197 | pass |  |
+| I198 | FAIL | extra site record at idioms.swift:846 |
+| I200 | FAIL | I200.a: sources, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order, stages.ops |
+| I201 | pass |  |
 
-### Records on unmarked lines (5)
+### Records on unmarked lines (9)
 
 Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
 
@@ -616,14 +854,18 @@ Not counted against an idiom unless `--strict-unmarked` is given; `attributed_id
 - `idioms.swift:284` col 18 kind access (idiom I57)
 - `idioms.swift:295` col 18 kind access (idiom I58)
 - `idioms.swift:372` col 10 kind access (idiom I68)
+- `idioms.swift:650` col 18 kind access (idiom I133)
+- `idioms.swift:771` col 10 kind access (idiom I165)
+- `idioms.swift:771` col 34 kind access (idiom I165)
+- `idioms.swift:831` col 42 kind access (idiom I187)
 
 
-## Level P3: swift-analyzer-P3 0.1.0; engine 1.1.0+2026-12-06.4726eeb08697, level P3: language `swift`
+## Level P3: swift-analyzer-P3 0.2.0; engine 2.0.0+2026-12-06.3c72af5be4d6, level P3: language `swift`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **84 / 85** (98.8%).
-- Expected records: 92 (91 site, 1 instantiation); traps: 2.
-- Found on their SITE line: 91; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 5.
+- Idioms passed: **104 / 139** (74.8%).
+- Expected records: 148 (147 site, 1 instantiation); traps: 8.
+- Found on their SITE line: 143; missing: 5; extra records on SITE lines: 3; records on NOSITE lines: 2; HELPER-SITE records ignored: 6; records on unmarked lines: 9.
 
 ### Per-field agreement (over matched records)
 
@@ -631,55 +873,60 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind` | 86 | 86 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.ops` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.forms` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `uses` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.count` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.role` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.mode` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.into` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `early_exit` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `mutation` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `execution` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escapes` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generic` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `kind_family` | 140 | 140 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `kind` | 138 | 138 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `stages.ops` | 143 | 137 | 6 | 0 | 0 | 95.8% | 95.8% | 0.0% | 0.0% |
+| `stages.forms` | 143 | 140 | 3 | 0 | 0 | 97.9% | 97.9% | 0.0% | 0.0% |
+| `uses` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 143 | 120 | 23 | 0 | 0 | 83.9% | 83.9% | 0.0% | 0.0% |
+| `sources.count` | 143 | 138 | 5 | 0 | 0 | 96.5% | 96.5% | 0.0% | 0.0% |
+| `sources.role` | 168 | 164 | 1 | 0 | 3 | 99.4% | 99.4% | 0.0% | 1.8% |
+| `sources.class` | 168 | 163 | 1 | 1 | 3 | 98.8% | 99.4% | 0.6% | 1.8% |
+| `sources.required` | 168 | 147 | 18 | 0 | 3 | 89.1% | 89.1% | 0.0% | 1.8% |
+| `sources.required.passes` | 165 | 156 | 9 | 0 | 0 | 94.5% | 94.5% | 0.0% | 0.0% |
+| `sources.required.direction` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.access` | 165 | 163 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `sources.required.size` | 165 | 156 | 9 | 0 | 0 | 94.5% | 94.5% | 0.0% | 0.0% |
+| `sources.required.position` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.stability` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.mutation` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required.element` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required.order` | 165 | 162 | 3 | 0 | 0 | 98.2% | 98.2% | 0.0% | 0.0% |
+| `sources.required_min` | 168 | 153 | 12 | 0 | 3 | 92.7% | 92.7% | 0.0% | 1.8% |
+| `sources.required_min.passes` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.direction` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.access` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.size` | 165 | 156 | 9 | 0 | 0 | 94.5% | 94.5% | 0.0% | 0.0% |
+| `sources.required_min.position` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.stability` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.mutation` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.element` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.order` | 165 | 162 | 3 | 0 | 0 | 98.2% | 98.2% | 0.0% | 0.0% |
+| `consumption.mode` | 143 | 141 | 2 | 0 | 0 | 98.6% | 98.6% | 0.0% | 0.0% |
+| `consumption.into` | 143 | 142 | 0 | 1 | 0 | 99.3% | 100.0% | 0.7% | 0.0% |
+| `early_exit` | 143 | 137 | 6 | 0 | 0 | 95.8% | 95.8% | 0.0% | 0.0% |
+| `mutation` | 143 | 141 | 2 | 0 | 0 | 98.6% | 98.6% | 0.0% | 0.0% |
+| `execution` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escapes` | 143 | 142 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `escape_kinds` | 143 | 142 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `idiom` | 143 | 138 | 5 | 0 | 0 | 96.5% | 96.5% | 0.0% | 0.0% |
+| `nest_depth` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 143 | 139 | 4 | 0 | 0 | 97.2% | 97.2% | 0.0% | 0.0% |
+| `context.code_role` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 23 | 21 | 2 | 0 | 0 | 91.3% | 91.3% | 0.0% | 0.0% |
+| `stages.args.k` | 14 | 13 | 1 | 0 | 0 | 92.9% | 92.9% | 0.0% | 0.0% |
+| `stages.args.from_end` | 14 | 14 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.inner_required` | 2 | 1 | 1 | 0 | 0 | 50.0% | 50.0% | 0.0% | 0.0% |
+| `context.text_op` | 7 | 7 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 3 | 2 | 1 | 0 | 0 | 66.7% | 66.7% | 0.0% | 0.0% |
+| `context.generic` | 3 | 2 | 1 | 0 | 0 | 66.7% | 66.7% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 
 ### Idioms
 
@@ -740,7 +987,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I64 | pass |  |
 | I66 | pass |  |
 | I67 | pass |  |
-| I68 | pass |  |
+| I68 | FAIL | I68.b: sources, sources.required, sources.required.passes, sources.required_min, sources.required_min.passes |
 | I69 | pass |  |
 | I72 | pass |  |
 | I73 | pass |  |
@@ -760,9 +1007,9 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I95 | pass |  |
 | I97 | pass |  |
 | I98 | pass |  |
-| I99 | pass |  |
+| I99 | FAIL | I99.a: no record at gen/GeneratedSum.swift:4 |
 | I101 | pass |  |
-| I102 | pass |  |
+| I102 | FAIL | I102.a: access_class, stages.args.k |
 | I103 | pass |  |
 | I104 | pass |  |
 | I105 | pass |  |
@@ -770,8 +1017,62 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I107 | pass |  |
 | I109 | pass |  |
 | I110 | pass |  |
+| I111 | FAIL | I111.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
+| I112 | pass |  |
+| I113 | pass |  |
+| I114 | pass |  |
+| I115 | pass |  |
+| I116 | FAIL | I116.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I118 | FAIL | I118.a: access_class, consumption.mode, escape_kinds, escapes, sources, sources.required, sources.required.access, sources.required.element, sources.required_min, sources.required_min.access, sources.required_min.element, sources.required_min.size, stages.ops |
+| I119 | pass |  |
+| I120 | FAIL | I120.a: sources, sources.count |
+| I121 | pass |  |
+| I122 | pass |  |
+| I123 | FAIL | record on NOSITE line idioms.swift:591 |
+| I125 | FAIL | I125.a: sources, sources.count, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size |
+| I126 | FAIL | I126.a: consumption.into, consumption.mode, stages.forms, stages.ops |
+| I128 | pass |  |
+| I129 | FAIL | I129.b: sources, sources.required, sources.required.passes |
+| I130 | FAIL | I130.a: retraversal_group, sources, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.required, sources.required.passes |
+| I131 | FAIL | I131.a: idiom |
+| I132 | FAIL | I132.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I133 | FAIL | I133.a: idiom |
+| I134 | FAIL | I134.a: retraversal_group, sources, sources.required, sources.required.passes; I134.b: retraversal_group, sources, sources.required, sources.required.access, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I135 | FAIL | I135.a: sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size; extra site record at idioms.swift:670 |
+| I139 | FAIL | I139.a: context.generic, sources, sources.class, sources.declared |
+| I141 | FAIL | I141.a: mutation, sources, sources.required, sources.required.mutation, sources.required.order, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.role |
+| I142 | pass |  |
+| I143 | FAIL | I143.a: early_exit, idiom, sources, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size |
+| I144 | FAIL | I144.a: no record at idioms.swift:709 |
+| I146 | FAIL | record on NOSITE line idioms.swift:715 |
+| I147 | pass |  |
+| I148 | pass |  |
+| I150 | pass |  |
+| I151 | pass |  |
+| I154 | FAIL | I154.a: sources, sources.class |
+| I159 | pass |  |
+| I161 | pass |  |
+| I164 | FAIL | I164.a: mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I165 | FAIL | I165.a: sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I169 | FAIL | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.size, sources.required_min, sources.required_min.size, sources.role; extra site record at idioms.swift:772 |
+| I170 | FAIL | I170.a: no record at idioms.swift:782 |
+| I171 | FAIL | I171.a: idiom |
+| I172 | pass |  |
+| I173 | FAIL | I173.a: early_exit, sources, sources.required, sources.required.size |
+| I175 | FAIL | I175.a: no record at idioms.swift:806 |
+| I176 | pass |  |
+| I177 | pass |  |
+| I185 | pass |  |
+| I186 | pass |  |
+| I187 | FAIL | I187.a: sources, sources.inner_required |
+| I191 | pass |  |
+| I192 | FAIL | I192.a: early_exit |
+| I197 | pass |  |
+| I198 | FAIL | extra site record at idioms.swift:846 |
+| I200 | FAIL | I200.a: sources, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order, stages.ops |
+| I201 | pass |  |
 
-### Records on unmarked lines (5)
+### Records on unmarked lines (9)
 
 Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
 
@@ -780,14 +1081,18 @@ Not counted against an idiom unless `--strict-unmarked` is given; `attributed_id
 - `idioms.swift:284` col 18 kind access (idiom I57)
 - `idioms.swift:295` col 18 kind access (idiom I58)
 - `idioms.swift:372` col 10 kind access (idiom I68)
+- `idioms.swift:650` col 18 kind access (idiom I133)
+- `idioms.swift:771` col 10 kind access (idiom I165)
+- `idioms.swift:771` col 34 kind access (idiom I165)
+- `idioms.swift:831` col 42 kind access (idiom I187)
 
 
-## Level F: swift-analyzer-F 0.1.0; engine 1.1.0+2026-12-06.4726eeb08697, level F: language `swift`
+## Level F: swift-analyzer-F 0.2.0; engine 2.0.0+2026-12-06.3c72af5be4d6, level F: language `swift`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **84 / 85** (98.8%).
-- Expected records: 92 (91 site, 1 instantiation); traps: 2.
-- Found on their SITE line: 92; missing: 0; extra records on SITE lines: 1; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 5.
+- Idioms passed: **105 / 139** (75.5%).
+- Expected records: 148 (147 site, 1 instantiation); traps: 8.
+- Found on their SITE line: 144; missing: 4; extra records on SITE lines: 3; records on NOSITE lines: 2; HELPER-SITE records ignored: 7; records on unmarked lines: 9.
 
 ### Per-field agreement (over matched records)
 
@@ -795,55 +1100,60 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 92 | 92 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind` | 86 | 86 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.ops` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.forms` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `uses` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 92 | 92 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.count` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.role` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 105 | 105 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.mode` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.into` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `early_exit` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `mutation` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `execution` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escapes` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generic` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 144 | 144 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `kind_family` | 140 | 140 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `kind` | 138 | 138 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `stages.ops` | 143 | 137 | 6 | 0 | 0 | 95.8% | 95.8% | 0.0% | 0.0% |
+| `stages.forms` | 143 | 140 | 3 | 0 | 0 | 97.9% | 97.9% | 0.0% | 0.0% |
+| `uses` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 144 | 121 | 23 | 0 | 0 | 84.0% | 84.0% | 0.0% | 0.0% |
+| `sources.count` | 143 | 138 | 5 | 0 | 0 | 96.5% | 96.5% | 0.0% | 0.0% |
+| `sources.role` | 168 | 164 | 1 | 0 | 3 | 99.4% | 99.4% | 0.0% | 1.8% |
+| `sources.class` | 169 | 164 | 1 | 1 | 3 | 98.8% | 99.4% | 0.6% | 1.8% |
+| `sources.required` | 168 | 147 | 18 | 0 | 3 | 89.1% | 89.1% | 0.0% | 1.8% |
+| `sources.required.passes` | 165 | 156 | 9 | 0 | 0 | 94.5% | 94.5% | 0.0% | 0.0% |
+| `sources.required.direction` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.access` | 165 | 163 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `sources.required.size` | 165 | 156 | 9 | 0 | 0 | 94.5% | 94.5% | 0.0% | 0.0% |
+| `sources.required.position` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.stability` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.mutation` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required.element` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required.order` | 165 | 162 | 3 | 0 | 0 | 98.2% | 98.2% | 0.0% | 0.0% |
+| `sources.required_min` | 168 | 153 | 12 | 0 | 3 | 92.7% | 92.7% | 0.0% | 1.8% |
+| `sources.required_min.passes` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.direction` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.access` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.size` | 165 | 156 | 9 | 0 | 0 | 94.5% | 94.5% | 0.0% | 0.0% |
+| `sources.required_min.position` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.stability` | 165 | 165 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.mutation` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.element` | 165 | 164 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources.required_min.order` | 165 | 162 | 3 | 0 | 0 | 98.2% | 98.2% | 0.0% | 0.0% |
+| `consumption.mode` | 143 | 141 | 2 | 0 | 0 | 98.6% | 98.6% | 0.0% | 0.0% |
+| `consumption.into` | 143 | 142 | 0 | 1 | 0 | 99.3% | 100.0% | 0.7% | 0.0% |
+| `early_exit` | 143 | 137 | 6 | 0 | 0 | 95.8% | 95.8% | 0.0% | 0.0% |
+| `mutation` | 143 | 141 | 2 | 0 | 0 | 98.6% | 98.6% | 0.0% | 0.0% |
+| `execution` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escapes` | 143 | 142 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `escape_kinds` | 143 | 142 | 1 | 0 | 0 | 99.3% | 99.3% | 0.0% | 0.0% |
+| `idiom` | 143 | 138 | 5 | 0 | 0 | 96.5% | 96.5% | 0.0% | 0.0% |
+| `nest_depth` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 143 | 139 | 4 | 0 | 0 | 97.2% | 97.2% | 0.0% | 0.0% |
+| `context.code_role` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 143 | 143 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 23 | 21 | 2 | 0 | 0 | 91.3% | 91.3% | 0.0% | 0.0% |
+| `stages.args.k` | 14 | 13 | 1 | 0 | 0 | 92.9% | 92.9% | 0.0% | 0.0% |
+| `stages.args.from_end` | 14 | 14 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.inner_required` | 2 | 1 | 1 | 0 | 0 | 50.0% | 50.0% | 0.0% | 0.0% |
+| `context.text_op` | 7 | 7 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 3 | 2 | 1 | 0 | 0 | 66.7% | 66.7% | 0.0% | 0.0% |
+| `context.generic` | 3 | 2 | 1 | 0 | 0 | 66.7% | 66.7% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 
 ### Idioms
 
@@ -882,7 +1192,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I41 | pass |  |
 | I42 | pass |  |
 | I43 | pass |  |
-| I44 | FAIL | extra instantiation record at idioms.swift:180 |
+| I44 | pass |  |
 | I45 | pass |  |
 | I46 | pass |  |
 | I47 | pass |  |
@@ -904,7 +1214,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I64 | pass |  |
 | I66 | pass |  |
 | I67 | pass |  |
-| I68 | pass |  |
+| I68 | FAIL | I68.b: sources, sources.required, sources.required.passes, sources.required_min, sources.required_min.passes |
 | I69 | pass |  |
 | I72 | pass |  |
 | I73 | pass |  |
@@ -924,9 +1234,9 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I95 | pass |  |
 | I97 | pass |  |
 | I98 | pass |  |
-| I99 | pass |  |
+| I99 | FAIL | I99.a: no record at gen/GeneratedSum.swift:4 |
 | I101 | pass |  |
-| I102 | pass |  |
+| I102 | FAIL | I102.a: access_class, stages.args.k |
 | I103 | pass |  |
 | I104 | pass |  |
 | I105 | pass |  |
@@ -934,8 +1244,62 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I107 | pass |  |
 | I109 | pass |  |
 | I110 | pass |  |
+| I111 | FAIL | I111.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
+| I112 | pass |  |
+| I113 | pass |  |
+| I114 | pass |  |
+| I115 | pass |  |
+| I116 | FAIL | I116.a: early_exit, sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I118 | FAIL | I118.a: access_class, consumption.mode, escape_kinds, escapes, sources, sources.required, sources.required.access, sources.required.element, sources.required_min, sources.required_min.access, sources.required_min.element, sources.required_min.size, stages.ops |
+| I119 | pass |  |
+| I120 | FAIL | I120.a: sources, sources.count |
+| I121 | pass |  |
+| I122 | pass |  |
+| I123 | FAIL | record on NOSITE line idioms.swift:591 |
+| I125 | FAIL | I125.a: sources, sources.count, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size |
+| I126 | FAIL | I126.a: consumption.into, consumption.mode, stages.forms, stages.ops |
+| I128 | pass |  |
+| I129 | FAIL | I129.b: sources, sources.required, sources.required.passes |
+| I130 | FAIL | I130.a: retraversal_group, sources, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.required, sources.required.passes |
+| I131 | FAIL | I131.a: idiom |
+| I132 | FAIL | I132.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I133 | FAIL | I133.a: idiom |
+| I134 | FAIL | I134.a: retraversal_group, sources, sources.required, sources.required.passes; I134.b: retraversal_group, sources, sources.required, sources.required.access, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I135 | FAIL | I135.a: sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size; extra site record at idioms.swift:670 |
+| I139 | FAIL | I139.a: context.generic, sources, sources.class, sources.declared |
+| I141 | FAIL | I141.a: mutation, sources, sources.required, sources.required.mutation, sources.required.order, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.role |
+| I142 | pass |  |
+| I143 | FAIL | I143.a: early_exit, idiom, sources, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size |
+| I144 | FAIL | I144.a: no record at idioms.swift:709 |
+| I146 | FAIL | record on NOSITE line idioms.swift:715 |
+| I147 | pass |  |
+| I148 | pass |  |
+| I150 | pass |  |
+| I151 | pass |  |
+| I154 | FAIL | I154.a: sources, sources.class |
+| I159 | pass |  |
+| I161 | pass |  |
+| I164 | FAIL | I164.a: mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I165 | FAIL | I165.a: sources, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I169 | FAIL | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.size, sources.required_min, sources.required_min.size, sources.role; extra site record at idioms.swift:772 |
+| I170 | FAIL | I170.a: no record at idioms.swift:782 |
+| I171 | FAIL | I171.a: idiom |
+| I172 | pass |  |
+| I173 | FAIL | I173.a: early_exit, sources, sources.required, sources.required.size |
+| I175 | FAIL | I175.a: no record at idioms.swift:806 |
+| I176 | pass |  |
+| I177 | pass |  |
+| I185 | pass |  |
+| I186 | pass |  |
+| I187 | FAIL | I187.a: sources, sources.inner_required |
+| I191 | pass |  |
+| I192 | FAIL | I192.a: early_exit |
+| I197 | pass |  |
+| I198 | FAIL | extra site record at idioms.swift:846 |
+| I200 | FAIL | I200.a: sources, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order, stages.ops |
+| I201 | pass |  |
 
-### Records on unmarked lines (5)
+### Records on unmarked lines (9)
 
 Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
 
@@ -944,4 +1308,8 @@ Not counted against an idiom unless `--strict-unmarked` is given; `attributed_id
 - `idioms.swift:284` col 18 kind access (idiom I57)
 - `idioms.swift:295` col 18 kind access (idiom I58)
 - `idioms.swift:372` col 10 kind access (idiom I68)
+- `idioms.swift:650` col 18 kind access (idiom I133)
+- `idioms.swift:771` col 10 kind access (idiom I165)
+- `idioms.swift:771` col 34 kind access (idiom I165)
+- `idioms.swift:831` col 42 kind access (idiom I187)
 

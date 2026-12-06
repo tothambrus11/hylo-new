@@ -56,7 +56,7 @@ class Corpus:
         heads = []
         for l in self._lines(f)[:20]:
             s = l.decode("utf-8", "replace")
-            m = re.search(r"(//|#)(.*)$", s)
+            m = re.search(r"(//|#|/\*)(.*?)(\*/)?$", s)
             if m and not s.strip().startswith("#include") and not s.strip().startswith("#pragma") and \
                     not s.strip().startswith("#define") and not s.strip().startswith("#!["):
                 heads.append(m.group(2).strip())
@@ -85,7 +85,7 @@ class Corpus:
 
     def write(self, path):
         with open(path, "w") as f:
-            f.write(json.dumps({"fact": "run", "ir_version": "1", "front_end": {"name": f"oracle-{self.lang}", "version": "1"},
+            f.write(json.dumps({"fact": "run", "ir_version": "2", "front_end": {"name": f"oracle-{self.lang}", "version": "1"},
                                 "language": self.lang, "level": "F"}) + "\n")
             for x in self.facts:
                 f.write(json.dumps(x, ensure_ascii=False) + "\n")

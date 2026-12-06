@@ -6,12 +6,80 @@
   },
   "collisions": [
     {
-      "names": ["move", "forward"],
+      "names": [
+        "move",
+        "forward"
+      ],
       "rule": "R-EXCL-7",
-      "when": {"arity": 1, "qualifiers": ["std"]},
+      "when": {
+        "arity": 1,
+        "qualifiers": [
+          "std"
+        ]
+      },
       "status": "V-table",
       "source": "libstdc++ 13 on the analysis machine: one-argument std::move(_Tp&&) and std::forward are casts, /usr/include/c++/13/bits/move.h:97 and :70; the algorithm std::move(_II, _II, _OI) of the operations table has three arguments, /usr/include/c++/13/bits/stl_algobase.h:657 ([utility.move] versus [alg.move])",
       "reason": "one-argument std::move / std::forward is a cast, not the move algorithm; seen 20 times in daniele77/cli at P2 as op copy"
+    }
+  ],
+  "operations": [
+    {
+      "names": [
+        "sizeof"
+      ],
+      "op": "size",
+      "form": "terminal",
+      "status": "V-table",
+      "syntax": [
+        "call"
+      ],
+      "canon14": true,
+      "source": "spec/codebook.md v2 R-CANON-14: sizeof(a) and sizeof(a)/sizeof(a[0]) on a C array are size queries (front-end defect F-SIZEOF)"
+    },
+    {
+      "names": [
+        "&"
+      ],
+      "op": "raw_view",
+      "form": "terminal",
+      "status": "V-table",
+      "syntax": [
+        "operator"
+      ],
+      "source": "spec/codebook.md v2 R-ACC-3 / R-CANON: `&v[0]` (also `&v.front()`, `&*v.begin()`) handed on as a pointer is a raw memory view (front-end defect F-ADDROF)"
+    }
+  ],
+  "types": [
+    {
+      "pattern": [
+        "std::initializer_list<$T>"
+      ],
+      "class": "fixed_array",
+      "std": true,
+      "provided": {
+        "passes": "multi",
+        "direction": "reverse_step",
+        "access": "contiguous",
+        "size": "exact",
+        "position": "ordered",
+        "stability": "none",
+        "mutation": [],
+        "element": "reference",
+        "order": "sequenced"
+      },
+      "status": "V-table",
+      "source": "[support.initlist]: std::initializer_list<E> gives const access to a backing array of E (contiguous, size() known, elements not modifiable); front-end defect F-TEMPTYPE (`for (Index n : {4, 24})`, labelled fixed_array)",
+      "provided_basis": {
+        "passes": "type",
+        "direction": "type",
+        "access": "type",
+        "size": "type",
+        "position": "type",
+        "stability": "doc",
+        "mutation": "type",
+        "element": "type",
+        "order": "doc"
+      }
     }
   ]
 }

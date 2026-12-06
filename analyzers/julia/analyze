@@ -41,8 +41,9 @@ sys.path.insert(0, HERE)
 WORK_DEFAULT = "/home/user/research-work/analyzers-julia/runs"
 JULIA_DEFAULT = "/home/user/research-work/toolchains/julia/bin/julia"
 DEPOT_DEFAULT = "/home/user/research-work/analyzers-julia/depot"
-VERSION = "0.1.0"
-CYCLE_LIMIT = 20 * 60          # seconds for one repository's instantiate-load-test cycle
+VERSION = "0.2.0"
+CYCLE_LIMIT = 20 * 60          # seconds for one repository's instantiate-load-test cycle (F)
+P3_LIMIT = 15 * 60             # seconds for P3 (D-023 per-unit time limit)
 BUILD_OUTCOMES = ("ok", "partial", "dependency-failure", "toolchain-mismatch", "platform-unsupported",
                   "build-script-failure", "timeout", "other")
 
@@ -186,9 +187,9 @@ println("INSTANTIATED")
 """
 
 
-def run_syntax(repo, level, facts):
-    from jfront.repo import run_repo
-    return run_repo(repo, facts, level)
+def run_syntax(repo, level, facts, extra=None, time_limit=None):
+    from jfront.repo import run_repo, UNIT_TIME_LIMIT
+    return run_repo(repo, facts, level, extra_outputs=extra, time_limit=time_limit or UNIT_TIME_LIMIT)
 
 
 def run_engine(facts, level, repo_id, commit, out):
@@ -203,6 +204,22 @@ def count_lines(p):
             return sum(1 for _ in f)
     except OSError:
         return 0
+
+
+def count_facts(p):
+    out = {}
+    try:
+        with open(p) as f:
+            for line in f:
+                i = line.find('"fact": "')
+                if i < 0:
+                    continue
+                j = line.find('"', i + 9)
+                k = line[i + 9:j]
+                out[k] = out.get(k, 0) + 1
+    except OSError:
+        pass
+    return out
 
 
 def tool_versions(julia):
@@ -233,12 +250,17 @@ def main(argv=None):
     ap.add_argument("--julia", default=os.environ.get("JULIA", JULIA_DEFAULT))
     ap.add_argument("--depot", default=os.environ.get("JULIA_DEPOT_PATH", DEPOT_DEFAULT).split(os.pathsep)[0])
     ap.add_argument("--keep-work", action="store_true")
-    ap.add_argument("--timeout", type=int, default=CYCLE_LIMIT)
+    ap.add_argument("--timeout", type=int, default=None,
+                    help="seconds: F instantiate-load-test cycle (default 1200), P3 typer (900), P1+P2 pass (300)")
+    ap.add_argument("--p1-out", default=None, help="with --level P2: also write the P1 facts of the same pass here")
+    ap.add_argument("--p1-run-meta", default=None, help="with --p1-out: run.json for the P1 facts")
     ap.add_argument("--no-engine", action="store_true", help="write facts only (pilot: the engine is run centrally)")
     ap.add_argument("--facts-out", default=None, help="copy the final facts file here")
     ap.add_argument("--engine-only", action="store_true",
                     help="re-run only the engine on the facts of an earlier run (same --work) and update run.json")
     a = ap.parse_args(argv)
+    if a.timeout is None:
+        a.timeout = {"F": CYCLE_LIMIT, "P3": P3_LIMIT}.get(a.level, 300)
     if a.engine_only:
         return engine_only(a)
 
@@ -271,9 +293,17 @@ def main(argv=None):
         else:
             syn_level = "P2" if a.level in ("P3", "F") else a.level
             syn_facts = facts if a.level in ("P1", "P2") else os.path.join(work, "facts.syntax.jsonl")
-            syn_stats = run_syntax(repo, syn_level, syn_facts)
+            extra = {"P1": os.path.abspath(a.p1_out)} if (a.p1_out and a.level == "P2") else None
+            syn_stats = run_syntax(repo, syn_level, syn_facts, extra,
+                                   time_limit=a.timeout if a.level in ("P1", "P2") else None)
             meta["files"] = {"seen": syn_stats["files_seen"], "analysed": syn_stats["files_analysed"],
-                             "failed": syn_stats["files_failed"]}
+                             "failed": syn_stats["files_failed"], "skipped": len(syn_stats["skipped"]),
+                             "other_language": syn_stats["files_other_language"]}
+            meta["skipped_files"] = syn_stats["skipped"][:200]
+            meta["time_limit"] = {"seconds": a.timeout if a.level in ("P1", "P2") else None,
+                                  "hit": syn_stats["time_limit_hit"]}
+            meta["fallback_files"] = syn_stats["fallback_files"][:50]
+            meta["syntax_seconds"] = syn_stats["seconds"]
             meta["parse"] = {"parser": "tree-sitter-julia 0.23.1", "files_with_error_nodes": syn_stats["files_with_parse_errors"],
                              "error_nodes": syn_stats["error_nodes"], "error_files": syn_stats["parse_error_files"][:50],
                              "failures": syn_stats["failures"][:20]}
@@ -302,7 +332,9 @@ def main(argv=None):
         meta["peak_memory_mb"] = round(max(ru_self.ru_maxrss, ru_ch.ru_maxrss) / 1024.0, 1)
         meta["peak_memory_note"] = "max resident set size of this process or of its largest child (getrusage)"
         meta["records"] = count_lines(out)
-        meta["candidate_facts"] = max(0, count_lines(facts) - 1)
+        fc = count_facts(facts)
+        meta["candidate_facts"] = fc.get("site", 0)
+        meta["fact_counts"] = fc
         if build is not None:
             meta["build"] = build
         if types is not None:
@@ -314,6 +346,16 @@ def main(argv=None):
                     shutil.rmtree(p, ignore_errors=True)
         with open(a.run_meta, "w") as f:
             json.dump(meta, f, indent=1, ensure_ascii=False)
+        if a.p1_out and a.level == "P2" and a.p1_run_meta:
+            m1 = json.loads(json.dumps(meta))
+            m1["analyzer"] = {"name": "julia-p1", "version": VERSION, "level": "P1"}
+            m1["shared_pass"] = "P1 facts written by the same syntax pass as P2 (the P2 facts filtered to level P1); " \
+                                "times and memory are those of the shared pass"
+            fc1 = count_facts(a.p1_out)
+            m1["candidate_facts"] = fc1.get("site", 0)
+            m1["fact_counts"] = fc1
+            with open(a.p1_run_meta, "w") as f:
+                json.dump(m1, f, indent=1, ensure_ascii=False)
     return 0 if os.path.exists(out) else 1
 
 

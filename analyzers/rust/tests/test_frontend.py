@@ -257,7 +257,7 @@ class Levels(unittest.TestCase):
         self.assertEqual((ty["canonical"], ty["lvl"]), ("Vec<i32>", "F"))
         st = fs[0]["chain"]["stages"][1]
         self.assertEqual(st["decl"], {"qualified": "std::iter::Iterator::sum", "origin": "std", "lvl": "F",
-                                      "trait": "std::iter::Iterator"})
+                                      "trait": "std::iter::Iterator", "kind": "method", "owner": "Iterator"})
 
 
 class BuildOutcomes(unittest.TestCase):

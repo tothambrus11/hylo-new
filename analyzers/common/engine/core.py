@@ -1,4 +1,4 @@
-"""The shared engine: links facts, builds site units and writes records (codebook v0)."""
+"""The shared engine: links facts, builds site units and writes records (codebook v2, schema version 2)."""
 import copy
 import json
 
@@ -11,11 +11,12 @@ from .context import build_context
 from .facts import lv, lmax, RANK
 from .tables import Table
 from . import loops as L
+from . import v2 as V2
 
-VERSION = "0.1.0"
+VERSION = "2"
 ANALYZER_NAME = "common-engine"
 
-ABSORB_USES = {"loop_bound", "ivar_init", "index_expr", "arg_with_raw_view"}
+ABSORB_USES = {"loop_bound", "ivar_init", "index_expr", "arg_with_raw_view", "guard", "last_element_test"}
 COMM = {"+", "*", "min", "max", "&", "|", "^", "&&", "||"}
 
 
@@ -94,6 +95,11 @@ class Engine:
             return self._pipe_memo[sid]
         ms = self.map_site(p)
         lazy, lazyseq = None, False
+        ops_ = [(k, e, st) for k, e, st in ms if k == "op" and e["op"] != "view"]
+        if ops_ and (ops_[-1][1]["op"] in ("slice", "drop", "drop_last") or
+                     (ops_[-1][2].get("syntax") == "subscript" and
+                      any(a.get("kind") == "range" for a in ops_[-1][2].get("args") or []))):
+            return False      # R-UNIT-2 v2: a slice bound to a local is its own access site (R-UNIT-9)
         for k, e, st in ms:
             if k != "op":
                 continue
@@ -132,12 +138,15 @@ class Engine:
         return out
 
     # ------------------------------------------------------------------ run
-    def run(self, files, sites):
+    def run(self, files, sites, run_fact=None, functions=None):
         """Apply the codebook to all site facts. Never loses a site to an exception: a failure becomes a record whose
         affected fields are unknown, with a machine-readable note, counted in self.summary."""
         import collections
         import traceback
         self.files = files
+        self.run_fact = run_fact or {}
+        self.functions = {f.get("id"): f for f in (functions or []) if f.get("id")}
+        self.status = V2.StatusDecider(self)
         self.sites = {}
         for i, s_ in enumerate(sites):
             if not s_.get("id"):
@@ -145,8 +154,31 @@ class Engine:
             self.sites.setdefault(s_["id"], s_)
         self._maps = {}
         self.summary = {"sites_in": len(sites), "records_out": 0, "site_records": 0, "instantiation_records": 0,
-                        "absorbed": collections.Counter(), "rejected": collections.Counter(), "internal_errors": 0,
-                        "errors": []}
+                        "file_records": 0, "absorbed": collections.Counter(), "rejected": collections.Counter(),
+                        "internal_errors": 0, "errors": [], "site_status": collections.Counter(),
+                        "status_basis": collections.Counter(), "access_class": collections.Counter(),
+                        "outside_population_sites": 0}
+        # R-LANG: language per file; sites in files outside the population are not analysed
+        self.file_lang = {}
+        rhc = self.run_fact.get("repo_has_c_files")
+        paths = set(files) | {(s_.get("anchor") or {}).get("path") for s_ in sites if (s_.get("anchor") or {}).get("path")}
+        for pth in paths:
+            self.file_lang[pth] = V2.file_language(pth, files.get(pth), rhc)
+        kept = []
+        for s_ in sites:
+            pth = (s_.get("anchor") or {}).get("path")
+            if pth and self.file_lang.get(pth, (self.lang,))[0] not in V2.POPULATION:
+                self.summary["outside_population_sites"] += 1
+                continue
+            if ((s_.get("context") or {}).get("compiled")) is False:
+                self.summary["rejected"]["R-CTX-COND-not-compiled"] += 1
+                continue
+            kept.append(s_)
+        sites = kept
+        try:
+            self.status.collect(sites)
+        except Exception as ex:
+            self.summary["errors"].append({"stage": "status-evidence", "error": f"{type(ex).__name__}: {ex}"})
         self.absorbed = {}        # site id -> reason
         self.merge_into = {}      # consumer id -> producer id
         self.multi_uses = {}      # producer id -> [consumer ids]
@@ -189,6 +221,24 @@ class Engine:
             except Exception as ex:
                 err(s_, "build", ex)
                 units.append(("error", s_, f"{type(ex).__name__}: {ex}"))
+        # site status (R-STATUS-1..4): rejected candidates (not_site) are not written
+        kept_units = []
+        for u in units:
+            if isinstance(u, tuple):
+                kept_units.append(u)
+                continue
+            try:
+                stt, basis, checked, _ = self.status.decide(u)
+            except Exception as ex:
+                err(u.site, "status", ex)
+                stt, basis, checked = "undetermined", ("declaration_not_read" if RANK[self.level] < RANK["P3"]
+                                                       else "external_type"), ["tables"]
+            if stt == "not_site":
+                self.summary["rejected"]["R-STATUS-2"] += 1
+                continue
+            u.site_status, u.status_basis, u.status_checked = stt, basis, checked
+            kept_units.append(u)
+        units = kept_units
         try:
             self._retraversal([u for u in units if not isinstance(u, tuple)])
         except Exception as ex:
@@ -221,11 +271,23 @@ class Engine:
                 r["notes"] = (r.get("notes", "") + "; " if r.get("notes") else "") + json.dumps(note)
             used.add(o)
         self.summary["duplicate_anchors"] = dup
+        # one file record per examined file (schema §3.5, R-LANG)
+        for pth in sorted(p for p in files):
+            lang_, basis_ = self.file_lang.get(pth) or V2.file_language(pth, files.get(pth), rhc)
+            recs.append(V2.file_record(self, pth, files.get(pth), lang_, basis_))
+        for r in recs:
+            if r["record_type"] == "site":
+                self.summary["site_status"][r.get("site_status", "site")] += 1
+                if r.get("status_basis"):
+                    self.summary["status_basis"][r["status_basis"]] += 1
+                if r.get("access_class"):
+                    self.summary["access_class"][r["access_class"]] += 1
         self.summary["records_out"] = len(recs)
         self.summary["site_records"] = sum(1 for r in recs if r["record_type"] == "site")
-        self.summary["instantiation_records"] = len(recs) - self.summary["site_records"]
-        self.summary["absorbed"] = dict(self.summary["absorbed"])
-        self.summary["rejected"] = dict(self.summary["rejected"])
+        self.summary["file_records"] = sum(1 for r in recs if r["record_type"] == "file")
+        self.summary["instantiation_records"] = len(recs) - self.summary["site_records"] - self.summary["file_records"]
+        for k in ("absorbed", "rejected", "site_status", "status_basis", "access_class"):
+            self.summary[k] = dict(self.summary[k])
         return recs
 
     def error_record(self, site, message):
@@ -237,8 +299,13 @@ class Engine:
         anchor["col"] = max(1, int(anchor.get("col") or 1))
         uv = unknown_vec()
         fam = {"loop": "loop", "recursion": "recursion"}.get((site or {}).get("construct"), U)
-        rec = {"schema_version": "1", "record_type": "site", "anchor": anchor, "repo": self.repo, "commit": self.commit,
-               "language": self.lang, "analyzer": {"name": self.name, "version": self.version, "level": self.level},
+        lang_, lbasis = (getattr(self, "file_lang", {}) or {}).get(anchor["path"], (self.lang, None))
+        if lang_ not in V2.POPULATION:
+            lang_ = self.lang
+        rec = {"schema_version": "2", "record_type": "site", "anchor": anchor, "repo": self.repo, "commit": self.commit,
+               "language": lang_, "analyzer": {"name": self.name, "version": self.version, "level": self.level},
+               "site_status": "undetermined", "status_basis": ("declaration_not_read" if RANK[self.level] < RANK["P3"]
+                                                               else "external_type"), "status_checked": ["tables"],
                "function": ((site or {}).get("function") or {}).get("name") or "<toplevel>",
                "kind": U, "kind_family": fam, "stages": [{"op": U, "form": U}],
                "sources": [{"id": "s0", "role": U, "structure": {"class": "unknown"}, "provided": uv,
@@ -248,6 +315,7 @@ class Engine:
                "context": {"code_role": U, "macro": U, "vendored": False, "generated": False},
                "resolution": {k: U for k in ("kind", "op", "structure", "provided", "required", "consumption",
                                              "early_exit", "mutation", "execution", "escapes", "context")},
+               "retraversal_with": [],
                "rules": ["ENGINE-ERROR"],
                "notes": json.dumps({"engine_error": message, "fact_id": (site or {}).get("id")})}
         try:
@@ -349,10 +417,33 @@ class Engine:
                 if targets:
                     self.absorbed[s["id"]] = "R-UNIT-5"
                     for kind, t in targets:
-                        if kind == "index_expr" and t:
+                        if kind in ("index_expr", "guard") and t:
                             bids = {binding_id(v) for v in s.get("values", []) or []}
                             self.size_exact_for.setdefault(t, set()).update(bids)
             except Exception as ex:   # one malformed fact must not undo the links of the others
+                self._link_err(s, ex)
+        # R-CANON-2 (v2): erase-remove written over two statements
+        for s in list(self.sites.values()):
+            try:
+                if s.get("construct") != "chain" or s["id"] in self.absorbed:
+                    continue
+                st0 = ((s.get("chain") or {}).get("stages") or [None])[0]
+                if not st0 or st0.get("name") != "erase":
+                    continue
+                for a in st0.get("args") or []:
+                    pid = a.get("site") if a.get("kind") == "position" else None
+                    p = self.sites.get(pid) if pid else None
+                    if not p or p.get("construct") != "chain":
+                        continue
+                    pm = self._maps.get(pid) or []
+                    uses = (((p.get("result") or {}).get("binding") or {}).get("uses") or [])
+                    if any(k == "op" and e.get("canon2_partial") for k, e, _ in pm) and uses and \
+                            all(x.get("kind") == "position_arg" and x.get("site") == s["id"] for x in uses):
+                        self.merge_into[s["id"]] = pid
+                        self.absorbed[pid] = "R-CANON-2"
+                        self._canon2_pos = getattr(self, "_canon2_pos", {})
+                        self._canon2_pos[s["id"]] = pid
+            except Exception as ex:
                 self._link_err(s, ex)
         # recursion absorbs accesses to its parameter in the same function (R-REC)
         for s in list(self.sites.values()):
@@ -380,10 +471,18 @@ class Engine:
         # R-CANON-5: the copy/collect that initialises a reordered local
         for s in list(self.sites.values()):
             try:
+                if s.get("construct") != "chain":
+                    continue
+                ms = self._maps.get(s["id"]) or []
                 for v in s.get("values", []) or []:
                     init = ((v.get("binding") or {}).get("init") or {})
-                    if init.get("kind") in ("copy", "clone", "to_vec", "collect", "convert") and init.get("site") and \
-                            init.get("first_use_is_this_site"):
+                    if not (init.get("kind") in ("copy", "clone", "to_vec", "collect", "convert") and init.get("site") and
+                            init.get("first_use_is_this_site") and init.get("site") in self.sites):
+                        continue
+                    reorder = any(k == "op" and e["op"] in ("sort", "reverse", "partition", "dedup", "shuffle", "rotate")
+                                  and e["form"] == "in_place" and st.get("receiver") == v.get("vid")
+                                  for k, e, st in ms)
+                    if reorder:
                         self.absorbed.setdefault(init["site"], "R-CANON-5")
             except Exception as ex:   # one malformed fact must not undo the links of the others
                 self._link_err(s, ex)    # ------------------------------------------------------------------ build
@@ -418,7 +517,10 @@ class Engine:
                 self._reject_rule = next((x for x in sorted(u.rules) if x.startswith("R-EXCL")), "R-EXCL")
                 return None
             if r is None:
-                self._reject_rule = "no-sequence-operation"   # no stage maps to an operation of the table
+                rr = [st_.get("_excl_callee") for st_ in ((seg.get("chain") or {}).get("stages") or []) if st_.get("_excl_callee")]
+                if "R-EXCL-12" in u.rules:
+                    rr = ["R-EXCL-12"] + rr
+                self._reject_rule = rr[0] if rr else "no-sequence-operation"   # no stage maps to an operation of the table
                 return None
             last = r
             pbind = ((seg.get("result") or {}).get("binding") or {}).get("id")
@@ -469,9 +571,12 @@ class Engine:
         ea = dict(e.get("args") or {})
         if e.get("args_by_name", {}).get(st.get("name")):
             ea.update(e["args_by_name"][st["name"]])
-        for k in ("stable", "commutative", "hashed", "dims"):
+        for k in ("stable", "commutative", "hashed", "dims", "ends", "unordered"):
             if k in ea:
                 a[k] = ea[k]
+        if e.get("parallel"):
+            u.execution = "parallel"
+            u.rules.add("R-PAR")
         kk = k_kind(e, st)
         if kk:
             a["k"] = kk
@@ -518,6 +623,10 @@ class Engine:
                 # source when the stage's result type is a sequence type of the table
                 r = st.get("receiver")
                 rt = st.get("result_type")
+                if not rt and not st.get("_excl_callee"):
+                    lr = self.table.library_return(st.get("name"), st.get("arity"))
+                    if lr and isinstance(lr.get("returns"), dict) and "$" not in (lr["returns"].get("canonical") or "$"):
+                        rt = dict(lr["returns"], via="library_return", _lvl="P2")    # P2: the fixed table of returns
                 rv = vals.get(r) if r and not r.startswith("stage:") else None
                 generic_recv = bool(rv and any(t.get("generic_param") for t in rv.get("types", []) or []))
                 rt_cls = type_info({"types": [rt]}, self.table).cls if rt else None
@@ -546,13 +655,18 @@ class Engine:
             # R-SCOPE-TEXT (v1): find vs search_subseq is decided by the argument's kind
             pattern = None
             if e["op"] in ("find", "search_subseq", "contains") and (e.get("subseq_if_literal_string") or
-                                                                   e.get("find_char_is_find") or e["op"] == "search_subseq"):
+                                                                   e.get("find_char_is_find") or e["op"] in ("search_subseq",
+                                                                                                            "contains")):
                 kind_ = None
                 for a in st.get("args") or []:
                     k = a.get("kind")
                     if k == "literal":
                         lt = str(a.get("literal", ""))
-                        kind_ = "seq" if lt.startswith('"') else ("elem" if lt.startswith("'") else None)
+                        lk = a.get("literal_kind") or V2.literal_kind(lt)
+                        if lk == "regex":
+                            kind_, pattern = "regex", None      # regex matching: search_subseq, haystack only (J8)
+                            break
+                        kind_ = "seq" if lk == "string" else ("elem" if lk == "char" else None)
                         pattern = a if kind_ == "seq" else None
                         break
                     if k in ("closure", "function"):
@@ -567,7 +681,17 @@ class Engine:
                     if k == "variable" and e.get("find_char_is_find"):
                         kind_ = "elem"
                         break
-                if kind_ == "seq" and e["op"] != "contains":
+                recv_string = False
+                r_ = st.get("receiver")
+                if r_ and r_.startswith("stage:"):
+                    j_ = int(r_.split(":")[1])
+                    recv_string = j_ in local_src and u.sources[local_src[j_]].ti.cls == "string"
+                elif r_ in vals:
+                    recv_string = type_info(vals[r_], self.table).cls == "string"
+                if kind_ == "regex":
+                    stg.op = "search_subseq"
+                    u.rules.add("R-SCOPE-TEXT")
+                elif kind_ == "seq" and (e["op"] != "contains" or recv_string or e.get("subseq_if_literal_string")):
                     stg.op = "search_subseq"
                     u.rules.add("R-SCOPE-TEXT")
                 elif kind_ == "elem" and e["op"] == "search_subseq" and (e.get("find_char_is_find") or
@@ -607,6 +731,10 @@ class Engine:
                             if mv in vals:
                                 inputs.append(("src", self._src(u, seg, vals[mv], stg)))
                         stg.flags["literal_list"] = True
+                    elif v is not None and (e.get("receiver_is_sink") or e.get("sink_receiver")):
+                        key = self._src(u, seg, v, stg)          # copy_from_slice: the receiver is the sink
+                        u.sources[key].sink_kind = "structural" if e.get("sink_receiver") else "assign"
+                        stg.flags.setdefault("outputs", []).append(key)
                     elif v is not None:
                         inputs.append(("src", self._src(u, seg, v, stg)))
             # arguments
@@ -622,6 +750,18 @@ class Engine:
                         inputs.append(("stage", local[j]))
                 elif k == "keyword" and (a.get("arg") or {}).get("kind") in ("value", "stage"):
                     pass
+                elif k == "index" and not (a.get("value") in vals and a.get("value") != r and r):
+                    # ir.md 6.2 / IR 2 16.3: the index argument names no value; its normal form is in `index`
+                    if a.get("value") in vals and not r:
+                        inputs.append(("src", self._src(u, seg, vals[a["value"]], stg)))
+                    stg.flags.setdefault("index", []).append(a.get("index") or {"unknown": True})
+                elif k == "literal" and (st.get("syntax") == "subscript" or e["op"] in ("index_read", "index_write", "nth")) \
+                        and V2.literal_kind(a.get("literal")) in ("integer", "string", "symbol", "char") \
+                        and e["op"] not in ("search_subseq", "find", "contains"):
+                    stg.flags.setdefault("index", []).append(V2.index_from_literal(a))
+                elif k == "variable" and e["op"] in ("index_read", "index_write", "nth", "insert", "erase", "swap_elements"):
+                    stg.flags.setdefault("index", []).append({"var": True, "constant": bool(a.get("constant")),
+                                                              "_lvl": lv(a)})
                 elif k in ("value", "range", "index") and a.get("value") in vals:
                     v = vals[a["value"]]
                     if pbind and binding_id(v) == pbind and plast is not None:
@@ -632,7 +772,7 @@ class Engine:
                         continue
                     if k == "value" and not ti.known and not (v.get("literal_list") or e["op"] in
                                                              ("zip", "concat", "append", "merge", "set_algebra", "compare",
-                                                              "collect", "product", "flatten", "search_subseq") or
+                                                              "collect", "product", "flatten", "search_subseq", "copy") or
                                                              not r):
                         continue
                     if k == "value" and e["op"] in ("contains", "find", "count", "binary_search", "fill", "append", "insert",
@@ -665,8 +805,18 @@ class Engine:
                     key = self._src(u, seg, vals[a["value"]], stg)
                     u.sources[key].sink_kind = "append"
                     stg.flags.setdefault("outputs", []).append(key)
+                elif k == "position" and plast is not None and a.get("site") and \
+                        getattr(self, "_canon2_pos", {}).get(seg["id"]) == a.get("site"):
+                    inputs.append(("stage", plast))       # R-CANON-2 v2: the merged remove_if/unique result
+                elif k == "position" and a.get("value") in vals and e["op"] in ("merge", "set_algebra", "zip", "concat",
+                                                                                 "compare", "append", "search_subseq") \
+                        and type_info(vals[a["value"]], self.table).known:
+                    inputs.append(("src", self._src(u, seg, vals[a["value"]], stg)))   # a sequence reported as a position
                 elif k == "position":
-                    stg.flags["held_position"] = a.get("site") or True
+                    if a.get("site") and a.get("site") in self.sites:
+                        stg.flags["held_position"] = a.get("site")   # R-UNIT-6 v2 / R-POS-0: offsets are not held
+                    else:
+                        stg.flags.setdefault("index", []).append({"var": True, "_lvl": lv(a)})
                     u.res.use("required", lv(a))
                 elif k == "exec_policy":
                     if a.get("name") in self.table.t.get("parallel_markers", []) or \
@@ -675,6 +825,19 @@ class Engine:
                         u.rules.add("R-PAR")
                 elif k == "literal" and e["op"] == "search_subseq":
                     pass
+            if e.get("set_arg") and pattern is None:
+                # find with a set argument (R-OP v2): the set is a source, scanned again for every element
+                sa = next((a for a in st.get("args") or [] if a.get("kind") in ("literal", "value")), None)
+                if sa is not None and (sa.get("kind") == "literal" or sa.get("value") in vals):
+                    if sa.get("kind") == "literal":
+                        lt = self.table.t.get("string_literal_type")
+                        sv = {"vid": f"{seg['id']}:set{i}", "expr": sa.get("literal"),
+                              "types": [{"canonical": lt, "via": "literal", "_lvl": lv(sa)}] if lt else [], "_lvl": lv(sa)}
+                    else:
+                        sv = vals[sa["value"]]
+                    sk = self._src(u, seg, sv, stg)
+                    u.sources[sk].flags["set"] = True
+                    inputs = [x for x in inputs if x != ("src", sk)] + [("src", sk)]
             if pattern is not None:
                 if pattern.get("kind") == "literal":
                     lt = self.table.t.get("string_literal_type")
@@ -715,6 +878,11 @@ class Engine:
                     stg.flags["iter_position"] = a
                 else:
                     inputs.append(("src", key))
+            if stg.op == "copy" and stg.flags.get("outputs"):
+                outs_ = [u.sources[k_] for k_ in stg.flags["outputs"]]
+                if not all(o.sink_kind == "append" and ((o.value or {}).get("binding") or {}).get("decl") == "local"
+                           for o in outs_):
+                    stg.form = "in_place"      # writes into existing storage of a sink (schema §3.1)
             # expansion (R-CANON-6) and implicit stages (R-CANON-7, reverse iterators)
             exp = e.get("expand")
             if e.get("expand_if_function_arg") and any(x.get("kind") in ("closure", "function") for x in st.get("args") or []):
@@ -741,6 +909,15 @@ class Engine:
                     u.stages.append(p)
                     prevref = ("stage", len(u.stages) - 1)
                 inputs = [prevref] + [y for y in inputs if y != srcin]
+            if st.get("syntax") == "subscript" and not pre and stg.op in ("index_read", "slice") and \
+                    any(a.get("kind") == "range" and not a.get("step") for a in st.get("args") or []):
+                # whole-range slice `&v[..]`, `v[:]`: the identity adaptor of R-CANON-0 (R-CANON-7 v2)
+                srcin = next((y for y in inputs if y[0] == "src"), None)
+                if srcin is not None:
+                    local_src[i] = srcin[1]
+                u.rules.add("R-CANON-0")
+                u.rules.add("R-EXCL-12")
+                continue
             if (st.get("syntax") == "subscript" or stg.op == "slice") and pre and \
                     any(a.get("kind") == "range" for a in st.get("args") or []):
                 seq = []     # v[a..b]: the slice itself is the implicit stages (R-CANON-7)
@@ -754,7 +931,7 @@ class Engine:
                     (r0 and r0.startswith("stage:") and int(r0.split(":")[1]) in local_lazy and u.stages[-1].form == "lazy"
                      and e["op"] not in ("zip",)):
                 local_lazy.add(i)
-        if not any_op:
+        if not any_op or not u.stages:
             return None
         return len(u.stages) - 1
 
@@ -783,6 +960,18 @@ class Engine:
         if a.get("pos") == "rbegin" and b.get("pos") == "rend":
             out.append(Stage("reverse", "lazy", native="rbegin/rend", syntax=st.get("syntax"), implicit=True))
         oa, ob = a.get("offset"), b.get("offset")
+        if b.get("pos") == "begin" and ob and ob.get("k") in ("literal", "constant") and ob.get("sign") == "+" and \
+                (not oa or (oa.get("k") in ("literal", "constant") and oa.get("sign") == "+")):
+            if oa:
+                x = Stage("drop", "lazy", native="begin()+k", implicit=True)
+                x.args["k"] = oa.get("k")
+                out.append(x)
+            x = Stage("take", "lazy", native="begin()+k", implicit=True)
+            x.args["k"] = ob.get("k") if not oa else ("literal" if oa.get("k") == ob.get("k") == "literal" else "constant")
+            out.append(x)
+            for x in out:
+                x.lvl = lv(a)
+            return out
         var = (oa and oa.get("k") == "variable") or (ob and ob.get("k") == "variable") or (b.get("pos") == "begin")
         if var:
             x = Stage("slice", "lazy", native="iterator arithmetic", implicit=True)
@@ -1020,22 +1209,71 @@ class Engine:
                 if ip and ip.get("pos") == "end" and len([x for x in st.inputs if x[0] in ("src", "stage")]) >= 2:
                     st.op = "append"
                     u.rules.add("R-CANON-15")
-        # R-CANON-12: last/first element subscripts
+        # R-CANON-12 (v2): last/first element subscripts, reads and writes; index kinds (R-ACCESS)
         for st in u.stages:
-            if st.op == "index_read" and st.flags.get("index"):
-                ix = st.flags["index"][0]
+            if st.op in ("index_read", "index_write", "nth", "insert", "erase", "swap_elements") and st.flags.get("index"):
+                ixs = st.flags["index"]
+                kinds = [V2.index_kind(ix) for ix in ixs]
+                k = V2.weakest_kind(kinds)
+                if k:
+                    st.args["k"] = k
+                if any(V2.from_end(ix) for ix in ixs):
+                    st.args["from_end"] = True
+                u.res.use("op", max((lv(ix, st.lvl) for ix in ixs), key=lambda l: RANK[l]))
+                if st.op not in ("index_read", "index_write", "nth") or len(ixs) != 1 or kinds[0] != "literal":
+                    if st.op == "nth" and k in ("literal", "constant"):
+                        st.op, st.form = "index_read", "terminal"
+                    continue
+                ix = ixs[0]
+                tgt = None
                 if ix.get("base") == "end" and ix.get("const") == -1 and not ix.get("terms"):
-                    st.op = "back"
+                    tgt = "back"
+                elif not ix.get("terms") and ix.get("const", 0) == 0 and ix.get("base", "start") == "start":
+                    tgt = "front"
+                    if self.lang == "julia" and st.syntax == "subscript" and not self._one_based(u, st):
+                        tgt = None    # Julia v[1] is front only on a visibly 1-based source (R-CANON-12 v2)
+                if tgt:
+                    if st.op == "index_write":
+                        st.flags["write"] = True
+                    st.op = tgt
+                    st.form = "in_place" if st.flags.get("write") else "terminal"
                     u.rules.add("R-CANON-12")
-                elif not ix.get("terms") and not ix.get("var") and not ix.get("unknown") and ix.get("const", 0) == 0 \
-                        and ix.get("base", "start") == "start" and not ix.get("midpoint") and not ix.get("indirect"):
-                    st.op = "front"
-                    u.rules.add("R-CANON-12")
+                elif st.op == "nth":
+                    st.op, st.form = "index_read", "terminal"
+            elif st.op in ("front", "back"):
+                st.args.setdefault("k", "literal")
+                if st.op == "back":
+                    st.args["from_end"] = True
+            elif st.op in ("insert", "erase", "swap_elements") and "k" not in st.args:
+                # index kind of a positional structural operation: at the back (pop) a literal from the end; at a held
+                # or iterator position the kind of its offset
+                if st.args.get("_at_back"):
+                    st.args["k"], st.args["from_end"] = "literal", True
+                elif st.flags.get("held_position"):
+                    st.args["k"] = "variable"
+                elif st.flags.get("iter_position"):
+                    ip = st.flags["iter_position"]
+                    off = ip.get("offset") or {}
+                    st.args["k"] = off.get("k") if off.get("k") in ("literal", "constant", "variable") else "literal"
+                    if ip.get("pos") in ("end", "rend"):
+                        st.args["from_end"] = True
+                elif st.op == "swap_elements":
+                    st.args["k"] = "variable"
         # R-CANON-1: find whose result is used only in an absence test
         if not u.stages:
             return
         last = u.stages[-1]
-        if last.op in ("find", "search_subseq") and res.get("use") == "absence_test" or \
+        # R-CANON-14 v2: a size compared with zero is an emptiness test
+        if last.op in ("size", "count") and res.get("zero_test") and not last.flags.get("has_predicate"):
+            last.op, last.form = "is_empty", "terminal"
+            u.rules.add("R-CANON-14")
+        # R-UNIT-9: a standalone slice (feeds no other stage) is one access `slice` stage with its bounds
+        self._standalone_slice(u, site)
+        if not u.stages:
+            return
+        last = u.stages[-1]
+        # R-CANON-1 (v2): never turns a substring search (search_subseq) into contains
+        if last.op in ("find",) and res.get("use") == "absence_test" or \
                 (last.op in ("find",) and res.get("use") == "bound" and
                  all(x.get("kind") == "absence_test" for x in (res.get("binding") or {}).get("uses", []) or [{"kind": "-"}])):
             pred = any(a.get("kind") in ("closure", "function") for a in (last.raw or {}).get("args") or [])
@@ -1076,6 +1314,73 @@ class Engine:
                     continue
             i += 1
 
+    def _one_based(self, u, st):
+        for k, x in st.inputs:
+            if k == "src":
+                ti = u.sources[x].ti
+                c = (ti.canonical or "")
+                return bool(ti.known and ti.cls in ("contiguous_growable", "fixed_array", "multidim_array", "string",
+                                                    "bit_array") and not c.startswith(("OffsetArray", "Abstract", "SubArray")))
+        return False
+
+    def _standalone_slice(self, u, site):
+        """R-UNIT-9 / R-CANON-7 v2: slices that feed no stage are `slice` access sites; whole-range slices are identities."""
+        if not u.stages or u.uses or site.get("construct") != "chain":
+            return
+        raw_stages = (site.get("chain") or {}).get("stages") or []
+        rng = None
+        for st_ in raw_stages:
+            for a in st_.get("args") or []:
+                if a.get("kind") == "range":
+                    rng = a
+        slice_like = all(st.implicit and st.op in ("drop", "drop_last", "slice", "step") for st in u.stages) and rng is not None
+        explicit = len(u.stages) == 1 and u.stages[0].op in ("slice", "drop", "drop_last") and not u.stages[0].implicit
+        if not (slice_like or explicit) and not (rng is not None and len(raw_stages) == 1 and
+                                                  raw_stages[0].get("syntax") == "subscript" and not u.stages):
+            return
+        if (site.get("result") or {}).get("use") in ("iterated",):
+            return
+        def bk(b):
+            if not b or b.get("base") in (None, "absent"):
+                return "absent"
+            if b.get("base") == "var":
+                return b.get("k") if b.get("k") in ("constant",) else "variable"
+            if b.get("offset"):
+                return b.get("k") or "literal"
+            return "absent"
+        first = u.stages[0]
+        src_in = next((x for st in u.stages for x in st.inputs if x[0] == "src"), None)
+        if rng is not None:
+            lo, hi = bk(rng.get("lo")), bk(rng.get("hi"))
+            if lo == "absent" and hi == "absent" and not rng.get("step"):
+                u.stages = []            # whole-range slice: R-CANON-0 identity; R-EXCL-12 when nothing remains
+                u.rules.add("R-EXCL-12")
+                return
+            from_end_hi = (rng.get("hi") or {}).get("base") == "end" and (rng.get("hi") or {}).get("offset")
+        else:
+            args = [a for a in (first.raw or {}).get("args") or [] if a.get("kind") not in ("closure",)]
+            def ak(a):
+                if a is None:
+                    return "absent"
+                if a.get("kind") == "literal":
+                    return "literal"
+                if a.get("kind") == "variable" and a.get("constant"):
+                    return "constant"
+                return "variable"
+            lo = ak(args[0]) if args else "absent"
+            hi = ak(args[1]) if len(args) > 1 else "absent"
+            from_end_hi = False
+        x = Stage("slice", "lazy" if first.form == "lazy" else first.form, raw=first.raw, anchor=first.anchor or site["anchor"],
+                  native=first.native, syntax=first.syntax, entry=first.entry)
+        x.args["lo"], x.args["hi"] = lo, hi
+        x.flags["standalone"] = True
+        x.flags["lo_variable"] = lo == "variable"
+        x.flags["hi_from_end_variable"] = bool(from_end_hi and hi == "variable")
+        x.inputs = [src_in] if src_in else []
+        x.lvl = first.lvl
+        u.stages = [x]
+        u.rules.add("R-UNIT-9")
+
     def _remove_stage_keep(self, u, i):
         """Remove stage i whose consumer already took over its inputs."""
         new = []
@@ -1108,8 +1413,10 @@ class Engine:
             u.kind = "comprehension"
         elif c == "broadcast":
             u.kind = "broadcast"
-        elif len(u.stages) == 1 and not u.uses and ops[0] in NON_TRAVERSAL_OPS | {"slice"} and \
-                not (ops[0] == "append" and len([k for k in u.stages[0].inputs if k[0] in ("src", "stage")]) > 1):
+        elif len(u.stages) == 1 and not u.uses and ops[0] in V2.ACCESS_TABLE_OPS and \
+                len({k for k in u.stages[0].inputs if k[0] in ("src", "stage")}) <= 1 and \
+                not u.stages[0].flags.get("outputs") and (ops[0] != "slice" or u.stages[0].flags.get("standalone") or
+                                                          not u.stages[0].implicit):
             u.kind = "access"
         elif U in ops:
             u.kind = "call" if len(u.stages) == 1 and not u.uses else "pipeline"
@@ -1190,6 +1497,16 @@ class Engine:
                 u.consumption = {"mode": "position", "into": None}
                 u.rules.add("R-RESULT")
                 return
+        if last.op == "raw_view":
+            u.consumption = {"mode": "position", "into": None}      # V06: every raw view
+            u.rules.add("R-OP-raw_view")
+            return
+        if last.op == "slice" and last.flags.get("standalone"):
+            u.consumption = {"mode": "lazy_escape" if esc else ("view" if last.form == "lazy" else "materialize"),
+                             "into": None}
+            if last.form != "lazy":
+                u.consumption["into"] = next((u.sources[x].ti.cls for k, x in last.inputs if k == "src"), None) or U
+            return
         if esc and (lazy_result or scoped_escape):
             u.consumption = {"mode": "lazy_escape", "into": None}
             return
@@ -1349,17 +1666,42 @@ class Engine:
                                                                        not ix.get("terms") and not ix.get("unknown"))
             if not const_k:
                 jump()
+            elif st.args.get("from_end"):
+                r["direction"] = "reverse_only"   # R-OP index_read v2: a constant offset from the end, as back
+                r["size"] = "finite"
+                u.rules.add("R-DISJ")
             if op == "index_write":
                 r["mutation"] = ["assign"]
         elif op == "front":
-            pass
+            if st.flags.get("write"):
+                r["mutation"] = ["assign"]
         elif op == "back":
-            r["direction"] = "reverse_only"
+            pd = src.ti.prov["direction"] if src.ti.prov else U
+            if pd == "forward":
+                r["size"] = "finite"              # R-DIR-5: back by provided direction
+                u.rules.add("R-DIR-5")
+            else:
+                r["direction"] = "reverse_only"
+            if st.flags.get("write"):
+                r["mutation"] = ["assign"]
             u.rules.add("R-DISJ")
+        elif op == "slice" and st.flags.get("standalone"):
+            # R-UNIT-9: R-ACC-1 for a variable lower bound; finite + reverse_only for a variable offset from the
+            # back; order none (O3)
+            if st.args.get("lo") == "variable":
+                jump()
+            if st.flags.get("hi_from_end_variable"):
+                r["direction"] = "reverse_only"
+                u.rules.add("R-DISJ")
         elif op == "slice":
             r["order"] = "sequenced"          # O5
-            if st.flags.get("lo_variable") or st.flags.get("hi_variable") or st.implicit is False:
-                jump()
+            lo_var = st.flags.get("lo_variable")
+            if st.implicit is False and not lo_var:
+                a0 = [a for a in (st.raw or {}).get("args") or [] if a.get("kind") not in ("closure",)]
+                lo_var = not (a0 and (a0[0].get("kind") == "literal" or
+                                      (a0[0].get("kind") == "variable" and a0[0].get("constant"))))
+            if lo_var:
+                jump()                        # E-SLICE: a constant start is no jump
         elif op == "size":
             r["size"] = "exact"
         elif op == "is_empty":
@@ -1436,11 +1778,23 @@ class Engine:
                     u.rules.add("R-UNIT-6")
                 if st.args.get("_at_back"):
                     r["direction"] = "reverse_only"
+                    r["size"] = "finite"          # R-OP insert/erase at the back (v2, R-SIZE-2)
+        elif op == "resize":
+            r["mutation"] = ["structural"]
+        elif op == "trim":
+            r["order"] = "sequenced"          # R-OP trim (v2): the end found by a forward scan (R-RW-13)
+            if st.args.get("ends", "both") in ("both", "end"):
+                r["size"] = "finite"
+        elif op == "replace" and form != "in_place":
+            r["order"] = "sequenced"          # R-OP replace (eager, v2)
+            r["size"] = "finite"
+            if st.flags.get("seq_pattern"):
+                r["passes"] = "multi"
         elif op in ("fill", "replace"):
             r["mutation"] = ["assign"]
         elif op == "copy":
-            if is_principal:
-                r["order"] = "sequenced"
+            if not self._positional(u):
+                r["order"] = "sequenced"      # R-OP copy v2: input finite + sequenced unless O2
         elif op == "swap_elements":
             r["passes"] = "multi"
             r["mutation"] = ["swap"]
@@ -1524,10 +1878,10 @@ class Engine:
         if op == "compare":
             return False if not st.args.get("_ends_with") else True
         if op in ("index_read", "front", "back", "nth", "binary_search", "is_empty", "raw_view", "erase", "insert",
-                  "swap_elements", "index_write", "size", "slice"):
+                  "swap_elements", "index_write", "size", "slice", "resize"):
             return False
         if op == "merge":
-            return st.args.get("_merge_kind") != "intersection"
+            return st.args.get("_merge_kind") not in ("intersection", "includes")
         if op == "append":
             return True
         if form in ("eager", "in_place", "terminal"):
@@ -1541,14 +1895,16 @@ class Engine:
             path = self._paths(u, key)
             principal = any(u.stages[i].op in ("sort", "reverse", "rotate", "partition", "shuffle", "heap", "select", "retain",
                                                "dedup", "erase", "insert", "swap_elements", "fill", "replace", "append",
-                                               "index_write", "map", "scan") and u.stages[i].form == "in_place" and
+                                               "index_write", "map", "scan", "front", "back", "resize") and
+                            u.stages[i].form == "in_place" and
                             ((u.stages[i].inputs[:1] == [("src", key)] and not (u.stages[i].op in ("map", "scan") and
                                                                                u.stages[i].flags.get("outputs")))
                              or key in u.stages[i].flags.get("outputs", []))
                             for i in path) or any(u.stages[i].op in ("append", "insert", "erase", "index_write") and
                                                   u.stages[i].inputs[:1] == [("src", key)] for i in path)
             outputs_of = [i for i, st in enumerate(u.stages) if key in st.flags.get("outputs", [])]
-            read = bool(path) and not (principal and u.stages[path[-1]].op in ("fill", "index_write", "append") and
+            read = bool(path) and not (principal and (u.stages[path[-1]].op in ("fill", "index_write", "append") or
+                                                      u.stages[path[-1]].flags.get("write")) and
                                        u.stages[path[-1]].inputs[:1] == [("src", key)] and
                                        not u.stages[path[-1]].flags.get("readwrite"))
             if outputs_of and not path:
@@ -1557,13 +1913,18 @@ class Engine:
                                                u.stages[path[-1]].op in ("sort", "reverse", "rotate", "partition", "shuffle",
                                                                          "heap", "select", "retain", "dedup", "erase", "insert",
                                                                          "swap_elements", "fill", "replace", "index_write",
-                                                                         "map", "scan"))
+                                                                         "map", "scan", "resize", "front", "back"))
             if principal and u.stages[path[-1]].op == "append":
                 src.written = True
                 read = False
             req = base()
             exhausted = None
             pending_order = False
+            if src.flags.get("set"):
+                req["passes"] = "restartable"
+                src.role = "input"
+                u.req[key] = req
+                continue
             if path:
                 cut = u.stages[path[-1]]
                 exhausted = self._exhaustive(u, cut)
@@ -1621,6 +1982,13 @@ class Engine:
                         req["mutation"] = ax_max("mutation", req["mutation"], ["append"])
                     else:
                         req["mutation"] = ax_max("mutation", req["mutation"], ["assign"])
+            # R-OP merge v2: sorted difference a - b: b is not exhausted
+            if path and u.stages[path[0]].op == "merge" and u.stages[path[0]].args.get("_merge_kind") == "difference" and \
+                    u.stages[path[0]].inputs and u.stages[path[0]].inputs[0] != ("src", key):
+                exhausted = False
+            # R-SIZE-1 v2: a provided-infinite source gets none
+            if src.ti.prov and src.ti.prov.get("size") == "infinite":
+                exhausted = False
             # size: finite when exhaustive (R-SIZE-1) or when the back end is needed (R-SIZE-2)
             if read or (principal and src.written and u.stages[path[-1]].op not in ("append", "index_write")):
                 if exhausted is True:
@@ -1631,7 +1999,8 @@ class Engine:
             if req["direction"] in ("reverse_only", "double_ended"):
                 req["size"] = ax_max("size", req["size"], "finite")
                 u.rules.add("R-SIZE-2")
-            if key in self.size_exact_for.get(site["id"], set()):
+            if key in self.size_exact_for.get(site["id"], set()) and not any(
+                    u.stages[i].args.get("from_end") and u.stages[i].args.get("k") == "literal" for i in path):
                 req["size"] = ax_max("size", req["size"], "exact")
                 u.extra_exact.add(key)
                 u.rules.add("R-SIZE-3")
@@ -1683,6 +2052,8 @@ class Engine:
             for i in path:
                 if u.stages[i].op in ("flatten", "flat_map"):
                     u.inner[key] = delta("finite") if exhausted else base()
+                    if req.get("order") == "sequenced" and u.stages[i].form == "eager":
+                        u.inner[key]["order"] = "sequenced"     # R-OP flatten v2: the inner order is observable
             # used (R-USED, library column for array inputs)
             self._used_library(u, src, path)
         # early exit (access sites: none)
@@ -1732,7 +2103,7 @@ class Engine:
         unknown = False
         for i, st in enumerate(u.stages):
             if st.op in SHORT_CIRCUIT or (st.op == "compare" and not st.args.get("_ends_with")) or st.op == "binary_search" \
-                    or (st.op == "merge" and st.args.get("_merge_kind") == "intersection"):
+                    or (st.op == "merge" and st.args.get("_merge_kind") in ("intersection", "difference", "includes")):
                 data = True
             if st.op == "take" or (st.op == "slice" and st.flags.get("hi_variable")):
                 count = True
@@ -1855,23 +2226,56 @@ class Engine:
 
     # ---------------------------------------------------------------- retraversal groups (R-PASS-2)
     def _retraversal(self, units):
+        """R-PASS-2 P1-P5 (v2): only library, loop and recursion sites and only input/inout sources join groups (E-RETRAV);
+        `retraversal_with` names the matched sites; P4: a traversal in a loop body over a source defined outside it is
+        re-run (`rerun`, restartable)."""
         by_fn = {}
+        body_of = {}
         for u in units:
-            if u.family == "access" or u.kind == "access":
+            if u.site.get("construct") == "loop":
+                stack = [u.site.get("loop") or {}]
+                while stack:
+                    x = stack.pop()
+                    for b in x.get("body_sites", []) or []:
+                        body_of.setdefault(b, u.site["id"])
+                    stack += x.get("loops", []) or []
+        for u in units:
+            u.retrav_with = []
+            if u.family not in ("library", "loop", "recursion") or u.kind == "access":
                 continue
             fid = u.function.get("id")
             if not fid:
                 continue
             for key in u.order:
                 src = u.sources[key]
-                if getattr(src, "role", None) == "sink" or not binding_id(src.value):
+                if getattr(src, "role", None) not in ("input", "inout") or not binding_id(src.value):
                     continue
-                if (src.value.get("binding") or {}).get("reassigned"):
+                if (src.value.get("binding") or {}).get("reassigned") or src.flags.get("pattern"):
                     continue
                 by_fn.setdefault((fid, key), []).append(u)
+            # P4: re-run by an enclosing loop
+            lid = body_of.get(u.site["id"])
+            if lid and lid != u.site["id"]:
+                for key in u.order:
+                    src = u.sources[key]
+                    decl = ((src.value or {}).get("binding") or {}).get("decl")
+                    if getattr(src, "role", None) in ("input", "inout") and decl in ("param", "field", "global", "static"):
+                        u.req[key]["passes"] = ax_max("passes", u.req[key]["passes"], "restartable")
+                        u.rerun = True
+                        u.rules.add("R-PASS-2")
         n = {}
+        cont = {}
+        for u in units:
+            if getattr(u, "continues_site", None):
+                cont[u.site["id"]] = u.continues_site
         for (fid, key), us in by_fn.items():
             us = list(dict.fromkeys(us))
+            # R-PASS-3a: a site that continues another site's cursor is not a retraversal of it; sites in conditional-
+            # compilation branches (R-CTX-COND) are not run together
+            if len(us) == 2 and (cont.get(us[0].site["id"]) == us[1].site["id"] or cont.get(us[1].site["id"]) == us[0].site["id"]):
+                continue
+            if len(us) >= 2 and all((x.site.get("context") or {}).get("conditional") for x in us):
+                continue
             if len(us) < 2:
                 continue
             n[fid] = n.get(fid, 0) + 1
@@ -1881,6 +2285,9 @@ class Engine:
                 u.req[key]["passes"] = ax_max("passes", u.req[key]["passes"], "restartable")
                 u.rules.add("R-PASS-2")
                 u.res.use("retraversal_group", u.function.get("_lvl", "P1"))
+                for o in us:
+                    if o is not u and anchor_of(o.anchor) not in u.retrav_with:
+                        u.retrav_with.append(anchor_of(o.anchor))
 
     # ---------------------------------------------------------------- records
     def _generic_ctx(self, u):
@@ -1974,6 +2381,9 @@ class Engine:
                 st = {"class": ti.cls}
                 if ti.unit:
                     st["element_unit"] = ti.unit
+                ext = next((t.get("extent") for t in ((src.value or {}).get("types") or []) if isinstance(t.get("extent"), int)), None)
+                if ext is not None:
+                    st["extent"] = ext
                 if ti.std is not None:
                     st["std"] = bool(ti.std)
                 d["structure"] = st
@@ -2018,13 +2428,32 @@ class Engine:
             srcs = [{"id": "s0", "role": U, "structure": {"class": "unknown"}, "provided": unknown_vec(),
                      "required": unknown_vec(), "required_min": unknown_vec()}]
             msum = U
-        rec = {"schema_version": "1", "record_type": "site", "anchor": anchor_of(u.anchor), "repo": self.repo,
-               "commit": self.commit, "language": self.lang,
+        lang_, lbasis = getattr(self, "file_lang", {}).get(u.anchor.get("path"), (self.lang, None))
+        if lang_ not in V2.POPULATION:
+            lang_ = self.lang
+        rec = {"schema_version": "2", "record_type": "site", "anchor": anchor_of(u.anchor), "repo": self.repo,
+               "commit": self.commit, "language": lang_,
                "analyzer": {"name": self.name, "version": self.version, "level": self.level}}
+        if lbasis:
+            rec["language_basis"] = lbasis
+        stt = getattr(u, "site_status", "site")
+        rec["site_status"] = stt
+        if stt == "undetermined":
+            rec["status_basis"] = u.status_basis
+            rec["status_checked"] = u.status_checked
+            u.rules.add("R-STATUS-3")
+        u.rules.add("R-STATUS-1")
         fn = u.function or {}
         rec["function"] = fn.get("qualified") or fn.get("name") or "<toplevel>"
         rec["kind"] = u.kind or U
         rec["kind_family"] = u.family or U
+        if u.family == "access" and u.stages:
+            ac = V2.access_class(u.stages[0].op, u.stages[0].args.get("k"))
+            if ac is None and u.stages[0].op in ("index_read", "index_write", "swap_elements"):
+                ac = "computed_index"
+            if ac:
+                rec["access_class"] = ac
+                u.rules.add("R-ACCESS")
         rec["stages"] = [s.record(idmap) for s in u.stages] or [{"op": U, "form": U}]
         if u.uses:
             rec["uses"] = [s.record(idmap) for s in u.uses]
@@ -2043,6 +2472,16 @@ class Engine:
         if u.joint:
             rec["joint"] = u.joint
         rec["retraversal_group"] = u.retrav
+        if u.family in ("library", "loop", "recursion"):
+            rec["retraversal_with"] = list(getattr(u, "retrav_with", []) or [])
+            if getattr(u, "rerun", False):
+                rec["rerun"] = True
+        if getattr(u, "continues", None):
+            rec["continues"] = u.continues
+        cond = (site.get("context") or {}).get("conditional")
+        if cond:
+            ctx["conditional"] = True
+            u.rules.add("R-CTX-COND")
         rec["context"] = ctx
         rec["resolution"] = self._resolution(u, rec)
         for sd in rec["sources"]:
@@ -2073,8 +2512,8 @@ class Engine:
                     if ti.canonical:
                         e["native_type"] = ti.canonical
                     isrcs.append(e)
-                ir = {"schema_version": "1", "record_type": "instantiation", "site_anchor": anchor_of(u.anchor),
-                      "repo": self.repo, "commit": self.commit, "language": self.lang,
+                ir = {"schema_version": "2", "record_type": "instantiation", "site_anchor": anchor_of(u.anchor),
+                      "repo": self.repo, "commit": self.commit, "language": lang_,
                       "analyzer": rec["analyzer"], "type_args": inst.get("type_args", []), "sources": isrcs,
                       "resolution": {"structure": "F", "provided": "F"}}
                 if inst.get("at"):

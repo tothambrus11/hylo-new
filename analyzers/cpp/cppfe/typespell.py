@@ -162,3 +162,11 @@ def element_of(canonical):
 
 def is_pointer(canonical):
     return bool(canonical) and canonical.rstrip().endswith("*")
+
+
+FUNDAMENTAL = {"int", "unsigned", "unsigned int", "signed", "signed int", "short", "unsigned short", "long",
+               "unsigned long", "long long", "unsigned long long", "char", "signed char", "unsigned char", "wchar_t",
+               "char8_t", "char16_t", "char32_t", "bool", "float", "double", "long double", "void", "std::size_t",
+               "size_t", "ssize_t", "ptrdiff_t", "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", "uint16_t",
+               "uint32_t", "uint64_t", "intptr_t", "uintptr_t", "std::int8_t", "std::int16_t", "std::int32_t",
+               "std::int64_t", "std::uint8_t", "std::uint16_t", "std::uint32_t", "std::uint64_t", "byte"}

@@ -226,7 +226,7 @@ class TestConformance(TmpMixin, unittest.TestCase):
         for lang in ("cpp", "rust", "swift", "julia"):
             with self.subTest(lang=lang):
                 recs = C.synth_expected(self.rows, lang)
-                self.assertTrue(all(r["schema_version"] == "1" for r in recs))
+                self.assertTrue(all(r["schema_version"] == "2" for r in recs))
                 res = C.conformance(recs, self.rows, lang)
                 self.assertEqual(res["idioms_passed"], res["idioms_total"])
                 self.assertEqual(res["counts"]["found"], res["counts"]["expected_records"])

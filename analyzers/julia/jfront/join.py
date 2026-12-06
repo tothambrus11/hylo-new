@@ -27,6 +27,7 @@ EXPR_HEAD = re.compile(r"^([A-Za-z_][\w.!]*)\s*\(")
 class Typed:
     def __init__(self, path):
         self.methods, self.mis, self.typeinfo, self.status, self.errors = {}, {}, {}, {}, []
+        self.globals = {}
         with open(path) as f:
             for line in f:
                 line = line.strip()
@@ -44,6 +45,11 @@ class Typed:
                     self.status = d
                 elif k == "error":
                     self.errors.append(d)
+                elif k == "global":
+                    prev = self.globals.get(d["name"])
+                    if prev is not None and prev.get("type") != d.get("type"):
+                        d = dict(d, concrete=False, x_ambiguous=True)     # same name, different types: not used
+                    self.globals[d["name"]] = d
         # closures without line information (comprehension and generator bodies): placed at the line of the
         # call in another method that receives the closure object (`Base.Generator(#f##0, itr)`)
         homeless = {m["closure_type"]: key for key, m in self.methods.items() if m.get("file") == "?" and m.get("closure_type")}
@@ -88,6 +94,7 @@ class Joiner:
     def __init__(self, typed, level, repo_root, coverage=None):
         self.T, self.level, self.root = typed, level, repo_root
         self.coverage = coverage or {}
+        self.reach = {}
         self.src_lines = {}
         self.stats = {"sites": 0, "resolved": 0, "abstract": 0, "unreached": 0, "resolved_static_only": 0,
                       "values_joined": 0, "values_abstract": 0, "values_ambiguous": 0, "values_unmatched": 0,
@@ -186,7 +193,14 @@ class Joiner:
             self.stats["abstract"] += 1
             site["x_type_status"] = {"value": "abstract", "lvl": self.level, "x_reason": "macro body"}
             return
+        got_globals = self.join_globals(site)
         if not keys:
+            if got_globals:
+                self.stats["resolved"] += 1
+                self.stats["resolved_from_globals"] = self.stats.get("resolved_from_globals", 0) + 1
+                site["x_type_status"] = {"value": "resolved", "lvl": self.level,
+                                         "x_reason": "global variables with run-time types"}
+                return
             self.stats["unreached"] += 1
             site["x_type_status"] = {"value": "unreached", "lvl": self.level}
             return
@@ -264,6 +278,45 @@ class Joiner:
             self.stats["resolved_static_only"] += 1
         self.stats[status] += 1
         site["x_type_status"] = {"value": status, "lvl": self.level}
+
+    def join_globals(self, site):
+        """Top-level code that the test suite ran but that is not a method (scripts, test files outside `@testset`
+        blocks): its global variables take the run-time types the suite left in Main (`via: trace`, F only).
+        Returns True when the site got at least one type this way."""
+        if self.level != "F" or not self.T.globals:
+            return False
+        got = False
+        for v in site.get("values", []) or []:
+            b = v.get("binding") or {}
+            if b.get("decl") not in ("global", None) or "." in (b.get("name") or "."):
+                continue
+            if any(t.get("lvl") in ("P3", "F") for t in v.get("types", []) or []):
+                continue
+            g = self.T.globals.get(b.get("name"))
+            if g is None or not g.get("concrete"):
+                continue
+            t = self.tfact(g["type"], "trace")
+            if t is None:
+                continue
+            v.setdefault("types", []).append(t)
+            self.stats["values_joined"] += 1
+            self.stats["values_from_globals"] = self.stats.get("values_from_globals", 0) + 1
+            got = True
+        return got
+
+    def file_reach(self, ff):
+        """Whether the level reached a file: methods of it were inferred (P3: evaluated definitions; F: loaded code)
+        or the test suite executed lines of it (F coverage)."""
+        path = ff.get("path")
+        nm = len(self.T.by_file.get(path, []))
+        cov = self.coverage.get(path)
+        ex = len(cov) if cov is not None else None
+        reached = nm > 0 or bool(ex)
+        ff["x_reached"] = {"value": reached, "lvl": self.level, "x_methods": nm,
+                           **({"x_executed_lines": ex} if ex is not None else {})}
+        self.stats["files_reached"] = self.stats.get("files_reached", 0) + (1 if reached else 0)
+        self.stats["files_julia"] = self.stats.get("files_julia", 0) + 1
+        self.reach[path] = reached
 
     def instantiation_point(self, meth, mi):
         for file, c in self.T.calls_by_f.get(meth["name"], []):
@@ -369,5 +422,7 @@ def join_files(facts_in, typed_path, level, repo_root, facts_out, coverage=None)
                 d["front_end"] = {"name": "julia-typed", "version": "0.1.0"}
             elif d.get("fact") == "site":
                 J.join_site(d)
+            elif d.get("fact") == "file" and d.get("language") == "julia" and d.get("analysed", True):
+                J.file_reach(d)
             fo.write(json.dumps(d, ensure_ascii=False) + "\n")
     return J.stats, T.status

@@ -85,6 +85,41 @@ def read_toml(path):
         return None
 
 
+MANIFEST_SKIP = {".git", "target", "node_modules", ".cargo", "vendor", "third_party", "third-party"}
+MAX_MANIFEST_ROOTS = 8
+
+
+def find_manifests(root):
+    """Manifest rule (D-023, frozen): the `Cargo.toml` at the unit's root if there is one (cargo then finds the
+    workspace as before); otherwise every `Cargo.toml` below the root that has no other `Cargo.toml` in an
+    ancestor directory (the outermost manifest of each subtree: a workspace root, or a package not inside
+    another package), skipping target/vendor/third-party/node_modules directories, in path order, at most
+    MAX_MANIFEST_ROOTS (the rest recorded). Returns (dirs relative to root, number dropped by the cap)."""
+    if os.path.isfile(os.path.join(root, "Cargo.toml")):
+        return ["."], 0
+    found = []
+    for d, dirs, files in os.walk(root):
+        rel = os.path.relpath(d, root).replace(os.sep, "/")
+        dirs[:] = sorted(x for x in dirs if x not in MANIFEST_SKIP and not os.path.islink(os.path.join(d, x)))
+        if "Cargo.toml" in files:
+            found.append(rel)
+            dirs[:] = []          # an outer manifest covers its subtree (workspace members or nested fixtures)
+    found.sort(key=lambda r: (r.count("/"), r))
+    return found[:MAX_MANIFEST_ROOTS], max(0, len(found) - MAX_MANIFEST_ROOTS)
+
+
+def cargo_metadata_all(copy, dirs, log):
+    """cargo metadata --no-deps for each manifest directory, packages merged (P3 crate discovery)."""
+    pk, seen = [], set()
+    for d in dirs:
+        m = cargo_metadata_no_deps(os.path.join(copy, d), log)
+        for p in (m or {}).get("packages", []):
+            if p["id"] not in seen:
+                seen.add(p["id"])
+                pk.append(p)
+    return {"packages": pk} if pk or dirs else None
+
+
 def cargo_metadata_no_deps(copy, log):
     """`cargo metadata --no-deps --offline`: reads manifests only (no resolution, no network)."""
     man = os.path.join(copy, "Cargo.toml")
