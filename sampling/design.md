@@ -151,7 +151,26 @@ library/application signal, the host-level listing is the catch-all.
   would overstate generic, abstraction-heavy code (bias B6).
 - **Swift Package Index** is narrower still: only SwiftPM packages that someone
   submitted, so it misses CocoaPods/Carthage-era code and nearly all application
-  code (most Swift code is iOS/macOS applications in Xcode projects).
+  code (most Swift code is iOS/macOS applications in Xcode projects). It is also a
+  **build-filtered frame**: its inclusion rules require Swift 5.0 or later, a valid
+  `Package.swift` at the root, a semantic-version tag, and "The packages must all
+  compile without errors" (PackageList `README.md`, requirements list, commit
+  `54914a26`; **verified**; methods-lessons F4). A Swift sample drawn from SPI alone
+  therefore inherits a buildability filter, which is exactly the selection effect
+  D5 wants to measure (bias B28). It is complemented, never replaced, by (i) the
+  host-level Swift listing (Software Heritage origins / forge listing, not star-gated,
+  `frames/host-level.md`), which includes code that does not build, and (ii)
+  application sources (open-source iOS/macOS app lists, `frames/applications.md`).
+  The build filter is then *measured*: build success rate in the SPI stratum versus
+  the host-level stratum, and proxy metrics compared between them. Caveat: SPI's
+  "compiles" means compiles at submission on SPI's builders; packages that later
+  broke stay listed, so the filter is partial (an assumption to check in the pilot,
+  **unverified**).
+- **No source may be star-gated** (methods-lessons F2, F3): GHS and SEART-style
+  services index only repositories with at least 10 stars and are not used as
+  frames; the registry frames here contain every registered package regardless of
+  stars, and the long-tail stratum `T4` is drawn from them and from the host-level
+  listing, never from a star-filtered index.
 - **Julia General** covers registered packages; much Julia code is unregistered
   research code, scripts and notebooks.
 - **Application sources** (distribution packages, curated lists) are biased toward
@@ -291,13 +310,23 @@ academic domains (`.edu`, `.ac.*`) as aids. Covariate only.
 
 ### 4.6 Popularity tier
 
-- Popularity score `P_i` per language, the best available usage measure, in this
-  order: registry downloads in the last 90 days (Rust); registry dependents `D_i`
-  (Julia, Swift via ecosyste.ms if available); stars (fallback only, recorded as
-  such). The measure used is recorded per language in `frames/<lang>.md`.
-- Tiers by percentile of `P_i` **within the frame domain**: `T1 head` top 1%;
-  `T2` 1% to 10%; `T3` 10% to 50%; `T4 long tail` bottom 50% (ties at zero go to
-  `T4`). Units without any usage measure form `T4`.
+- Popularity score `P_i` per language, the best available usage measure:
+  Rust: crates.io downloads in the last 90 days (tie-break: all-time downloads);
+  Julia: distinct non-CI client addresses in the package-server statistics
+  (tie-break: stars); Swift: number of dependent repositories on
+  packages.ecosyste.ms (no download counts exist; tie-break: stars). The measure is
+  recorded per language in `frames/<lang>.md`.
+- Units are ranked lexicographically by (primary, tie-break), descending. Tiers by
+  rank percentile **within the frame domain**: `T1 head` top 1%; `T2` 1% to 10%;
+  `T3` 10% to 50%; `T4 long tail` bottom 50%. Exact ties take the best rank of
+  their group.
+- Stars enter only as a tie-breaker, i.e. as a stratification variable among units
+  with equal usage, never as a gate (methods-lessons F2). This matters for Swift,
+  where 83% of SPI packages have zero recorded dependent repositories, so the
+  T3/T4 boundary there is set by stars. **Deliberate deviation to note**: F2 allows
+  stars "as a stratification variable at most"; this is that case, and the
+  alternative (one undivided zero-usage stratum holding 83% of the frame) would
+  leave the T3/T4 contrast undefined for Swift.
 - The long tail is an explicit stratum so that never-depended-on, rarely downloaded
   code is guaranteed in the sample.
 
@@ -313,7 +342,7 @@ to sampled units after cloning and lead to replacement (section 6.4).
 |---|---|---|---|---|
 | E1 | Exclude forks | pre (host frames), post (all) | ecosyste.ms `fork` flag; registry-declared repositories are kept even if forks, flag recorded | forks duplicate upstream code; a registry-published fork is a distinct published artefact |
 | E2 | Merge mirrors and renamed repos | pre + post | canonical URL equality; redirect target at clone; known mirror hosts map to upstream | one unit per code base |
-| E3 | Remove near-duplicates | post | Jaccard similarity of the sets of normalised-content hashes of `X` files >= 0.8 with a unit earlier in draw order (or with a reference case) | vendored copies, templates and re-uploads would double-count |
+| E3 | Remove near-duplicate repositories | post | Jaccard similarity of the sets of normalised-content hashes of `X` files >= 0.8 with a unit earlier in draw order (or with a reference case) | whole-repository copies, templates and re-uploads would double-count (see 5.1 for file level) |
 | E4 | Minimum size | post (pre proxy for Rust: `crate_size` < 1 KB excluded as placeholder) | `L_i >= L_min = 300` | below this there are almost no traversal sites; removes placeholders and name squatting |
 | E5 | Minimum relevance in time | pre where dated, else post | last release or pinned-commit date on or after the language's stability date: Rust 2015-05-15 (1.0), Swift 2016-09-13 (Swift 3), Julia 2018-08-08 (1.0), C++ 2011-09-01 (C++11 published) | pre-stability code uses obsolete protocol designs; old but still-used code stays (no "recently active" rule, which would bias toward new code) |
 | E6 | Exclude tutorials, coursework, exercise solutions, book companion code | pre (name/description keyword list) + post (labeller confirms) | keywords: `advent-of-code`, `aoc`, `exercism`, `leetcode`, `homework`, `assignment`, `course`, `tutorial`, `learning-`, `-examples`, `kata`, `practice`; confirmed manually | not production code; counted, so their share is known; the host-level frame may keep them as a flagged sensitivity stratum |
@@ -323,6 +352,43 @@ to sampled units after cloning and lead to replacement (section 6.4).
 | E10 | Unreachable | post | clone fails twice, 24 h apart, with 404/403/auth | dead links are out of the population (recorded; survivorship bias B3) |
 | E11 | Language implementations | pre | fixed list (section 2.7) | named reference cases |
 | E12 | Non-`X` repository | post | `X` code below `L_min` although another language dominates | registry metadata can be wrong |
+
+Language is attributed **per file**, never from the repository's language label
+(methods-lessons F11). The extension table, including the rule for C/C++ `.h`
+headers, lives in the `spec/` codebook and is tested on the pilot.
+
+### 5.1 Deduplication and vendored code (three levels; methods-lessons F9)
+
+Duplicates and vendored copies can dominate per-line weights (one vendored LLVM can
+outweigh a whole stratum), so the rule is stated in advance and results are
+**reported with and without** duplicates.
+
+1. **Project families (history level).** Forks (E1) and mirrors/renames (E2).
+   Registry-declared forks stay as units but carry `fork = true`.
+2. **Whole-repository copies.** E3 (>= 0.8 Jaccard on normalised file hashes) against
+   every unit earlier in draw order and against the reference cases.
+3. **File level, including vendored third-party code.** Every in-scope file gets a
+   normalised-content hash (comments and whitespace stripped). A file is
+   *vendored* if it lies under a vendoring path (`vendor/`, `third_party/`,
+   `3rdparty/`, `external/`, `deps/`, `extern/`, git submodules, Swift
+   `Pods/` and `Carthage/Checkouts/`, Julia `deps/` build trees) or its hash also
+   occurs in an upstream project known to the frame (any registry package's source
+   archive, or a reference case). A file is a *cross-sample duplicate* if its hash
+   occurs in more than one sampled repository; it is kept in the earliest unit by
+   draw order (or in its identified upstream) and flagged elsewhere.
+   - **Primary analysis**: vendored files excluded; cross-sample duplicates counted
+     once. `L_i` and site counts use this deduplicated scope.
+   - **Sensitivity analysis**: everything included (`L_i^raw`, raw site counts).
+   Both versions of all three weightings are reported; their difference is itself
+   a reported quantity, per language and per weighting.
+   The share of vendored and duplicated lines per repository is recorded as a
+   covariate.
+
+An "is this software?" screen (methods-lessons F7) is implemented as E4 + E6 + E12 and
+the labeller's confirmation; in registry frames it rarely fires, in the host-level
+frame it is the main filter. Its error is estimated from the pilot by having the
+labellers judge every processed unit, ineligible ones included (confusion between
+mechanical and labeller decision, reported per frame domain).
 
 ---
 

@@ -7,7 +7,8 @@ Usage: python3 -I union_frame.py FRAMES_DIR OUT_TSV
 
 Classification (column `cls`), first rule that fires wins:
   cpp-declared   a source declares C++ (Conan languages/min_cppstd, Spack cxx dep,
-                 osgameclones/JOSS lang list contains C++, Arduino library)
+                 osgameclones/JOSS lang list contains C++, KDE languages API >= 10% C++,
+                 Arduino library)
   c-declared     a source declares C only (Spack c without cxx, Conan drops libcxx,
                  Conan languages=C, lang list has C but not C++)
   cpp-gh         GitHub primary language C++ (or Cuda / Objective-C++)
@@ -48,7 +49,7 @@ def declared(src, r):
         if "c" in langs:
             return "c"
         return "other"
-    if src in ("osgameclones", "joss") and s.startswith("declared:"):
+    if src in ("osgameclones", "joss", "kde") and s.startswith("declared:"):
         ll = s[9:].split(",")
         if "C++" in ll:
             return "cpp"
