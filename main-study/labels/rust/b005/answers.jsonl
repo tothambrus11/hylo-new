@@ -23,3 +23,4 @@
 {"task_id": "T654dda2b4342", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 18}
 {"task_id": "T9f506deeb560", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-3"], "minutes": 4}
 {"task_id": "T8273edf3ac33", "status": "nosite", "rules": ["R-EXCL-3", "R-EXCL-7", "R-EXCL-11", "R-EXCL-2"], "minutes": 3}
+{"task_id": "Tabc0d1aad3fd", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
