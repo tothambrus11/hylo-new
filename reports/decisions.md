@@ -220,3 +220,119 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
 - **Limit.** A search of session logs finds files opened by name. It would not
   show a file read through a wildcard, so this is evidence against copying, not
   proof.
+
+## D-017 Pilot verdict on the instruments
+
+- **Codebook.** Usable. On real code two independent labellers agree on site versus
+  no site for 0.976 of 543 tasks and on all nine required axes for 0.889 of 396
+  jointly labelled sites (`pilot/analysis/README.md`, pooled). Of 167 disagreements,
+  58 are codebook gaps, 66 labeller errors, 28 judgement, 9 contradictions and 6
+  format (`pilot/analysis/adjudication/*/adjudication-notes.md`).
+- **Analyzers.** Not usable as measuring instruments as they stand. Against the
+  labels the syntax levels have detection precision about 0.62 to 0.75 and recall
+  about 0.75 to 0.80, the needed class right on about 0.64 to 0.75 of matched sites
+  and all six core axes right on about 0.55. Root causes over 610 cases where both
+  labellers agree (`pilot/analysis/error-analysis/`): analyzer defects 49% to 71%
+  by language, codebook 10% to 27%, information the level lacks 15% to 27%, label
+  errors 0% to 5% (Rust only, all anchor columns), comparison artefacts 0% at P2.
+- **Full level.** Not a reference and, as implemented, not better than syntax plus
+  local types. Reach under a generic build: C++ 3 of 19, Rust 9 of 16, Swift 11 of
+  18, Julia 11 of 18. Its field errors come mostly from engine rules that run after
+  types are known and from front ends that type only part of the code; the
+  comparison also ignores instantiation records and counts files the build never
+  compiles as misses.
+- **Labels.** No label error was found among cases where both labellers agree,
+  apart from four shared anchor columns in Rust traced to a shared helper (D-016).
+
+## D-018 The main study's estimates come from labels; analyzers are auxiliary
+
+- **Decision.** Headline estimates are design-based estimates from labelled sites.
+  Analyzer output is used only (a) to stratify what is labelled and (b) as
+  auxiliary information in a model-assisted estimator. Both uses leave the estimates
+  unbiased whatever the analyzers' error.
+- **Evidence.** D-017: analyzer error is large and differs by language and weighting
+  (in Rust one repository carries 62% of site weight; three false detections carry
+  69% of the precision weight). Labels are the only instrument that reaches every
+  repository and whose error was measured as small.
+- **Rejected.** Correcting analyzer counts with a misclassification matrix as the
+  primary estimator: with accuracies near 0.6 the correction is unstable, and
+  detection misses of 20% to 40% are outside what a confusion matrix corrects.
+
+## D-019 Labelled units are code regions sampled with strata defined by the proxy
+
+- **Decision.** Within each sampled repository, the labelling units are code regions
+  (functions, or fixed-length blocks of top-level code). Regions are sampled in
+  strata defined by the proxy's output (regions with a predicted rare class, regions
+  with other predicted sites, regions with none), and every site in a sampled region
+  is labelled. The pilot's sample of proxy-detected sites is dropped as a primary
+  design.
+- **Evidence.** The proxies miss 20% to 40% of the sites labellers mark, so a sample
+  drawn from proxy detections does not cover the population. A region has a known
+  inclusion probability whatever the proxy detects. Stratifying by proxy output
+  keeps the efficiency gain for rare classes without the coverage loss.
+- **Rejected.** Sampling proxy-detected sites plus a small recall sample (the pilot
+  design): the two parts estimate different populations and cannot be combined
+  without assuming the proxy's miss rate.
+
+## D-020 Unit rule: traversal sites are the primary population
+
+- **Decision.** The primary population is traversal sites: library operations and
+  pipelines, loops, comprehensions and broadcasts, and recursion. Single positional
+  accesses, size queries and single structural operations (the access family) are
+  recorded and reported separately, split into constant-index, computed-index,
+  slice, size query and structural modification.
+- **Evidence.** Constant-index accesses are 10% to 39% of syntax-level access sites
+  by language; in Swift they make up 39% to 46% of the random-access class, and in
+  Julia about 90% of the weighted bidirectional class is `x[end]`
+  (`pilot/analysis/error-analysis/swift.md`, `julia.md`). Counting them with
+  traversals would let record-style indexing decide the headline distribution.
+- **Rejected.** Dropping access sites altogether: they carry the evidence on
+  structural mutation and on position use.
+
+## D-021 Site status has three values
+
+- **Decision.** A candidate is a site, not a site, or undetermined. Undetermined
+  means that the receiver cannot be shown to be a sequence from the repository's
+  source. The same rule applies to labellers and analyzers.
+- **Evidence.** Under version 1 labellers drop candidates whose receiver they cannot
+  confirm while analyzers must keep them; this asymmetry is the largest codebook
+  cause of false detections (17 of 29 in C++).
+- **Consequence.** Estimates are reported with undetermined candidates excluded and,
+  as a bound, included.
+
+## D-022 The full level is a comparison arm, not a measurement level
+
+- **Decision.** The main study runs the full level on a random half of the labelled
+  repositories to measure its reach and its accuracy against labels at a useful
+  sample size. No headline estimate depends on it. Builds follow the frozen generic
+  procedure.
+- **Evidence.** D-017. The owner asked for the full analyzers and for a measurement
+  of how good the proxies are; the pilot's full-level cells hold 5 to 30 sites.
+- **Rejected.** Investing in per-ecosystem build environments to raise C++ reach:
+  the labels answer the research questions without it.
+
+## D-023 One repair round before the main study, validated on fresh labels only
+
+- **Decision.** Before the main draw: revise the codebook to version 2 (gaps and
+  contradictions from the adjudication notes, the labellers' notes and the error
+  analyses; D-020 and D-021); fix the engine, tables and front ends from the error
+  analyses; fix the comparison (instantiation records, files outside the build).
+  Then freeze. Accuracy on the pilot labels after the repair is reported as
+  in-sample; the main study's fresh labels give the out-of-sample figure.
+- **Rules frozen at the same time.** Coursework exclusion on names only (D-008),
+  Swift platform by imports honouring conditional compilation (D-009), per-file
+  language attribution with an extension table, a file-size cap, per-unit time
+  limits, search for manifests below the repository root, and the build procedures
+  as documented in each `build-env.md`.
+
+## D-024 Labelling in the main study
+
+- **Decision.** Every sampled region is labelled once; a random quarter is labelled
+  by a second, independent labeller, and disagreements in that quarter are
+  adjudicated. Labellers work in isolated directories and every batch passes the
+  independence audit (D-016).
+- **Evidence.** Agreement on real code is high (D-017), so full double labelling
+  buys little precision per unit of cost; the double-labelled quarter estimates the
+  label error rate, which enters the reported uncertainty.
+- **Limit.** Labellers remain automated and of one model family; a human check of a
+  sample is still owed (D-002).
