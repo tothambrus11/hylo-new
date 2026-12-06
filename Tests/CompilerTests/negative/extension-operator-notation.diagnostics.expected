@@ -1,0 +1,6 @@
+negative/extension-operator-notation.hylo:19.13-14: error: type 'A' has no member 'infix-'
+  let x = a - a
+            ^
+negative/extension-operator-notation.hylo:20.13-14: error: type 'C' has no member 'infix-'
+  let y = c - c
+            ^

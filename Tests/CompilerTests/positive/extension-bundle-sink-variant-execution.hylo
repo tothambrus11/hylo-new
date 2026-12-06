@@ -1,0 +1,26 @@
+//! exit-status:42
+
+// The `sink` variant selected in a bundle declared in an extension compiles and is the one that
+// runs, through an instance and through the metatype.
+
+struct A {
+  public var n: Int32
+  public memberwise init
+}
+
+extension A {
+  public fun get() auto -> Int32 {
+    let { (A(n: self.n.copy()), 1 as Int32) }
+    sink { (A(n: self.n.copy()), 21 as Int32) }
+  }
+}
+
+given A is Deinitializable {}
+
+public fun main() -> Int32 {
+  var a = A(n: 0 as Int32)
+  var b = A(n: 0 as Int32)
+  let (_, x) = a.get@sink()
+  let (_, y) = A.get@sink(self: b)
+  return x + y
+}

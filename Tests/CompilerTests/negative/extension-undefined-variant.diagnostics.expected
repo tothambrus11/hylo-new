@@ -1,0 +1,30 @@
+negative/extension-undefined-variant.hylo:39.14-20: error: type 'A' has no member 'f@sink'
+  let x1 = a.f@sink
+             ~~~~~~
+negative/extension-undefined-variant.hylo:40.14-20: error: type 'C' has no member 'f@sink'
+  let x2 = c.f@sink
+             ~~~~~~
+negative/extension-undefined-variant.hylo:41.14-19: error: type 'A' has no static member 'f@set'
+  let x3 = A.f@set
+             ~~~~~
+negative/extension-undefined-variant.hylo:42.14-19: error: type 'C' has no static member 'f@set'
+  let x4 = C.f@set
+             ~~~~~
+negative/extension-undefined-variant.hylo:45.14-21: error: type 'A' has no member 'g@inout'
+  let x5 = a.g@inout
+             ~~~~~~~
+negative/extension-undefined-variant.hylo:46.14-21: error: type 'C' has no member 'g@inout'
+  let x6 = c.g@inout
+             ~~~~~~~
+negative/extension-undefined-variant.hylo:47.14-19: error: type 'A' has no static member 'g@let'
+  let x7 = A.g@let
+             ~~~~~
+negative/extension-undefined-variant.hylo:48.14-19: error: type 'C' has no static member 'g@let'
+  let x8 = C.g@let
+             ~~~~~
+negative/extension-undefined-variant.hylo:51.14-20: error: type 'A' has no member 's@sink'
+  let x9 = a.s@sink
+             ~~~~~~
+negative/extension-undefined-variant.hylo:52.15-21: error: type 'C' has no member 's@sink'
+  let x10 = c.s@sink
+              ~~~~~~

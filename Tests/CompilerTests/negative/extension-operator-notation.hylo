@@ -1,0 +1,21 @@
+//! no-std
+
+// Applying an infix operator that a type only declares as a prefix operator in an extension
+// reports a missing member, exactly as for an operator declared in the type's body.
+
+struct A { public memberwise init }
+extension A {
+  public fun prefix- () -> A { A() }
+}
+
+struct C {
+  public memberwise init
+  public fun prefix- () -> C { C() }
+}
+
+public fun main() {
+  let a = A()
+  let c = C()
+  let x = a - a
+  let y = c - c
+}
