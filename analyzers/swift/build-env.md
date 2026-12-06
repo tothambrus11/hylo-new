@@ -1,6 +1,6 @@
 # Swift build environment for P3 and F (pilot, fixed before the runs)
 
-Written 2026-12-06 before the pilot runs (`pilot/run-protocol.md` §3). Everything below is
+Written 2026-12-06 before the pilot runs (`pilot/run-protocol.md` §3); the scheme rule was refined once during the runs (see `pilot/runs/swift/README.md`, deviations), and every macOS unit was then re-run with the refined rule. Everything below is
 generic and rule-based; no unit gets a manual fix. A unit that does not build under these rules
 is a build failure, and that is the measurement (decision D-012).
 
@@ -48,9 +48,13 @@ jobs on Linux (`-j 2`), three on the runner. Submodules are not fetched.
 project's own, else the top-most `.xcodeproj` (directories `Pods`, `Carthage`, `DerivedData`,
 `build` and hidden ones are skipped).
 
-- Schemes: `xcodebuild -list -json`; ordered with test schemes last and demo/example schemes
-  after library/app schemes, then by name; at most three are tried, the first success ends the
-  attempt. Without shared schemes: `-alltargets` with the SDK below.
+- Schemes: `xcodebuild -list -json`; ordered: the scheme named like the project or workspace,
+  then schemes named like one of the project's targets (package dependencies also appear as
+  schemes), then the rest; within each group library/app schemes before demo/example schemes
+  before test schemes, then by name. At most three are tried; the first success that compiled a
+  module of the checkout ends the attempt (a success that compiled only dependencies counts as a
+  failure of that scheme). If the first scheme failed and a later one succeeded, the outcome is
+  `partial`. Without shared schemes: `-alltargets` with the SDK below.
 - Destination: from the scheme name (`macOS`/`OSX`/`Mac` → `generic/platform=macOS`; `tvOS` →
   tvOS Simulator; `watchOS`/`Watch` → watchOS Simulator), else from the imports (AppKit, Cocoa,
   ServiceManagement, IOKit, ScreenCaptureKit without iOS-only imports → macOS), else

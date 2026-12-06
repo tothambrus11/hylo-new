@@ -366,7 +366,13 @@ def _classify(log):
 
 
 def first_log_error(log):
-    for line in log.splitlines():
+    lines = log.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("The following build commands failed:") and i + 1 < len(lines):
+            # xcodebuild's summary names the failing step when no compiler error line exists
+            first = next((l for l in lines if re.search(r"\berror\b[:]", l) and "warning" not in l), None)
+            return (first or lines[i + 1]).strip()[:400]
+    for line in lines:
         if re.search(r"\berror\b[:]", line) and "warning" not in line:
             return line.strip()[:400]
     return None
@@ -416,11 +422,12 @@ def guess_destination(scheme, imps):
     return "generic/platform=iOS Simulator"
 
 
-def own_module_built(log_path, pkg_real):
-    """Did the build compile any Swift module whose sources lie in the checkout copy?"""
+def own_module_built(log_path, pkg_real, start=0):
+    """Did the build (log from byte `start` on) compile a Swift module whose sources lie in the copy?"""
     try:
-        with open(log_path, errors="replace") as fh:
-            log = fh.read()
+        with open(log_path, "rb") as fh:
+            fh.seek(start)
+            log = fh.read().decode("utf-8", "replace")
     except OSError:
         return False
     for mod, (args, cwd) in parse_build_log(log, pkg_real).items():
@@ -452,7 +459,7 @@ def xcode_build(pkg, work, opts, log_path, scan, container, budget):
     targets = set((j.get("project") or {}).get("targets") or [])
     cname = os.path.splitext(os.path.basename(container[1]))[0] if container else None
     own = lambda x: x in targets or x == cname
-    order = sorted(schemes, key=lambda x: (0 if own(x) else 1,
+    order = sorted(schemes, key=lambda x: (0 if x == cname else (1 if own(x) else 2),
                                            ("test" in x.lower()) * 2 + ("demo" in x.lower() or "example" in x.lower()), x))
     pkg_real = os.path.realpath(pkg)
     for sch in (order[:3] if order else [None]):
@@ -463,16 +470,19 @@ def xcode_build(pkg, work, opts, log_path, scan, container, budget):
         else:
             cmd = ["xcodebuild"] + (list(container) if container else []) + ["-alltargets", "-sdk",
                    "iphonesimulator" if "iOS" in dest else "macosx", "build", "SYMROOT=" + os.path.join(work, "sym")] + common
+        start = os.path.getsize(log_path) if os.path.exists(log_path) else 0
         rc, s2 = run_logged(cmd, pkg, max(60, budget - int(secs)), log_path)
         secs += s2
         tried.append({"scheme": sch, "destination": dest, "rc": rc})
-        if rc == 0 and not own_module_built(log_path, pkg_real):
+        if rc == 0 and not own_module_built(log_path, pkg_real, start):
             tried[-1]["note"] = "built no module of the checkout"
             rc = 1
             continue
         if rc == 0 or rc == -9 or secs > budget:
             break
     info["attempts"] = tried
+    if rc == 0 and tried and tried[0]["rc"] != 0:
+        info["preferred_scheme_failed"] = True     # outcome `partial` (build-env.md)
     return rc, secs, info
 
 
@@ -566,7 +576,8 @@ def full(repo, ffs, work, opts):
     elif rc == 0:
         # partial: the SwiftPM build of the test targets failed and only the library targets built
         partial = stats.get("build_system") == "swiftpm" and not stats.get("built_tests", True)
-        failed_extra = any(b.get("rc") not in (0, None) for b in builds if b.get("system") == "xcodebuild-nested")
+        failed_extra = any(b.get("rc") not in (0, None) for b in builds if b.get("system") == "xcodebuild-nested") \
+            or any((stats.get(k) or {}).get("preferred_scheme_failed") for k in ("xcodebuild", "xcodebuild_nested"))
         stats["build_outcome"] = "partial" if (partial or failed_extra) else "ok"
     else:
         stats["build_outcome"] = "partial" if by_mod and "BUILD SUCCEEDED" in log else classify_failure(log)

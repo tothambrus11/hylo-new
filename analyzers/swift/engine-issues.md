@@ -9,12 +9,21 @@ Reproduce: facts in `analyzers/swift/conformance/{P2,P3,F}.facts.jsonl` (written
 `python3 -m engine --facts ../swift/conformance/F.facts.jsonl --language swift --level F --repo conformance --commit 0000000000000000000000000000000000000000 --out /tmp/r.jsonl`.
 Fact ids below refer to these files.
 
-## Open (engine as of 2026-12-06 02:40 UTC)
+## Open
 
-| # | Idiom (fact id) | Decisive facts | Expected | Got | Rule |
-|---|---|---|---|---|---|
-| E-a | I69.a `a.withUnsafeBufferPointer { cSum($0.baseAddress!, $0.count) }` (stage `withUnsafeBufferPointer`) | closure argument with `x_passes_param_to: [{name: cSum, origin: repo}]` (ir-requests.md R3); the `$0.count` site has `result {use: arg_with_raw_view, site: <raw view site>}` | `consumption.mode: lazy_escape`, `escapes: true`, `escape_kinds: [passed_unknown]` | `escapes`/`escape_kinds` agree, `consumption.mode: scalar` | R-SCOPE, §5.4 (escaping view → `lazy_escape`) |
-| E-b | I91.a `while let line = readLine()` (loop with `iterates: v0`) | `syntax: while_let`, `condition_reads: [traversal]`, `iterates: v0`, `v0 = readLine()` typed P2 `{canonical: "$StandardInputLines", via: library_return}`, which `spec/tables/swift.additions.json` maps to class `io` (checked: `Table('swift').match_type` returns class `io`) | source class `io` | class `unknown` | sources of `while_let` loops (§7 `iterates`) |
+None. Re-checked against the spec-version-1 engine (oracle 201/201) after `codebook-issues.md`
+section F: **E-a** (I69 `consumption.mode`) is fixed in the engine (a raw view taken through a
+closure that passes it to a project function is `lazy_escape`, `passed_unknown`); **E-b** (I91) was
+a front-end error, as the engine owner found: the front end replaced the `$` of the additions'
+pseudo type `$StandardInputLines` by `_`; corrected in `syntax.py` (`library_return`), I91 passes.
+Conformance at v1: P2 83/85, P3 84/85, F 84/85 (`conformance-results.md`).
+
+### Former open items (state of 02:40 UTC)
+
+| # | Idiom | Then |
+|---|---|---|
+| E-a | I69.a | `escapes` agreed, `consumption.mode` `scalar` instead of `lazy_escape` |
+| E-b | I91.a | source class `unknown` instead of `io` (front-end cause, see above) |
 
 ## Found during development and resolved by the engine owner
 
