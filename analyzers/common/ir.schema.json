@@ -1,0 +1,1688 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://example.invalid/research/analyzers/common/ir.schema.json",
+ "title": "Site facts, IR 1 (see analyzers/common/ir.md); one object per line",
+ "oneOf": [
+  {
+   "type": "object",
+   "properties": {
+    "fact": {
+     "const": "run"
+    },
+    "ir_version": {
+     "type": "string"
+    },
+    "front_end": {
+     "type": "object",
+     "properties": {
+      "name": {
+       "type": "string"
+      },
+      "version": {
+       "type": "string"
+      }
+     }
+    },
+    "language": {
+     "type": "string"
+    },
+    "level": {
+     "enum": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "F"
+     ]
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "fact"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "fact": {
+     "const": "file"
+    },
+    "path": {
+     "type": "string"
+    },
+    "language": {
+     "enum": [
+      "cpp",
+      "rust",
+      "swift",
+      "julia"
+     ]
+    },
+    "head_comments": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "is_submodule": {
+     "type": "boolean"
+    },
+    "included_by": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "sibling_templates": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "identical_upstream": {
+     "$ref": "#/$defs/valuebox"
+    },
+    "build_role": {
+     "$ref": "#/$defs/valuebox"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "fact",
+    "path",
+    "lvl"
+   ],
+   "additionalProperties": false
+  },
+  {
+   "type": "object",
+   "properties": {
+    "fact": {
+     "const": "site"
+    },
+    "id": {
+     "type": "string"
+    },
+    "anchor": {
+     "$ref": "#/$defs/anchor"
+    },
+    "construct": {
+     "enum": [
+      "chain",
+      "loop",
+      "comprehension",
+      "broadcast",
+      "recursion"
+     ]
+    },
+    "function": {
+     "$ref": "#/$defs/function"
+    },
+    "context": {
+     "$ref": "#/$defs/context"
+    },
+    "values": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/value"
+     }
+    },
+    "chain": {
+     "$ref": "#/$defs/chain"
+    },
+    "loop": {
+     "$ref": "#/$defs/loop"
+    },
+    "comprehension": {
+     "$ref": "#/$defs/comprehension"
+    },
+    "broadcast": {
+     "$ref": "#/$defs/broadcast"
+    },
+    "recursion": {
+     "$ref": "#/$defs/recursion"
+    },
+    "result": {
+     "$ref": "#/$defs/result"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "fact",
+    "id",
+    "lvl",
+    "anchor",
+    "construct"
+   ],
+   "additionalProperties": false
+  }
+ ],
+ "$defs": {
+  "lvl": {
+   "enum": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "F"
+   ]
+  },
+  "anchor": {
+   "type": "object",
+   "required": [
+    "path",
+    "line",
+    "col"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "line": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "col": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "token": {
+     "type": "string"
+    },
+    "ordinal": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "type": {
+   "type": "object",
+   "properties": {
+    "spelled": {
+     "type": "string"
+    },
+    "canonical": {
+     "type": "string"
+    },
+    "element": {
+     "type": "string"
+    },
+    "generic_param": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "via": {
+     "enum": [
+      "declaration",
+      "literal",
+      "constructor",
+      "library_return",
+      "inference",
+      "compiler",
+      "trace"
+     ]
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "index": {
+   "type": "object",
+   "additionalProperties": false,
+   "patternProperties": {
+    "^x_": {}
+   },
+   "properties": {
+    "terms": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "ivar": {
+        "type": "string"
+       },
+       "coef": {
+        "type": [
+         "integer",
+         "string"
+        ]
+       },
+       "lvl": {
+        "$ref": "#/$defs/lvl"
+       }
+      },
+      "patternProperties": {
+       "^x_": {}
+      },
+      "required": [
+       "ivar"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "const": {
+     "type": "integer"
+    },
+    "base": {
+     "enum": [
+      "start",
+      "end"
+     ]
+    },
+    "midpoint": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "indirect": {
+     "type": "boolean"
+    },
+    "var": {
+     "type": "boolean"
+    },
+    "unknown": {
+     "type": "boolean"
+    },
+    "lvl": {
+     "enum": [
+      "P0",
+      "P1",
+      "P2",
+      "P3",
+      "F"
+     ]
+    }
+   }
+  },
+  "binding_use": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "enum": [
+      "source_of",
+      "position_arg",
+      "returned",
+      "stored",
+      "passed",
+      "absence_test",
+      "deref_after_end_test",
+      "number",
+      "compared_order",
+      "loop_bound",
+      "index_expr",
+      "ivar_init",
+      "operand"
+     ]
+    },
+    "site": {
+     "type": "string"
+    },
+    "callee": {
+     "$ref": "#/$defs/callee"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "callee": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "origin": {
+     "enum": [
+      "std",
+      "repo",
+      "dependency",
+      "unknown"
+     ]
+    },
+    "known_library": {
+     "type": "boolean"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "binding": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "id": {
+     "type": "string"
+    },
+    "decl": {
+     "enum": [
+      "param",
+      "local",
+      "field",
+      "global",
+      "static",
+      "closure_param",
+      "loop_var"
+     ]
+    },
+    "reassigned": {
+     "type": "boolean"
+    },
+    "init": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "enum": [
+        "copy",
+        "clone",
+        "to_vec",
+        "collect",
+        "convert",
+        "sized",
+        "literal",
+        "site_result",
+        "call",
+        "other"
+       ]
+      },
+      "of": {
+       "type": "string"
+      },
+      "site": {
+       "type": "string"
+      },
+      "first_use_is_this_site": {
+       "type": "boolean"
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "required": [
+      "kind"
+     ],
+     "additionalProperties": false
+    },
+    "uses": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/binding_use"
+     }
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "value": {
+   "type": "object",
+   "properties": {
+    "vid": {
+     "type": "string"
+    },
+    "expr": {
+     "type": "string"
+    },
+    "binding": {
+     "$ref": "#/$defs/binding"
+    },
+    "types": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/type"
+     }
+    },
+    "derived": {
+     "type": "object",
+     "properties": {
+      "from": {
+       "type": "string"
+      },
+      "how": {
+       "enum": [
+        "index",
+        "field",
+        "deref",
+        "slice"
+       ]
+      },
+      "index": {
+       "$ref": "#/$defs/index"
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "required": [
+      "from",
+      "how"
+     ],
+     "additionalProperties": false
+    },
+    "element_of": {
+     "type": "object",
+     "properties": {
+      "site": {
+       "type": "string"
+      },
+      "stage": {
+       "type": "integer"
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "required": [
+      "site"
+     ],
+     "additionalProperties": false
+    },
+    "literal_list": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "is_scalar": {
+     "type": "boolean"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "vid"
+   ],
+   "additionalProperties": false
+  },
+  "closure": {
+   "type": "object",
+   "properties": {
+    "params": {
+     "type": "integer"
+    },
+    "shape": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "enum": [
+        "binop",
+        "identity",
+        "projection",
+        "key_compare",
+        "predicate",
+        "has_value",
+        "deref",
+        "other"
+       ]
+      },
+      "op": {
+       "type": "string"
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "required": [
+      "kind"
+     ],
+     "additionalProperties": false
+    },
+    "body_sites": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "captures_mutable": {
+     "type": "boolean"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "bound_spec": {
+   "type": "object",
+   "properties": {
+    "base": {
+     "enum": [
+      "start",
+      "end",
+      "var",
+      "absent"
+     ]
+    },
+    "offset": {
+     "type": "integer"
+    },
+    "k": {
+     "enum": [
+      "literal",
+      "constant",
+      "variable"
+     ]
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "arg": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "enum": [
+      "value",
+      "stage",
+      "iter",
+      "range",
+      "position",
+      "index",
+      "closure",
+      "function",
+      "projection",
+      "exec_policy",
+      "inserter",
+      "literal",
+      "variable",
+      "keyword",
+      "default",
+      "other"
+     ]
+    },
+    "value": {
+     "type": "string"
+    },
+    "stage": {
+     "type": "string"
+    },
+    "pos": {
+     "enum": [
+      "begin",
+      "end",
+      "rbegin",
+      "rend",
+      "data"
+     ]
+    },
+    "offset": {
+     "type": "object",
+     "properties": {
+      "sign": {
+       "enum": [
+        "+",
+        "-"
+       ]
+      },
+      "k": {
+       "enum": [
+        "literal",
+        "constant",
+        "variable"
+       ]
+      },
+      "value": {
+       "type": "integer"
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "additionalProperties": false
+    },
+    "lo": {
+     "$ref": "#/$defs/bound_spec"
+    },
+    "hi": {
+     "$ref": "#/$defs/bound_spec"
+    },
+    "step": {
+     "$ref": "#/$defs/bound_spec"
+    },
+    "site": {
+     "type": "string"
+    },
+    "index": {
+     "$ref": "#/$defs/index"
+    },
+    "closure": {
+     "$ref": "#/$defs/closure"
+    },
+    "name": {
+     "type": "string"
+    },
+    "curried": {
+     "type": "boolean"
+    },
+    "literal": {
+     "type": "string"
+    },
+    "constant": {
+     "type": "boolean"
+    },
+    "keyword": {
+     "type": "string"
+    },
+    "arg": {
+     "$ref": "#/$defs/arg"
+    },
+    "label": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "stage": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "spelled": {
+     "type": "string"
+    },
+    "qualifier": {
+     "type": "string"
+    },
+    "syntax": {
+     "enum": [
+      "call",
+      "method",
+      "pipe",
+      "operator",
+      "subscript",
+      "macro",
+      "constructor",
+      "property",
+      "comprehension_clause"
+     ]
+    },
+    "anchor": {
+     "$ref": "#/$defs/anchor"
+    },
+    "receiver": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "args": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/arg"
+     }
+    },
+    "arity": {
+     "type": "integer"
+    },
+    "trailing_closure": {
+     "type": "boolean"
+    },
+    "decl": {
+     "type": "object",
+     "properties": {
+      "qualified": {
+       "type": "string"
+      },
+      "origin": {
+       "enum": [
+        "std",
+        "repo",
+        "dependency",
+        "unknown"
+       ]
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "additionalProperties": false
+    },
+    "result_type": {
+     "$ref": "#/$defs/type"
+    },
+    "receiver_is_iterator": {
+     "type": "boolean"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "chain": {
+   "type": "object",
+   "properties": {
+    "stages": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/stage"
+     }
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "stages"
+   ],
+   "additionalProperties": false
+  },
+  "ivar_pos": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "enum": [
+      "start",
+      "end",
+      "ivar",
+      "const",
+      "var",
+      "param",
+      "sentinel",
+      "none"
+     ]
+    },
+    "of": {
+     "type": "string"
+    },
+    "ivar": {
+     "type": "string"
+    },
+    "offset": {
+     "type": "integer"
+    },
+    "value": {},
+    "name": {
+     "type": "string"
+    },
+    "inclusive": {
+     "type": "boolean"
+    },
+    "via_local": {
+     "type": "string"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "ivar": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "integer",
+      "iterator",
+      "pointer",
+      "state",
+      "other"
+     ]
+    },
+    "of": {
+     "type": "string"
+    },
+    "range": {
+     "type": "string"
+    },
+    "init": {
+     "$ref": "#/$defs/ivar_pos"
+    },
+    "bound": {
+     "$ref": "#/$defs/ivar_pos"
+    },
+    "updates": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "delta": {
+        "type": [
+         "integer",
+         "string"
+        ]
+       },
+       "conditional": {
+        "type": "boolean"
+       },
+       "from_call": {
+        "type": "integer"
+       },
+       "lvl": {
+        "$ref": "#/$defs/lvl"
+       }
+      },
+      "patternProperties": {
+       "^x_": {}
+      },
+      "required": [
+       "delta"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "derived": {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "enum": [
+        "midpoint"
+       ]
+      },
+      "of": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "required": [
+      "kind"
+     ],
+     "additionalProperties": false
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "name",
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "access": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string"
+    },
+    "index": {
+     "$ref": "#/$defs/index"
+    },
+    "mode": {
+     "enum": [
+      "read",
+      "write",
+      "readwrite"
+     ]
+    },
+    "syntax": {
+     "enum": [
+      "subscript",
+      "deref",
+      "arrow",
+      "call",
+      "element"
+     ]
+    },
+    "anchor": {
+     "$ref": "#/$defs/anchor"
+    },
+    "element_ref": {
+     "enum": [
+      "none",
+      "kept"
+     ]
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "value",
+    "mode"
+   ],
+   "additionalProperties": false
+  },
+  "call": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "spelled": {
+     "type": "string"
+    },
+    "position": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/index"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "args_from_elements": {
+     "type": "boolean"
+    },
+    "result_to_ivar": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "anchor": {
+     "$ref": "#/$defs/anchor"
+    },
+    "element_ref": {
+     "enum": [
+      "none",
+      "kept"
+     ]
+    },
+    "args": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/arg"
+     }
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "value",
+    "name"
+   ],
+   "additionalProperties": false
+  },
+  "exit": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "enum": [
+      "break",
+      "return",
+      "throw",
+      "try",
+      "goto",
+      "condition"
+     ]
+    },
+    "depends": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "element",
+       "ivar",
+       "other"
+      ]
+     }
+    },
+    "returns": {
+     "enum": [
+      "element",
+      "position",
+      "const",
+      "other",
+      "none"
+     ]
+    },
+    "conditional": {
+     "type": "boolean"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "effect": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "enum": [
+      "update",
+      "assign",
+      "call",
+      "element_ref_escapes",
+      "other"
+     ]
+    },
+    "var": {
+     "type": "string"
+    },
+    "var_type": {
+     "type": "string"
+    },
+    "op": {
+     "type": "string"
+    },
+    "rhs": {
+     "enum": [
+      "element",
+      "elements",
+      "const",
+      "position",
+      "other"
+     ]
+    },
+    "conditional": {
+     "type": "boolean"
+    },
+    "callee": {
+     "type": "string"
+    },
+    "origin": {
+     "type": "string"
+    },
+    "args_from_elements": {
+     "type": "boolean"
+    },
+    "how": {
+     "enum": [
+      "collected",
+      "stored",
+      "returned",
+      "compared"
+     ]
+    },
+    "text": {
+     "type": "string"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "kind"
+   ],
+   "additionalProperties": false
+  },
+  "loop": {
+   "type": "object",
+   "properties": {
+    "syntax": {
+     "enum": [
+      "range_for",
+      "for_in",
+      "c_for",
+      "while",
+      "do_while",
+      "loop",
+      "while_let",
+      "for_await",
+      "for_multi"
+     ]
+    },
+    "anchor": {
+     "$ref": "#/$defs/anchor"
+    },
+    "header": {
+     "$ref": "#/$defs/chain"
+    },
+    "iterates": {
+     "type": "string"
+    },
+    "element": {
+     "type": "object",
+     "properties": {
+      "names": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "binding": {
+       "enum": [
+        "value",
+        "ref",
+        "mut_ref",
+        "destructure"
+       ]
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "additionalProperties": false
+    },
+    "induction": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ivar"
+     }
+    },
+    "condition_reads": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "element",
+       "traversal",
+       "other"
+      ]
+     }
+    },
+    "accesses": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/access"
+     }
+    },
+    "calls": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/call"
+     }
+    },
+    "exits": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/exit"
+     }
+    },
+    "effects": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/effect"
+     }
+    },
+    "loops": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/loop"
+     }
+    },
+    "body_sites": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "required": [
+    "syntax"
+   ],
+   "additionalProperties": false
+  },
+  "comprehension": {
+   "type": "object",
+   "properties": {
+    "bracket": {
+     "type": "string"
+    },
+    "generators": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "vars": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "iterates": {
+        "type": "string"
+       },
+       "header": {
+        "$ref": "#/$defs/chain"
+       },
+       "lvl": {
+        "$ref": "#/$defs/lvl"
+       }
+      },
+      "patternProperties": {
+       "^x_": {}
+      },
+      "additionalProperties": false
+     }
+    },
+    "filters": {
+     "type": "integer"
+    },
+    "element_shape": {
+     "$ref": "#/$defs/closure"
+    },
+    "into": {
+     "$ref": "#/$defs/type"
+    },
+    "driver_call": {
+     "type": "string"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "broadcast": {
+   "type": "object",
+   "properties": {
+    "operands": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "target": {
+     "type": "string"
+    },
+    "in_place": {
+     "type": "boolean"
+    },
+    "dotted": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "macro": {
+     "type": "boolean"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "recursion": {
+   "type": "object",
+   "properties": {
+    "param": {
+     "type": "string"
+    },
+    "calls": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "anchor": {
+        "$ref": "#/$defs/anchor"
+       },
+       "derivation": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "enum": [
+           "drop_front",
+           "drop_back",
+           "split_first",
+           "split_second",
+           "other"
+          ]
+         },
+         "k": {
+          "type": "integer"
+         },
+         "at": {
+          "enum": [
+           "midpoint",
+           "var"
+          ]
+         },
+         "lvl": {
+          "$ref": "#/$defs/lvl"
+         }
+        },
+        "patternProperties": {
+         "^x_": {}
+        },
+        "required": [
+         "kind"
+        ],
+        "additionalProperties": false
+       },
+       "copies": {
+        "type": "boolean"
+       },
+       "lvl": {
+        "$ref": "#/$defs/lvl"
+       }
+      },
+      "patternProperties": {
+       "^x_": {}
+      },
+      "additionalProperties": false
+     }
+    },
+    "base_case": {
+     "enum": [
+      "empty",
+      "size_le_1",
+      "other"
+     ]
+    },
+    "combine": {
+     "$ref": "#/$defs/closure"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "result": {
+   "type": "object",
+   "properties": {
+    "use": {
+     "enum": [
+      "discarded",
+      "returned",
+      "stored",
+      "bound",
+      "passed",
+      "absence_test",
+      "deref_after_end_test",
+      "compared_order",
+      "condition",
+      "operand",
+      "iterated",
+      "loop_bound",
+      "ivar_init",
+      "index_expr",
+      "arg_with_raw_view",
+      "collected_into",
+      "unknown"
+     ]
+    },
+    "callee": {
+     "$ref": "#/$defs/callee"
+    },
+    "binding": {
+     "$ref": "#/$defs/binding"
+    },
+    "compared_with": {
+     "type": "string"
+    },
+    "site": {
+     "type": "string"
+    },
+    "into": {
+     "$ref": "#/$defs/type"
+    },
+    "element_refs": {
+     "type": "boolean"
+    },
+    "in_loop_header": {
+     "type": "string"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "function": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "qualified": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "function",
+      "method",
+      "lambda",
+      "macro",
+      "toplevel"
+     ]
+    },
+    "macro_name": {
+     "type": "string"
+    },
+    "generic_params": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "constraint": {
+        "type": "string"
+       },
+       "kind": {
+        "enum": [
+         "type",
+         "auto",
+         "impl_trait",
+         "some",
+         "any",
+         "dyn",
+         "untyped",
+         "abstract"
+        ]
+       },
+       "lvl": {
+        "$ref": "#/$defs/lvl"
+       }
+      },
+      "patternProperties": {
+       "^x_": {}
+      },
+      "required": [
+       "name"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "context": {
+   "type": "object",
+   "properties": {
+    "enclosing_attrs": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "macro": {
+     "type": "object",
+     "properties": {
+      "role": {
+       "enum": [
+        "none",
+        "argument",
+        "body"
+       ]
+      },
+      "name": {
+       "type": "string"
+      },
+      "defined_in_repo": {
+       "type": "boolean"
+      },
+      "lvl": {
+       "$ref": "#/$defs/lvl"
+      }
+     },
+     "patternProperties": {
+      "^x_": {}
+     },
+     "additionalProperties": false
+    },
+    "in_doc_comment": {
+     "type": "boolean"
+    },
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  },
+  "valuebox": {
+   "type": "object",
+   "properties": {
+    "value": {},
+    "lvl": {
+     "$ref": "#/$defs/lvl"
+    }
+   },
+   "patternProperties": {
+    "^x_": {}
+   },
+   "additionalProperties": false
+  }
+ }
+}

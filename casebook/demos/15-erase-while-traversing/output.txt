@@ -1,4 +1,4 @@
-# demo: 15-erase-while-traversing   run: 2026-12-06T01:01Z
+# demo: 15-erase-while-traversing   run: 2026-12-06T01:15Z
 # g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 # clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
 # rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
@@ -21,9 +21,3 @@ compile-check  Rust: Vec::remove inside a loop over v.iter(): rejected by compil
 ## Swift: instructions (callgrind)
    N=1000: remove(at:) loop 271839   removeAll(where:) 62535
    N=10000: remove(at:) loop 198472485   removeAll(where:) 283377
-   N=100000: remove(at:) loop 20001351491   removeAll(where:) 2488127
-   for-in over an array while removing from it: visited 10 of 10; array now [1, 3, 5, 7, 9]
-## Julia
-for loop over a Vector while deleting evens: visited 5 of 10; vector now [1, 3, 5, 7, 9]
-for loop over a Dict while deleting even keys: visited 1000 of 1000; 500 remain
-filter!(isodd, 0:9) = [1, 3, 5, 7, 9] (one pass)

@@ -14,4 +14,11 @@
    n          chars().nth(n/3)       byte slice at mid boundary   chars().count()        len()
    10000      3695                   25                     9787                   5                     
    100000     35301                  25                     97162                  5                     
-   1000000   
+   1000000    351692                 25                     970782                 5                     
+## Julia (minimum wall time; timing, not a count)
+n=10000 chars: s[nextind(s,0,n/4)] 3992.0 ns; length(s) 6734.0 ns; ncodeunits 20.0 ns; s[thisind(s, mid byte)] 28.0 ns
+n=100000 chars: s[nextind(s,0,n/4)] 39647.0 ns; length(s) 67085.0 ns; ncodeunits 20.0 ns; s[thisind(s, mid byte)] 27.0 ns
+n=1000000 chars: s[nextind(s,0,n/4)] 396235.0 ns; length(s) 670660.0 ns; ncodeunits 20.0 ns; s[thisind(s, mid byte)] 28.0 ns
+byte index 3 falls inside 'é': StringIndexError: invalid index [3], valid nearby index [2]=>'é'
+IteratorSize(String) = Base.HasLength() although length(::String) walks the string
+## C++: the standard library has no code point or grapheme view of std::string (not applicable)
