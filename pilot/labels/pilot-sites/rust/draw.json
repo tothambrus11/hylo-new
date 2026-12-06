@@ -1,0 +1,53 @@
+{
+ "seed": "D5-pilot-labels-2026-12-06",
+ "k": 4,
+ "r": 2,
+ "records_files": [
+  "/home/user/research-work/labelling/pilot/rust/p1/dzamlo__rust-bitfield.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/rustcrypto__jose.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/dtolnay__linkme.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/zakarumych__gpu-descriptor.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/basro__stylance-rs.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/vigna__card-est-array-rs.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/trussed-dev__trussed-auth.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/ecmwf__qubed.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/sile__erl_parse.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/bassrehab__red-queen.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/crate__datex-crypto-facade.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/fanjia1024__bpm-engine.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/glennib__hemli.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/meshtrade__protochain.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/appflowy-io__appflowy.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/rustdesk__rustdesk.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/ms-jpq__sad.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/curlpipe__ox.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/dsprenkels__sss-cli.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/timvisee__prs.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/gtk-rs__gir.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/panbanda__higgs.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/nirlotan__glidedeck.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/moonproxyhq__moonproxy-desktop.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/mufeedvh__moonwalk.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/zu1k__copy-translator.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/datahighway-dhx__node.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/martinhath__content-aware-resize.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/zrzka__anes-rs.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/arapat__sparrow.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/orsetii__walnut.jsonl",
+  "/home/user/research-work/labelling/pilot/rust/p1/fky2015__multithread-cgi-server.jsonl"
+ ],
+ "sample_files": [
+  "/home/user/research/pilot/units.csv"
+ ],
+ "sample_A": 128,
+ "sample_B": 64,
+ "sample_A_by_class": {
+  "single": 43,
+  "random": 33,
+  "multipass": 23,
+  "unknown": 25,
+  "bidirectional": 4
+ },
+ "repos_A": 32,
+ "warnings": []
+}

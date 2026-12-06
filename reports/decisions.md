@@ -173,3 +173,22 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
 - **Evidence.** The engine changed while front ends were being built (the C++
   conformance figures were taken while it was being edited). Running it once over
   stored facts guarantees one engine version for every language and level.
+
+## D-015 Pilot labelling budget: 4 proxy-detected sites and 2 code regions per repository
+
+- **Decision.** The pilot labels 4 proxy-detected sites (sample A) and 2 random code
+  regions (sample B) per eligible repository: 814 tasks over the four languages,
+  each labelled by two independent labellers. The design's figures were 10 and 3.
+- **Evidence.** The pilot needs labeller agreement on real code, a first estimate of
+  each level's error against labels, and variance estimates; it does not need final
+  shares. Every eligible repository is still covered, so between-repository variance
+  is estimated from the same number of clusters. With about 130 to 150 sample-A
+  sites per language, an accuracy near 0.8 is estimated to within about 7 points
+  before the design effect.
+- **Rejected.** The full budget (about 2,100 tasks per labeller): roughly forty
+  labelling runs for a pilot whose estimates are exploratory.
+- **Draw.** `pilot/draw_label_sample.py`, seed `D5-pilot-labels-2026-12-06`; manifests
+  and task files in `pilot/labels/pilot-sites/<language>/`. Sample A is drawn from
+  the syntax-level (P1) records, stratified by repository and predicted class.
+  Build status is `BUILD-OK`, `BUILD-FAIL`, or `BUILD-NA` where the full level was
+  not attempted.
