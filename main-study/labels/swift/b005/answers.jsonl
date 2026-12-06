@@ -1,6 +1,6 @@
 {"task_id": "T5d0a6df2e3f0", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
 {"task_id": "T6da256d797b7", "status": "labelled", "sites": 7, "undetermined": 2, "minutes": 40}
-{"task_id": "T160c54edaadc", "status": "nosite", "minutes": 3, "notes": "lines 1896-1945 lie inside the multi-line string literal of animesList (opened at line 1876); no code tokens"}
+{"task_id": "T160c54edaadc", "status": "nosite", "rules": [], "minutes": 3, "notes": "lines 1896-1945 lie inside the multi-line string literal of animesList (opened at line 1876); no code tokens"}
 {"task_id": "T55cbc809afbd", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
 {"task_id": "Te8a0b656a4c9", "status": "nosite", "rules": [], "minutes": 2, "notes": "castOrThrow: a cast and a throw; no sequence candidate"}
 {"task_id": "T90409d19aaee", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10}
@@ -47,3 +47,4 @@
 {"task_id": "T7675979f85bb", "status": "nosite", "rules": [], "minutes": 1, "notes": "DeviceResume: a log call and a return; no sequence candidate"}
 {"task_id": "Taf1e7a962060", "status": "labelled", "sites": 12, "undetermined": 0, "minutes": 12}
 {"task_id": "Tabb2b7b0dffa", "status": "nosite", "rules": [], "minutes": 1, "notes": "required init?(coder:): super call only"}
+{"task_id": "T61612540d186", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 14}

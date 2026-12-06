@@ -47,3 +47,4 @@
 {"task_id": "Tbb2e0d30f40f", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 7, "notes": "Package(...) manifest literal: array literals passed as arguments, no candidate"}
 {"task_id": "T13aa03f4b722", "status": "labelled", "sites": 11, "undetermined": 0, "rules": ["R-EXCL-5", "R-EXCL-7"], "minutes": 25, "notes": "interpolations (removePath, messages) R-EXCL-5; getRehashFilename/dumpToFile are repository functions"}
 {"task_id": "T2cc913236d14", "status": "nosite", "minutes": 2, "notes": "declarations only in the line ranges (enum cases, stored properties, #if/#endif); no candidate"}
+{"task_id": "T74da51dc8223", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 6}

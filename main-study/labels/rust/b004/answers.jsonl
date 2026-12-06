@@ -17,3 +17,5 @@
 {"task_id": "Tb53638bc6952", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5}
 {"task_id": "Tf9f65bb60a38", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "DrawParam/Point2 construction, sin/cos: no candidates; graphics::draw_ex external call"}
 {"task_id": "Tb9ffd7bfd20c", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 14, "notes": "curl List::append and other curl methods: unlisted third-party methods R-EXCL-11; vec![] R-EXCL-3; &raw_data[..] passed to serde_json::from_slice: whole-range view R-EXCL-12 (and parsing R-EXCL-5)"}
+{"task_id": "T52689558f6e8", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 12, "notes": "warn! formatting R-EXCL-5"}
+{"task_id": "Tf2372f9b6977", "status": "nosite", "rules": [], "minutes": 1, "notes": "integer subtraction in a trait impl for i32: no candidate"}
