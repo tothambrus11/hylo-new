@@ -1,0 +1,25 @@
+dimension,value,n_pairs,clusters,kind_family,stages.ops,needed_class,required.all_axes,all_listed
+confidence (lower of the two),high,20,17,1.0000,1.0000,1.0000,1.0000,1.0000
+confidence (lower of the two),low,16,13,0.8750,0.8125,0.7500,0.6250,0.4375
+confidence (lower of the two),medium,49,28,0.9592,0.9592,0.9592,0.9592,0.8367
+judgement case,J1,2,2,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J13,3,3,1.0000,1.0000,0.6667,0.6667,0.6667
+judgement case,J14,2,1,0.5000,1.0000,1.0000,1.0000,0.0000
+judgement case,J16,4,4,1.0000,1.0000,0.7500,0.7500,0.7500
+judgement case,J2,1,1,1.0000,1.0000,0.0000,0.0000,0.0000
+judgement case,J21,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J22,1,1,0.0000,1.0000,1.0000,1.0000,0.0000
+judgement case,J23,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J27,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J6,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J7,1,1,1.0000,0.0000,0.0000,0.0000,0.0000
+judgement case,J8,8,8,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J9,4,2,1.0000,0.5000,1.0000,1.0000,0.5000
+judgement case flagged,any J,28,21,0.9286,0.8929,0.8929,0.8929,0.7143
+judgement case flagged,none,57,30,0.9649,0.9649,0.9474,0.9123,0.8421
+kind family (L1),access,33,24,0.9394,0.9697,0.9697,0.9697,0.8788
+kind family (L1),all except access,52,29,0.9615,0.9231,0.9038,0.8654,0.7500
+kind family (L1),library,39,25,0.9487,0.8974,0.8974,0.8462,0.6923
+kind family (L1),loop,13,13,1.0000,1.0000,0.9231,0.9231,0.9231
+known systematic split,"early exit of a standalone slice with a variable bound, R-EXIT vs R-OP slice (Julia)",1,1,0.0000,0.0000,0.0000,0.0000,0.0000
+known systematic split,none,84,32,0.9643,0.9524,0.9405,0.9167,0.8095

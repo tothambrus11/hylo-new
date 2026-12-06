@@ -565,7 +565,7 @@ def synth_expected(rows, lang, corpus=None):
         anchor = {"path": path, "line": line, "col": 1 + 10 * i, "token": "x", "ordinal": 0}
         site_anchor_of[e["idiom"]] = anchor
         rec = {k: copy.deepcopy(v) for k, v in e.items() if k not in ("idiom", "record", "idiom_field", "note")}
-        rec.update({"schema_version": "0", "anchor": anchor, "repo": f"conformance/{lang}", "commit": "0" * 40,
+        rec.update({"schema_version": "1", "anchor": anchor, "repo": f"conformance/{lang}", "commit": "0" * 40,
                     "language": lang, "analyzer": {"name": "expected", "version": "0", "level": "L"},
                     "kind": e.get("kind", UNKNOWN),
                     "kind_family": e.get("kind_family") or V.KIND_FAMILY.get(e.get("kind"), UNKNOWN),
@@ -589,7 +589,7 @@ def synth_expected(rows, lang, corpus=None):
         if e["record_type"] != "instantiation":
             continue
         (path, line), i = line_of[f"{e['idiom']}.{e['record']}"]
-        out.append({"schema_version": "0", "record_type": "instantiation",
+        out.append({"schema_version": "1", "record_type": "instantiation",
                     "site_anchor": site_anchor_of.get(e["idiom"], {"path": path, "line": line, "col": 1}),
                     "instantiated_at": {"path": path, "line": line, "col": 1 + 10 * i},
                     "repo": f"conformance/{lang}", "commit": "0" * 40, "language": lang,
@@ -971,6 +971,8 @@ def from_legacy_label(o, labeller="L?", lang=None, repo=None):
         rec["escape_kinds"] = o["escape_kinds"]
     if "idiom_field" in o:
         rec["idiom"] = o["idiom_field"]
+    if o.get("confidence") in ("high", "medium", "low"):
+        rec["confidence"] = o["confidence"]          # schema v1 field
     rec["notes"] = f"conf={o.get('confidence', '?')}; " + (o.get("note") or "")
     return rec
 

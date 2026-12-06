@@ -170,6 +170,10 @@ class TestValidate(TmpMixin, unittest.TestCase):
         self.assertFalse(V.satisfies("element", "proxy", "reference"))
         self.assertIsNone(V.satisfies("access", "unknown", "random"))
 
+    def test_v1_confidence_field(self):
+        self.assertEqual(self.validate([site(schema_version="1", confidence="medium")])["errors"], 0)
+        self.assertIn("SCHEMA", codes(self.validate([site(schema_version="1", confidence="sure")])))
+
     def test_compact_profile(self):
         r = site(level="L")
         del r["resolution"]
@@ -222,6 +226,7 @@ class TestConformance(TmpMixin, unittest.TestCase):
         for lang in ("cpp", "rust", "swift", "julia"):
             with self.subTest(lang=lang):
                 recs = C.synth_expected(self.rows, lang)
+                self.assertTrue(all(r["schema_version"] == "1" for r in recs))
                 res = C.conformance(recs, self.rows, lang)
                 self.assertEqual(res["idioms_passed"], res["idioms_total"])
                 self.assertEqual(res["counts"]["found"], res["counts"]["expected_records"])
@@ -757,7 +762,9 @@ class TestLegacyLabels(unittest.TestCase):
         a, b = os.path.join(base, "L1", "cpp.jsonl"), os.path.join(base, "L2", "cpp.jsonl")
         if not (os.path.exists(a) and os.path.exists(b)):
             self.skipTest("pilot labels not present")
-        res = C.pairwise(C.load_any(a), C.load_any(b))
+        la = C.load_any(a)
+        self.assertTrue(all(r.get("confidence") in ("high", "medium", "low") for r in la))   # schema v1 field
+        res = C.pairwise(la, C.load_any(b))
         f = res["fields"]
         self.assertEqual(f["early_exit"]["n_both_present"], 113)
         self.assertAlmostEqual(f["early_exit"]["raw"]["est"], 111 / 113)

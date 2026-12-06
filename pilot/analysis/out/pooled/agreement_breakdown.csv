@@ -1,25 +1,34 @@
 dimension,value,n_pairs,clusters,kind_family,stages.ops,needed_class,required.all_axes,all_listed
-confidence (lower of the two),high,40,24,1.0000,1.0000,1.0000,1.0000,1.0000
-confidence (lower of the two),low,5,5,1.0000,1.0000,0.8000,0.0000,0.0000
-confidence (lower of the two),medium,57,29,1.0000,0.9649,0.9474,0.9298,0.7895
-judgement case,J1,3,3,1.0000,1.0000,1.0000,1.0000,0.6667
-judgement case,J13,6,6,1.0000,1.0000,0.8333,0.8333,0.6667
+confidence (lower of the two),high,110,78,1.0000,1.0000,1.0000,0.9909,0.9818
+confidence (lower of the two),low,52,41,0.9231,0.8846,0.8077,0.5769,0.4038
+confidence (lower of the two),medium,234,120,0.9829,0.9829,0.9487,0.9103,0.7393
+judgement case,J1,10,10,1.0000,1.0000,0.9000,0.8000,0.7000
+judgement case,J10,2,1,1.0000,1.0000,1.0000,1.0000,0.0000
+judgement case,J13,12,12,1.0000,1.0000,0.7500,0.6667,0.5833
+judgement case,J14,3,2,0.6667,1.0000,1.0000,1.0000,0.3333
 judgement case,J15,2,2,1.0000,1.0000,1.0000,1.0000,1.0000
-judgement case,J16,6,5,1.0000,0.6667,1.0000,1.0000,0.6667
+judgement case,J16,15,13,1.0000,0.8667,0.9333,0.8667,0.6667
 judgement case,J17,1,1,1.0000,1.0000,1.0000,0.0000,0.0000
-judgement case,J21,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
-judgement case,J22,4,4,1.0000,1.0000,0.7500,0.0000,0.0000
-judgement case,J24,1,1,1.0000,1.0000,0.0000,0.0000,0.0000
-judgement case,J27,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
-judgement case,J6,1,1,1.0000,1.0000,0.0000,0.0000,0.0000
-judgement case,J8,3,3,1.0000,1.0000,1.0000,1.0000,1.0000
-judgement case,J9,1,1,1.0000,1.0000,0.0000,0.0000,0.0000
-judgement case flagged,any J,27,21,1.0000,0.9259,0.8519,0.7037,0.5556
-judgement case flagged,none,75,32,1.0000,1.0000,1.0000,0.9867,0.9333
-kind family (L1),access,49,24,1.0000,1.0000,1.0000,1.0000,0.9388
-kind family (L1),all except access,53,31,1.0000,0.9623,0.9245,0.8302,0.7358
-kind family (L1),library,44,26,1.0000,0.9545,0.9318,0.8409,0.7500
-kind family (L1),loop,8,8,1.0000,1.0000,0.8750,0.8750,0.7500
+judgement case,J2,4,4,1.0000,1.0000,0.7500,0.7500,0.7500
+judgement case,J21,5,5,1.0000,1.0000,1.0000,0.8000,0.8000
+judgement case,J22,6,6,0.8333,1.0000,0.8333,0.3333,0.0000
+judgement case,J23,6,5,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J24,2,2,1.0000,1.0000,0.5000,0.5000,0.5000
+judgement case,J27,12,11,1.0000,1.0000,0.9167,0.7500,0.7500
+judgement case,J3,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J4,3,3,1.0000,1.0000,0.6667,0.0000,0.0000
+judgement case,J6,4,4,1.0000,1.0000,0.5000,0.2500,0.2500
+judgement case,J7,1,1,1.0000,0.0000,0.0000,0.0000,0.0000
+judgement case,J8,13,13,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J9,12,10,0.9167,0.8333,0.9167,0.9167,0.1667
+judgement case flagged,any J,102,76,0.9706,0.9510,0.8922,0.7941,0.6078
+judgement case flagged,none,294,130,0.9830,0.9830,0.9626,0.9218,0.8163
+kind family (L1),access,192,107,0.9688,0.9844,0.9844,0.9688,0.8281
+kind family (L1),all except access,204,116,0.9902,0.9657,0.9069,0.8137,0.7010
+kind family (L1),library,132,86,0.9848,0.9470,0.9091,0.8409,0.7121
+kind family (L1),loop,71,57,1.0000,1.0000,0.9014,0.7746,0.6901
 kind family (L1),recursion,1,1,1.0000,1.0000,1.0000,0.0000,0.0000
 known systematic split,code role: capitalised Examples/Example/Demo directory (Swift),4,3,1.0000,1.0000,1.0000,1.0000,0.0000
-known systematic split,none,98,35,1.0000,0.9796,0.9592,0.9082,0.8673
+known systematic split,"early exit of a standalone slice with a variable bound, R-EXIT vs R-OP slice (Julia)",1,1,0.0000,0.0000,0.0000,0.0000,0.0000
+known systematic split,"loop bound that is not a size query (raw buffers), R-LOOP-4 (C++)",7,7,1.0000,1.0000,0.5714,0.0000,0.0000
+known systematic split,none,384,136,0.9818,0.9766,0.9531,0.9062,0.7865

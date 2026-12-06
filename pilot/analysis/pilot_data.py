@@ -77,6 +77,7 @@ def load_tasks(lang):
     for tid, t in tasks.items():
         m = man.get(tid, {})
         t["weight"] = float(m["weight"]) if m.get("weight") else None
+        t["wi"] = 1 / float(m["pi_i"]) if m.get("pi_i") else None   # repository weight 1/pi_i
         t["proxy_class"] = m.get("proxy_class")
         if t["sample"] == "A":
             a = t["anchor"]

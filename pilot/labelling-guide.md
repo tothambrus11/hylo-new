@@ -1,6 +1,7 @@
 # Labelling guide for the reference standard (pilot, codebook v0)
 
-Status: draft for the pilot (workstream D5). Built on `spec/codebook.md` section 6
+Status: updated for spec version 1 (`spec/CHANGELOG.md`; labels carry `schema_version: "1"` and
+analyzer version `codebook-v1`). Built on `spec/codebook.md` section 6
 ("Labelling without a compiler") and section 7 (judgement-dependent cases). Field
 meanings are in `spec/schema.md`; decision rules in `spec/codebook.md`. This guide adds
 only procedure: what you may look at, in what order you decide, how you write the
@@ -97,11 +98,11 @@ records, codebook `R-CTX-GENERIC` 4):
 
 | Field | Notes |
 |---|---|
-| `schema_version` | `"0"` |
+| `schema_version` | `"1"` (spec version 1; `"0"` is still schema-valid) |
 | `record_type` | `"site"` |
 | `anchor` | `{path, line, col, ordinal}` (+ optional `token`), computed by you (section 3 step 2) |
 | `repo`, `commit`, `language` | copy from the task's `label_skeleton` |
-| `analyzer` | `{"name": "<labeller id>", "version": "codebook-v0", "level": "L"}` |
+| `analyzer` | `{"name": "<labeller id>", "version": "codebook-v1", "level": "L"}` |
 | `kind`, `kind_family`, `stages` (each `op`, `form`) | |
 | `sources` | each with `id`, `role`, `structure` (`class`, and `element_unit` for strings), `required` (all nine axes) |
 | `consumption` (`mode`, `into`), `early_exit`, `mutation`, `execution`, `escapes` | |
@@ -110,7 +111,8 @@ records, codebook `R-CTX-GENERIC` 4):
 Optional but expected whenever they apply: `required_min` (always, if you can apply
 `R-REQ-MIN`), `inner_required`, `declared`, `declared_native`, `uses`, `escape_kinds` (present
 **iff** `escapes` is true), `idiom`, `nest_depth`, `joint`, `retraversal_group`, `function`,
-`expr` and `access_pattern` per source, `rules` (strongly recommended), `notes`.
+`expr` and `access_pattern` per source, `rules` (strongly recommended), `confidence` (strongly
+recommended; schema v1), `notes`.
 
 Optional for labellers: `provided`, `provided_basis`, `provided_traits`, `native_type`, `used`,
 `resolution`. If you write `resolution`, every value is `L` or `unknown`, and a field is
@@ -124,10 +126,10 @@ field is itself a reported result (codebook §6, last paragraph).
 Example (a C++ `std::accumulate` over a local `std::vector<int>`):
 
 ```json
-{"schema_version": "0", "record_type": "site",
+{"schema_version": "1", "record_type": "site",
  "anchor": {"path": "src/stats.cpp", "line": 33, "col": 15, "token": "accumulate", "ordinal": 0},
  "repo": "https://github.com/example/project", "commit": "0123456789abcdef0123456789abcdef01234567",
- "language": "cpp", "analyzer": {"name": "labeller-1", "version": "codebook-v0", "level": "L"},
+ "language": "cpp", "analyzer": {"name": "labeller-1", "version": "codebook-v1", "level": "L"},
  "function": "mean", "kind": "call", "kind_family": "library",
  "stages": [{"op": "fold", "form": "terminal"}],
  "sources": [{"id": "s0", "role": "input", "expr": "v", "structure": {"class": "contiguous_growable"},
@@ -138,7 +140,7 @@ Example (a C++ `std::accumulate` over a local `std::vector<int>`):
  "consumption": {"mode": "scalar", "into": null}, "early_exit": "none", "mutation": "none",
  "execution": "sequential", "escapes": false,
  "context": {"code_role": "src", "macro": "none", "vendored": false, "generated": false},
- "rules": ["R-OP", "R-ORDER-2", "R-SIZE-1"],
+ "rules": ["R-OP", "R-ORDER-2", "R-SIZE-1"], "confidence": "high",
  "notes": "conf=high"}
 ```
 
@@ -166,8 +168,10 @@ say why). Every task gets exactly one line, so a missing answer is distinguishab
   decided a `required` axis away from the baseline, every canonical form applied, and
   always the special tags `R-FALLBACK`, `R-ACC-CONV`, `R-CANON-14-GUESS`, `R-PROV-2-INTERIOR`
   and `R-LINT-ALIAS-UNSEEN` when you used them. Only ids defined in the codebook go here.
-- **Confidence** has no field of its own in the record schema, so it goes at the start of
-  `notes` in this fixed form (machine-readable; the rest of `notes` is free text):
+- **Confidence** goes in the `confidence` field (`high`, `medium`, `low`; added in schema
+  version 1). Repeat it at the start of `notes` together with the details below, in this fixed
+  form (machine-readable; the rest of `notes` is free text). The analysis reads the field first
+  and the `conf=` header as a fallback, so v0-style labels stay usable:
 
   ```
   conf=<high|medium|low>[; low=<field>,<field>...][; J=<J-id>,...][; gap=<short text>][; anchor-differs]; <free text>

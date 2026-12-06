@@ -1,0 +1,4 @@
+lang,source,sites,access_sites,access_share,idx_literal,idx_end-relative constant,idx_other subscript,idx_method,idx_text unavailable,literal_share_of_access,weighted_access_share,weighted_literal_share_of_access
+julia,labels L1 (all labelled sites),446,200,0.4484,73,18,30,79,,0.3650,,
+julia,labels L2 (all labelled sites),436,185,0.4243,63,18,22,82,,0.3405,,
+julia,"P1 records (primary scope, all eligible units)",59819,38049,0.6361,10078,757,19596,7618,,0.2649,0.6822,0.2305

@@ -1,0 +1,4 @@
+lang,source,sites,access_sites,access_share,idx_literal,idx_end-relative constant,idx_other subscript,idx_method,idx_text unavailable,literal_share_of_access,weighted_access_share,weighted_literal_share_of_access
+cpp,labels L1 (all labelled sites),291,213,0.7320,64,,27,122,,0.3005,,
+cpp,labels L2 (all labelled sites),297,212,0.7138,64,,22,126,,0.3019,,
+cpp,"P1 records (primary scope, all eligible units)",130433,95513,0.7323,37130,14,19427,38942,,0.3887,0.7527,0.3241

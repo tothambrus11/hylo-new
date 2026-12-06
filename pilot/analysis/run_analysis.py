@@ -63,6 +63,14 @@ def fci(est, lo, hi, d=3):
     return f"{fmt(est, d)} [{fmt(lo, d)}, {fmt(hi, d)}]"
 
 
+def cell(x, est="est", lo="lo", hi="hi"):
+    """Compact cell: site-weighted [CI] · repository-weighted [CI] · unweighted · n (top repository's weight share)."""
+    if not x or not x.get("n"):
+        return "n/a"
+    return (f"site {fci(x[est], x[lo], x[hi])} · repo {fci(x['repo_est'], x['repo_lo'], x['repo_hi'])} · "
+            f"unw {fmt(x['unweighted'])} · n={x['n']}/{x['clusters']}r (top {fmt(x['top_share'], 2)})")
+
+
 def write_csv(path, rows, cols=None):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     cols = cols or (list(rows[0].keys()) if rows else ["empty"])
@@ -144,31 +152,48 @@ def present(v):
 
 # ====================================================================== weighted ratios with cluster bootstrap
 def wratio(rows, B, seed=20261206, level=0.95):
-    """rows: (cluster, weight, numerator 0/1 or value). Hajek ratio sum w y / sum w with a
-    percentile bootstrap over clusters."""
+    """rows: (cluster, weight, y[, repo weight]). Returns
+      est        site-weighted Hajek ratio sum w y / sum w (w = 1/pi_j: the population of sites;
+                 large repositories dominate),
+      repo_est   per-repository estimand (design.md 1.2): sum_i wi p_i / sum_i wi with p_i the
+                 site-weighted ratio within repository i and wi = 1/pi_i,
+      unweighted share of the sample, top_share = largest repository's share of sum w,
+    with percentile bootstrap intervals over clusters for est and repo_est."""
     if not rows:
-        return {"est": NAN, "lo": NAN, "hi": NAN, "n": 0, "clusters": 0}
-    cl = defaultdict(lambda: [0.0, 0.0])
-    for c, w, y in rows:
+        return {"est": NAN, "lo": NAN, "hi": NAN, "n": 0, "clusters": 0, "unweighted": NAN,
+                "repo_est": NAN, "repo_lo": NAN, "repo_hi": NAN, "top_share": NAN}
+    cl = defaultdict(lambda: [0.0, 0.0, 0.0])
+    for row in rows:
+        c, w, y = row[0], row[1], row[2]
+        wi = row[3] if len(row) > 3 and row[3] else 1.0
         cl[c][0] += w * y
         cl[c][1] += w
+        cl[c][2] = wi
     keys = sorted(cl, key=str)
-    num, den = sum(cl[k][0] for k in keys), sum(cl[k][1] for k in keys)
-    est = num / den if den else NAN
-    lo = hi = NAN
+
+    def stats(ks):
+        n = sum(cl[k][0] for k in ks)
+        d = sum(cl[k][1] for k in ks)
+        rn = sum(cl[k][2] * cl[k][0] / cl[k][1] for k in ks if cl[k][1])
+        rd = sum(cl[k][2] for k in ks if cl[k][1])
+        return (n / d if d else NAN), (rn / rd if rd else NAN)
+    est, rest = stats(keys)
+    den = sum(cl[k][1] for k in keys)
+    unw = sum(r[2] for r in rows) / len(rows)
+    lo = hi = rlo = rhi = NAN
     if B and len(keys) > 1:
         rng = random.Random(seed)
-        vals = []
+        v1, v2 = [], []
         for _ in range(B):
-            n = d = 0.0
-            for _ in keys:
-                k = keys[rng.randrange(len(keys))]
-                n += cl[k][0]
-                d += cl[k][1]
-            if d:
-                vals.append(n / d)
-        lo, hi = M.percentile_ci(vals, level)
-    return {"est": est, "lo": lo, "hi": hi, "n": len(rows), "clusters": len(keys)}
+            ks = [keys[rng.randrange(len(keys))] for _ in keys]
+            a1, a2 = stats(ks)
+            v1.append(a1)
+            v2.append(a2)
+        lo, hi = M.percentile_ci(v1, level)
+        rlo, rhi = M.percentile_ci(v2, level)
+    return {"est": est, "lo": lo, "hi": hi, "n": len(rows), "clusters": len(keys), "unweighted": unw,
+            "repo_est": rest, "repo_lo": rlo, "repo_hi": rhi,
+            "top_share": max(cl[k][1] for k in keys) / den if den else NAN}
 
 
 # ====================================================================== agreement
@@ -221,6 +246,9 @@ def agreement_tables(det, fpairs, regions, B):
             continue
         a = M.agreement(obs, clusters=cl, B=B)
         o = a["overall"]
+        if f in ("anchor", "required.all_axes", "required.core_axes"):   # one-sided encoding: only raw is meaningful
+            for k in ("kappa", "ac1"):
+                o[k] = {"est": NAN, "ci": [NAN, NAN]}
         rows.append({"field": f, "n": len(obs), "clusters": len(set(cl)),
                      "raw": o["raw"]["est"], "raw_lo": o["raw"].get("ci", [NAN, NAN])[0],
                      "raw_hi": o["raw"].get("ci", [NAN, NAN])[1],
@@ -287,6 +315,11 @@ def agreement_tables(det, fpairs, regions, B):
             for sp in known_split(x, y, pair_fields(x, y)):
                 split_b[sp] += 1
     split_a = Counter(sp for p in fpairs for sp in p["splits"])
+    expl = {}
+    for f in ("required.all_axes", "all_listed"):
+        dis = [p for p in fpairs if outcome(p, f) is False]
+        expl[f] = {"disagreeing_pairs": len(dis), "explained_by_known_splits": sum(1 for p in dis if p["splits"])}
+    out["splits_explained"] = expl
     out["splits"] = {"A_pairs": dict(split_a), "B_exact_pairs": dict(split_b)}
     out["B"] = {"regions": len(regions), "regions_with_sites_either": sum(1 for r in regions if r["n1"] or r["n2"]),
                 "regions_identical_sets": sum(1 for r in regions if r["only1"] == r["only2"] == r["near"] == 0),
@@ -464,7 +497,7 @@ def accuracy_items(ld, lang, recs, ref):
         if not a or a["status"] not in ("site", "nosite"):
             continue
         meta = {"lang": lang, "cluster": f"{lang}|{repo}", "build": u["build"], "domain": u["frame_domain"],
-                "w": t["weight"] or 0.0}
+                "w": t["weight"] or 0.0, "wi": t.get("wi") or 0.0}
         if t["sample"] == "A":
             hit = a["status"] == "site" and a["match"] == "exact"
             near = a["status"] == "site" and a["match"] in ("exact", "line")
@@ -515,9 +548,11 @@ def accuracy_tables(precA, recB, precB, fields, B, levels):
                                 ("precision_B (exact anchor)", precB, "hit")):
             lr = [r for r in rows if r["level"] == lv]
             for (dim, val), sub in subgroup_iter(lr):
-                w = wratio([(r["cluster"], r["w"], 1.0 if r[key] else 0.0) for r in sub], B)
+                w = wratio([(r["cluster"], r["w"], 1.0 if r[key] else 0.0, r.get("wi")) for r in sub], B)
                 det_rows.append({"level": lv, "measure": name, "subgroup": dim, "value": val, "est": w["est"],
-                                 "lo": w["lo"], "hi": w["hi"], "n": w["n"], "clusters": w["clusters"]})
+                                 "lo": w["lo"], "hi": w["hi"], "repo_est": w["repo_est"], "repo_lo": w["repo_lo"],
+                                 "repo_hi": w["repo_hi"], "unweighted": w["unweighted"], "top_share": w["top_share"],
+                                 "n": w["n"], "clusters": w["clusters"]})
         lf = [r for r in fields if r["level"] == lv]
         for (dim, val), sub in subgroup_iter(lf):
             for f in CORE_FIELDS if dim == "all" else HEADLINE_FIELDS:
@@ -526,20 +561,20 @@ def accuracy_tables(precA, recB, precB, fields, B, levels):
                     for v_ref, v_test in r["fields"].get(f, []):
                         if not present(v_ref):
                             continue
-                        rows.append((r["cluster"], r["w"], 1.0 if v_ref == v_test else 0.0))
+                        rows.append((r["cluster"], r["w"], 1.0 if v_ref == v_test else 0.0, r.get("wi")))
                         unk += v_test == "unknown"
                         conf[(v_ref, v_test)] += 1
                 if not rows:
                     continue
                 w = wratio(rows, B)
-                known = [(c, ww, y) for (c, ww, y), (vr, vt) in zip(rows, [k for k in conf.elements()]) if False]
                 fld_rows.append({"level": lv, "field": f, "subgroup": dim, "value": val, "accuracy": w["est"],
                                  "lo": w["lo"], "hi": w["hi"], "n": w["n"], "clusters": w["clusters"],
+                                 "repo_est": w["repo_est"], "repo_lo": w["repo_lo"], "repo_hi": w["repo_hi"],
+                                 "unweighted": w["unweighted"], "top_share": w["top_share"],
                                  "test_unknown_share": unk / len(rows)})
                 if dim == "all":
                     for (a, b), n in sorted(conf.items(), key=str):
                         conf_rows.append({"level": lv, "field": f, "reference": a, "test": b, "count": n})
-                del known
     return det_rows, fld_rows, conf_rows
 
 
@@ -548,11 +583,12 @@ def differential(precA, fields, levels, perms):
     for lv in levels:
         rows = [r for r in precA if r["level"] == lv]
         if len({r["build"] for r in rows}) >= 2:
-            calib = [{"cluster": r["cluster"], "truth": "detected", "proxy": "hit" if r["hit"] else "miss",
-                      "weight": r["w"], "build": r["build"]} for r in rows]
+            mw = sum(r["w"] for r in rows) / len(rows) or 1.0
+            calib = [{"cluster": r["cluster"], "truth": "hit", "proxy": "hit" if r["hit"] else "miss",
+                      "weight": r["w"] / mw, "build": r["build"]} for r in rows]
             d = M.differential_error(calib, "build", permutations=perms)
             out.append({"level": lv, "outcome": "precision_A (hit vs miss)", "groups": "/".join(d["groups"]),
-                        "statistic": d["statistic"], "p_value": d["p_value"], "n": len(rows),
+                        "statistic": d["statistic"], "p_value": d["p_value"], "n": len(rows),  # weights normalised to mean 1
                         "by_group": "; ".join(f"{g}: miss rate {fmt(v['error_rate'])} (n={v['n']})"
                                               for g, v in d["by_group"].items())})
         frows = [r for r in fields if r["level"] == lv]
@@ -562,6 +598,10 @@ def differential(precA, fields, levels, perms):
                 if present(v_ref) and present(v_test):
                     calib.append({"cluster": r["cluster"], "truth": v_ref, "proxy": v_test, "weight": r["w"],
                                   "build": r["build"]})
+        if calib:
+            mw = sum(c["weight"] for c in calib) / len(calib) or 1.0
+            for c in calib:
+                c["weight"] /= mw
         if len({c["build"] for c in calib}) >= 2:
             d = M.differential_error(calib, "build", permutations=perms)
             out.append({"level": lv, "outcome": "needed_class (proxy vs reference)", "groups": "/".join(d["groups"]),
@@ -810,7 +850,12 @@ STATIC_TEXT = """
 
 - **Labellers are automated agents of the same model family as the codebook author** (D-002, D-011):
   agreement is an upper bound for human agreement. The independence audit (D-016) found a shared
-  scratch folder; no copying was found in session logs, which is evidence against copying, not proof.
+  scratch folder. The batch audit after all sixteen runs (`pilot/labels/pilot-sites/independence-audit.md`,
+  script `pilot/labels/audit_independence.py`) found output integrity for every run and no run
+  referencing the output of the labeller on the same tasks; one Julia run saw the name of a forbidden
+  input (`build.csv`) in a directory listing without opening it, and the two labellers of the first
+  half of the Rust tasks wrote helpers (formatting only, no labels) to the same path (`lab.py`).
+  A log search is evidence against copying, not proof.
 - **Reduced labelling budget** (D-015): 4 sample-A sites and 2 regions per repository instead of 10 and
   3, so subgroup cells (build status x domain) hold few sites and few repositories; the `n` and
   `clusters` columns must be read with every estimate. Intervals with fewer than about 10 clusters are
@@ -872,6 +917,8 @@ def summarize_language(lang, comp, agt, corpus, acc, subset, diffs, pvf, n_full_
         if sp.get("A_pairs") or sp.get("B_exact_pairs"):
             L += ["Known systematic splits (codebook defects, not labeller error): " + "; ".join(
                 f"{k}: {v} sample-A pairs" for k, v in sp.get("A_pairs", {}).items()) +
+                "; of the disagreeing sample-A pairs, explained by these splits: " + "; ".join(
+                f"{k} {v['explained_by_known_splits']}/{v['disagreeing_pairs']}" for k, v in agt["splits_explained"].items()) +
                 ("; sample-B exact pairs: " + "; ".join(f"{k}: {v}" for k, v in sp["B_exact_pairs"].items())
                  if sp.get("B_exact_pairs") else "") + ". Agreement without them: rows `known systematic split = none` above.", ""]
         L += [f"Adjudication items: {items} (`adjudication/{lang}/items.md`).", ""]
@@ -880,21 +927,29 @@ def summarize_language(lang, comp, agt, corpus, acc, subset, diffs, pvf, n_full_
         rows = []
         for ref, (det, fld) in acc.items():
             for lv in D.LEVELS:
-                def g(measure):
-                    x = [r for r in det if r["level"] == lv and r["measure"] == measure and r["subgroup"] == "all"]
-                    return (fci(x[0]["est"], x[0]["lo"], x[0]["hi"]) + f" (n={x[0]['n']})") if x and x[0]["n"] else "n/a"
+                def g(measure, sub="all"):
+                    x = [r for r in det if r["level"] == lv and r["measure"] == measure and r["subgroup"] == sub]
+                    return cell(x[0]) if x else "n/a"
 
                 def h(field):
                     x = [r for r in fld if r["level"] == lv and r["field"] == field and r["subgroup"] == "all"]
-                    return (fci(x[0]["accuracy"], x[0]["lo"], x[0]["hi"]) + f" (n={x[0]['n']})") if x else "n/a"
+                    return cell(x[0], "accuracy") if x else "n/a"
                 if not any(r["level"] == lv for r in det):
                     continue
+                ex = "excluding access sites"
                 rows.append({"ref": ref, "level": lv, "pA": g("precision_A (exact anchor)"), "rB": g("recall_B (exact anchor)"),
-                             "pB": g("precision_B (exact anchor)"), "nc": h("needed_class"), "rq": h("required.core_axes"),
+                             "pB": g("precision_B (exact anchor)"), "pAx": g("precision_A (exact anchor)", ex),
+                             "rBx": g("recall_B (exact anchor)", ex), "nc": h("needed_class"), "rq": h("required.core_axes"),
                              "ops": h("stages.ops")})
-        L += [md_table(rows, ["ref", "level", "pA", "rB", "pB", "nc", "rq", "ops"],
-                       ["reference", "level", "precision A (on L∩P1)", "recall B", "precision B", "needed class",
-                        "required core axes", "op sequence"]), ""]
+        L += ["Each cell: `site` = site-weighted estimate (weights 1/pi_j; the population of sites, dominated by "
+              "large repositories) [95% repository-bootstrap interval] · `repo` = per-repository estimand (mean over "
+              "repositories weighted 1/pi_i) [interval] · `unw` = unweighted share of the sample · n = sites/repositories "
+              "(top = largest repository's share of the site weights).", "",
+              md_table(rows, ["ref", "level", "pA", "rB", "pB", "pAx", "rBx"],
+                       ["reference", "level", "precision A (on L∩P1)", "recall B", "precision B",
+                        "precision A, no access sites", "recall B, no access sites"]), "",
+              md_table(rows, ["ref", "level", "nc", "rq", "ops"],
+                       ["reference", "level", "needed class", "required core axes", "op sequence"]), ""]
         if subset:
             L += ["Share of each level's primary-scope detections that P1 also detects (weighted by 1/pi_i; the "
                   "population that precision A speaks for): " + "; ".join(
@@ -985,10 +1040,11 @@ def main(argv=None):
                     r["ref"] = ref_name
                     diffs.append(r)
             write_csv(os.path.join(od, "accuracy_detection.csv"), all_det,
-                      ["ref", "level", "measure", "subgroup", "value", "est", "lo", "hi", "n", "clusters"])
+                      ["ref", "level", "measure", "subgroup", "value", "est", "lo", "hi", "repo_est", "repo_lo", "repo_hi",
+                       "unweighted", "top_share", "n", "clusters"])
             write_csv(os.path.join(od, "accuracy_fields.csv"), all_fld,
-                      ["ref", "level", "field", "subgroup", "value", "accuracy", "lo", "hi", "n", "clusters",
-                       "test_unknown_share"])
+                      ["ref", "level", "field", "subgroup", "value", "accuracy", "lo", "hi", "repo_est", "repo_lo", "repo_hi",
+                       "unweighted", "top_share", "n", "clusters", "test_unknown_share"])
             write_csv(os.path.join(od, "confusion.csv"), all_conf, ["ref", "level", "field", "reference", "test", "count"])
             write_csv(os.path.join(od, "differential.csv"), diffs,
                       ["ref", "level", "outcome", "groups", "n", "statistic", "p_value", "by_group"])
@@ -1035,6 +1091,17 @@ def main(argv=None):
     if pooled["acc"]:
         rows, allp = [], []
         for ref, (precA, recB, precB, fields) in pooled["acc"].items():
+            # language-balanced: weights rescaled so that every language has total weight 1 in each table
+            for rowsx in (precA, recB, precB, fields):
+                tw, twi = defaultdict(float), defaultdict(lambda: defaultdict(float))
+                for r in rowsx:
+                    tw[(r["lang"], r["level"])] += r["w"]
+                    twi[(r["lang"], r["level"])][r["cluster"]] = r["wi"]
+                for r in rowsx:
+                    k = (r["lang"], r["level"])
+                    r["w"] = r["w"] / tw[k] if tw[k] else 0.0
+                    s_wi = sum(twi[k].values())
+                    r["wi"] = r["wi"] / s_wi if s_wi else 0.0
             levels = [lv for lv in D.LEVELS if any(r["level"] == lv for r in precA + recB)]
             det_rows, fld_rows, conf_rows = accuracy_tables(precA, recB, precB, fields, a.bootstrap, levels)
             for r in det_rows + fld_rows:
@@ -1044,15 +1111,17 @@ def main(argv=None):
             for lv in levels:
                 def g(m):
                     x = [r for r in det_rows if r["level"] == lv and r["measure"] == m and r["subgroup"] == "all"]
-                    return fci(x[0]["est"], x[0]["lo"], x[0]["hi"]) + f" (n={x[0]['n']})" if x and x[0]["n"] else "n/a"
+                    return cell(x[0]) if x else "n/a"
 
                 def h(f):
                     x = [r for r in fld_rows if r["level"] == lv and r["field"] == f and r["subgroup"] == "all"]
-                    return fci(x[0]["accuracy"], x[0]["lo"], x[0]["hi"]) + f" (n={x[0]['n']})" if x else "n/a"
+                    return cell(x[0], "accuracy") if x else "n/a"
                 rows.append({"ref": ref, "level": lv, "pA": g("precision_A (exact anchor)"), "rB": g("recall_B (exact anchor)"),
                              "nc": h("needed_class"), "rq": h("required.core_axes")})
         write_csv(os.path.join(od, "accuracy_detection.csv"), allp)
-        psec += ["Analyzer accuracy, pooled (languages weighted by their own design weights; clusters = repositories):", "",
+        psec += ["Analyzer accuracy, pooled. Weights are rescaled so that each language counts equally (the four "
+                 "populations are different, so a design-weighted pooled figure over languages has no target); "
+                 "clusters = repositories. Cells as in the language sections.", "",
                  md_table(rows, ["ref", "level", "pA", "rB", "nc", "rq"],
                           ["reference", "level", "precision A (on L∩P1)", "recall B", "needed class", "required core axes"]), ""]
     if pooled["pvf"]:

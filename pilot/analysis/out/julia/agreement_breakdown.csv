@@ -1,0 +1,26 @@
+dimension,value,n_pairs,clusters,kind_family,stages.ops,needed_class,required.all_axes,all_listed
+confidence (lower of the two),high,23,16,1.0000,1.0000,1.0000,0.9565,0.9565
+confidence (lower of the two),low,15,10,0.9333,0.8667,0.9333,0.8000,0.4667
+confidence (lower of the two),medium,59,29,0.9661,1.0000,0.8983,0.7966,0.6610
+judgement case,J1,3,3,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J10,2,1,1.0000,1.0000,1.0000,1.0000,0.0000
+judgement case,J13,1,1,1.0000,1.0000,0.0000,0.0000,0.0000
+judgement case,J16,1,1,1.0000,1.0000,1.0000,1.0000,0.0000
+judgement case,J2,3,3,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J21,1,1,1.0000,1.0000,1.0000,0.0000,0.0000
+judgement case,J22,1,1,1.0000,1.0000,1.0000,1.0000,0.0000
+judgement case,J23,5,4,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J24,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J27,6,5,1.0000,1.0000,0.8333,0.6667,0.6667
+judgement case,J4,2,2,1.0000,1.0000,1.0000,0.0000,0.0000
+judgement case,J6,1,1,1.0000,1.0000,1.0000,0.0000,0.0000
+judgement case,J8,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J9,1,1,0.0000,1.0000,1.0000,1.0000,0.0000
+judgement case flagged,any J,25,17,0.9600,1.0000,0.9200,0.8000,0.6400
+judgement case flagged,none,72,32,0.9722,0.9722,0.9306,0.8472,0.7222
+kind family (L1),access,39,26,0.9231,0.9744,0.9744,0.8974,0.7179
+kind family (L1),all except access,58,31,1.0000,0.9828,0.8966,0.7931,0.6897
+kind family (L1),library,37,27,1.0000,0.9730,0.8919,0.8378,0.7297
+kind family (L1),loop,21,16,1.0000,1.0000,0.9048,0.7143,0.6190
+known systematic split,"loop bound that is not a size query (raw buffers), R-LOOP-4 (C++)",1,1,1.0000,1.0000,1.0000,0.0000,0.0000
+known systematic split,none,96,33,0.9688,0.9792,0.9271,0.8438,0.7083

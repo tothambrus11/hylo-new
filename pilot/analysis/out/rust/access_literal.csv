@@ -1,0 +1,4 @@
+lang,source,sites,access_sites,access_share,idx_literal,idx_end-relative constant,idx_other subscript,idx_method,idx_text unavailable,literal_share_of_access,weighted_access_share,weighted_literal_share_of_access
+rust,labels L1 (all labelled sites),197,81,0.4112,21,,16,44,,0.2593,,
+rust,labels L2 (all labelled sites),199,85,0.4271,21,,21,43,,0.2471,,
+rust,"P1 records (primary scope, all eligible units)",33775,18581,0.5501,1878,,2201,14502,,0.1011,0.6136,0.0926

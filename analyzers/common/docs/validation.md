@@ -1,6 +1,6 @@
 # Validation tooling (analyzers/common)
 
-Status: v0, 2026-12-06 (workstream D5). Files:
+Status: v1, 2026-12-06 (workstream D5), checked against spec version 1 (section 8). Files:
 
 | File | Purpose |
 |---|---|
@@ -316,11 +316,11 @@ identical matrices give statistic 0 and p = 1.
 
 ## 6. Test results
 
-`python3 -I -m unittest discover -s analyzers/common/tests/validation -v`: **41 tests, all
+`python3 -I -m unittest discover -s analyzers/common/tests/validation -v`: **42 tests, all
 pass** (2026-12-06, Python 3.13.18, jsonschema 4.26.0; also with `-S`, i.e. without
 `jsonschema`, where the validator-agreement test is skipped). Every expected number is
 derived by hand in a comment beside the assertion, except the legacy-label test, which
-checks agreement with an independent script. Groups: validate (12, including the example label of the labelling guide), conformance
+checks agreement with an independent script. Groups: validate (13, including the example label of the labelling guide and the v1 `confidence` field), conformance
 (4, all four languages for the round trip and the perturbations), pairwise (5, including
 the planted anchor disagreement reported as a near match at |dcol| = 2), agreement (4),
 correction (5, including the planted misclassification matrices), differential error (3),
@@ -354,3 +354,23 @@ weighted shares (3), sampling (4), legacy-label cross-check (1).
 | A20 | expected.jsonl | I79 sets `kind: broadcast` for Julia while `kind_family` is null; `idiom_field` and `note` keys are not described in §8 | `kind` compared, `kind_family` not; `idiom_field` read as the record's `idiom` |
 | A21 | schema §3 / labelling | confidence has no slot in the record schema (`additionalProperties: false`) | a fixed `conf=...` header at the start of `notes` (labelling guide §6) |
 | A22 | design §7.2 vs PLAN D5 | build status is "implied" by repository strata in sample A, yet PLAN D5 says "stratified by build status" | implemented as design §7.2 says (repository x class), build status recorded per site so that estimates can be split; the third-phase repository oversampling (if a build group is below 25%) is not implemented |
+
+---
+
+## 8. Spec version 1 (2026-12-06)
+
+Checked against `spec/CHANGELOG.md` and `spec/record.schema.json` v1:
+
+- Record format changes are additive (`schema_version` "1" or "0"; optional `confidence`).
+  `validate.py` takes both from the schema itself; no code change was needed. `synth-expected`
+  now writes `"1"`; the legacy-label converter fills `confidence`; the labelling guide asks for
+  the `confidence` field (with the `conf=` header kept in `notes` as a fallback that
+  `pilot/analysis` also reads).
+- Schema §2.3 items 5-8, §4.5, §6 (keys, `L`, unknown for multi-valued fields, mutation summary)
+  and §8 (forms, defaults, file conventions) adopt the resolutions of A1-A11 and A19-A21 above
+  unchanged, so the tools already implement v1. A12-A18 and A22 were declared sampling or
+  statistics matters and stay as documented here.
+- Expected records changed for 78 (record, language) pairs; the smoke test still gives 100% in
+  all four languages and the perturbation test still catches every planted change.
+- `metrics.load_sample_weights` reads `pilot/units.csv` (`pi_column="phase2_pi"` for the full
+  analyzer's phase); the pilot analysis built on these tools is in `pilot/analysis/`.

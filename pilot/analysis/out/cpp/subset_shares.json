@@ -1,0 +1,27 @@
+{
+ "P0": {
+  "share_in_P1": 0.5799781849741089,
+  "detections": 296855,
+  "in_P1": 105693
+ },
+ "P1": {
+  "share_in_P1": 1.0,
+  "detections": 130433,
+  "in_P1": 130433
+ },
+ "P2": {
+  "share_in_P1": 0.9999944345128383,
+  "detections": 128645,
+  "in_P1": 128644
+ },
+ "P3": {
+  "share_in_P1": 1.0,
+  "detections": 39587,
+  "in_P1": 39587
+ },
+ "F": {
+  "share_in_P1": 1.0,
+  "detections": 3571,
+  "in_P1": 3571
+ }
+}
