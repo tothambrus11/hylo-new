@@ -746,11 +746,11 @@ pages separately.
      index is pre-computed" (`:428,448`).
    - `chunks(ofCount:)`: "Compute the start index upfront in order to make start
      index a O(1) lookup" (`Chunked.swift:573-580`); `startIndex` O(1) (`:595`).
-   - `windows(ofCount:)` stores `endOfFirstWindow` (`Windows.swift:52-64`); "O(1)
+   - `windows(ofCount:)` stores `endOfFirstWindow` (`Windows.swift:56-67`); "O(1)
      if the collection conforms to `RandomAccessCollection`, otherwise O(*k*)"
      (`:38-40`).
    - `compacted()` on a collection computes `startIndex` in `init` (O(*n*),
-     `Compacted.swift:89-108,171-172`).
+     `Compacted.swift:78-101,171-172`).
    - `split` (lazy collection form): "`startIndex` is computed at initialization,
      some or all of the time cost may be paid at initialization" (`[SA]
      Guides/Split.md:63,73-79`).
@@ -917,7 +917,7 @@ linked forum threads):
 6. **Jumps and distance.** `Container.index(_:offsetBy:)` "Recommended to be
    O(`n`)"; `distance` "Recommended to be O(*d*)" (`Container.swift:232,270`);
    `RandomAccessContainer` re-declares them `@_nonoverride`
-   (`RandomAccessContainer.swift:45-51`).
+   (`RandomAccessContainer.swift:47-53`).
 
 7. **Complexity requirements.** `Container` is stricter than `Collection`:
    `count` "O(1)" and its stepping default is compiled out because "count is

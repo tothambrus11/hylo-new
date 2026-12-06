@@ -53,14 +53,22 @@ WORDS = {
     "ml": r"machine[- ]learning|deep[- ]learning|neural|\bml\b|\bllm\b|"
           r"\bai\b|transformer|tensor|statistic\w*|dataframes?|regression|"
           r"classifier|clustering|\bnlp\b|bayesian|gpt|openai|"
-          r"computer vision|probabilistic",
+          r"computer vision|probabilistic|likelihood|covariance|estimat\w*|"
+          r"\bmle\b|surrogate|gaussian process\w*|kernel methods?|"
+          r"reinforcement|embeddings?|autodiff|automatic differentiation",
     "science": r"scientific|numerical|numeric|linear algebra|matri(x|ces)|"
                r"differential equations?|\bode\b|\bpde\b|simulation|physics|"
                r"chemistry|biology|bioinformatics|genom\w*|astronom\w*|"
                r"geospatial|\bgis\b|quantum|optimi[sz]ation|solver|"
                r"finite element|\bfft\b|interpolation|"
                r"polynomial|special functions|mathematic\w*|climate|"
-               r"\bhpc\b|\bmpi\b|\bgpu\b|cuda|sparse",
+               r"\bhpc\b|\bmpi\b|\bgpu\b|cuda|sparse|simulat\w*|geometr\w*|\bmath\b|"
+               r"ecolog\w*|biodivers\w*|cosmolog\w*|astrophys\w*|control[- ]systems?|"
+               r"dynamical|stochastic|monte[- ]carlo|combinatori\w*|topolog\w*|"
+               r"chemical|molecul\w*|protein\w*|neuro\w*|seism\w*|ocean\w*|"
+               r"atmospher\w*|quadrature|eigen\w*|einstein|tensors?|equations?|"
+               r"spectral|wavelets?|signal processing|fluid|mechanics|lattice|"
+               r"crystal\w*|materials?|epidemi\w*|econom\w*",
     "media": r"\bgui\b|\bui\b|user interface|widgets?|swiftui|uikit|appkit|"
              r"graphics|render\w*|opengl|vulkan|metal|wgpu|shader|\bgame\w*|"
              r"bevy|audio|video|image|images|photo|camera|animation|plot\w*|"
@@ -81,7 +89,8 @@ WORDS = {
            r"graphql|grpc|\brpc\b|network\w*|\btcp\b|\budp\b|\bdns\b|"
            r"protocol|async|asynchronous|tokio|futures?|cloud|aws|azure|"
            r"kubernetes|docker|microservice|distributed|email|smtp|mqtt|"
-           r"vapor|alamofire|urlsession|socket|\bp2p\b|webassembly|browser",
+           r"vapor|alamofire|urlsession|socket|\bp2p\b|webassembly|browser|"
+           r"web\w*|urls?\b|download\w*",
     "devtools": r"compiler|interpreter|parser|lexer|\bast\b|syntax|"
                 r"language server|\blsp\b|linter|lint|formatter|build tool|"
                 r"\bcargo\b|package manager|testing|\btest\w*|mock\w*|"
@@ -101,7 +110,9 @@ WORDS = {
             r"\block\w*|atomic|channels?|date|time|duration|\buuid\b|random|"
             r"\brng\b|error handling|errors?|result|option|functional|"
             r"\bno[-_]std\b|traits?|generic\w*|bitset|bitflags|graph|trees?|"
-            r"heaps?|queue|hash ?maps?|sort\w*|search",
+            r"heaps?|queue|hash ?maps?|sort\w*|search|dict\w*|structs?|"
+            r"floating[- ]point|\bnan\b|numbers?|integers?|indices|indexing|"
+            r"named ?tuples?|enums?|resources?|operators?|interfaces?",
 }
 WORD_RES = {d: re.compile(r"(?<![\w-])(%s)(?![\w-])" % p, re.I)
             for d, p in WORDS.items()}

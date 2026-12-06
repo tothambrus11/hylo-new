@@ -14,7 +14,9 @@ DATA_DIR must contain (see fetch_sources.sh for how each was obtained):
   osgameclones/     shallow clone of github.com/opengaming/osgameclones
   raw/brew_formula.json, raw/arduino_library_index.json,
   raw/ros_jazzy_distribution.yaml, raw/awesome-cpp.md, raw/debian_Sources.xz,
-  raw/platformio_libs.jsonl (optional), raw/joss_papers.jsonl (optional)
+  raw/platformio_libs.jsonl, raw/joss_papers.jsonl (fetch_api_sources.py)
+  raw/flathub_frame.jsonl (../host/fetch_flathub.py + conversion, see frames/applications.md)
+  raw/kde_frame.jsonl (invent.kde.org group listing + languages API, see frames/cpp.md)
 
 Writes OUT_DIR/<source>.tsv with a common header (COLUMNS) and
 OUT_DIR/summary.json with per-source counts.
@@ -353,6 +355,8 @@ def main():
         "ros2-jazzy": ros, "osgameclones": games, "awesome-cpp": awesome, "debian-stable": debian,
         "platformio": lambda d: jsonl_source(d, "platformio_libs.jsonl", "platformio"),
         "joss": lambda d: jsonl_source(d, "joss_papers.jsonl", "joss"),
+        "flathub": lambda d: jsonl_source(d, "flathub_frame.jsonl", "flathub"),
+        "kde": lambda d: jsonl_source(d, "kde_frame.jsonl", "kde"),
     }
     summary = {}
     for src, fn in builders.items():
