@@ -408,3 +408,33 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
 - **Also accepted.** When registries disagree on whether a unit is C or C++, the
   host's language label decides (72 units; otherwise C libraries such as zlib top
   the C++ take-all stratum); a C-labelled check sample estimates the loss.
+
+## D-028 The C++ supplementary and check strata are labelled in a separate draw
+
+- **Decision.** The 31 eligible units of the C++ strata H2 (recent repositories), U
+  (language unknown) and CHK (C-labelled) get three regions each, labelled once, in
+  a draw of their own. They enter no primary or secondary estimate. They are
+  reported on their own, and one sensitivity analysis adds each stratum to the C++
+  population at its weight.
+- **Evidence.** 7 of 60 language-unknown and 14 of 60 C-labelled repositories hold
+  eligible C++, so the screens lose real C++ code; whether that code is used
+  differently can only be seen from labels. The cost is 93 regions, 3% of the
+  labelling budget.
+- **Rejected.** Folding them into the primary draw (changes the doubled quarter and
+  the batches of the primary sample, and D-027 keeps them out of the primary
+  population); not labelling them (leaves the exclusions untested).
+- **Stated limit.** With 7, 10 and 14 units the intervals are wide; the result can
+  show a large difference, not rule out a moderate one.
+
+## D-029 The pre-registration is frozen after the walks and before any region is drawn
+
+- **Decision.** `main-study/preregistration.md` is frozen with its section 0 on
+  2026-12-06. Regions are drawn, and labelling starts, only from the commit after.
+- **Evidence.** The unit draw and the walks are mechanical functions of the frames,
+  the seed and the frozen tools. At the freeze no region was drawn, no label existed
+  and no outcome was computed.
+- **Stated limit.** The draft promised the freeze before the unit draw. The order
+  was different, and section 0.3 says so.
+- **Also fixed.** Labeller training is the ten version 2 worked examples, not the
+  whole idiom catalogue; one fresh labeller per batch; the adjudicator labelled no
+  batch of the language it adjudicates.

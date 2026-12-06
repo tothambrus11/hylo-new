@@ -1,9 +1,9 @@
-# Pre-registration (draft): sequence and collection protocol usage in C++, Rust, Swift and Julia
+# Pre-registration: sequence and collection protocol usage in C++, Rust, Swift and Julia
 
-Status: **draft**, written before any main-study data exist. It is frozen, with the main seed and
-the recomputed allocation tables, when spec version 2, the repaired analyzers (D-023) and the
-re-snapshotted frames are frozen, and before the main draw. Changes after freezing are logged as
-deviations (§10). Intended format: registered report (methods-lessons S10).
+Status: **frozen on 2026-12-06** by the commit that adds section 0. Sections 1 to 11 are the
+plan; section 0 records what was fixed at the freeze and what had already happened by then.
+Changes after the freeze are logged as deviations (§10) in `main-study/deviations.md`. Intended
+format: registered report (methods-lessons S10).
 
 Companion documents: `sampling-plan.md` (design and sample sizes), `region-frame.md` (labelled
 unit), `variance.md` and `pilot-estimates.md` (pilot evidence, exploratory), the estimators in
@@ -11,6 +11,89 @@ unit), `variance.md` and `pilot-estimates.md` (pilot evidence, exploratory), the
 `site`, `undetermined`; candidates that are not sites produce no record) and `access_class`
 (D-020: the closed sub-classification of access sites, with the index kind on index reads and
 writes).
+
+## 0. Freeze record (2026-12-06)
+
+### 0.1 What is frozen
+
+| Item | Frozen state |
+|---|---|
+| Main seed | `MAIN-2026-12-06` (units, regions, double-labelled quarter, batches, full-level arm, bootstrap) |
+| Schema, codebook, tables, conformance corpus | `spec/` version 2 |
+| Labelling procedure | `main-study/labelling-guide.md` version 2, with the two changes of 0.4 |
+| Shared engine | `2.0.0+2026-12-06.fa4ee22d8619` |
+| Front ends (syntax levels) | C++ 0.3.2, Rust 0.2.0, Swift 0.2.0, Julia 0.2.0 |
+| Unit sample and weights | `main-study/units-final.csv` (823 eligible units, section 0.2) |
+| Region tools | `main-study/tools/` (`build_regions.py`, `sample_regions.py`, `audit_labels.py`, `double_label.py`, `apply_adjudication.py`, `accuracy.py`) |
+| Estimators | `main-study/analysis/` |
+| Region draw parameters | three regions per repository in the strata R, T, Q built from the P2 records; double-labelled share 0.25; batches of about 50 tasks |
+
+Engine issues filed after the engine freeze stay open (D-023). They change the proxy records,
+and so the efficiency of the region strata and the analyzer accuracy figures; they cannot bias
+the label-based estimates, because region inclusion probabilities are known whatever the proxy
+says.
+
+### 0.2 Realised unit sample
+
+| | C++ | Rust | Swift | Julia |
+|---|---|---|---|---|
+| Primary population: eligible units (plan) | 227 (227) | 194 (196) | 213 (214) | 158 (163) |
+| of which take-all | 33 | 28 | 30 | 25 |
+| Full-level arm inside the primary population | 120 | 101 | 112 | 84 |
+| Kish design effect of the weights, without / with take-all | 1.35 / 1.57 | 1.24 / 1.45 | 1.15 / 1.34 | 1.27 / 1.51 |
+| Supplementary stratum H2 (eligible of walked) | 10 of 18 | – | – | – |
+| Check strata: language unknown, C-labelled (eligible of walked) | 7 of 60, 14 of 60 | – | – | – |
+| Size-capped units (eligible, not analysed) | 9 (6 in primary strata) | 1 | 1 | 2 |
+
+Strata that ran out before reaching their planned size explain the shortfalls of Rust, Swift
+and Julia; no stratum was topped up from another. Section 6's planned sizes are superseded by
+this table; the precision claim of section 6 (half-width 0.073 for P1 under conservative
+planning values) is unchanged, because the shortfalls are at most 3% of a language's sample.
+
+### 0.3 What had happened before the freeze, and what had not
+
+The draft required the freeze before the main draw. The order actually followed was:
+
+1. Spec version 2, the engine and the repaired front ends were frozen (D-023).
+2. The unit sample was drawn from the frames with the main seed (D-025, D-026, D-027) and the
+   strata were walked in PRN order: eligibility, checkout, the two syntax levels, region frames.
+3. This document was frozen.
+
+At the freeze **no region had been drawn, no main-study label existed and no outcome of any
+kind had been computed** on main-study data. Steps 1 and 2 are mechanical functions of the
+frames, the seed and the frozen tools, so they could not be steered by an outcome. The C++
+engine run and region frames were still being computed at the freeze, by the same frozen
+engine and tools as the other three languages. An in-sample check of the repaired front ends
+against the pilot labels (`main-study/in-sample-repair-check.md`) was run at the same time; it
+uses pilot data only.
+
+### 0.4 Decisions fixed at the freeze
+
+- **Supplementary and check strata (D-028).** The C++ strata H2, U and CHK (31 eligible units)
+  are drawn and labelled in a separate draw (`main-study/labels-supplementary/`), three regions
+  per repository, labelled once, with no double-labelled share. They enter no primary or
+  secondary estimate. They are reported on their own and in one sensitivity analysis: the C++
+  P1 estimate with each of them added to the population at its weight.
+- **Labellers.** One fresh agent per batch, so the two copies of a doubled region always go to
+  different labellers. Each labeller has a private working directory outside the repository.
+- **Training (change to guide section 10).** Each labeller labels the ten version 2 worked
+  examples (codebook section 5, W21 to W30) blind in its working directory and compares the
+  result with the codebook's answers before starting its batch. Labelling the whole version 2
+  idiom catalogue per labeller is dropped: it would cost more than the batch itself.
+- **Session logs.** The audit reads each labeller's session transcript as its log.
+- **Adjudicator.** A separate agent that labelled no batch of that language decides the items
+  of the doubled quarter from the two labels and the source, without analyzer output.
+
+### 0.5 Known departures from the design text, all before the freeze
+
+| Departure | Effect and handling |
+|---|---|
+| Unreachable repositories were retried once at the end of the walk, minutes later, not after 24 hours | A briefly unavailable repository would count as ineligible. `units-final.md` gives the stratum sizes under the alternative reading; estimates are reported under both |
+| Checkouts above 300 MB of source were not analysed (13 units over the four languages) | Treated as eligible non-respondents inside their stratum. Per-repository estimates assume they resemble the stratum's respondents. Per-line estimates miss their lines and are biased towards smaller repositories; stated with every per-line figure |
+| Files above 1 MB and files flagged as generated are not analysed and hold no regions (the design text said 3 MB) | The in-scope population of files is defined with the 1 MB cap; `sampling/design.md` and `region-frame.md` corrected |
+| 75 C++ units had no provisional pin and were pinned at the walk | Their commit is the default branch head on the walk date, not the frame snapshot date |
+| 8 large C++ units hit the syntax-level time limit; part of their files have no facts and no regions | Kept. Their regions are a sample of the analysed files only; the units are listed in `units-final.csv` (`facts_partial`) and every C++ estimate is also reported without them |
+| Six take-all units were also pilot units (four C++, one Swift, one Julia; `pilot_overlap`) | Kept (D-026); every estimate is also reported without them |
 
 ## 1. Questions
 

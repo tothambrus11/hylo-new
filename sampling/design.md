@@ -367,8 +367,8 @@ to sampled units after cloning and lead to replacement (section 6.4).
 
 Language is attributed **per file**, never from the repository's language label
 (methods-lessons F11). v4 (D-023): the frozen extension table (including the rule for
-C/C++ `.h` headers), a file-size cap (files above 3 MB become blocks or are skipped as
-in `main-study/region-frame.md` §1), per-unit time limits and manifest search below the
+C/C++ `.h` headers), a file-size cap (files above 1 MB are not analysed and hold no regions; an
+earlier draft said 3 MB, corrected at the freeze, `main-study/preregistration.md` 0.5), per-unit time limits and manifest search below the
 repository root are part of the frozen phase-1 procedure, documented with each
 language's `build-env.md`.
 

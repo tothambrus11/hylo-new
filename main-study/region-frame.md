@@ -18,7 +18,9 @@ languages seconds).
    (`R-CTX-VENDOR`, `R-CTX-GEN` path rules, as `analyzers/common/sample_sites.py` applies them).
    Generated files detected by content (`R-CTX-GEN` header rule) and files above the D-023 size cap
    are excluded by the front end's file facts in the main study; the reference implementation
-   applies only the path rules and turns files above 3 MB into blocks.
+   applies only the path rules and turns files above 3 MB into blocks. The main study's cap is
+   1 MB, applied by the front ends: such files are not analysed and hold no regions
+   (`preregistration.md` 0.5).
 2. **Function region.** The span of an **outermost** function-like definition, from the first
    line of its signature to its closing line. Everything nested in it (lambdas, closures, local
    functions, local types, Julia `do` blocks) belongs to it. A method is outermost when the type
