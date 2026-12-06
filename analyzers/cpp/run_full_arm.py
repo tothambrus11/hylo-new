@@ -150,7 +150,25 @@ def restore_git(copy, url, commit, logf, timeout):
     return {"ok": True, "seconds": round(time.time() - t0, 1)}
 
 
-def platform_need(text, frame_source, outcome):
+def project_files_hint(copy):
+    """Platform-specific project files at depth <= 2 (used only when no supported build system ran)."""
+    found = set()
+    base = copy.rstrip("/").count("/")
+    for root, dirs, files in os.walk(copy):
+        dirs[:] = [x for x in dirs if not x.startswith(".")] if root.count("/") - base < 2 else []
+        for x in dirs + files:
+            if x.endswith((".vcxproj", ".vcproj", ".sln")):
+                found.add("Windows (Visual Studio project)")
+            elif x.endswith(".xcodeproj"):
+                found.add("Apple (Xcode project)")
+            elif x.endswith(".ino") or x == "platformio.ini":
+                found.add("Arduino/MCU")
+            elif x == "package.xml":
+                found.add("ROS")
+    return sorted(found)
+
+
+def platform_need(text, outcome, copy, system):
     if outcome in OK_OUTCOMES:
         return ""
     for pat, name in PLATFORM_RE:
@@ -158,6 +176,10 @@ def platform_need(text, frame_source, outcome):
             return f"yes ({name})"
     if outcome == "platform-unsupported":
         return "yes"
+    if outcome == "other" and system in (None, "", "arduino", "qmake"):
+        hints = project_files_hint(copy)
+        if hints:
+            return "yes (" + "; ".join(hints) + ")"
     return "no"
 
 
@@ -292,7 +314,7 @@ def run_unit(u, deadline):
         text = open(blog, errors="replace").read()
     except OSError:
         text = ""
-    fa["needs_unavailable_platform"] = platform_need(text, u.get("frame_source"), outcome)
+    fa["needs_unavailable_platform"] = platform_need(text, outcome, copy, meta.get("build", {}).get("system"))
     if meta.get("error") and outcome in OK_OUTCOMES:
         fa["note"] = "extraction failure: " + meta["error"][:200]
     if outcome in OK_OUTCOMES and os.path.exists(facts) and not meta.get("error"):

@@ -11,3 +11,6 @@
 {"task_id":"S37317f2130b","status":"nosite","rules":["R-EXCL-7"],"minutes":1}
 {"task_id":"Sead974e5a86","status":"labelled","sites":4,"undetermined":0,"minutes":14}
 {"task_id":"S81d705310cb","status":"labelled","sites":1,"undetermined":0,"minutes":8}
+{"task_id":"S85be8b3e5d3","status":"nosite","rules":["R-EXCL-12"],"notes":"region is an attribute line only","minutes":1}
+{"task_id":"S44393c99b3a","status":"labelled","sites":0,"undetermined":1,"minutes":14}
+{"task_id":"Sb61757bdfbd","status":"labelled","sites":3,"undetermined":0,"minutes":10}

@@ -40,3 +40,4 @@
 {"task_id": "T8158138b875b", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "Default::default calling the repository constructor Self::new()"}
 {"task_id": "T169461ae64e1", "status": "nosite", "rules": [], "minutes": 2, "notes": "a #[cfg(test)] constructor building a struct"}
 {"task_id": "T41e4be7abd78", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 6, "notes": "the outer [..] is an array literal construction (R-EXCL-3)"}
+{"task_id": "T23c56ea288ef", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 9, "notes": "Command::args(&[..]) passes an array literal to std::process::Command (not a site)"}

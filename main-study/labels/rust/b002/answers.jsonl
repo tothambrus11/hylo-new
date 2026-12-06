@@ -32,3 +32,4 @@
 {"task_id":"Tcdb45156f53d","status":"labelled","sites":9,"undetermined":2,"minutes":25}
 {"task_id":"T82c1b12ace79","status":"nosite","rules":["R-EXCL-7"],"minutes":1,"notes":"damerau_levenshtein is a repository function (R-EXCL-7a); assert_eq! compares integers"}
 {"task_id":"T44af31b554a4","status":"labelled","sites":1,"undetermined":0,"minutes":5}
+{"task_id":"Td94c48589940","status":"labelled","sites":0,"undetermined":1,"minutes":5}
