@@ -1,5 +1,22 @@
 # Engine issues found by the Rust front ends
 
+**Status against the spec-version-1 engine (re-checked 2026-12-06, after the coordinator's
+switch to spec v1; answers in `analyzers/common/codebook-issues.md` section F):** E1, E2, E3
+fixed; E4 is a comparator/expected-record matter (C6); **E5 and E6 are still open**, each with a
+minimal reproduction under `tests/engine-repro/` that `validate.py` rejects:
+
+```
+cd analyzers/common
+python3 -m engine --facts ../rust/tests/engine-repro/E5_multi_use_without_uses.jsonl --language rust --level P1 --repo r --commit 0000000000000000000000000000000000000000 --out /tmp/e5.jsonl
+python3 -I validate.py /tmp/e5.jsonl     # error MULTI-USE: multi_use requires uses
+python3 -m engine --facts ../rust/tests/engine-repro/E6_resolution_unknown_source.jsonl --language rust --level P2 --repo r --commit 0000000000000000000000000000000000000000 --out /tmp/e6.jsonl
+python3 -I validate.py /tmp/e6.jsonl     # 2 errors RES-KNOWN-VALUE-UNKNOWN
+```
+
+E5's reproduction is three facts cut from gir (`src/codegen/doc/mod.rs`): a chain bound to a
+local that two loops consume. E6's is one chain with two sources, one typed at P2 and one
+without a type fact.
+
 Cases where the shared engine (`analyzers/common/engine/`) produces a wrong record, or no
 record, from facts that I believe are correct and complete per `analyzers/common/ir.md`. The
 front end does not compensate for any of them. E1–E3 were found with the engine of 02:21

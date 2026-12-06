@@ -136,15 +136,17 @@ def _loop_node(self, site, n, ctx, outer, enclosing_ivars):
                 ivars[iv["name"]] = iv
             if val is not None:
                 self.consumed.add(val.id)
-                # `while let Some(x) = stack.pop()`: a call on a source in the condition
+                # `while let Some(x) = stack.pop()`: a worklist loop; the popped container is a cursor of
+                # kind `state` (ir.md §15 answer to Rust R12), the call spelled in x_condition_call
                 if val.type == "call_expression":
                     f, _ = self._method_parts(val)
                     if f is not None and f.type == "field_expression" and text(field(f, "field")) != "next":
                         recv = unparen(field(f, "value"))
-                        lp.setdefault("calls", []).append(
-                            {"value": self.vid(site, recv, ctx), "name": text(field(f, "field")),
-                             "spelled": text(f), "position": None, "anchor": self.a(field(f, "field")), "lvl": "P1",
-                             "x_in_condition": True})
+                        vv = self.vid(site, recv, ctx)
+                        ivars[text(recv)] = {"name": text(recv), "kind": "state", "of": vv, "lvl": "P1",
+                                             "init": {"kind": "var"}, "bound": {"kind": "none"},
+                                             "updates": [{"delta": "data"}],
+                                             "x_condition_call": text(field(f, "field"))}
         else:
             lp["syntax"] = "while"
             ivars.update(self._while_ivars(site, n, cond, body, ctx, enclosing_ivars))
@@ -165,7 +167,7 @@ def _loop_node(self, site, n, ctx, outer, enclosing_ivars):
     for nm, iv in ivars.items():
         if iv.get("_from_range"):
             continue
-        if iv["kind"] == "iterator":
+        if iv["kind"] in ("iterator", "state"):
             continue
         iv["updates"] = self._updates(nm, body, midpoints, n) or [{"delta": "data"}]
     all_ivars = dict(enclosing_ivars)
@@ -727,6 +729,7 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                             eff["conditional"] = True
                         if self.want("P2") and nm in self.fn_names:
                             eff["origin"] = "repo"
+                            eff["lvl"] = "P2"
                         effects.append(eff)
                     continue
                 name = text(field(f, "field"))
@@ -756,8 +759,7 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                                 if ua is not None and ua.type == "identifier" and text(ua) in taint:
                                     tt = self.oracle.expr_type(self.path, ua)
                                     if tt and tt.startswith("&"):
-                                        c["element_ref"] = "kept"
-                                        c["x_element_ref_lvl"] = self.olvl
+                                        c["element_ref"] = {"value": "kept", "lvl": self.olvl}
                     if name in ("swap",) and len(args) == 2:
                         c["args"] = [{"kind": "index", "index": self.index_nf(a, ivnames, midpoints, ctx,
                                                                               source_txt=text(recv)), "lvl": "P1"}
@@ -989,8 +991,7 @@ def _effect(self, x, var, d, right, ivnames, own_ivars, taint, counter_names, si
         eff["var"] = "$" + var[1:]
     vt = self._var_type(d, ctx)
     if vt:
-        eff["var_type"] = vt[0]
-        eff["lvl"] = vt[1]
+        eff["var_type"] = {"value": vt[0], "lvl": vt[1]}
     return eff
 
 

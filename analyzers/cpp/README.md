@@ -84,11 +84,16 @@ Choice: the Python bindings (`libclang` 18.1.1 from PyPI, loading the installed
   declarations, canonical types, macro instantiations (detailed preprocessing record) and the
   template a specialisation comes from (`clang_getSpecializedCursorTemplate`) are all exposed.
 
-Known limits of the bindings, which cost facts (see `conformance-results.md`): implicit template
-instantiations are not visited, so the parameter type of a generic lambda after instantiation and
-the element type of a view-typed local (`range_value_t` of a `transform_view`) are not available;
-only function-template specialisations referenced from repository code are reported as
-instantiations (members of class templates are not). Parsing uses
+Known limit of the bindings: implicit template instantiations are not visited. Two facts that need them
+are read instead from a **filtered JSON AST dump** of the one function concerned
+(`clang++ -Xclang -ast-dump=json -Xclang -ast-dump-filter=<function>` with the unit's own arguments,
+`Semantics.lambda_info`): the instantiated parameter types of a generic lambda (`[](auto c)` after
+`views::chunk`) and the result types of lambdas, from which the element type of a `transform` view is
+taken; elements of pass-through views (`filter`, `take`, `drop`, `reverse`, `common`, `all`, `stride`, ...)
+are their source's element (`via: inference`, stage `result_type.element`). Function-template
+specialisations referenced from repository code are reported as instantiations; for members of class
+templates the compiler side now records the class's arguments, but the front end does not yet attach them
+to sites (the method has no `generic_params` of its own), so they are not emitted. Parsing uses
 `CXTranslationUnit_KeepGoing` (passed as `0x200`, not named in the bindings) so that a missing
 header does not end a translation unit.
 
@@ -124,7 +129,8 @@ Errors are tolerated and counted (`run.json` `build`: translation units, units w
 error). No project code is run and nothing is fetched. The P3 "build outcome" is `ok` when every
 unit parsed without error, else `partial`.
 
-**F (the project's build).** The checkout is copied (`.git` only when submodules must be fetched)
+**F (the project's build).** The pilot procedure, including the fixed list of system packages and the
+registry-recipe step for Conan and vcpkg units, is in `build-env.md`. The checkout is copied (`.git` only when submodules must be fetched)
 and built in the copy, never in the checkout: CMake (`-G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`,
 clang/clang++), Meson, Make or Autotools (`./configure`, then `make`, with a compiler wrapper that
 logs every invocation and is turned into a compile database). Git submodules are fetched with
@@ -168,12 +174,16 @@ analyzers/cpp/analyze --level F  --repo CHECKOUT --out f.jsonl  --run-meta f.jso
 ```
 
 Useful options: `--work DIR` keeps facts, logs and the build log; `--keep-facts FILE`;
-`--compile-db FILE` gives F a compile database as the project's own means instead of a build
+`--facts-only` stores facts and run.json without running the engine (decision D-014; the pilot uses it);
+`--extract-budget S` limits the compiler pass at P3/F (default 600 s); `--registry conan|vcpkg --packages
+NAMES` tries the registry recipe first at F; `--compile-db FILE` gives F a compile database as the project's own means instead of a build
 (used for the conformance corpus, which has no build system); `--no-tidy` skips the clang-tidy
 baseline (it roughly doubles P3/F time).
 
 * Tests: `/home/user/research-work/analyzers-cpp/venv/bin/python -I -m unittest discover -s analyzers/cpp/tests -v`
-  (21 tests; the libclang test is skipped when libclang cannot be loaded).
+  (the libclang test is skipped when libclang cannot be loaded).
+* Pilot (protocol `pilot/run-protocol.md`): `pilot-runs/checkout_units.py`, then `pilot-runs/pilot_cpp.py`;
+  summary in `pilot/runs/cpp/`.
 * Conformance: `analyzers/cpp/conformance/run_conformance.sh` (outputs in
   `/home/user/research-work/analyzers-cpp/conf`).
 * Pilot: `analyzers/cpp/pilot-runs/run_pilot.sh NAME CHECKOUT URL`.
@@ -203,8 +213,8 @@ use and whether project code was executed, the engine's message, and for P3/F th
   macros; other invocations (`EXPECT_TRUE`, project macros from headers) are known only at P3/F.
   Unusual macro syntax (a macro used as a statement without `;`, `FOREACH(x, v) {`) can mislead
   tree-sitter locally.
-* F misses the element types listed in 1.1 and instantiations of members of class templates; it
-  parses each source in one configuration (the first in the compile database).
+* F misses instantiations of members of class templates (1.1) and element types of views other than those
+  listed in 1.1; it parses each source in one configuration (the first in the compile database).
 * The F build-outcome classification is a heuristic over the build log; network use by a build is
   reported from declared fetchers (FetchContent, ExternalProject, CPM, Conan, vcpkg) and fetched
   submodules, not monitored.

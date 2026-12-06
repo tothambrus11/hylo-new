@@ -294,5 +294,37 @@ class Semantic(unittest.TestCase):
             shutil.rmtree(d)
 
 
+class SemanticLambdas(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from cppfe.clangsem import configure
+            configure()
+        except Exception as e:
+            raise unittest.SkipTest(f"libclang unavailable: {e}")
+
+    def test_generic_lambda_param_and_transform_element(self):
+        from cppfe.clangsem import Semantics
+        d = tempfile.mkdtemp()
+        try:
+            src = ("#include <vector>\n#include <ranges>\n#include <numeric>\n"
+                   "int f(const std::vector<int>& v){ auto r = v | std::views::transform([](int x){ return x * 2L; });\n"
+                   " auto g = [](auto c){ return c + 1; }; int s = g(1); for (long y : r) s += y; return s; }\n")
+            p = os.path.join(d, "a.cpp")
+            with open(p, "w") as fh:
+                fh.write(src)
+            sem = Semantics("F", [d], ["a.cpp"])
+            sem.add_tu(p, ["-x", "c++", "-std=c++20"])
+            info = sem.lambda_info("a.cpp", "f")
+            vals = list(info.values())
+            self.assertIn(["long"], [e["returns"] for e in vals])
+            self.assertIn({"c": ["int"]}, [e["params"] for e in vals])
+            fs = facts(src, "F", "a.cpp", sem)
+            bind = [x for x in fs if x["construct"] == "chain"][0]
+            self.assertEqual(bind["chain"]["stages"][-1]["result_type"]["element"], "long")
+        finally:
+            shutil.rmtree(d)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -191,6 +191,19 @@ type-checked without errors; elsewhere the fact is omitted. On the corpus it fir
 loops of I56 and I63, and on none of the lockstep, strided, backward, neighbour or two-cursor
 loops, matching codebook R-LINT L1–L8.
 
+## Pilot protocol mode and spec v1
+
+`analyze --facts-dir DIR` stores `facts.jsonl.gz` (and `build.log` at P3/F) without running the
+engine (decision D-014); at F the facts file exists only for build outcomes `ok`/`partial`,
+otherwise the driver's extraction is stored as `partial-facts.jsonl.gz`. `run_pilot_protocol.py`
+implements `pilot/run-protocol.md` (checkout, eligibility, levels, IR validation, status CSV);
+the environment is in `build-env.md`. Facts use the spec-v1 encodings of ir.md §15 (boxes for
+`receiver_is_iterator`, `element_ref`, `var_type`; `decl.trait`, `compound_op`, stage `mode`,
+`from_closure`, `state` cursors). A defect found while preparing the pilot and fixed before it:
+the driver discarded the compiler's exit status, so under cargo a crate with errors looked
+built (trial runs before 2026-12-06 03:00 may have reported `ok`/`partial` where compilation
+had failed; their outcomes came from the error messages, not the exit status).
+
 ## Limits (known, not hidden)
 
 * **Engine and expected records move.** Conformance numbers are a snapshot of the engine on

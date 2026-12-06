@@ -6,14 +6,14 @@
  },
  "repo": "https://github.com/gregdmeyer/iqpwn",
  "commit": "4af51d684aa162e1d3e5a070a65365ac3b3d3e51",
- "started": "2026-12-06T02:31:38+00:00",
+ "started": "2026-12-06T02:40:12+00:00",
  "tools": {
   "python": "3.13.18",
   "tree-sitter": "0.27.0",
   "tree-sitter-julia": "0.23.1",
   "julia": "julia version 1.13.4"
  },
- "project_code_executed": false,
+ "project_code_executed": true,
  "network_used": false,
  "files": {
   "seen": 9,
@@ -30,32 +30,58 @@
  "engine": {
   "exit": 0,
   "message": [
-   "engine: 176 candidate facts -> 180 records (julia, level F)"
+   "engine: 176 candidate facts -> 216 records (julia, level F)"
   ]
  },
- "ended": "2026-12-06T02:31:38+00:00",
- "wall_seconds": 0.21,
- "cpu_seconds": 0.28,
- "peak_memory_mb": 29.8,
+ "ended": "2026-12-06T02:40:22+00:00",
+ "wall_seconds": 9.92,
+ "cpu_seconds": 9.76,
+ "peak_memory_mb": 429.5,
  "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
- "records": 180,
+ "records": 216,
  "candidate_facts": 185,
  "build": {
-  "outcome": "other",
-  "first_error": "no package (Project.toml with name, uuid and src/<name>.jl), no environment and no test suite: nothing to load",
+  "outcome": "ok",
+  "first_error": null,
   "environment_instantiated": false,
-  "package_loaded": false,
-  "tests_ran": false,
-  "tests_passed": null
+  "package_loaded": null,
+  "tests_ran": true,
+  "tests_passed": true,
+  "load_test_seconds": 9.7,
+  "test_seconds": 6.0,
+  "trace_compile_statements": 276,
+  "typer_status": {
+   "test_seconds": 6.0,
+   "methods": 79,
+   "method_instances": 79,
+   "tests": "passed",
+   "collect_seconds": 3.1,
+   "seconds": 9.5,
+   "mode": "f",
+   "load": "skipped",
+   "julia": "1.13.4",
+   "static_inferences": 8
+  }
  },
  "types": {
-  "sites": 185,
-  "resolved": 0,
-  "abstract": 0,
-  "unreached": 185,
-  "share_resolved": 0.0,
-  "share_abstract": 0.0,
-  "share_unreached": 1.0,
-  "note": "no typed facts: every site keeps only its syntactic (P2) facts"
+  "sites": 176,
+  "resolved": 49,
+  "abstract": 20,
+  "unreached": 107,
+  "resolved_static_only": 0,
+  "values_joined": 28,
+  "values_abstract": 0,
+  "values_ambiguous": 0,
+  "values_unmatched": 18,
+  "stages_joined": 18,
+  "stages_ambiguous": 0,
+  "stages_unmatched": 1,
+  "methods_ambiguous": 0,
+  "instantiations": 86,
+  "sites_executed": 104,
+  "sites_with_coverage_data": 121,
+  "share_resolved": 0.2784,
+  "share_abstract": 0.1136,
+  "share_unreached": 0.608
  }
 }

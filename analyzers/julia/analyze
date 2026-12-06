@@ -444,7 +444,11 @@ def run_typed(a, repo, work, syn_facts, facts, log, meta):
         types["share_abstract"] = round(tstats["abstract"] / n, 4)
         types["share_unreached"] = round(tstats["unreached"] / n, 4)
     else:
-        nsites = max(0, count_lines(syn_facts) - 1)
+        nsites = 0
+        with open(syn_facts) as fh:
+            for line in fh:
+                if '"fact": "site"' in line:
+                    nsites += 1
         types = {"sites": nsites, "resolved": 0, "abstract": 0, "unreached": nsites, "share_resolved": 0.0,
                  "share_abstract": 0.0, "share_unreached": 1.0 if nsites else 0.0,
                  "note": "no typed facts: every site keeps only its syntactic (P2) facts"}

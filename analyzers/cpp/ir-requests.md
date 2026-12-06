@@ -11,12 +11,9 @@ which it is emitted.
 
 ## IR gaps noted but not requested
 
-* **Element types of view-typed locals and of generic-lambda parameters at F.** The facts can carry
-  them (`types[].element`), but the libclang Python bindings do not expose implicit template
-  instantiations, so the front end cannot read `range_value_t` of a `transform_view` or the
-  parameter type of `[](auto c)` after instantiation. This is a front-end limitation (missing fact),
-  not an IR gap; it costs conformance idioms I32.b, I34.b and I81 at F (see
-  `conformance-results.md`).
+* **Element types of view-typed locals and of generic-lambda parameters at F** were a front-end gap in
+  the first version; they are now supplied from a filtered Clang AST dump (README section 1.1), so no
+  IR change is needed.
 * **Index write versus read on a subscript outside loops** was missing in the first IR 1 text; the
   IR added `result.use = assignment_target` on 2026-12-06, which the front end now emits, so no
   `x_` field is needed.

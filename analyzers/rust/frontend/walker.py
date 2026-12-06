@@ -1101,8 +1101,7 @@ class FileWalker:
         if self.want("P2") and isinstance(recv, str):
             info = self._p2_receiver(recv, stages, site)
             if info is not None:
-                st["receiver_is_iterator"] = info
-                st["x_receiver_is_iterator_lvl"] = "P2"
+                st["receiver_is_iterator"] = {"value": info, "lvl": "P2"}
             rt = self._p2_return(nm, recv, stages, site)
             if rt is not None:
                 st["result_type"] = rt
@@ -1125,7 +1124,7 @@ class FileWalker:
                     origin = {"std": "std", "local": "repo", "dep": "dependency"}.get(one("origin"), "unknown")
                     st["decl"] = {"qualified": d, "origin": origin, "lvl": self.olvl}
                     if one("trait"):
-                        st["decl"]["x_trait"] = one("trait")
+                        st["decl"]["trait"] = one("trait")
                 ty = one("ty")
                 if ty and "{type error}" not in ty:
                     st["result_type"] = rtypes.type_fact(ty, "compiler", self.olvl)
@@ -1134,9 +1133,7 @@ class FileWalker:
                         st["result_type"]["element"] = rtypes.clean(item)
                 ri = one("riter")
                 if ri is not None:
-                    st["receiver_is_iterator"] = bool(ri)
-                    st.pop("x_receiver_is_iterator_lvl", None)
-                    st["x_receiver_is_iterator_lvl"] = self.olvl
+                    st["receiver_is_iterator"] = {"value": bool(ri), "lvl": self.olvl}
                 rty = one("rty")
                 if rty:
                     st["x_receiver_type"] = {"spelled": rty, "canonical": rtypes.strip_refs(rty), "lvl": self.olvl}
@@ -1314,6 +1311,8 @@ class FileWalker:
         site["chain"] = {"stages": stages, "lvl": "P1"}
         self.site_of_node[top.id] = site["id"]
         site["result"] = self._result(site, top, ctx)
+        if site["result"].get("use") == "assignment_target" and stages and stages[-1].get("syntax") == "subscript":
+            stages[-1]["mode"] = "readwrite" if site["result"].get("compound_op") else "write"
         if top.type == "call_expression" and stages and stages[-1]["name"] in ("collect", "to_vec", "concat", "join"):
             into = self._into_type(top, stages[-1], ctx)
             if into:
@@ -1420,7 +1419,7 @@ class FileWalker:
             return r
         if t == "closure_expression":
             r["use"] = "returned"
-            r["x_returned_from"] = "closure"
+            r["from_closure"] = True
             return r
         if t == "expression_statement":
             r["use"] = "discarded"
@@ -1518,7 +1517,7 @@ class FileWalker:
             return r
         if t == "compound_assignment_expr" and field(p, "left") is not None and field(p, "left").id == n.id:
             r["use"] = "assignment_target"
-            r["x_compound_op"] = text(p.child_by_field_name("operator"))
+            r["compound_op"] = text(p.child_by_field_name("operator"))
             return r
         if t == "compound_assignment_expr":
             r["use"] = "operand"

@@ -11,7 +11,7 @@ mkdir -p "$OUT"
 for L in P0 P1 P2 P3 F; do
   "$HERE/analyze" --level $L --repo "$ROOT/spec/conformance/rust" --out "$OUT/$L.records.jsonl" \
       --run-meta "$OUT/$L.run.json" --repo-id conformance/rust \
-      --commit 0000000000000000000000000000000000000000 --keep-facts "$OUT/$L.facts.jsonl"
+      --commit 0000000000000000000000000000000000000000 --synthesize-manifest --keep-facts "$OUT/$L.facts.jsonl"
   (cd "$ROOT/analyzers/common" && python3 -I compare.py conformance --lang rust --records "$OUT/$L.records.jsonl" \
       --md "$OUT/$L.md" --json "$OUT/$L.json" && python3 -I validate.py "$OUT/$L.records.jsonl" --report "$OUT/$L.validate.json" > /dev/null || true)
   cat "$OUT/$L.md" >> "$OUT/conformance-sections.md"

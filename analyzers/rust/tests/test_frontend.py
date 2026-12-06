@@ -116,7 +116,7 @@ class Loops(unittest.TestCase):
         self.assertEqual(lp["accesses"][0]["index"], {"terms": [{"ivar": "i", "coef": 1}], "const": 0})
         self.assertEqual(lp["effects"][0]["op"], "+")
         self.assertEqual(lp["effects"][0]["rhs"], "element")
-        self.assertEqual(lp["effects"][0]["var_type"], "{integer}")
+        self.assertEqual(lp["effects"][0]["var_type"], {"value": "{integer}", "lvl": "P2"})
         # the size query in the header is a candidate whose result is the loop bound
         ln = by_line(fs, 3, "chain")[0]
         self.assertEqual(ln["result"]["use"], "loop_bound")
@@ -201,6 +201,7 @@ class Chains(unittest.TestCase):
                        "fn g(v: &Vec<i32>) -> f64 {\n    let e = v.iter().filter(|&&x| x % 2 == 0);\n"
                        "    let mut s = 0.0;\n    for &x in e {\n        s = s * 0.5 + x as f64;\n    }\n    s\n}\n")
         self.assertEqual(by_line(fs, 2)[0]["result"]["use"], "assignment_target")
+        self.assertEqual(by_line(fs, 2)[0]["chain"]["stages"][0]["mode"], "write")
         bind = by_line(fs, 5)[0]
         loop = by_line(fs, 7, "loop")[0]
         self.assertEqual(bind["result"]["binding"]["uses"], [{"kind": "source_of", "site": loop["id"], "lvl": "P1"}])
@@ -243,7 +244,7 @@ class Levels(unittest.TestCase):
         fs = facts_for(self.SRC, level="P2")
         t = fs[0]["values"][0]["types"][0]
         self.assertEqual((t["canonical"], t["via"], t["lvl"]), ("Vec<i32>", "declaration", "P2"))
-        self.assertTrue(fs[0]["chain"]["stages"][1]["receiver_is_iterator"])
+        self.assertEqual(fs[0]["chain"]["stages"][1]["receiver_is_iterator"], {"value": True, "lvl": "P2"})
 
     def test_compiler_facts_attach_at_f(self):
         o = [{"k": "crate", "name": "x", "root": "lib.rs", "files": ["lib.rs"], "errors": 0},
@@ -256,7 +257,7 @@ class Levels(unittest.TestCase):
         self.assertEqual((ty["canonical"], ty["lvl"]), ("Vec<i32>", "F"))
         st = fs[0]["chain"]["stages"][1]
         self.assertEqual(st["decl"], {"qualified": "std::iter::Iterator::sum", "origin": "std", "lvl": "F",
-                                      "x_trait": "std::iter::Iterator"})
+                                      "trait": "std::iter::Iterator"})
 
 
 class BuildOutcomes(unittest.TestCase):

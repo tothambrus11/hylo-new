@@ -1,5 +1,18 @@
 # IR requests from the Rust front ends
 
+**Status (spec v1, ir.md §15; answers in `analyzers/common/codebook-issues.md` F).** Adopted and
+now emitted in the adopted spelling: R2 (`receiver_is_iterator` as a `{value, lvl}` box), R15
+(`element_ref` box), accumulator `var_type` box, R3 (`decl.trait`), R6 (`result.compound_op`
+plus stage `mode: write|readwrite` on assigned subscripts), R8 (`result.from_closure`). R12 is
+now encoded as answered: a `while let Some(x) = c.pop()` loop has a cursor of kind `state` over
+`c` (the call's name kept in `x_condition_call`). R9 (`match` scrutinee) is not yet re-encoded as
+per-arm binding uses (kept as `x_match_scrutinee`). R5: the turbofish target goes to
+`result.into` (as answered); R1, R4, R7, R10, R11, R13, R14, R16 stay `x_`; R18 not adopted.
+Facts whose level has no box (callee `origin`, `result.element_refs`) still force one
+front-end run per level; the wrapper keeps per-level runs.
+
+Original requests:
+
 Facts the Rust front ends can see and emit as optional `x_` fields (ir.md §1: never a
 codebook decision), with the reason each is needed. Numbered so that the engine team can
 refer to them. None of them is read by the engine today.

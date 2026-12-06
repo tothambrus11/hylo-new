@@ -475,7 +475,7 @@ impl<'tcx> Visitor<'tcx> for Extractor<'tcx> {
     }
 }
 
-fn main() {
+fn main() -> std::process::ExitCode {
     let mut args: Vec<String> = std::env::args().collect();
     // Under cargo's RUSTC_WORKSPACE_WRAPPER the second argument is the path of rustc itself.
     if args.len() > 1 && (args[1].ends_with("rustc") || args[1].ends_with("rustc.exe")) {
@@ -486,7 +486,9 @@ fn main() {
     // Probes (`-vV`, `--print ...`) and dependency builds are passed through unchanged.
     let probing = args.iter().any(|a| a == "-vV" || a == "-V" || a == "--version" || a.starts_with("--print"));
     let mut cb = Callbacks { mode, out_dir: if probing { None } else { out_dir } };
+    // The compiler's exit status is the driver's (non-zero when the crate has errors), so that
+    // cargo stops and reports the failure as rustc would.
     rustc_driver::catch_with_exit_code(move || {
         rustc_driver::run_compiler(&args, &mut cb);
-    });
+    })
 }

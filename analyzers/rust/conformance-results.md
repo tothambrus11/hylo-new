@@ -2,11 +2,12 @@
 
 Produced by `analyzers/rust/run_conformance.sh` (every level through `analyze`, then
 `analyzers/common/compare.py conformance --lang rust`; records also checked with
-`validate.py`: 0 errors at every level). Engine: `analyzers/common/engine/` of 2026-12-06
-(core.py 02:30:35; it changed several times during this work, and with it the numbers: with
-the engine of 02:21 the same F facts passed 80/96). Re-run the script after engine or
-expected-record changes. Reference point: the engine on the engine team's hand-written ideal
-F facts (`analyzers/common/tests/oracle/rust.facts.jsonl`) passes 96/96 with the same engine.
+`validate.py`: 0 errors at every level). **Re-run against the spec-version-1 engine** after the
+coordinator froze spec v1 (decision D-013; the engine team's oracle facts pass 201/201 across
+C++ and Rust), with the front end's spec-v1 encodings (ir.md §15 boxes and adopted fields).
+The pass counts are unchanged from the last pre-v1 run (P2, P3, F 95/96 each); the summary
+and appendix below are from the v1 run. Earlier engine versions gave other numbers (80/96 at F
+with the engine of 02:21), which is why D-014 runs the engine centrally.
 
 ## Summary per level
 
@@ -20,7 +21,7 @@ on unmarked lines (size queries that the engine keeps as their own `access` site
 |---|---|---|---|---|---|---|---|
 | P0 | 0/96 (0.0%) | 102/106 | 4 | 15 | 2 | 96.2% | 85.7% |
 | P1 | 1/96 (1.0%) | 105/106 | 1 | 1 | 2 | 99.1% | 97.2% |
-| P2 | 94/96 (97.9%) | 105/106 | 1 | 0 | 0 | 99.1% | 100.0% |
+| P2 | 95/96 (99.0%) | 105/106 | 1 | 0 | 0 | 99.1% | 100.0% |
 | P3 | 95/96 (99.0%) | 105/106 | 1 | 0 | 0 | 99.1% | 100.0% |
 | F | 95/96 (99.0%) | 106/106 | 0 | 1 | 0 | 100.0% | 99.1% |
 
@@ -33,13 +34,14 @@ P0 is the shared lexical front end (`analyzers/common/p0`), run through the Rust
 matched records whose value is `unknown`. Full per-field tables, including `required_min`
 axes and `agreement (known)`, are in the appendix.
 
+| Field | P0: agree / unknown | P1: agree / unknown | P2: agree / unknown | P3: agree / unknown | F: agree / unknown |
 |---|---|---|---|---|---|
 | `kind` | 56.8% / 29.5% | 96.9% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `stages.ops` | 79.4% / 2.9% | 92.4% / 3.8% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `stages.forms` | 82.4% / 2.0% | 94.3% / 1.9% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `sources.class` | 2.0% / 86.2% | 1.7% / 95.0% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `sources.role` | 67.6% / 25.9% | 99.1% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
-| `sources.required` | 40.2% / 30.2% | 69.6% / 5.9% | 99.2% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
+| `sources.required` | 40.2% / 30.2% | 69.6% / 5.9% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `sources.required.passes` | 58.8% / 33.3% | 94.8% / 4.3% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `sources.required.direction` | 64.7% / 33.3% | 94.8% / 4.3% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `sources.required.access` | 61.8% / 33.3% | 93.9% / 4.3% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
@@ -47,8 +49,8 @@ axes and `agreement (known)`, are in the appendix.
 | `sources.required.position` | 61.8% / 33.3% | 95.7% / 4.3% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `sources.required.mutation` | 63.7% / 33.3% | 94.8% / 4.3% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `sources.required.element` | 65.7% / 33.3% | 94.8% / 4.3% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
-| `sources.required.order` | 55.9% / 34.3% | 73.0% / 6.1% | 99.2% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
-| `sources.required_min` | 43.1% / 30.2% | 70.4% / 5.9% | 99.2% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
+| `sources.required.order` | 55.9% / 34.3% | 73.0% / 6.1% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
+| `sources.required_min` | 43.1% / 30.2% | 70.4% / 5.9% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `consumption.mode` | 39.2% / 58.8% | 97.1% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `early_exit` | 63.7% / 33.3% | 95.2% / 3.8% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |
 | `mutation` | 61.8% / 33.3% | 94.3% / 4.8% | 100.0% / 0.0% | 100.0% / 0.0% | 100.0% / 0.0% |

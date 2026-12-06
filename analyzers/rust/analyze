@@ -45,6 +45,10 @@ from frontend import build as B  # noqa: E402
 ANALYZER = "rust-analyzer-ladder"
 
 
+class SkipBuild(Exception):
+    pass
+
+
 def now():
     return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
@@ -161,6 +165,9 @@ def p3_extract(copy, odir, drv, env0, log, deadline):
         env = dict(env0, RSFACTS_OUT=odir, RSFACTS_MODE="P3")
         r = B.run_limited([drv] + args + [t["root"]], env=env, timeout=left)
         diags = [json.loads(l) for l in r["stderr"].splitlines() if l.startswith("{")]
+        BUILDLOG.append(("rsfacts-driver " + " ".join(args) + " " + t["root"],
+                         "\n".join((d.get("rendered") or d.get("message") or "").rstrip() for d in diags
+                                    if d.get("level") in ("error", "warning"))))
         errs = [d for d in diags if d.get("level") == "error"]
         if errs and first_error is None:
             first_error = (errs[0].get("message") or "").strip()
@@ -199,11 +206,40 @@ def p3_extract(copy, odir, drv, env0, log, deadline):
             "kinds": {os.path.relpath(t["root"], copy): t["kind"] for t in targets}}
 
 
-def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir):
+BUILDLOG = []
+
+
+def toolchain_rule(repo):
+    """Rule for crates that declare a toolchain (build-env.md section 4): a rust-toolchain file naming
+    nightly/beta/a dated channel or a release newer than 1.97 cannot be honoured by a driver built on
+    stable 1.97 -> toolchain-mismatch without a build; stable or a release <= 1.97 is built with 1.97."""
+    for name in ("rust-toolchain.toml", "rust-toolchain"):
+        p = os.path.join(repo, name)
+        if not os.path.isfile(p):
+            continue
+        txt = open(p, encoding="utf-8", errors="replace").read()
+        m = re.search(r'channel\s*=\s*"([^"]+)"', txt) or re.match(r"\s*(\S+)", txt)
+        ch = m.group(1) if m else ""
+        declared = {"file": name, "channel": ch}
+        if re.match(r"^(nightly|beta)", ch):
+            return declared, "toolchain-mismatch", "%s declares channel %s; the driver is built on stable 1.97.0" % (name, ch)
+        v = re.match(r"^(\d+)\.(\d+)", ch)
+        if v and (int(v.group(1)), int(v.group(2))) > (1, 97):
+            return declared, "toolchain-mismatch", "%s declares %s, newer than 1.97.0" % (name, ch)
+        return declared, None, None
+    return None, None, None
+
+
+def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir, synth=False):
     """`cargo check --workspace --all-targets` with the driver as RUSTC_WORKSPACE_WRAPPER, then
     `cargo clippy` for the needless_range_loop baseline; dependencies are fetched and built,
     build scripts and procedural macros run (recorded in run.json)."""
     if not os.path.exists(os.path.join(copy, "Cargo.toml")):
+        if not synth:
+            BUILDLOG.append(("no build", "no Cargo.toml at the unit's root (build-env.md 3.1)"))
+            return {"outcome": "other", "first_error": "no Cargo.toml at the unit's root", "cargo_check_rc": None,
+                    "artifacts": 0, "build_scripts_run": 0, "fetched_dependencies": False, "fetch_rc": None,
+                    "clippy": [], "clippy_info": {"ran": False}, "kinds": {}, "members": []}
         B.synth_manifest(copy, log)
     man = os.path.join(copy, "Cargo.toml")
     env = dict(env0, CARGO_TARGET_DIR=target_dir, CARGO_BUILD_JOBS=str(jobs), CARGO_TERM_COLOR="never",
@@ -224,6 +260,7 @@ def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir):
     # fetch (network) with the lock file in the copy
     fetch = B.run_limited(["cargo", "fetch", "--manifest-path", man], env=env, cwd=copy,
                           timeout=max(10, deadline - time.time()))
+    BUILDLOG.append(("cargo fetch", fetch["stderr"]))
     log.append({"step": "cargo-fetch", "rc": fetch["rc"], "seconds": fetch["seconds"],
                 "stderr_tail": fetch["stderr"][-1500:]})
     msgs_path = os.path.join(odir, "..", "cargo-check.jsonl")
@@ -231,6 +268,7 @@ def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir):
     chk = B.run_limited(["cargo", "check", "--workspace", "--all-targets", "--message-format", "json", "-j", str(jobs),
                          "--manifest-path", man], env=envw, cwd=copy, timeout=max(10, deadline - time.time()),
                         stdout_path=msgs_path)
+    BUILDLOG.append(("cargo check (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)", chk["stderr"]))
     log.append({"step": "cargo-check", "rc": chk["rc"], "seconds": chk["seconds"], "timed_out": chk["timed_out"],
                 "stderr_tail": chk["stderr"][-3000:]})
     msgs = B.parse_messages(msgs_path)
@@ -241,7 +279,7 @@ def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir):
     built = sum(1 for m in msgs if m.get("reason") == "compiler-artifact")
     scripts = sum(1 for m in msgs if m.get("reason") == "build-script-executed")
     clippy_msgs, clippy_info = [], {"ran": False}
-    left = deadline - time.time()
+    left = min(600.0, deadline + 600 - time.time())     # Clippy: extraction budget (10 min) after the build
     if left > 30 and not chk["timed_out"]:
         cl_path = os.path.join(odir, "..", "cargo-clippy.jsonl")
         cl = B.run_limited(["cargo", "clippy", "--workspace", "--all-targets", "--message-format", "json", "-j",
@@ -249,6 +287,7 @@ def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir):
                            env=env, cwd=copy, timeout=left, stdout_path=cl_path)
         clippy_msgs = [m for m in B.parse_messages(cl_path) if m.get("reason") == "compiler-message"]
         clippy_info = {"ran": True, "rc": cl["rc"], "seconds": cl["seconds"], "timed_out": cl["timed_out"]}
+        BUILDLOG.append(("cargo clippy (needless_range_loop baseline)", cl["stderr"]))
         log.append({"step": "cargo-clippy", **clippy_info, "stderr_tail": cl["stderr"][-1500:]})
     return {"outcome": outcome, "first_error": first, "cargo_check_rc": chk["rc"], "artifacts": built,
             "build_scripts_run": scripts, "fetched_dependencies": fetch["rc"] == 0 and "Downloaded" in fetch["stderr"]
@@ -260,7 +299,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--level", required=True, choices=["P0", "P1", "P2", "P3", "F"])
     ap.add_argument("--repo", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", help="records.jsonl (runs the shared engine); omit with --facts-dir")
+    ap.add_argument("--facts-dir", help="pilot protocol mode: store facts.jsonl.gz (and build.log) here; no engine")
     ap.add_argument("--run-meta", required=True)
     ap.add_argument("--repo-id")
     ap.add_argument("--commit")
@@ -268,13 +308,27 @@ def main(argv=None):
     ap.add_argument("--keep-facts", help="also copy the site facts here")
     ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--timeout", type=int, default=1200, help="wall-clock limit for one repository's build (s)")
+    ap.add_argument("--synthesize-manifest", action="store_true",
+                    help="F on a directory of loose .rs files without Cargo.toml (conformance corpus only)")
+    ap.add_argument("--extract-timeout", type=int, default=600, help="limit for P3 extraction and F's Clippy pass (s)")
     a = ap.parse_args(argv)
 
+    # rustup overrides (rust-toolchain files in the analysed code) are ignored: every cargo/rustc call
+    # uses the stable 1.97.0 toolchain the driver is built on (build-env.md); declared toolchains
+    # are handled by toolchain_rule().
+    os.environ["RUSTUP_TOOLCHAIN"] = "stable"
     t0, started = time.time(), now()
     self0 = resource.getrusage(resource.RUSAGE_SELF)
     repo = os.path.realpath(a.repo)
-    if os.path.exists(a.out):
+    if not a.out and not a.facts_dir:
+        ap.error("--out or --facts-dir is required")
+    if a.out and os.path.exists(a.out):
         os.remove(a.out)          # never report a stale records file
+    if a.facts_dir:
+        os.makedirs(a.facts_dir, exist_ok=True)
+        for fn in ("facts.jsonl.gz", "partial-facts.jsonl.gz", "build.log"):
+            if os.path.exists(os.path.join(a.facts_dir, fn)):
+                os.remove(os.path.join(a.facts_dir, fn))
     repo_id, commit = detect_identity(repo, a.repo_id, a.commit)
     tag = re.sub(r"[^A-Za-z0-9_.-]", "_", repo_id)[-60:] + "-" + a.level + "-" + str(os.getpid())
     run_dir = os.path.join(a.work, "runs", tag)
@@ -296,7 +350,8 @@ def main(argv=None):
             nfiles = len(rust_files(repo))
             m = re.search(r"p0: (\d+) files", r.stderr)
             stats = {"files_seen": nfiles, "files_analysed": int(m.group(1)) if m else None,
-                     "files_failed": (nfiles - int(m.group(1))) if m else None}
+                     "files_failed": (nfiles - int(m.group(1))) if m else None,
+                     "sites": sum(1 for l in open(facts) if '"fact": "site"' in l) if os.path.exists(facts) else None}
         elif a.level in ("P1", "P2"):
             stats = run_frontend(a.level, repo, facts, stats_p, log=log)
         else:
@@ -305,6 +360,7 @@ def main(argv=None):
             env0 = dict(os.environ, LD_LIBRARY_PATH=os.path.join(sysroot, "lib") + (
                 ":" + os.environ["LD_LIBRARY_PATH"] if os.environ.get("LD_LIBRARY_PATH") else ""))
             env0.pop("RUSTC_BOOTSTRAP", None)
+
             copy = B.copy_tree(repo, os.path.join(run_dir, "src"))
             from frontend.files import rust_files
             files_from = os.path.join(run_dir, "files.txt")
@@ -312,15 +368,22 @@ def main(argv=None):
                 f.write("\n".join(rust_files(repo)) + "\n")
             odir = os.path.join(run_dir, "oracle")
             os.makedirs(odir, exist_ok=True)
-            deadline = time.time() + a.timeout
+            deadline = time.time() + (a.extract_timeout if a.level == "P3" else a.timeout)
             target_dir = os.path.join(run_dir, "target")
+            declared, tc_outcome, tc_msg = toolchain_rule(repo)
+            if declared:
+                meta["declared_toolchain"] = declared
+            if a.level == "F" and tc_outcome:
+                meta["build"] = {"outcome": tc_outcome, "first_error": tc_msg, "attempted": False,
+                                 "mode": "not built: toolchain rule (build-env.md)"}
+                raise SkipBuild()
             if a.level == "P3":
                 res = p3_extract(copy, odir, drv, env0, log, deadline)
                 meta["build"] = {"outcome": res["outcome"], "first_error": res["first_error"], "mode": "rustc driver "
                                  "on each crate root with guessed flags (edition, default features), no dependencies",
                                  "targets": res["targets"]}
             else:
-                res = f_extract(copy, odir, drv, env0, log, deadline, a.jobs, target_dir)
+                res = f_extract(copy, odir, drv, env0, log, deadline, a.jobs, target_dir, synth=a.synthesize_manifest)
                 meta["build"] = {k: res[k] for k in ("outcome", "first_error", "cargo_check_rc", "artifacts",
                                                      "build_scripts_run", "fetch_rc", "clippy_info")}
                 meta["build"]["mode"] = "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
@@ -341,9 +404,12 @@ def main(argv=None):
                                  files_from=files_from)
             stats["clippy_needless_range_loop_hits"] = len(hits)
             shutil.rmtree(target_dir, ignore_errors=True)
-        rc = run_engine(facts, a.level, repo_id, commit, a.out, log)
-        if rc != 0:
-            raise RuntimeError("engine failed")
+        if a.out:
+            rc = run_engine(facts, a.level, repo_id, commit, a.out, log)
+            if rc != 0:
+                raise RuntimeError("engine failed")
+    except SkipBuild:
+        pass
     except Exception as e:  # recorded; exit status reflects whether records exist
         log.append({"step": "error", "error": "%s: %s" % (type(e).__name__, str(e)[:2000])})
         if a.level in ("P3", "F"):
@@ -363,14 +429,37 @@ def main(argv=None):
         "files_seen": stats.get("files_seen"), "files_analysed": stats.get("files_analysed"),
         "files_failed": stats.get("files_failed"), "files_failed_list": stats.get("failed", [])[:50],
         "candidate_facts": stats.get("sites"), "frontend_stats": {k: v for k, v in stats.items() if k != "failed"},
-        "records": count_lines(a.out) if os.path.exists(a.out) else 0, "log": log,
+        "records": count_lines(a.out) if a.out and os.path.exists(a.out) else None, "log": log,
     })
     if a.keep_facts and os.path.exists(facts):
         shutil.copy(facts, a.keep_facts)
+    if a.facts_dir:
+        import gzip
+        outcome = (meta.get("build") or {}).get("outcome")
+        name = "facts.jsonl.gz"
+        if a.level == "F" and outcome not in ("ok", "partial"):
+            name = "partial-facts.jsonl.gz"     # never presented as level F (protocol correction)
+            meta["facts_file"] = None
+            meta["partial_facts_file"] = name if os.path.exists(facts) else None
+        else:
+            meta["facts_file"] = name if os.path.exists(facts) else None
+        if os.path.exists(facts):
+            with open(facts, "rb") as fi, gzip.open(os.path.join(a.facts_dir, name), "wb") as fo:
+                shutil.copyfileobj(fi, fo)
+        if a.level in ("P3", "F"):
+            with open(os.path.join(a.facts_dir, "build.log"), "w", encoding="utf-8") as f:
+                for step, err in BUILDLOG:
+                    f.write("=== %s\n%s\n" % (step, err))
+                if not BUILDLOG:
+                    f.write("=== no build step run: %s\n" % ((meta.get("build") or {}).get("first_error") or ""))
+        shutil.rmtree(run_dir, ignore_errors=True)
     with open(a.run_meta, "w") as f:
         json.dump(meta, f, indent=1)
-    return 0 if os.path.exists(a.out) and meta["records"] >= 0 and not any(x.get("step") == "error" and "engine" in
-                                                                           x.get("error", "") for x in log) else 1
+    if a.facts_dir:
+        return 0 if (meta.get("facts_file") or meta.get("partial_facts_file") or
+                     (meta.get("build") or {}).get("attempted") is False) else 1
+    return 0 if os.path.exists(a.out) and not any(x.get("step") == "error" and "engine" in
+                                                  x.get("error", "") for x in log) else 1
 
 
 if __name__ == "__main__":

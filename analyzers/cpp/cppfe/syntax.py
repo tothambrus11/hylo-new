@@ -2103,6 +2103,9 @@ class Extractor:
             lsid = self.loop_whose_condition(p)
             if lsid is not None:
                 return {"use": "loop_bound", "site": lsid}
+            bsid = self.bound_only_local(p, f)
+            if bsid is not None:
+                return {"use": "loop_bound", "site": bsid}
             return {"use": "operand"}
         if t == "subscript_argument_list" or t == "subscript_expression":
             sub = p if t == "subscript_expression" else p.parent
@@ -2140,6 +2143,26 @@ class Extractor:
                     node, _ = self.init_before(name, li["loop"], f)
                     if node is not None and contains(decl_node, node):
                         return info["id"]
+        return None
+
+    def bound_only_local(self, expr, f):
+        """`rows = a.size() / cols`: the arithmetic initialises a local whose every later use is a loop bound;
+        return that loop's site id (the size value reaches only the bound, R-UNIT-5 observation)."""
+        p, child = self.up(expr)
+        while p is not None and p.type in ("binary_expression", "parenthesized_expression"):
+            p, child = self.up(p)
+        if p is None or p.type != "init_declarator":
+            return None
+        nn, _ = self._declarator_name(field(p, "declarator"))
+        if nn is None:
+            return None
+        d = self.lookup(self.t(nn), nn.start_byte, f)
+        if d is None or d.kind != "local":
+            return None
+        u = self.bound_use(d, f, None)
+        uses = u["binding"]["uses"]
+        if uses and not u["binding"]["reassigned"] and all(x.get("kind") == "loop_bound" for x in uses):
+            return uses[0]["site"]
         return None
 
     def callee_obj(self, cp):

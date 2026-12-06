@@ -6,7 +6,7 @@
  },
  "repo": "https://github.com/kabume/topo_1d_phc",
  "commit": "52a18ccf7facb1a47a8a4a419745f37a9d6b09d7",
- "started": "2026-12-06T02:31:38+00:00",
+ "started": "2026-12-06T02:48:32+00:00",
  "tools": {
   "python": "3.13.18",
   "tree-sitter": "0.27.0",
@@ -41,9 +41,9 @@
    "engine: 1884 candidate facts -> 1884 records (julia, level F)"
   ]
  },
- "ended": "2026-12-06T02:31:42+00:00",
- "wall_seconds": 3.59,
- "cpu_seconds": 3.61,
+ "ended": "2026-12-06T02:48:35+00:00",
+ "wall_seconds": 3.52,
+ "cpu_seconds": 3.41,
  "peak_memory_mb": 54.0,
  "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
  "records": 1884,
@@ -57,10 +57,10 @@
   "tests_passed": null
  },
  "types": {
-  "sites": 1895,
+  "sites": 1884,
   "resolved": 0,
   "abstract": 0,
-  "unreached": 1895,
+  "unreached": 1884,
   "share_resolved": 0.0,
   "share_abstract": 0.0,
   "share_unreached": 1.0,

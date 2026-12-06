@@ -1,0 +1,460 @@
+{
+ "summary": {
+  "repos": 35,
+  "files": 858,
+  "lines": 196953,
+  "files_julia_ok": 850,
+  "files_julia_error": 8,
+  "files_treesitter_error": 44,
+  "files_treesitter_error_on_valid_julia": 37,
+  "share_valid_files_with_treesitter_error": 0.0435,
+  "error_nodes_on_valid_files": 85,
+  "error_lines_on_valid_files": 1229,
+  "share_lines_in_error_on_valid_files": 0.00625,
+  "top_statements_on_valid_files": 24715,
+  "top_statements_with_error_on_valid_files": 124,
+  "repos_with_any_grammar_failure": 13
+ },
+ "files_with_errors": [
+  {
+   "repo": "0x0f0f0f__metatheory.jl",
+   "path": "0x0f0f0f__metatheory.jl/examples/while_superinterpreter_theory.jl",
+   "lines": 103,
+   "error_nodes": 2,
+   "error_lines": 2,
+   "top_statements": 12,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "0x0f0f0f__metatheory.jl",
+   "path": "0x0f0f0f__metatheory.jl/src/Syntax.jl",
+   "lines": 451,
+   "error_nodes": 2,
+   "error_lines": 2,
+   "top_statements": 1,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "0x0f0f0f__metatheory.jl",
+   "path": "0x0f0f0f__metatheory.jl/test/classic/reductions.jl",
+   "lines": 221,
+   "error_nodes": 2,
+   "error_lines": 186,
+   "top_statements": 10,
+   "top_statements_with_error": 2,
+   "julia": "ok"
+  },
+  {
+   "repo": "0x0f0f0f__metatheory.jl",
+   "path": "0x0f0f0f__metatheory.jl/test/egraphs/analysis.jl",
+   "lines": 352,
+   "error_nodes": 2,
+   "error_lines": 2,
+   "top_statements": 25,
+   "top_statements_with_error": 2,
+   "julia": "ok"
+  },
+  {
+   "repo": "0x0f0f0f__metatheory.jl",
+   "path": "0x0f0f0f__metatheory.jl/test/integration/taylor.jl",
+   "lines": 37,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 16,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "0x0f0f0f__metatheory.jl",
+   "path": "0x0f0f0f__metatheory.jl/test/tutorials/mu.jl",
+   "lines": 33,
+   "error_nodes": 1,
+   "error_lines": 17,
+   "top_statements": 13,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "benlauwens__resumablefunctions.jl",
+   "path": "benlauwens__resumablefunctions.jl/benchmark/benchmarks.jl",
+   "lines": 292,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 19,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "benlauwens__resumablefunctions.jl",
+   "path": "benlauwens__resumablefunctions.jl/src/transforms.jl",
+   "lines": 280,
+   "error_nodes": 2,
+   "error_lines": 2,
+   "top_statements": 31,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "drchainsaw__onnxnaivenasflux.jl",
+   "path": "drchainsaw__onnxnaivenasflux.jl/src/baseonnx/onnx3_pb.jl",
+   "lines": 1213,
+   "error_nodes": 11,
+   "error_lines": 12,
+   "top_statements": 180,
+   "top_statements_with_error": 8,
+   "julia": "ok"
+  },
+  {
+   "repo": "drchainsaw__onnxnaivenasflux.jl",
+   "path": "drchainsaw__onnxnaivenasflux.jl/test/deserialize/deserialize.jl",
+   "lines": 461,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 19,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "drchainsaw__onnxnaivenasflux.jl",
+   "path": "drchainsaw__onnxnaivenasflux.jl/test/serialize/serialize.jl",
+   "lines": 1330,
+   "error_nodes": 7,
+   "error_lines": 7,
+   "top_statements": 1,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "felipenoris__xlsx.jl",
+   "path": "felipenoris__xlsx.jl/src/XLSX.jl",
+   "lines": 308,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 2,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "felipenoris__xlsx.jl",
+   "path": "felipenoris__xlsx.jl/src/cellref.jl",
+   "lines": 961,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 193,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "felipenoris__xlsx.jl",
+   "path": "felipenoris__xlsx.jl/src/types.jl",
+   "lines": 1129,
+   "error_nodes": 6,
+   "error_lines": 21,
+   "top_statements": 155,
+   "top_statements_with_error": 2,
+   "julia": "ok"
+  },
+  {
+   "repo": "felipenoris__xlsx.jl",
+   "path": "felipenoris__xlsx.jl/src/cellformats/numberformat.jl",
+   "lines": 251,
+   "error_nodes": 1,
+   "error_lines": 251,
+   "top_statements": 82,
+   "top_statements_with_error": 41,
+   "julia": "ok"
+  },
+  {
+   "repo": "felipenoris__xlsx.jl",
+   "path": "felipenoris__xlsx.jl/src/charts/chartaxes.jl",
+   "lines": 768,
+   "error_nodes": 2,
+   "error_lines": 2,
+   "top_statements": 130,
+   "top_statements_with_error": 2,
+   "julia": "ok"
+  },
+  {
+   "repo": "felipenoris__xlsx.jl",
+   "path": "felipenoris__xlsx.jl/test/test_files/charts/imports.jl",
+   "lines": 113,
+   "error_nodes": 1,
+   "error_lines": 113,
+   "top_statements": 37,
+   "top_statements_with_error": 10,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliaci__coveragetools.jl",
+   "path": "juliaci__coveragetools.jl/test/BustedPackage/src/error_after_first.jl",
+   "lines": 7,
+   "error_nodes": 1,
+   "error_lines": 3,
+   "top_statements": 3,
+   "top_statements_with_error": 1,
+   "julia": "error"
+  },
+  {
+   "repo": "juliaci__coveragetools.jl",
+   "path": "juliaci__coveragetools.jl/test/BustedPackage/src/error_eof.jl",
+   "lines": 4,
+   "error_nodes": 1,
+   "error_lines": 3,
+   "top_statements": 2,
+   "top_statements_with_error": 1,
+   "julia": "error"
+  },
+  {
+   "repo": "juliaci__coveragetools.jl",
+   "path": "juliaci__coveragetools.jl/test/BustedPackage/src/error_middle.jl",
+   "lines": 15,
+   "error_nodes": 1,
+   "error_lines": 9,
+   "top_statements": 3,
+   "top_statements_with_error": 1,
+   "julia": "error"
+  },
+  {
+   "repo": "juliaci__coveragetools.jl",
+   "path": "juliaci__coveragetools.jl/test/BustedPackage/src/error_start.jl",
+   "lines": 5,
+   "error_nodes": 1,
+   "error_lines": 5,
+   "top_statements": 4,
+   "top_statements_with_error": 0,
+   "julia": "error"
+  },
+  {
+   "repo": "juliaci__coveragetools.jl",
+   "path": "juliaci__coveragetools.jl/test/BustedPackage/src/parseerr.jl",
+   "lines": 12,
+   "error_nodes": 1,
+   "error_lines": 2,
+   "top_statements": 4,
+   "top_statements_with_error": 1,
+   "julia": "error"
+  },
+  {
+   "repo": "juliagpu__gputoolbox.jl",
+   "path": "juliagpu__gputoolbox.jl/src/enum.jl",
+   "lines": 61,
+   "error_nodes": 4,
+   "error_lines": 2,
+   "top_statements": 7,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliagpu__gputoolbox.jl",
+   "path": "juliagpu__gputoolbox.jl/src/memoization.jl",
+   "lines": 262,
+   "error_nodes": 2,
+   "error_lines": 2,
+   "top_statements": 14,
+   "top_statements_with_error": 2,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliagpu__gputoolbox.jl",
+   "path": "juliagpu__gputoolbox.jl/src/synchronization.jl",
+   "lines": 596,
+   "error_nodes": 12,
+   "error_lines": 8,
+   "top_statements": 140,
+   "top_statements_with_error": 3,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliagpu__gputoolbox.jl",
+   "path": "juliagpu__gputoolbox.jl/src/threading.jl",
+   "lines": 53,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 9,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliagpu__gputoolbox.jl",
+   "path": "juliagpu__gputoolbox.jl/src/overlays/device.jl",
+   "lines": 88,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 5,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliagpu__gputoolbox.jl",
+   "path": "juliagpu__gputoolbox.jl/test/runtests.jl",
+   "lines": 1123,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 5,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliagpu__gputoolbox.jl",
+   "path": "juliagpu__gputoolbox.jl/test/synchronization.jl",
+   "lines": 667,
+   "error_nodes": 1,
+   "error_lines": 3,
+   "top_statements": 48,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliagraphics__colortypes.jl",
+   "path": "juliagraphics__colortypes.jl/src/ColorTypes.jl",
+   "lines": 110,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 2,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliaio__argtools.jl",
+   "path": "juliaio__argtools.jl/src/ArgTools.jl",
+   "lines": 382,
+   "error_nodes": 2,
+   "error_lines": 2,
+   "top_statements": 2,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliamath__hypergeometricfunctions.jl",
+   "path": "juliamath__hypergeometricfunctions.jl/src/gauss.jl",
+   "lines": 200,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 12,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliaplots__algebraofgraphics.jl",
+   "path": "juliaplots__algebraofgraphics.jl/src/draw.jl",
+   "lines": 560,
+   "error_nodes": 2,
+   "error_lines": 2,
+   "top_statements": 33,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliaplots__algebraofgraphics.jl",
+   "path": "juliaplots__algebraofgraphics.jl/src/algebra/layers.jl",
+   "lines": 1066,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 99,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliaplots__algebraofgraphics.jl",
+   "path": "juliaplots__algebraofgraphics.jl/src/recipes/poly.jl",
+   "lines": 80,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 6,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliaservices__structutils.jl",
+   "path": "juliaservices__structutils.jl/src/macros.jl",
+   "lines": 527,
+   "error_nodes": 5,
+   "error_lines": 5,
+   "top_statements": 65,
+   "top_statements_with_error": 2,
+   "julia": "ok"
+  },
+  {
+   "repo": "juliaservices__structutils.jl",
+   "path": "juliaservices__structutils.jl/test/macros.jl",
+   "lines": 529,
+   "error_nodes": 1,
+   "error_lines": 529,
+   "top_statements": 80,
+   "top_statements_with_error": 21,
+   "julia": "ok"
+  },
+  {
+   "repo": "kabume__topo_1d_phc",
+   "path": "kabume__topo_1d_phc/first_project_ABA_back_bone/topo_2d_ABA.jl",
+   "lines": 194,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 42,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "ptfem__numericalmethodsforengineers.jl",
+   "path": "ptfem__numericalmethodsforengineers.jl/examples/ch07/WRM/Fig.7.14.jl",
+   "lines": 58,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 6,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "ptfem__numericalmethodsforengineers.jl",
+   "path": "ptfem__numericalmethodsforengineers.jl/notebooks/05/j-05-01.jl",
+   "lines": 77,
+   "error_nodes": 3,
+   "error_lines": 4,
+   "top_statements": 27,
+   "top_statements_with_error": 1,
+   "julia": "error"
+  },
+  {
+   "repo": "ptfem__numericalmethodsforengineers.jl",
+   "path": "ptfem__numericalmethodsforengineers.jl/notebooks/05/j-05-Expressions.jl",
+   "lines": 218,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 122,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "ptfem__numericalmethodsforengineers.jl",
+   "path": "ptfem__numericalmethodsforengineers.jl/test/test_throw.jl",
+   "lines": 30,
+   "error_nodes": 2,
+   "error_lines": 1,
+   "top_statements": 6,
+   "top_statements_with_error": 1,
+   "julia": "error"
+  },
+  {
+   "repo": "ptfem__numericalmethodsforengineers.jl",
+   "path": "ptfem__numericalmethodsforengineers.jl/test/vianello_symata.jl",
+   "lines": 52,
+   "error_nodes": 1,
+   "error_lines": 43,
+   "top_statements": 2,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  },
+  {
+   "repo": "vishwas1984__laplaceinterpolation.jl",
+   "path": "vishwas1984__laplaceinterpolation.jl/src/obsolete/PyAMG.jl",
+   "lines": 283,
+   "error_nodes": 1,
+   "error_lines": 1,
+   "top_statements": 2,
+   "top_statements_with_error": 1,
+   "julia": "ok"
+  }
+ ]
+}

@@ -194,7 +194,9 @@ repositories' figures are in `pilot-runs/*/F.run.json` and in `pilot-runs/summar
 ## Parser (P1 technology) and its failure rate
 
 P1 uses tree-sitter-julia 0.23.1 (the contract's common technology). Measured on 35 of the 40 Julia pilot units
-(`tools/parse_rate.py`, 858 files, 196,953 lines; Makie.jl and RxInfer.jl not cloned for size), checked against
+(`tools/parse_rate.py`, 858 files, 196,953 lines; Makie.jl and RxInfer.jl not cloned for size; repositories and
+per-file results in `pilot-runs/parse_rate.repos.txt` and `pilot-runs/parse_rate.json`; the clones were at their
+default-branch heads on 2026-12-06, not necessarily the pinned commits), checked against
 Julia's own parser (JuliaSyntax via `Meta.parseall`, `tools/julia_parse_check.jl`):
 
 | Measure | Value |
@@ -220,6 +222,26 @@ grammar, Julia), `files {seen, analysed, failed}`, `parse`, `candidate_facts`, `
 package_loaded, tests_ran, tests_passed, instantiate_seconds, load_test_seconds, test_seconds,
 trace_compile_statements, typer_status}` and `types {sites, resolved, abstract, unreached, share_*, join counts,
 instantiations, sites_executed}`.
+
+## Results (2026-12-06; details in `conformance-results.md`, `pilot-runs/summary.md`, `pilot-runs/pairwise/`)
+
+- Conformance (95 idioms): P0 1, P1 2, P2 89, P3 90, F 91 passed. Below P2 almost every idiom fails only because
+  source classes are unknown without types (P1 agrees with the expected records on stages, kinds, consumption,
+  required passes/direction/access/size in 99-100 % of matched records). The 4 F failures are suspected errors in the
+  expected records; P2/P3 add the level limits (instantiations are F-only; the element type of
+  `Iterators.partition`) and one open engine issue (E8).
+- Pilot (StructUtils.jl, ResumableFunctions.jl, IQPwn, topo_1D_PhC; every level end to end): P0-P2 take under 4 s
+  per repository, P3 5-8 s, F 3.5-225 s (about 3.5 minutes per package, almost all instantiation and precompilation of
+  dependencies, repeated in each fresh environment). F loaded both packages and ran their test suites (StructUtils: one
+  failing test in the first run, all passing in the second); IQPwn has no package but a standard-library test
+  suite, which F ran; topo_1D_PhC is a collection of scripts with neither package, environment nor tests (`other`).
+- Share of sites with resolved / abstract / unreached types at F: StructUtils 29 / 28 / 43 %, ResumableFunctions
+  29 / 32 / 40 %, IQPwn 28 / 11 / 61 %, topo_1D_PhC 0 / 0 / 100 %; conformance 87 / 10 / 3 %. At P3: 0-1 % resolved
+  on the pilot repositories (their methods are generic), 78 % on the corpus (concrete signatures). Nearly all resolved
+  sites in the packages are generic definitions resolved through instantiations (StructUtils 117 of 123 site facts):
+  site-level source classes are the same at P2, P3 and F, and F's extra information is in the instantiation records
+  (StructUtils 246, ResumableFunctions 23, IQPwn 36). This is what R-CTX-GENERIC prescribes for Julia, and it means
+  that for idiomatic Julia the type-resolved analysis reports concrete structures mostly per instantiation.
 
 ## Limits
 
