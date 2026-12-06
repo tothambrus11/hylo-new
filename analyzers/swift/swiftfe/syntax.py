@@ -2411,7 +2411,7 @@ class FnCtx:
         a0 = strip(a)
         d = None
         is_sub = st["syntax"] == "subscript"
-        pos_label = lab in ("at", "before", "after")
+        pos_label = lab in ("at", "before", "after") or (st["name"] == "swapAt" and st["syntax"] == "method")
         int_lit = a0 is not None and (a0.kind == "literal" and a0.lit == "int" or (
             a0.kind == "prefix" and a0.op == "-" and strip(a0.target) is not None
             and strip(a0.target).kind == "literal" and strip(a0.target).lit == "int"))

@@ -49,6 +49,6 @@ these were taken, so some may already be fixed.
 | I132.a | P2-F | loop over `idxs` with `a[idx]` | loop with `element.names: [idx]` and access `a` at index `{terms: [{ivar: idx, coef: 1}]}` (R-UNIT-3a: element variables are loop variables) |
 | I134.a | P2-F | no record for the outer index loop | outer loop with ivar `i` normalised against `m`; the inner range-for's header stage `m[i]` now carries the index in the outer induction variable (`{terms: [{ivar: i, coef: 1}]}`) |
 | I170.a | P2-F | worklist loop | `condition_tests_empty` = vid of `st`, body calls `back`/`pop_back`/`push_back` on `st` |
-| I174.a | F only | no record for `std::copy(..., std::ostream_iterator<int>(os, " "))` | identical to P2/P3 (which pass) except `decl` and `result_type` from the compiler (`std::ostream_iterator<int>`) |
+| I174.a | P3, F | no record for `std::copy(..., std::ostream_iterator<int>(os, " "))` | identical to P2 (which passes) except `decl` and `result_type` from the compiler (`std::ostream_iterator<int>`) |
 | I183.a | P2-F | `consumption.mode` of `auto [a, b] = arr` | stage `{name: "=", syntax: "pattern", arity: 2}` with a literal index argument, result `bound` |
 | I200.a | P2-F | `site_status` of `std::regex_search(s, std::regex(...))` | stage `regex_search` qualified `std`, argument `s` typed `std::string`, a `std::regex` temporary |

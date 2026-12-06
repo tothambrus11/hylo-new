@@ -49,7 +49,12 @@ CORE_FIELDS = (["site_status", "kind_family", "kind", "access_class", "stages.op
                ["required.core_axes", "consumption.mode", "early_exit", "mutation", "escapes"])
 CONFUSION_FIELDS = (["needed_class", "site_status", "kind_family", "access_class", "sources.structure.class"] +
                     [f"sources.required.{a}" for a in CORE_AXES])
-VIEWS = ("site_only", "undetermined_as_site")
+# Detection views: (which label statuses count, which analyzer statuses count). The engine reports
+# `undetermined` wherever status facts are missing, so recall is read in the views where the
+# analyzer's undetermined predictions count as sites (schema.md 2.3 item 9).
+VIEWS = ("site_only", "undetermined_as_site", "predicted_undetermined_as_site")
+VIEW_SIDES = {"site_only": ("site", "site"), "undetermined_as_site": ("both", "both"),
+              "predicted_undetermined_as_site": ("site", "both")}
 
 
 def in_region(rec, reg):
@@ -57,8 +62,10 @@ def in_region(rec, reg):
     return a.get("path") == reg["path"] and K.in_ranges(a.get("line"), reg["ranges"])
 
 
-def view_filter(recs, view):
-    return [r for r in recs if V.counted(r) and (view == "undetermined_as_site" or V.site_status(r) == "site")]
+def view_filter(recs, view, side=0):
+    """side 0: labels, 1: analyzer records."""
+    keep = VIEW_SIDES[view][side]
+    return [r for r in recs if V.counted(r) and (keep == "both" or V.site_status(r) == "site")]
 
 
 def core_axes_obs(r, t):
@@ -96,8 +103,9 @@ def region_rows(regions, labels, records, level, analysed=None):
         row = {"region_key": reg["region_key"], "repo": reg["repo"], "pi": reg["pi_r_given_i"], "sw": sw}
         reach = C.covered({"repo": reg["repo"], "commit": reg.get("commit"), "anchor": {"path": reg["path"]}}, cov)
         row["in_reach"] = reach
+        row["coverage_mechanism"] = C.coverage_mechanism({"repo": reg["repo"], "commit": reg.get("commit")}, cov)
         for view in VIEWS:
-            R, T = view_filter(lab, view), view_filter(tst, view)
+            R, T = view_filter(lab, view, 0), view_filter(tst, view, 1)
             if not reach:
                 row[f"{view}.outside"] = len(R)
                 R = []
@@ -107,7 +115,7 @@ def region_rows(regions, labels, records, level, analysed=None):
             row[f"{view}.prec"] = (len(exact), len(T))
             row[f"{view}.rec"] = (len(exact), len(R))
             row[f"{view}.near"] = len(near)
-            row[f"{view}.labels_all"] = len(view_filter(lab, view))
+            row[f"{view}.labels_all"] = len(view_filter(lab, view, 0))
             for pop, test in (("traversal", lambda x: x.get("kind_family") in V.TRAVERSAL_FAMILIES),
                               ("access", lambda x: x.get("kind_family") == "access")):
                 row[f"{view}.prec.{pop}"] = (sum(1 for _, t in exact if test(t)), sum(1 for t in T if test(t)))
@@ -189,9 +197,9 @@ def proxy_vs_full(regions, records, level, full="F"):
         if kp not in records or kf not in records:
             continue
         P = view_filter([t for t in records[kp] if t.get("record_type") == "site" and in_region(t, reg)],
-                        "undetermined_as_site")
+                        "undetermined_as_site", 1)
         F = view_filter([t for t in records[kf] if t.get("record_type") == "site" and in_region(t, reg)],
-                        "undetermined_as_site")
+                        "undetermined_as_site", 1)
         exact, _, _, _, _, _ = C.match_records(F, P)
         nc = [(V.needed_class(f), V.needed_class(p)) for f, p in exact]
         rows.append({"repo": reg["repo"], "pi": reg["pi_r_given_i"], "prec": (len(exact), len(P)),
@@ -212,6 +220,10 @@ def run(lang, regions, labels, records, levels, repos, analysed=None, full="F"):
             continue
         ent = {"regions": len(rows), "repositories": len({r["repo"] for r in rows}),
                "regions_outside_reach": sum(1 for r in rows if not r["in_reach"]),
+               # how the level's reach was known, per repository: file_records (the engine's file
+               # records: outside only with analysed false), analysed_files (--analysed-files), none
+               "coverage_mechanism": dict(Counter(m for _, m in {(r["repo"], r["coverage_mechanism"])
+                                                                for r in rows})),
                "detection": measures(rows, repos), "fields": field_measures(rows, repos),
                "by_build_status": {b: measures(rows, repos, lambda x, b=b: x["build_status"] == b) for b in builds},
                "by_frame_domain": {d: measures(rows, repos, lambda x, d=d: x["frame_domain"] == d) for d in doms},
@@ -311,6 +323,10 @@ def markdown(res):
     L = [f"## Analyzer accuracy against labels, {res['language']} (region design)", "",
          f"Labelled regions: {res['regions_labelled']} in {res['repositories']} repositories. Weighted per-site "
          "ratios with 95% intervals (repository-clustered linearisation, estimators.share), unweighted in brackets.",
+         "Views: `site_only` (site against site), `undetermined_as_site` (undetermined counted as sites on both "
+         "sides), `predicted_undetermined_as_site` (labels: sites; analyzer: sites and undetermined predictions). "
+         "Coverage mechanism per level: " + "; ".join(f"{lv} {e.get('coverage_mechanism')}" for lv, e in
+                                                     res["levels"].items() if e.get("regions")) + ".",
          "", "### Detection", "", "| Level | View | precision | recall | traversal precision | traversal recall | "
          "access precision | access recall | outside reach (share of label sites) |", "|---|---|---|---|---|---|---|---|---|"]
     for lv, e in res["levels"].items():
@@ -324,14 +340,14 @@ def markdown(res):
                      f"{_c(d[view + '.precision.access'])} | {_c(d[view + '.recall.access'])} | "
                      f"{_c(d[view + '.outside_reach_share'])} |")
     L += ["", "### By build status and frame domain (view site_only)", "",
-          "| Level | Split | Value | precision | recall |", "|---|---|---|---|---|"]
+          "| Level | Split | Value | precision | recall | recall, undetermined predictions as sites |", "|---|---|---|---|---|---|"]
     for lv, e in res["levels"].items():
         if not e.get("regions"):
             continue
         for split, key in (("build", "by_build_status"), ("domain", "by_frame_domain")):
             for v, d in e[key].items():
                 L.append(f"| {lv} | {split} | {v or '(none)'} | {_c(d['site_only.precision'])} | "
-                         f"{_c(d['site_only.recall'])} |")
+                         f"{_c(d['site_only.recall'])} | {_c(d['predicted_undetermined_as_site.recall'])} |")
     L += ["", "### Field accuracy over site/site exact matches", "", "| Field | " +
           " | ".join(lv for lv, e in res["levels"].items() if e.get("regions")) + " |",
           "|---" * (1 + sum(1 for e in res["levels"].values() if e.get("regions"))) + "|"]

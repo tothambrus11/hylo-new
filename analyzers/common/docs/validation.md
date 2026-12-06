@@ -221,8 +221,12 @@ schema §2.3:
    did not analyse is outside the level's reach: it is removed from recall and reported in
    `outside_reach` (pooled, per repository, per kind family), never as a miss. Analysed files
    come from the test side's `file` records (`analysed: true`) or from `--analysed-files`
-   (`{repo: [paths]}`, e.g. the files the compile database reaches at F), which takes precedence;
-   a repository without either counts as fully analysed (A33).
+   (`{repo: [paths]}`, e.g. the files the compile database reaches at F), which takes precedence.
+   With file records, a file is outside the reach only if a file record says `analysed: false`
+   (the engine writes `not_in_build` at F only for files the front end emitted a file fact for,
+   ir.md §16.4; files without a record count as analysed). A repository with neither counts as
+   fully analysed (A33). `coverage_mechanism` reports which was used (`file_records`,
+   `analysed_files`, `none`).
 9. **Instantiation records (pilot defect).** For a matched site in a generic definition
    (`context.generic.in_generic_definition`), the instantiation records of either side
    (matched on `site_anchor`, sources on `id`) are read: `sources.structure.class` and
@@ -397,7 +401,7 @@ R-LANG), pairwise v2 (5: status views and the 3x3 table, coverage misses apart, 
 records for generic sites including the polymorphic case, populations and access classes,
 reference confidence), converter (3: M1-M14 one by one, M8 and flag F6, `load_any`).
 
-`python3 -I -m unittest discover -s main-study/tools/tests -v`: **15 tests, all pass**:
+`python3 -I -m unittest discover -s main-study/tools/tests -v`: **19 tests, all pass** (engine frame, head-comment and header rules, engine frame on pilot facts, the undetermined-prediction view added at the freeze):
 partition (functions, shared line, long-function parts, blocks with ranges that skip a
 function), outermost spans, strata, frame from facts and the fallback (with the R-LANG-2 header
 rule), identity with the reference implementation on a pilot checkout, slot allocation (seven
@@ -500,14 +504,25 @@ its specification; this section lists the design choices and the facts they assu
 
 | Tool | Does | Main choices |
 |---|---|---|
-| `build_regions.py` | region frame of one repository (region-frame.md §1) and the proxy stratum of every region (R, T, A, N; Q = A u N) | spans from `function` facts, else the reference span finder `main-study/scripts/region_frame.py`, and the output says so (`span_source`, warning); a shared line belongs to the first definition; blocks carry `ranges` that never cross a function region; in-scope by R-LANG and the v2 path rules (or the file facts); strata count `site` and `undetermined` predictions, vendored and generated records excluded, test code kept (as the reference implementation) |
+| `build_regions.py` (engine 2.0.0 freeze) | region frame of one repository; preferred input `--frame`, the engine's frame output (`python3 -m engine --frame`: file entries with the engine's R-LANG, code_role, vendored, generated, analysed/reason, `code_lines_rle`, then the `function` facts of ir.md §16.5), output `scope_source: engine_frame`; with raw `--facts` the v2 path rules, the R-CTX-GEN head-comment rule and `cpp_only_token` decide (`facts+path_rules`); front ends never report code_role/vendored/generated |
+| `build_regions.py` (cont.) (region-frame.md §1) and the proxy stratum of every region (R, T, A, N; Q = A u N) | spans from `function` facts, else the reference span finder `main-study/scripts/region_frame.py`, and the output says so (`span_source`, warning); a shared line belongs to the first definition; blocks carry `ranges` that never cross a function region; in-scope by R-LANG and the v2 path rules (or the file facts); strata count `site` and `undetermined` predictions, vendored and generated records excluded, test code kept (as the reference implementation) |
 | `sample_regions.py` | three regions per repository (one per R, T, Q; slots of empty strata move as the plan says), PRN selection, `pi_r|i = m_g/M_g`, the doubled quarter, task files per batch, manifests | seed `MAIN-2026-12-06` (sample README deviation 1); PRN key `{repo}|{region_id}` with salts `region`, `double`; an empty Q passes its slot to T then R (the plan is silent); doubles = round half up of 0.25 n; batches = round(n/50) (at least two with doubles), seeded order, the two copies of a region in different batches; a task holds task id, repo, commit, path, line range (and `line_ranges` for a block that skips a function) and nothing else; a missing commit stops the draw |
 | `audit_labels.py` | D-016 audit per batch: integrity (foreign ids, duplicate anchors, records and answers outside the batch's tasks, unanswered tasks, commit mismatches, optional validator errors) and session-log references to other batches, manifests, analyzer output and other working directories, above the count common to all logs; Markdown table; exit 1 on a failed batch | assignments CSV gives each batch's labeller id, working directory and log |
 | `double_label.py` | agreement on the doubled quarter (status over the union of anchors, site existence, key fields; `metrics.agreement` and `estimators.double_label_agreement`), adjudication items in the pilot format; with `--reference`, the label-error pairs (copy 1 against the adjudicated label, categories `none`/`y0`/`y1`) that `estimators.label_error_sensitivity` takes, with `error_model` | copy 1 is "the single labeller"; for P1 `y1` = needed class above single, an `unknown` class counts as `y0` |
 | `apply_adjudication.py` | reference labels of the doubled regions from the decisions (pilot rule: no item, copy 1; item, the decision; unresolved, left out) | L1/L2 = copy 1/copy 2 |
-| `accuracy.py` | detection precision and recall inside labelled regions (both direct), site-only and undetermined-as-site views, field accuracy and weighted confusion matrices for the core fields, by build status and frame domain, F coverage apart, proxy against F | per-site ratios weighted by `w_i / pi_r|i` through `estimators.share` (weighting `site`, repository-level linearisation, domain estimation over all labelled repositories); regions labelled twice use the adjudicated reference |
+| `accuracy.py` | detection precision and recall inside labelled regions (both direct), three views: site-only, undetermined-as-site on both sides, and undetermined predictions as sites against site labels (the engine reports `undetermined` wherever status facts are missing, so recall is read in the last); the coverage mechanism per level; field accuracy and weighted confusion matrices for the core fields, by build status and frame domain, F coverage apart, proxy against F | per-site ratios weighted by `w_i / pi_r|i` through `estimators.share` (weighting `site`, repository-level linearisation, domain estimation over all labelled repositories); regions labelled twice use the adjudicated reference |
 
-**Facts the front ends do not emit yet** (assumed formats, `build_regions.py` docstring):
+**Engine freeze follow-up (2.0.0+2026-12-06.fa4ee22d8619).** Field names final per ir.md §16
+(`code_lines` flat list, `code_lines_rle` `[first, count]` pairs, `reason`). Re-run on the repaired
+front ends' facts (`pilot-runs-v2`, P1/P2 only, engine re-run with `--frame`): frames for 9 of the
+12 dry-run checkouts came from the engine frame; v2 facts were missing for
+`danielknobe__blobbyvolley2`, `frazer-rbsn__log.swift` (directory emptied during the run) and
+`gregdmeyer__iqpwn`, and for every unit at P0, P3 and F. On the sample-B labels, site-only recall
+of the v2 P1 records falls to 0.06 (Rust) and 0.03 (Swift) because most candidates are
+`undetermined`; with undetermined predictions as sites it is 0.86 and 0.96. Results in
+`/home/user/research-work/tooling-v2/dryrun2/`.
+
+**Facts the front ends did not emit at the first dry run** (assumed formats, `build_regions.py` docstring):
 `function` facts `{fact, id, path, kind, name, start {line, col}, end {line, col}, parent,
 outermost}` (path may come from the id prefix; without `outermost`, nested spans are dropped);
 per-file `code_lines` or `code_lines_rle`, `language`, `vendored`, `generated`, `analysed`,

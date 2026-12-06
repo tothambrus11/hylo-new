@@ -36,7 +36,7 @@ import json
 import os
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -930,31 +930,47 @@ def _group(R, T):
 
 # ---------------------------------------------------------------------- coverage (schema.md 2.3 item 10)
 def coverage_map(T, analysed=None):
-    """(repo, commit) or repo -> set of paths the test level analysed, or None when unknown
-    (then every file counts as analysed). From the test side's `file` records (a file is
-    analysed iff a file record says `analysed: true`), or from `analysed` ({repo: set of
-    paths}: e.g. the files reached by the compile database at F), which takes precedence."""
+    """(repo, commit) or repo -> how the test level's reach is known (schema.md 2.3 item 10):
+      {"mechanism": "file_records", "outside": paths}: the test side's `file` records; a file is
+          outside the level's reach only if a file record says `analysed: false` (at F the engine
+          writes `reason: not_in_build` only for files the front end emitted a file fact for,
+          ir.md 16.4; a file without any file record counts as analysed);
+      {"mechanism": "analysed_files", "analysed": paths}: the --analysed-files fallback ({repo:
+          paths}, e.g. the files the compile database reaches at F): every other file is outside.
+    The fallback takes precedence for the repositories it names. A repository with neither has no
+    entry (every file counts as analysed, mechanism "none")."""
     cov = {}
     for x in T:
         if x.get("record_type") == "file":
             k = (x.get("repo"), x.get("commit"))
-            cov.setdefault(k, set())
-            if x.get("analysed") is True:
-                cov[k].add(x.get("path"))
+            e = cov.setdefault(k, {"mechanism": "file_records", "outside": set()})
+            if x.get("analysed") is False:
+                e["outside"].add(x.get("path"))
     for repo, paths in (analysed or {}).items():
-        cov[repo] = set(paths)
+        cov[repo] = {"mechanism": "analysed_files", "analysed": set(paths)}
     return cov
+
+
+def coverage_entry(rec, cov):
+    if not cov:
+        return None
+    return cov.get(rec.get("repo"), cov.get((rec.get("repo"), rec.get("commit"))))
+
+
+def coverage_mechanism(rec, cov):
+    e = coverage_entry(rec, cov)
+    return e["mechanism"] if e else "none"
 
 
 def covered(rec, cov):
     """Is the record's file inside what the test level analysed?"""
-    if not cov:
+    e = coverage_entry(rec, cov)
+    if e is None:
         return True
-    k = (rec.get("repo"), rec.get("commit"))
-    paths = cov.get(k, cov.get(rec.get("repo")))
-    if paths is None:
-        return True
-    return (rec.get("anchor") or {}).get("path") in paths
+    p = (rec.get("anchor") or {}).get("path")
+    if e["mechanism"] == "analysed_files":
+        return p in e["analysed"]
+    return p not in e["outside"]
 
 
 def _status_cat(rec):
@@ -1104,6 +1120,7 @@ def pairwise(R, T, all_repos=False, B=0, seed=20261206, field_scope="all", analy
             for b in tab[a]:
                 tab[a][b] += t3[a][b]
     res["status_table"] = tab
+    res["coverage_mechanism"] = dict(Counter(coverage_mechanism({"repo": k[0], "commit": k[1]}, cov) for k in keys))
     # field agreement (item 9): site/site pairs; pairs with an undetermined side separately
     cnt = defaultdict(int)
     ss = [(r, t) for r, t in field_exact if V.site_status(r) == "site" and V.site_status(t) == "site"]

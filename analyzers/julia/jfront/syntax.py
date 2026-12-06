@@ -986,6 +986,10 @@ class FileAnalysis:
             elif root in imp and self.project_name is not None:
                 t["origin"] = "third_party"
                 t["module"] = root
+        if el:
+            eh = jtypes.head_params(jtypes.canonical(el))[0].split(".")[-1]
+            if eh in self.structs and self.structs[eh].get("mutable"):
+                t["element_is_reference"] = True      # elements are instances of a mutable struct (R-MUT)
         if hb in ("Tuple", "NTuple"):
             if hb == "NTuple" and len(ps) == 2 and ps[0].isdigit():
                 t["tuple"] = {"elements": [ps[1]] * int(ps[0]), "vararg": False}
@@ -2628,6 +2632,9 @@ class FileAnalysis:
             op, _ = cst.op_text(self.src, a)
             if op == "∘":
                 return {"kind": "function", "name": self.t(a)}
+            if op == "=>":
+                # a Pair written as an argument (`Dict(:a => 1, ...)`): one element, not a sequence operand
+                return {"kind": "other", "text": self.t(a)[:80], "x_pair": True}
             if op in ("+", "-", "*", "÷", "%", "<<", ">>", "/", "^"):
                 # arithmetic without dots is not a sequence operation (R-EXCL-9 is the engine's); a number here
                 return {"kind": "variable", "name": self.t(a), "constant": False}

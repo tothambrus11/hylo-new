@@ -305,22 +305,25 @@ class TestPairwiseV2(unittest.TestCase):
         self.assertEqual(res["exact_matches_undetermined"], 2)     # anchors 2 and 3
 
     def test_coverage_misses_apart(self):
-        R = [pr(1), pr(2, path="src/b.cpp"), pr(3, path="src/b.cpp"), pr(4, path="src/c.cpp")]
+        R = [pr(1), pr(2, path="src/b.cpp"), pr(3, path="src/b.cpp"), pr(4, path="src/c.cpp"),
+             pr(5, path="src/d.cpp")]                  # d.cpp: no file record at all -> counts as analysed
         filerec = lambda p, a: {"schema_version": "2", "record_type": "file", "repo": "r", "commit": "a" * 40,
                                 "analyzer": {"name": "f", "version": "1", "level": "F"}, "path": p, "language": "cpp",
                                 "analysed": a, **({} if a else {"reason": "not_in_build"})}
         T = [pr(1, level="F"), filerec("src/a.cpp", True), filerec("src/b.cpp", False), filerec("src/c.cpp", True)]
         res = C.pairwise(R, T)
         a = res["scopes"]["all"]["pooled"]
-        # b.cpp not analysed: 2 reference sites outside reach; recall over a.cpp and c.cpp = 1/2
-        self.assertEqual((a["outside_reach"], a["ref"], a["exact"]), (2, 2, 1))
-        self.assertAlmostEqual(a["recall"], 0.5)
+        # b.cpp not analysed: 2 reference sites outside reach; recall over a.cpp, c.cpp, d.cpp = 1/3
+        self.assertEqual((a["outside_reach"], a["ref"], a["exact"]), (2, 3, 1))
+        self.assertAlmostEqual(a["recall"], 1 / 3)
+        self.assertEqual(res["coverage_mechanism"], {"file_records": 1})
         self.assertEqual(res["scopes"]["all"]["outside_reach_by_family"], {"library": 2})
         # the same through `analysed` (compile database), without file records
         res = C.pairwise(R, [pr(1, level="F")], analysed={"r": {"src/a.cpp"}})
         a = res["scopes"]["all"]["pooled"]
-        self.assertEqual((a["outside_reach"], a["ref"]), (3, 1))   # b.cpp x2 and c.cpp outside
+        self.assertEqual((a["outside_reach"], a["ref"]), (4, 1))   # b.cpp x2, c.cpp and d.cpp outside
         self.assertAlmostEqual(a["recall"], 1.0)
+        self.assertEqual(res["coverage_mechanism"], {"analysed_files": 1})
 
     def test_instantiations_read_for_generic_sites(self):
         lab = pr(1)

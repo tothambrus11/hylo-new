@@ -84,3 +84,19 @@ Closed list of the analyzer contract, first error kept: `ok`, `partial`, `depend
 `toolchain-mismatch` (tools version or `SWIFT_VERSION` not supported, destination not available),
 `platform-unsupported` (Apple platform needed and the run is on Linux), `build-script-failure`
 (compile errors, missing build inputs, failing script phases), `timeout`, `other`.
+
+## Amendments frozen with D-023 (repair round, 2026-12-06)
+
+- **Platform rule** (`swiftfe/platform.py`): an import inside a branch of `#if` whose condition, or an earlier
+  branch condition of the same `#if`, tests `canImport(...)`, `os(...)`, `targetEnvironment(...)` or `arch(...)`
+  is platform-guarded and does not by itself send a unit to macOS; guarded imports are listed separately in the
+  scan (`guarded_apple_imports`). An Xcode project without any `Package.swift` (searched below the root too)
+  still means macOS.
+- **Manifests below the root**: when the root has no `Package.swift`, the shallowest one below it (outside
+  `.build`/checkouts) is the package F builds.
+- **Limits per unit** (hard, for the whole unit): P1 and P2 together 5 minutes; P3 15 minutes including its
+  syntax part (modules not started in time are skipped, outcome `timeout` or `partial`); F build 20 minutes.
+- **File cap**: files above 1 MB and generated files (R-CTX-GEN as the engine decides it) are not analysed and
+  are recorded with a `file` fact (`analysed: false`, `reason`).
+- **Coverage at P3/F**: per file `x_typechecked`; run.json `files_typechecked`, `typed_share`, `reach`. At F a build
+  that type-checked none of the unit's files is outcome `other` (`build_outcome_raw` keeps the build's own result).

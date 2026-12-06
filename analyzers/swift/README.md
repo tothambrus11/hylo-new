@@ -1,7 +1,7 @@
 # Swift analyzers (front ends P1, P2, P3, F; P0 by delegation)
 
-Status: prototype, 2026-12-06. Contract: `analyzers/README.md`. Facts format: IR 1
-(`analyzers/common/ir.md`). The shared engine (`analyzers/common/engine/`) turns the facts into
+Status: repaired and frozen for the main study, 2026-12-06 (front end 0.2.0). Contract: `analyzers/README.md`.
+Facts format: IR 2 (`analyzers/common/ir.md` §16). The shared engine (`analyzers/common/engine/`) turns the facts into
 records; nothing here makes a codebook decision.
 
 | Path | What |
@@ -21,6 +21,44 @@ records; nothing here makes a codebook decision.
 | `conformance-results.md`, `pilot-runs/` | results (conformance; per-repository costs and pairwise comparison) |
 | `ir-requests.md`, `engine-issues.md` | x_ fields the IR lacks; engine disagreements with facts and expected records |
 | `../../ci/swift/` | macOS CI workflow and scripts (F for Apple-platform units), local pilot runner |
+
+## Repair round (D-023), front end 0.2.0
+
+Fixed, each with a regression test from its pilot case (`tests/test_repairs.py`): FE-literal-subscript (integer
+literal subscripts and `at:` positions in the index normal form with `k`), FE-interpolation-missing,
+FE-call-in-loop-condition-missing (`!a.f(x)` mis-parse re-associated), FE-loop-in-closure-missing (the function
+failed on `if let x = x`; type inference now guards self-reference), FE-p2-dict-constructor-type,
+FE-p2-dict-literal-type, FE-static-member, FE-optional-binding-type, FE-p2-cast-type, FE-p2-constructor-type,
+FE-p2-member-chain-type, FE-seq-arg-not-value, FE-receiver-operator-not-split, FE-no-binding-member (binding id
+and `declared_in: other_file`; at P3/F the implicit `self` node no longer gives the member its type),
+FE-site-result-as-position, FE-free-func-as-method, FE-result-use-member, FE-exit-dependence (do/catch),
+FE-recursion-derivation-not-absorbed, FE-type-canonical-tuple, FE-f-dump-coverage (per-file `x_typechecked`,
+`typed_share`/`reach` in run.json; at F untyped files are `analysed: false, reason: not_in_build` and give no
+sites). Also fixed on the way: end-relative indices (`a[a.count - 1]`) lost their `base: end`.
+
+IR 2 facts: `function` facts (func/init/deinit/subscript, computed properties and their accessor blocks,
+closures; ids equal site `function.id`), file `analysed`/`reason`/`code_lines_rle`/`line_count`/`size_bytes`,
+run `repo_has_c_files`, status facts (`binding.declared_in`/`decl_at`, type `origin`/`decl_at`/`defines`/`tuple`/
+`element_is_reference`/`extent`, value `from_call`/`sequence_uses`/`searched`, same-file `stage.decl` at P1/P2,
+compiler `decl.kind`/`owner`/`module`), index `k`/`constant`/`names`/`key`/`value`, `literal_kind`,
+`context.conditional` (every `#if` branch at P1), `result.zero_test`, recursion `params`/`exits`, loop-local
+substitution (`let k = r * cols + c`), header subscripts by an outer index, element variables used as indices
+(`indirect`), string `+`/`+=` and `String(decoding:)` candidates. Not emitted: `binding.init.length`, bound
+`tokens`, `secondary`, `continues`, `drains`/`condition_tests_empty`, `guard`/`last_element_test`,
+`implicit_conversion`, `through`, stage `pattern` and `*` (Swift has no array destructuring or dereference
+syntax), `context.compiled` at P3/F.
+
+Robustness: files above 1 MB and generated files (the engine's own R-CTX-GEN decision) are skipped and recorded;
+one hard limit per unit (P1+P2 5 min via an alarm, P3 15 min including the syntax part, F build 20 min);
+a file whose analysis raises is recorded (`reason: parse_failure`); after a tree-sitter parse error the erroneous
+stretch is cut at top-level declarations and each piece is re-parsed alone with the rest blanked (offsets kept),
+the remaining error pieces are counted (`x_parse_error_regions`). Platform rule (D-009 as frozen by D-023):
+imports inside `#if` branches that test `canImport`/`os`/`targetEnvironment`/`arch` do not send a unit to macOS;
+manifests below the repository root count (and F builds the shallowest one).
+
+Main-study walk: `run_units.py` (`walk`, `retry`, `refacts`, `report`, `pilot`); results in
+`main-study/runs/swift/`. Table additions (`spec/tables/swift.additions.json`): `+=` (append), `split` (eager),
+`merge` (set_algebra in place).
 
 ## Design
 
@@ -181,7 +219,7 @@ without a manifest as one SwiftPM target (used for the conformance corpus at F).
 macOS: Xcode 26 (tested 26.6 with Swift 6.3.3 on the `macos-26` runner image); the same commands.
 
 Tests: `pip install -r analyzers/swift/tests/requirements.txt`, then
-`python3 -m unittest discover -s analyzers/swift/tests -v` (21 tests; the compiler test needs a
+`python3 -m unittest discover -s analyzers/swift/tests -v` (56 tests; the compiler tests need a
 toolchain and is skipped otherwise). Conformance: `python3 analyzers/swift/tools/conformance_report.py --work /scratch/conf --venv /path/venv`.
 
 ## Through CI (Apple-platform units)

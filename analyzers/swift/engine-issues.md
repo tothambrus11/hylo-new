@@ -53,3 +53,16 @@ Not engine issues: I44 at F (an instantiation record of the generic helper `proj
 prescribed by R-CTX-GENERIC 4 and absent from the expected records: suspected omission in the
 expected records); I33, I38, I81 at P2 (table gap / inherent to P2, see conformance-results.md);
 I94.i below F (instantiations are F-only).
+
+## Version 2 (repair round, engine 2.0.0+2026-12-06.fa4ee22d8619)
+
+Observed on the v2 conformance corpus with the repaired front end (facts in `conformance/`); not changed here
+(the engine is frozen), recorded for the engine owner.
+
+| # | Idiom | Facts | Engine output | Note |
+|---|---|---|---|---|
+| E-v2-1 | I175 | loop `for i in 0..<a.count` with body call `useAt(a, i)` (effect `call`, args from elements false) | no record | expected a loop record whose index escapes (R-EXCL-8 v2 keeps the loop) |
+| E-v2-2 | I169 | `recursion` with `params` (two slices) and `exits` (element-dependent `return false`) | recursion record plus an access record for `p.dropFirst()` | the derivation of a recursion parameter is absorbed (ir.md §10); the front end emits no fact for it, the engine recreates it from the value |
+| E-v2-3 | I131, I133, I171 | loops with secondary cursor / substituted local / descending interior start | `idiom` differs | idiom rules for these shapes |
+| E-v2-4 | I170 | worklist `while let x = st.popLast()` | kind and mutation differ | front end reports a `while_let` loop with condition `traversal`; `drains`/`condition_tests_empty` (ir.md §16.6) not emitted yet |
+| E-v2-5 | I164 | `d1.merge(d2) { … }` via the Swift additions row (`set_algebra`, in place) | sources/role differ | the `merge` row's second source and sink role |

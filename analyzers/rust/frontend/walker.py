@@ -824,10 +824,11 @@ class FileWalker:
         for tf in v.get("types", []) or []:
             if tf.get("lvl") != "P2" or "origin" in tf:
                 continue
-            o, ex = self._type_origin(tf.get("canonical") or tf.get("spelled"))
+            o, ex = self._tf_origin(tf)
             if o:
                 tf["origin"] = o
                 tf.update(ex)
+
         # value produced by a call (`let x = serde_json::from_str(..)?`, `foo().bar`)
         call = unparen(node)
         if call is not None and call.type == "identifier" and b is not None:
@@ -845,7 +846,65 @@ class FileWalker:
         v["searched"] = searched + (["repository"] if self.oracle is not None and any(
             t.get("via") == "compiler" for t in v.get("types", []) or []) else [])
 
-    def _from_call(self, call, ctx):
+
+    def _tf_origin(self, tf):
+        if True:
+            o, ex = self._type_origin(tf.get("canonical") or tf.get("spelled"))
+            sp = re.sub(r"^(&\s*(mut\s+)?|'\w+\s+)*", "", (tf.get("spelled") or "").strip())
+            m = re.match(r"^(?:::)?([A-Za-z_]\w*)::", sp)
+            if m and (o is None or o == "std"):
+                # a path-qualified spelling names its crate (`tokio_postgres::Row`, `std::path::PathBuf`)
+                k = m.group(1)
+                if k in self.STD_CRATES:
+                    o, ex = "std", {}
+                elif k in ("crate", "self", "super", "Self"):
+                    o, ex = "repo", {}
+                elif k in self.uses_map and self.uses_map[k].split("::")[0] in self.STD_CRATES:
+                    o, ex = "std", {}
+                elif o is None:
+                    o, ex = "third_party", {"module": self.uses_map.get(k, k).split("::")[0]}
+            return o, ex
+
+    def _external_module(self, e, ctx, depth=0):
+        """Crate name when the syntax and same-file declarations show `e` to be a value of a third-party type:
+        a local or parameter declared with such a type, a field of a same-file struct declared with one, or a
+        local initialised from a call on such a value (`let client = self.pool.get().await?`)."""
+        e = unparen(e)
+        while e is not None and e.type in ("reference_expression", "try_expression", "await_expression") and \
+                named_children(e):
+            e = unparen(named_children(e)[-1] if e.type == "reference_expression" else named_children(e)[0])
+        if e is None or depth > 4:
+            return None
+        tfs = []
+        if e.type == "identifier":
+            d = resolve(ctx.fn.decls, text(e), e.start_byte)
+            if d is None:
+                return None
+            tfs = [t for t in self._decl_types(d, ctx) if t.get("lvl") == "P2"]
+            if not tfs and d.kind == "local" and d.init is not None:
+                i = unparen(d.init)
+                while i is not None and i.type in ("try_expression", "await_expression") and named_children(i):
+                    i = unparen(named_children(i)[0])
+                if i is not None and i.type == "call_expression":
+                    fc = self._from_call(i, ctx, depth + 1)
+                    if fc and fc.get("origin") == "third_party":
+                        return fc.get("module")
+        elif e.type == "field_expression":
+            st = self._struct_of(None, field(e, "value"), ctx)
+            tn = self.structs.get(st, {}).get(text(field(e, "field"))) if st else None
+            if tn is not None:
+                tfs = [self._type_from_node(tn, "declaration", ctx)]
+        elif e.type == "call_expression":
+            fc = self._from_call(e, ctx, depth + 1)
+            if fc and fc.get("origin") == "third_party":
+                return fc.get("module")
+        for tf in tfs:
+            org, ex = self._tf_origin(tf)
+            if org == "third_party":
+                return ex.get("module") or "unknown"
+        return None
+
+    def _from_call(self, call, ctx, depth=0):
         f, _ = self._method_parts(call)
         while f is not None and f.type == "generic_function":
             f = field(f, "function")
@@ -856,11 +915,17 @@ class FileWalker:
             if nm in ("unwrap", "expect", "clone", "to_owned", "unwrap_or_default"):
                 inner = unparen(field(f, "value"))
                 if inner is not None and inner.type == "call_expression":
-                    return self._from_call(inner, ctx)
+                    return self._from_call(inner, ctx, depth + 1)
             o = {"name": nm, "lvl": "P1"}
             d = self._same_file_decl(call, ctx)
             if d is not None:
                 o["origin"] = "repo"
+            elif self.want("P2"):
+                # a method of a receiver whose declared type is third-party (`client.query(..)` with
+                # `client: &tokio_postgres::Client`): the result is an external value
+                mod = self._external_module(field(f, "value"), ctx, depth)
+                if mod:
+                    o["origin"], o["module"] = "third_party", mod
             return o
         if f.type in ("identifier", "scoped_identifier"):
             sp = re.sub(r"\s+", "", text(f))

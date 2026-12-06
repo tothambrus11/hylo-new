@@ -1,58 +1,52 @@
-# Conformance results, C++ (spec/conformance/cpp), spec and engine version 1
+# Conformance results, C++ (spec/conformance/cpp), spec v2, front end 0.3.0, engine 2.0.0
 
-Run: 2026-12-06 ~02:45 UTC, `analyzers/cpp/conformance/run_conformance.sh` with front end 0.2.0 and the shared
-engine at spec version 1 (`analyzers/common/codebook-issues.md`); comparator `analyzers/common/compare.py
-conformance` (schema.md section 8); records checked with `analyzers/common/validate.py`. F used the corpus's
-documented check command (`catalogue.md`, Checks: `clang++ -std=c++23 -Wall -Wextra -fsyntax-only` per `.cpp`)
-as its compile database, because the corpus has no build system; all 6 translation units parsed without error.
-The earlier v0 figures (P2/P3/F 86/105 with the engine of that time) are superseded.
+Run: 2026-12-06, after the repair round (D-023), `analyzers/cpp/conformance/run_conformance.sh` (outputs in
+`/home/user/research-work/main-cpp/conf3`), front end 0.3.0 (IR 2), shared engine `2.0.0+2026-12-06.fa4ee22d8619`
+(frozen), the v2 comparator `analyzers/common/compare.py conformance` and validator `validate.py`. F uses the corpus's
+documented check command as its compile database (no build system in the corpus). The v1 figures of the previous
+version of this file (P2 101/105 etc.) are superseded: the v2 corpus has 167 idioms and 178 expected records.
 
 ## Summary
 
-Recall = expected records found on their SITE line / 114; precision = found / all records except the 2 on
-`HELPER-SITE` lines.
+| Level | Idioms passed | Found / missing (of 178) | Extra on SITE lines / NOSITE / unmarked | validate.py errors |
+|---|---|---|---|---|
+| P0 (shared lexical front end, not this team's) | 6 / 167 | 159 / 19 | 21 / 5 / 49 | 35 (INDEX-KIND) |
+| P1 | 7 / 167 | 172 / 6 | 2 / 5 / 6 | 2 (INDEX-KIND) |
+| P2 | 145 / 167 (86.8%) | 174 / 4 | 2 / 0 / 6 | 1 (INDEX-KIND) |
+| P3 | 146 / 167 (87.4%) | 173 / 5 | 2 / 0 / 6 | 1 (INDEX-KIND) |
+| F | 147 / 167 (88.0%) | 174 / 4 | 2 / 0 / 6 | 1 (INDEX-KIND) |
 
-| Level | Idioms passed | Pass rate | Records | Found / missing | Extra on SITE lines / NOSITE / unmarked | Precision | Recall |
-|---|---|---|---|---|---|---|---|
-| P0 (shared lexical front end) | 1 / 105 | 1.0% | 153 | 102 / 12 | 13 / 2 / 34 | 0.675 | 0.895 |
-| P1 | 2 / 105 | 1.9% | 117 | 113 / 1 | 0 / 2 / 0 | 0.983 | 0.991 |
-| P2 | 101 / 105 | 96.2% | 115 | 113 / 1 | 0 / 0 / 0 | 1.000 | 0.991 |
-| P3 | 104 / 105 | 99.0% | 115 | 113 / 1 | 0 / 0 / 0 | 1.000 | 0.991 |
-| F | 104 / 105 | 99.0% | 117 | 114 / 0 | 1 / 0 / 0 | 0.991 | 1.000 |
-
-`validate.py`: 0 errors at P0, P2, P3, F; at P1 4 `RES-KNOWN-VALUE-UNKNOWN` errors (the engine gives a
-determined resolution to a field whose value is `unknown`; engine output, not a facts problem). The one record
-missing below F is the instantiation record I94.i, which only F emits by design.
+Before the front-end repairs of this round, with the same engine and comparator, P2 passed 134/167 (P3 134, F 135).
 
 ## Failures and their causes
 
-Cause key: **FE** missing fact in the front end at that level; **ENG** engine; **EXP** expected record or
-comparator; **LVL** the level cannot see the fact by definition.
+Cause key: **LVL** the level cannot see the fact by definition; **DES** by design (a rule of the repair round);
+**FE** a fact this front end does not supply; **ENG** the facts are, I believe, right and the record is the engine's
+(listed with the facts in `engine-issues.md`).
 
-| Level | Idiom | What fails | Cause |
-|---|---|---|---|
-| P0, P1 | almost all | `sources.class` unknown (no types below P2); P1 also fails the traps I85/I86 (`optional::transform`, `map::find` can be rejected only with receiver types) and I94-I96 (`generic_param` type facts are P2) | LVL |
-| P2 | I32.b, I34.b | class of the chunk/window parameter `c` of a generic lambda (`[](auto c)`) unknown | LVL: the parameter's type exists only after template instantiation (P3/F supply it) |
-| P2 | I81.a | element type of the view-typed local `r` (`filter \| transform` over optionals) unknown, so the fold's order is `sequenced` instead of `none` | LVL: needs the transform closure's result type (P3/F) |
-| P2, P3 | I94.i | no instantiation record | LVL (F only) |
-| F | I44 | extra instantiation record at `idioms.cpp:244` (the call instantiates the project template `project_helper`, a HELPER-SITE) | EXP: the record is correct under R-CTX-GENERIC 4; the comparator places instantiation records by `instantiated_at` (engine note C6 in `codebook-issues.md` agrees) |
+| Idiom | Levels | Cause |
+|---|---|---|
+| almost all | P1 | LVL: no declared types below P2, so `sources.class` (and site status where the receiver's type decides) are unknown |
+| I32.b, I34.b | P1, P2 | LVL: generic-lambda parameter types exist only after instantiation (P3/F pass) |
+| I94.i | P1-P3 | LVL: instantiation records are F only |
+| I99.a, I178.a | all | DES: files flagged generated (head comment / name rule) are not analysed at scale (`reason: generated_excluded`, coordinator's robustness rule); the expected records are sites in generated files |
+| I169.a | P2-F | FE: recursion `params`/`exits` (IR 2, R-REC) are not emitted |
+| I198 | P2-F | FE: `result.use: last_element_test` (F9) is not emitted, so the size query inside the loop is an extra record |
+| I113.a, I114.a, I117.a, I129.b, I130, I131.a, I132.a, I133.a, I134.a, I139.a, I141.a, I170.a, I171.a, I183.a, I200.a | P2-F | ENG (facts in `engine-issues.md`); I132's separate `a[idx]` record is also the one INDEX-KIND validator error at P2-F |
+| I174.a | P3, F | ENG: passes at P2; the compiler's `decl`/`result_type` on the `copy` stage are the only difference |
 
-No failure is attributed to an IR gap or a table gap. Changes since the v0 run that closed failures on the front
-end's side: generic-lambda parameter types and transform result types from a filtered Clang AST dump (I32.b,
-I34.b, I81 at P3/F; see README section 1.1), chains inside lambda bodies now resolve names in the lambda's own
-scope (bindings and `element_of` of closure parameters at every level), and a size used only through a local
-loop bound (`rows = a.size() / cols`) is reported as `loop_bound` (removes two extra size records at P1-F).
+The two INDEX-KIND errors at P1 are the same engine split (I132, `idioms.cpp:714`) and an `erase` access at `idioms.cpp:928` whose position kind the engine leaves unset at P1.
 
 ## Per-level comparator output
 
 The sections below are `compare.py --md` output, unedited.
 
-## Level P0 p0-lexical 1, level P0: language `cpp`
+## Level P0 p0-lexical 1; engine 2.0.0+2026-12-06.fa4ee22d8619, level P0: language `cpp`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **1 / 105** (1.0%).
-- Expected records: 114 (113 site, 1 instantiation); traps: 3.
-- Found on their SITE line: 102; missing: 12; extra records on SITE lines: 13; records on NOSITE lines: 2; HELPER-SITE records ignored: 2; records on unmarked lines: 34.
+- Idioms passed: **6 / 167** (3.6%).
+- Expected records: 178 (177 site, 1 instantiation); traps: 11.
+- Found on their SITE line: 159; missing: 19; extra records on SITE lines: 21; records on NOSITE lines: 5; HELPER-SITE records ignored: 7; records on unmarked lines: 49.
 
 ### Per-field agreement (over matched records)
 
@@ -60,55 +54,60 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 102 | 102 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 97 | 87 | 10 | 0 | 0 | 89.7% | 89.7% | 0.0% | 0.0% |
-| `kind` | 94 | 48 | 14 | 32 | 0 | 51.1% | 77.4% | 34.0% | 0.0% |
-| `stages.ops` | 102 | 78 | 24 | 0 | 0 | 76.5% | 76.5% | 0.0% | 0.0% |
-| `stages.forms` | 102 | 86 | 16 | 0 | 0 | 84.3% | 84.3% | 0.0% | 0.0% |
-| `uses` | 102 | 101 | 1 | 0 | 0 | 99.0% | 99.0% | 0.0% | 0.0% |
-| `sources` | 102 | 0 | 102 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
-| `sources.count` | 102 | 89 | 13 | 0 | 0 | 87.3% | 87.3% | 0.0% | 0.0% |
-| `sources.role` | 117 | 61 | 6 | 35 | 15 | 59.8% | 91.0% | 29.9% | 12.8% |
-| `sources.class` | 117 | 4 | 0 | 98 | 15 | 3.9% | 100.0% | 83.8% | 12.8% |
-| `sources.required` | 117 | 35 | 29 | 38 | 15 | 34.3% | 54.7% | 32.5% | 12.8% |
-| `sources.required.passes` | 102 | 55 | 12 | 35 | 0 | 53.9% | 82.1% | 34.3% | 0.0% |
-| `sources.required.direction` | 102 | 63 | 4 | 35 | 0 | 61.8% | 94.0% | 34.3% | 0.0% |
-| `sources.required.access` | 102 | 62 | 5 | 35 | 0 | 60.8% | 92.5% | 34.3% | 0.0% |
-| `sources.required.size` | 102 | 55 | 12 | 35 | 0 | 53.9% | 82.1% | 34.3% | 0.0% |
-| `sources.required.position` | 102 | 62 | 5 | 35 | 0 | 60.8% | 92.5% | 34.3% | 0.0% |
-| `sources.required.stability` | 102 | 67 | 0 | 35 | 0 | 65.7% | 100.0% | 34.3% | 0.0% |
-| `sources.required.mutation` | 102 | 62 | 5 | 35 | 0 | 60.8% | 92.5% | 34.3% | 0.0% |
-| `sources.required.element` | 102 | 67 | 0 | 35 | 0 | 65.7% | 100.0% | 34.3% | 0.0% |
-| `sources.required.order` | 102 | 56 | 8 | 38 | 0 | 54.9% | 87.5% | 37.3% | 0.0% |
-| `sources.required_min` | 117 | 38 | 26 | 38 | 15 | 37.3% | 59.4% | 32.5% | 12.8% |
-| `sources.required_min.passes` | 102 | 59 | 8 | 35 | 0 | 57.8% | 88.1% | 34.3% | 0.0% |
-| `sources.required_min.direction` | 102 | 67 | 0 | 35 | 0 | 65.7% | 100.0% | 34.3% | 0.0% |
-| `sources.required_min.access` | 102 | 67 | 0 | 35 | 0 | 65.7% | 100.0% | 34.3% | 0.0% |
-| `sources.required_min.size` | 102 | 56 | 11 | 35 | 0 | 54.9% | 83.6% | 34.3% | 0.0% |
-| `sources.required_min.position` | 102 | 62 | 5 | 35 | 0 | 60.8% | 92.5% | 34.3% | 0.0% |
-| `sources.required_min.stability` | 102 | 67 | 0 | 35 | 0 | 65.7% | 100.0% | 34.3% | 0.0% |
-| `sources.required_min.mutation` | 102 | 62 | 5 | 35 | 0 | 60.8% | 92.5% | 34.3% | 0.0% |
-| `sources.required_min.element` | 102 | 67 | 0 | 35 | 0 | 65.7% | 100.0% | 34.3% | 0.0% |
-| `sources.required_min.order` | 102 | 56 | 8 | 38 | 0 | 54.9% | 87.5% | 37.3% | 0.0% |
-| `consumption.mode` | 102 | 52 | 3 | 47 | 0 | 51.0% | 94.5% | 46.1% | 0.0% |
-| `consumption.into` | 102 | 100 | 2 | 0 | 0 | 98.0% | 98.0% | 0.0% | 0.0% |
-| `early_exit` | 102 | 65 | 2 | 35 | 0 | 63.7% | 97.0% | 34.3% | 0.0% |
-| `mutation` | 102 | 61 | 6 | 35 | 0 | 59.8% | 91.0% | 34.3% | 0.0% |
-| `execution` | 102 | 101 | 1 | 0 | 0 | 99.0% | 99.0% | 0.0% | 0.0% |
-| `escapes` | 102 | 0 | 0 | 102 | 0 | 0.0% | n/a | 100.0% | 0.0% |
-| `escape_kinds` | 102 | 98 | 4 | 0 | 0 | 96.1% | 96.1% | 0.0% | 0.0% |
-| `idiom` | 102 | 65 | 2 | 35 | 0 | 63.7% | 97.0% | 34.3% | 0.0% |
-| `nest_depth` | 102 | 100 | 2 | 0 | 0 | 98.0% | 98.0% | 0.0% | 0.0% |
-| `joint` | 102 | 102 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 102 | 94 | 8 | 0 | 0 | 92.2% | 92.2% | 0.0% | 0.0% |
-| `context.code_role` | 102 | 102 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 102 | 102 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 102 | 102 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 102 | 102 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 3 | 0 | 3 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
-| `context.generic` | 3 | 0 | 3 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `record_type` | 159 | 159 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 159 | 13 | 146 | 0 | 0 | 8.2% | 8.2% | 0.0% | 0.0% |
+| `kind_family` | 154 | 135 | 19 | 0 | 0 | 87.7% | 87.7% | 0.0% | 0.0% |
+| `kind` | 151 | 71 | 24 | 56 | 0 | 47.0% | 74.7% | 37.1% | 0.0% |
+| `stages.ops` | 159 | 119 | 40 | 0 | 0 | 74.8% | 74.8% | 0.0% | 0.0% |
+| `stages.forms` | 159 | 135 | 24 | 0 | 0 | 84.9% | 84.9% | 0.0% | 0.0% |
+| `uses` | 159 | 158 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `sources` | 159 | 0 | 159 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `sources.count` | 159 | 134 | 25 | 0 | 0 | 84.3% | 84.3% | 0.0% | 0.0% |
+| `sources.role` | 188 | 92 | 8 | 59 | 29 | 57.9% | 92.0% | 31.4% | 15.4% |
+| `sources.class` | 188 | 5 | 0 | 154 | 29 | 3.1% | 100.0% | 81.9% | 15.4% |
+| `sources.required` | 188 | 48 | 49 | 62 | 29 | 30.2% | 49.5% | 33.0% | 15.4% |
+| `sources.required.passes` | 159 | 85 | 15 | 59 | 0 | 53.5% | 85.0% | 37.1% | 0.0% |
+| `sources.required.direction` | 159 | 92 | 8 | 59 | 0 | 57.9% | 92.0% | 37.1% | 0.0% |
+| `sources.required.access` | 159 | 86 | 14 | 59 | 0 | 54.1% | 86.0% | 37.1% | 0.0% |
+| `sources.required.size` | 159 | 79 | 21 | 59 | 0 | 49.7% | 79.0% | 37.1% | 0.0% |
+| `sources.required.position` | 159 | 95 | 5 | 59 | 0 | 59.7% | 95.0% | 37.1% | 0.0% |
+| `sources.required.stability` | 159 | 100 | 0 | 59 | 0 | 62.9% | 100.0% | 37.1% | 0.0% |
+| `sources.required.mutation` | 159 | 94 | 6 | 59 | 0 | 59.1% | 94.0% | 37.1% | 0.0% |
+| `sources.required.element` | 159 | 100 | 0 | 59 | 0 | 62.9% | 100.0% | 37.1% | 0.0% |
+| `sources.required.order` | 159 | 84 | 13 | 62 | 0 | 52.8% | 86.6% | 39.0% | 0.0% |
+| `sources.required_min` | 188 | 59 | 38 | 62 | 29 | 37.1% | 60.8% | 33.0% | 15.4% |
+| `sources.required_min.passes` | 159 | 92 | 8 | 59 | 0 | 57.9% | 92.0% | 37.1% | 0.0% |
+| `sources.required_min.direction` | 159 | 100 | 0 | 59 | 0 | 62.9% | 100.0% | 37.1% | 0.0% |
+| `sources.required_min.access` | 159 | 100 | 0 | 59 | 0 | 62.9% | 100.0% | 37.1% | 0.0% |
+| `sources.required_min.size` | 159 | 81 | 19 | 59 | 0 | 50.9% | 81.0% | 37.1% | 0.0% |
+| `sources.required_min.position` | 159 | 95 | 5 | 59 | 0 | 59.7% | 95.0% | 37.1% | 0.0% |
+| `sources.required_min.stability` | 159 | 100 | 0 | 59 | 0 | 62.9% | 100.0% | 37.1% | 0.0% |
+| `sources.required_min.mutation` | 159 | 94 | 6 | 59 | 0 | 59.1% | 94.0% | 37.1% | 0.0% |
+| `sources.required_min.element` | 159 | 100 | 0 | 59 | 0 | 62.9% | 100.0% | 37.1% | 0.0% |
+| `sources.required_min.order` | 159 | 84 | 13 | 62 | 0 | 52.8% | 86.6% | 39.0% | 0.0% |
+| `consumption.mode` | 159 | 80 | 6 | 73 | 0 | 50.3% | 93.0% | 45.9% | 0.0% |
+| `consumption.into` | 159 | 155 | 4 | 0 | 0 | 97.5% | 97.5% | 0.0% | 0.0% |
+| `early_exit` | 159 | 95 | 5 | 59 | 0 | 59.7% | 95.0% | 37.1% | 0.0% |
+| `mutation` | 159 | 89 | 11 | 59 | 0 | 56.0% | 89.0% | 37.1% | 0.0% |
+| `execution` | 159 | 158 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `escapes` | 159 | 0 | 0 | 159 | 0 | 0.0% | n/a | 100.0% | 0.0% |
+| `escape_kinds` | 159 | 152 | 7 | 0 | 0 | 95.6% | 95.6% | 0.0% | 0.0% |
+| `idiom` | 159 | 93 | 7 | 59 | 0 | 58.5% | 93.0% | 37.1% | 0.0% |
+| `nest_depth` | 159 | 156 | 3 | 0 | 0 | 98.1% | 98.1% | 0.0% | 0.0% |
+| `joint` | 159 | 159 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 159 | 149 | 10 | 0 | 0 | 93.7% | 93.7% | 0.0% | 0.0% |
+| `context.code_role` | 159 | 159 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 159 | 159 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 159 | 159 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 159 | 159 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 29 | 21 | 7 | 0 | 1 | 75.0% | 75.0% | 0.0% | 3.4% |
+| `stages.args.k` | 17 | 3 | 0 | 0 | 14 | 100.0% | 100.0% | 0.0% | 82.4% |
+| `stages.args.from_end` | 17 | 14 | 3 | 0 | 0 | 82.4% | 82.4% | 0.0% | 0.0% |
+| `context.text_op` | 4 | 4 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 4 | 0 | 4 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `context.generic` | 5 | 1 | 4 | 0 | 0 | 20.0% | 20.0% | 0.0% | 0.0% |
 | `context.header` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 0 | 0 | 0 | 2 | n/a | n/a | 0.0% | 100.0% |
 
 ### Idioms
 
@@ -116,155 +115,232 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 |---|---|---|
 | I01 | FAIL | I01.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I02 | FAIL | I02.a: consumption.mode, escapes, sources, sources.class |
-| I03 | FAIL | I03.a: consumption.mode, escapes, sources, sources.class |
-| I04 | FAIL | I04.a: consumption.mode, escapes, sources, sources.class |
-| I05 | FAIL | I05.a: consumption.mode, escape_kinds, escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position |
-| I06 | FAIL | I06.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position; I06.b: escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position |
-| I07 | FAIL | I07.a: consumption.mode, escapes, sources, sources.class |
-| I08 | FAIL | I08.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.ops |
-| I09 | FAIL | I09.a: no record at idioms.cpp:69 |
-| I10 | FAIL | I10.a: consumption.mode, escapes, sources, sources.class |
+| I03 | FAIL | I03.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I04 | FAIL | I04.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I05 | FAIL | I05.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position |
+| I06 | FAIL | I06.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position; I06.b: escapes, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position, stages.args.k |
+| I07 | FAIL | I07.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I08 | FAIL | I08.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.ops |
+| I09 | FAIL | I09.a: no record at idioms.cpp:76 |
+| I10 | FAIL | I10.a: consumption.mode, escapes, site_status, sources, sources.class |
 | I11 | FAIL | I11.a: escapes, sources, sources.class |
-| I12 | FAIL | I12.a: escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I12 | FAIL | I12.a: escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I13 | FAIL | I13.a: consumption.into, consumption.mode, escapes, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.mutation, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.mutation, sources.required_min.passes, sources.role, stages.forms |
-| I14 | FAIL | I14.a: consumption.mode, escapes, sources, sources.class |
-| I15 | FAIL | I15.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position; I15.b: escapes, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position |
+| I14 | FAIL | I14.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I15 | FAIL | I15.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position; I15.b: escapes, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.position, sources.required_min, sources.required_min.passes, sources.required_min.position, stages.args.k |
 | I16 | FAIL | I16.a: escapes, sources, sources.class |
-| I17 | FAIL | I17.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops |
-| I18 | FAIL | I18.a: no record at idioms.cpp:110 |
-| I19 | FAIL | I19.a: escapes, sources, sources.class |
-| I20 | FAIL | I20.a: escapes, sources, sources.class |
-| I21 | FAIL | I21.a: escapes, sources, sources.class |
-| I22 | FAIL | I22.a: escapes, sources, sources.class |
-| I23 | FAIL | I23.a: escapes, sources, sources.class |
-| I24 | FAIL | I24.a: escapes, sources, sources.class |
-| I25 | FAIL | I25.a: escapes, kind, kind_family, mutation, sources, sources.class, sources.count, sources.required, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role, stages.ops |
-| I26 | FAIL | I26.a: consumption.mode, escapes, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
-| I27 | FAIL | I27.a: no record at idioms.cpp:147 |
-| I28 | FAIL | I28.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.count, sources.required, sources.required.direction, sources.required.size, sources.required_min, sources.required_min.size, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:152 |
-| I29 | FAIL | I29.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.cpp:158 |
-| I30 | FAIL | I30.a: no record at idioms.cpp:165 |
-| I31 | FAIL | I31.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
-| I32 | FAIL | I32.a: no record at idioms.cpp:176; I32.b: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I33 | FAIL | I33.a: no record at idioms.cpp:181 |
-| I34 | FAIL | I34.a: no record at idioms.cpp:188; I34.b: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I35 | FAIL | I35.a: no record at idioms.cpp:193 |
-| I36 | FAIL | I36.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
-| I38 | FAIL | I38.a: no record at idioms.cpp:204 |
-| I39 | FAIL | I39.a: consumption.mode, escapes, kind, sources, sources.class, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, uses |
-| I40 | FAIL | I40.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, stages.forms, stages.ops |
-| I41 | FAIL | I41.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.required, sources.required.direction, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.cpp:221 |
-| I42 | FAIL | I42.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops |
-| I43 | FAIL | I43.a: consumption.mode, escape_kinds, escapes, sources, sources.class |
-| I44 | FAIL | I44.a: consumption.mode, escape_kinds, escapes, sources, sources.class |
-| I45 | FAIL | I45.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
-| I46 | FAIL | I46.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I47 | FAIL | I47.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I48 | FAIL | I48.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I49 | FAIL | I49.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I50 | FAIL | I50.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I51 | FAIL | I51.a: consumption.mode, escapes, idiom, kind, kind_family, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:285 |
-| I52 | FAIL | I52.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I53 | FAIL | I53.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:295 |
-| I54 | FAIL | I54.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I55 | FAIL | I55.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I56 | FAIL | I56.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I56.b: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I57 | FAIL | I57.a: early_exit, escapes, idiom, kind, mutation, nest_depth, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I58 | FAIL | I58.a: early_exit, escapes, idiom, kind, mutation, nest_depth, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I59 | FAIL | I59.a: early_exit, escapes, idiom, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I60 | FAIL | I60.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I61 | FAIL | I61.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I62 | FAIL | I62.a: consumption.mode, escapes, sources, sources.class; I62.b: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I62.c: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I63 | FAIL | I63.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I64 | FAIL | I64.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I65 | FAIL | I65.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I17 | FAIL | I17.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops |
+| I18 | FAIL | I18.a: no record at idioms.cpp:117 |
+| I19 | FAIL | I19.a: escapes, site_status, sources, sources.class |
+| I20 | FAIL | I20.a: escapes, site_status, sources, sources.class |
+| I21 | FAIL | I21.a: escapes, site_status, sources, sources.class |
+| I22 | FAIL | I22.a: escapes, site_status, sources, sources.class |
+| I23 | FAIL | I23.a: escapes, site_status, sources, sources.class |
+| I24 | FAIL | I24.a: escapes, site_status, sources, sources.class |
+| I25 | FAIL | I25.a: escapes, kind, kind_family, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role, stages.ops |
+| I26 | FAIL | I26.a: consumption.mode, escapes, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I27 | FAIL | I27.a: no record at idioms.cpp:154 |
+| I28 | FAIL | I28.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required.direction, sources.required.size, sources.required_min, sources.required_min.size, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:159 |
+| I29 | FAIL | I29.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.cpp:165 |
+| I30 | FAIL | I30.a: no record at idioms.cpp:172 |
+| I31 | FAIL | I31.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
+| I32 | FAIL | I32.a: no record at idioms.cpp:183; I32.b: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I33 | FAIL | I33.a: no record at idioms.cpp:188 |
+| I34 | FAIL | I34.a: no record at idioms.cpp:195; I34.b: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I35 | FAIL | I35.a: no record at idioms.cpp:200 |
+| I36 | FAIL | I36.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I38 | FAIL | I38.a: no record at idioms.cpp:211 |
+| I39 | FAIL | I39.a: consumption.mode, escapes, kind, site_status, sources, sources.class, sources.required, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, uses |
+| I40 | FAIL | I40.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, stages.forms, stages.ops |
+| I41 | FAIL | I41.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.direction, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.cpp:228 |
+| I42 | FAIL | I42.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops |
+| I43 | FAIL | I43.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class |
+| I44 | FAIL | I44.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class |
+| I45 | FAIL | I45.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
+| I46 | FAIL | I46.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I47 | FAIL | I47.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I48 | FAIL | I48.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I49 | FAIL | I49.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I50 | FAIL | I50.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I51 | FAIL | I51.a: consumption.mode, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:292 |
+| I52 | FAIL | I52.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I53 | FAIL | I53.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:302 |
+| I54 | FAIL | I54.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I55 | FAIL | I55.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I56 | FAIL | I56.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I56.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I57 | FAIL | I57.a: early_exit, escapes, idiom, kind, mutation, nest_depth, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I58 | FAIL | I58.a: early_exit, escapes, idiom, kind, mutation, nest_depth, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I59 | FAIL | I59.a: early_exit, escapes, idiom, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I60 | FAIL | I60.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I61 | FAIL | I61.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I62 | FAIL | I62.a: consumption.mode, escapes, site_status, sources, sources.class; I62.b: early_exit, escapes, idiom, kind, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I62.c: early_exit, escapes, idiom, kind, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I63 | FAIL | I63.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I64 | FAIL | I64.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I65 | FAIL | I65.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
 | I66 | FAIL | I66.a: consumption.mode, escapes, kind, sources, sources.class, stages.forms, stages.ops |
-| I67 | FAIL | I67.a: consumption.mode, escapes, sources, sources.class |
-| I68 | FAIL | I68.a: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I68.b: consumption.mode, early_exit, escapes, kind, kind_family, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.role, stages.ops; extra site record at idioms.cpp:409 |
-| I69 | FAIL | I69.a: consumption.mode, escape_kinds, escapes, sources, sources.class; extra site record at idioms.cpp:424 |
-| I70 | FAIL | I70.a: early_exit, escapes, idiom, mutation, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I71 | FAIL | I71.a: consumption.mode, escapes, sources, sources.class |
-| I72 | FAIL | I72.a: consumption.mode, escapes, retraversal_group, sources, sources.class, sources.count, sources.required, sources.required.passes, sources.required_min, sources.role, stages.ops; I72.b: consumption.mode, escapes, retraversal_group, sources, sources.class, sources.count, sources.required, sources.required.passes, sources.required_min, sources.role, stages.ops |
-| I73 | FAIL | I73.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.ops |
-| I74 | FAIL | I74.a: consumption.into, consumption.mode, escapes, mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
-| I75 | FAIL | I75.a: escapes, execution, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, sources.role |
-| I77 | FAIL | I77.a: consumption.mode, escapes, idiom, kind, kind_family, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops; extra site record at idioms.cpp:459; extra site record at idioms.cpp:459; extra site record at idioms.cpp:459 |
-| I78 | FAIL | I78.a: consumption.mode, escapes, kind, kind_family, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.cpp:465 |
-| I79 | FAIL | I79.a: escapes, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops |
-| I80 | FAIL | I80.a: no record at idioms.cpp:475 |
-| I81 | FAIL | I81.a: consumption.mode, escapes, kind, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.forms, stages.ops |
+| I67 | FAIL | I67.a: consumption.mode, escapes, site_status, sources, sources.class, stages.args.k |
+| I68 | FAIL | I68.a: early_exit, escapes, idiom, kind, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I68.b: consumption.mode, early_exit, escapes, kind, kind_family, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.role, stages.ops; extra site record at idioms.cpp:416 |
+| I69 | FAIL | I69.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class; extra site record at idioms.cpp:431 |
+| I70 | FAIL | I70.a: early_exit, escapes, idiom, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I71 | FAIL | I71.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I72 | FAIL | I72.a: consumption.mode, escapes, retraversal_group, site_status, sources, sources.class, sources.count, sources.required, sources.required.passes, sources.required_min, sources.role, stages.ops; I72.b: consumption.mode, escapes, retraversal_group, site_status, sources, sources.class, sources.count, sources.required, sources.required.passes, sources.required_min, sources.role, stages.ops |
+| I73 | FAIL | I73.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.ops |
+| I74 | FAIL | I74.a: consumption.into, consumption.mode, escapes, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I75 | FAIL | I75.a: escapes, execution, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.size, sources.role |
+| I77 | FAIL | I77.a: consumption.mode, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops; extra site record at idioms.cpp:466; extra site record at idioms.cpp:466; extra site record at idioms.cpp:466 |
+| I78 | FAIL | I78.a: consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, stages.forms, stages.ops; extra site record at idioms.cpp:472 |
+| I79 | FAIL | I79.a: escapes, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops |
+| I80 | FAIL | I80.a: no record at idioms.cpp:482 |
+| I81 | FAIL | I81.a: consumption.mode, escapes, kind, site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order, stages.forms, stages.ops |
 | I83 | pass |  |
-| I85 | FAIL | record on NOSITE line idioms.cpp:493 |
-| I86 | FAIL | record on NOSITE line idioms.cpp:497 |
-| I87 | FAIL | I87.a: consumption.mode, escapes, sources, sources.class |
-| I88 | FAIL | I88.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I89 | FAIL | I89.a: no record at idioms.cpp:514 |
+| I85 | FAIL | record on NOSITE line idioms.cpp:500 |
+| I86 | FAIL | record on NOSITE line idioms.cpp:504 |
+| I87 | FAIL | I87.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I88 | FAIL | I88.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I89 | FAIL | I89.a: no record at idioms.cpp:521 |
 | I90 | FAIL | I90.a: consumption.mode, escapes, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I91 | FAIL | I91.a: early_exit, escapes, idiom, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I92 | FAIL | I92.a: consumption.mode, escapes, sources, sources.class |
-| I93 | FAIL | I93.a: early_exit, escapes, idiom, kind, mutation, sources, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I94 | FAIL | I94.a: context.generic, early_exit, escapes, idiom, kind, mutation, sources, sources.declared, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I94.i: no record at idioms.cpp:550 |
-| I95 | FAIL | I95.a: consumption.mode, context.generic, escapes, sources, sources.declared, sources.required, sources.required.access, stages.ops; extra site record at idioms.cpp:555 |
+| I91 | FAIL | I91.a: early_exit, escapes, idiom, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I92 | FAIL | I92.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I93 | FAIL | I93.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I94 | FAIL | I94.a: context.generic, early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.declared, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I94.i: no record at idioms.cpp:557 |
+| I95 | FAIL | I95.a: consumption.mode, context.generic, escapes, site_status, sources, sources.declared, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.args.k; extra site record at idioms.cpp:562 |
 | I96 | FAIL | I96.a: context.generic, escapes, sources, sources.declared |
-| I97 | FAIL | I97.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I98 | FAIL | I98.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I99 | FAIL | I99.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I100 | FAIL | I100.a: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I101 | FAIL | I101.a: consumption.mode, escapes, mutation, sources, sources.class, sources.required, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role, stages.forms, stages.ops |
-| I102 | FAIL | I102.a: consumption.mode, escapes, mutation, sources, sources.class, sources.required, sources.required.mutation, sources.required.passes, sources.required_min, sources.required_min.mutation, sources.required_min.passes, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:568 |
+| I97 | FAIL | I97.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I98 | FAIL | I98.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I99 | FAIL | I99.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I100 | FAIL | I100.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I101 | FAIL | I101.a: consumption.mode, escapes, mutation, site_status, sources, sources.class, sources.required, sources.required.mutation, sources.required_min, sources.required_min.mutation, sources.role, stages.args.k, stages.forms, stages.ops |
+| I102 | FAIL | I102.a: consumption.mode, escapes, mutation, site_status, sources, sources.class, sources.required, sources.required.mutation, sources.required.passes, sources.required_min, sources.required_min.mutation, sources.required_min.passes, sources.role, stages.args.k, stages.forms, stages.ops; extra site record at idioms.cpp:575 |
 | I103 | FAIL | I103.a: consumption.mode, early_exit, escapes, kind, sources, sources.class, sources.required, sources.required.access, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
-| I104 | FAIL | I104.a: consumption.mode, escapes, sources, sources.class |
-| I105 | FAIL | I105.a: consumption.mode, escapes, sources, sources.class; I105.b: early_exit, escapes, idiom, kind, mutation, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I106 | FAIL | I106.a: escapes, sources, sources.class |
-| I107 | FAIL | I107.a: escapes, sources, sources.class |
-| I109 | FAIL | I109.a: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I109.b: early_exit, escapes, idiom, kind, mutation, retraversal_group, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
-| I110 | FAIL | I110.a: consumption.mode, escapes, sources, sources.class |
+| I104 | FAIL | I104.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I105 | FAIL | I105.a: consumption.mode, escapes, site_status, sources, sources.class; I105.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I106 | FAIL | I106.a: escapes, site_status, sources, sources.class |
+| I107 | FAIL | I107.a: escapes, site_status, sources, sources.class |
+| I109 | FAIL | I109.a: early_exit, escapes, idiom, kind, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I109.b: early_exit, escapes, idiom, kind, mutation, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I110 | FAIL | I110.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I111 | FAIL | I111.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I112 | FAIL | I112.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I113 | FAIL | I113.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access; I113.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I113.c: consumption.mode, escapes, site_status, sources, sources.class |
+| I114 | FAIL | I114.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class, sources.required, sources.required.access |
+| I115 | pass |  |
+| I116 | FAIL | I116.a: consumption.mode, early_exit, escapes, kind, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I117 | FAIL | I117.a: access_class, consumption.mode, escapes, kind, kind_family, site_status, sources, sources.class, stages.forms, stages.ops |
+| I119 | FAIL | I119.a: no record at idioms.cpp:661 |
+| I120 | FAIL | I120.a: no record at idioms.cpp:665 |
+| I121 | FAIL | I121.a: no record at idioms.cpp:669 |
+| I122 | FAIL | I122.a: no record at idioms.cpp:673 |
+| I123 | pass |  |
+| I128 | FAIL | I128.a: consumption.mode, escapes, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order, stages.ops; I128.b: consumption.mode, escapes, retraversal_group, site_status, sources, sources.class, sources.required, sources.required.passes |
+| I129 | FAIL | I129.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I129.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I130 | FAIL | I130.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I130.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I131 | FAIL | I131.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I132 | FAIL | I132.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I133 | FAIL | I133.a: early_exit, escapes, idiom, kind, mutation, nest_depth, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I134 | FAIL | I134.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I134.b: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I135 | FAIL | I135.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k, stages.ops; extra site record at idioms.cpp:738 |
+| I136 | FAIL | I136.a: escapes, kind, kind_family, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I137 | FAIL | I137.a: escapes, site_status, sources, sources.class |
+| I138 | FAIL | I138.a: consumption.mode, escape_kinds, escapes, site_status, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order, sources.role |
+| I139 | FAIL | I139.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I141 | FAIL | I141.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I142 | FAIL | I142.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I143 | FAIL | I143.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I144 | FAIL | I144.a: consumption.mode, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:791 |
+| I146 | FAIL | record on NOSITE line idioms.cpp:797 |
+| I147 | pass |  |
+| I148 | FAIL | record on NOSITE line idioms.cpp:814 |
+| I150 | FAIL | I150.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k, stages.ops |
+| I151 | FAIL | I151.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k |
+| I156 | FAIL | I156.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k, stages.ops; I156.b: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, stages.args.k |
+| I158 | FAIL | I158.a: context.generic, escapes, sources, sources.declared |
+| I159 | FAIL | I159.a: consumption.mode, escapes, site_status, sources, sources.class, stages.args.k |
+| I160 | FAIL | I160.a: no record at idioms.cpp:849; I160.b: no record at idioms.cpp:851 |
+| I161 | FAIL | I161.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.direction, sources.required.size, sources.required_min, sources.required_min.size, stages.args.from_end, stages.ops |
+| I163 | FAIL | I163.a: consumption.mode, escapes, mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms |
+| I164 | FAIL | I164.a: escapes, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.ops |
+| I165 | FAIL | I165.a: consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size, stages.ops |
+| I169 | FAIL | I169.a: consumption.mode, early_exit, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required_min, sources.required_min.order, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:874; extra site record at idioms.cpp:874 |
+| I170 | FAIL | I170.a: consumption.mode, escapes, kind, kind_family, mutation, site_status, sources, sources.class, sources.required, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.size, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.size, sources.role, stages.ops; extra site record at idioms.cpp:883 |
+| I171 | FAIL | I171.a: consumption.mode, early_exit, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:893 |
+| I172 | FAIL | I172.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I173 | FAIL | I173.a: consumption.mode, escapes, idiom, kind, kind_family, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms, stages.ops; extra site record at idioms.cpp:904 |
+| I174 | FAIL | I174.a: consumption.mode, escapes, mutation, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role, stages.forms |
+| I175 | FAIL | I175.a: early_exit, escape_kinds, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I176 | FAIL | I176.a: context.conditional, early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role; I176.b: context.conditional, early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I177 | FAIL | I177.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I178 | FAIL | I178.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I179 | FAIL | I179.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I180 | pass |  |
+| I181 | FAIL | record on NOSITE line idioms.cpp:928 |
+| I182 | FAIL | I182.a: consumption.into, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access |
+| I183 | FAIL | I183.a: no record at idioms.cpp:936 |
+| I185 | FAIL | I185.a: early_exit, escapes, idiom, kind, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role |
+| I189 | FAIL | I189.a: consumption.into, consumption.mode, escapes, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
+| I197 | FAIL | I197.a: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.size, sources.required_min, sources.required_min.size, stages.args.from_end, stages.args.k, stages.ops; I197.b: access_class, consumption.mode, escapes, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.size, sources.required_min, sources.required_min.size, stages.args.from_end, stages.args.k |
+| I198 | FAIL | I198.a: consumption.mode, escapes, idiom, kind, kind_family, mutation, site_status, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.role, stages.ops; extra site record at idioms.cpp:956 |
+| I200 | FAIL | I200.a: consumption.mode, escapes, site_status, sources, sources.class |
+| I201 | pass |  |
 
-### Records on unmarked lines (34)
+### Records on unmarked lines (49)
 
 Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
 
-- `idioms.cpp:330` col 5 kind unknown (idiom I57)
-- `idioms.cpp:338` col 5 kind unknown (idiom I58)
-- `idioms.cpp:146` col 24 kind call (idiom I27)
-- `idioms.cpp:163` col 47 kind call (idiom I30)
-- `idioms.cpp:163` col 101 kind call (idiom I30)
-- `idioms.cpp:173` col 31 kind call (idiom I32)
-- `idioms.cpp:173` col 54 kind call (idiom I32)
-- `idioms.cpp:180` col 28 kind pipeline (idiom I33)
-- `idioms.cpp:185` col 31 kind call (idiom I34)
-- `idioms.cpp:185` col 54 kind call (idiom I34)
-- `idioms.cpp:203` col 28 kind call (idiom I38)
-- `idioms.cpp:203` col 83 kind call (idiom I38)
-- `idioms.cpp:209` col 25 kind access (idiom I39)
-- `idioms.cpp:210` col 24 kind call (idiom I39)
-- `idioms.cpp:215` col 28 kind call (idiom I40)
-- `idioms.cpp:226` col 32 kind call (idiom I42)
-- `idioms.cpp:299` col 30 kind access (idiom I54)
-- `idioms.cpp:302` col 10 kind access (idiom I54)
-- `idioms.cpp:303` col 10 kind access (idiom I54)
-- `idioms.cpp:314` col 21 kind access (idiom I55)
-- `idioms.cpp:327` col 24 kind access (idiom I57)
-- `idioms.cpp:335` col 24 kind access (idiom I58)
-- `idioms.cpp:345` col 14 kind access (idiom I59)
-- `idioms.cpp:354` col 9 kind access (idiom I60)
-- `idioms.cpp:362` col 20 kind access (idiom I61)
-- `idioms.cpp:376` col 21 kind access (idiom I63)
-- `idioms.cpp:413` col 6 kind access (idiom I68)
-- `idioms.cpp:430` col 20 kind access (idiom I70)
-- `idioms.cpp:463` col 9 kind access (idiom I78)
-- `idioms.cpp:463` col 30 kind access (idiom I78)
-- `idioms.cpp:464` col 23 kind access (idiom I78)
-- `idioms.cpp:474` col 28 kind call (idiom I80)
-- `idioms.cpp:479` col 28 kind call (idiom I81)
-- `idioms.cpp:480` col 24 kind call (idiom I81)
+- `idioms.cpp:337` col 5 kind unknown (idiom I57)
+- `idioms.cpp:345` col 5 kind unknown (idiom I58)
+- `idioms.cpp:722` col 5 kind unknown (idiom I133)
+- `idioms.cpp:153` col 24 kind call (idiom I27)
+- `idioms.cpp:170` col 47 kind call (idiom I30)
+- `idioms.cpp:170` col 101 kind call (idiom I30)
+- `idioms.cpp:180` col 31 kind call (idiom I32)
+- `idioms.cpp:180` col 54 kind call (idiom I32)
+- `idioms.cpp:187` col 28 kind pipeline (idiom I33)
+- `idioms.cpp:192` col 31 kind call (idiom I34)
+- `idioms.cpp:192` col 54 kind call (idiom I34)
+- `idioms.cpp:210` col 28 kind call (idiom I38)
+- `idioms.cpp:210` col 83 kind call (idiom I38)
+- `idioms.cpp:216` col 25 kind access (idiom I39)
+- `idioms.cpp:217` col 24 kind call (idiom I39)
+- `idioms.cpp:222` col 28 kind call (idiom I40)
+- `idioms.cpp:233` col 32 kind call (idiom I42)
+- `idioms.cpp:306` col 30 kind access (idiom I54)
+- `idioms.cpp:309` col 10 kind access (idiom I54)
+- `idioms.cpp:310` col 10 kind access (idiom I54)
+- `idioms.cpp:321` col 21 kind access (idiom I55)
+- `idioms.cpp:334` col 24 kind access (idiom I57)
+- `idioms.cpp:342` col 24 kind access (idiom I58)
+- `idioms.cpp:352` col 14 kind access (idiom I59)
+- `idioms.cpp:361` col 9 kind access (idiom I60)
+- `idioms.cpp:369` col 20 kind access (idiom I61)
+- `idioms.cpp:383` col 21 kind access (idiom I63)
+- `idioms.cpp:420` col 6 kind access (idiom I68)
+- `idioms.cpp:437` col 20 kind access (idiom I70)
+- `idioms.cpp:470` col 9 kind access (idiom I78)
+- `idioms.cpp:470` col 30 kind access (idiom I78)
+- `idioms.cpp:471` col 23 kind access (idiom I78)
+- `idioms.cpp:481` col 28 kind call (idiom I80)
+- `idioms.cpp:486` col 28 kind call (idiom I81)
+- `idioms.cpp:487` col 24 kind call (idiom I81)
+- `idioms.cpp:705` col 10 kind access (idiom I131)
+- `idioms.cpp:719` col 24 kind access (idiom I133)
+- `idioms.cpp:724` col 13 kind access (idiom I133)
+- `idioms.cpp:742` col 18 kind call (idiom I136)
+- `idioms.cpp:872` col 9 kind access (idiom I165)
+- `idioms.cpp:873` col 9 kind access (idiom I165)
+- `idioms.cpp:873` col 21 kind access (idiom I165)
+- `idioms.cpp:873` col 29 kind access (idiom I165)
+- `idioms.cpp:884` col 16 kind access (idiom I170)
+- `idioms.cpp:885` col 8 kind access (idiom I170)
+- `idioms.cpp:886` col 19 kind access (idiom I170)
+- `idioms.cpp:897` col 21 kind access (idiom I172)
+- `idioms.cpp:951` col 14 kind access (idiom I197)
+- `csrc/util.h:8` col 3 kind unknown (idiom None)
 
-## Level P1 cpp-frontend-p1 0.2.0, level P1: language `cpp`
+## Level P1 cpp-frontend-p1 0.3.0; engine 2.0.0+2026-12-06.fa4ee22d8619, level P1: language `cpp`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **2 / 105** (1.9%).
-- Expected records: 114 (113 site, 1 instantiation); traps: 3.
-- Found on their SITE line: 113; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 2; HELPER-SITE records ignored: 2; records on unmarked lines: 0.
+- Idioms passed: **7 / 167** (4.2%).
+- Expected records: 178 (177 site, 1 instantiation); traps: 11.
+- Found on their SITE line: 172; missing: 6; extra records on SITE lines: 2; records on NOSITE lines: 5; HELPER-SITE records ignored: 5; records on unmarked lines: 6.
 
 ### Per-field agreement (over matched records)
 
@@ -272,56 +348,61 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 108 | 108 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind` | 105 | 105 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.ops` | 113 | 112 | 1 | 0 | 0 | 99.1% | 99.1% | 0.0% | 0.0% |
-| `stages.forms` | 113 | 112 | 1 | 0 | 0 | 99.1% | 99.1% | 0.0% | 0.0% |
-| `uses` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 113 | 1 | 112 | 0 | 0 | 0.9% | 0.9% | 0.0% | 0.0% |
-| `sources.count` | 113 | 109 | 4 | 0 | 0 | 96.5% | 96.5% | 0.0% | 0.0% |
-| `sources.role` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 129 | 6 | 0 | 123 | 0 | 4.7% | 100.0% | 95.3% | 0.0% |
-| `sources.required` | 129 | 99 | 28 | 2 | 0 | 76.7% | 78.0% | 1.6% | 0.0% |
-| `sources.required.passes` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.direction` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.access` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.size` | 129 | 128 | 1 | 0 | 0 | 99.2% | 99.2% | 0.0% | 0.0% |
-| `sources.required.position` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.stability` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.mutation` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.element` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.order` | 129 | 100 | 27 | 2 | 0 | 77.5% | 78.7% | 1.6% | 0.0% |
-| `sources.required_min` | 129 | 99 | 28 | 2 | 0 | 76.7% | 78.0% | 1.6% | 0.0% |
-| `sources.required_min.passes` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.direction` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.access` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.size` | 129 | 128 | 1 | 0 | 0 | 99.2% | 99.2% | 0.0% | 0.0% |
-| `sources.required_min.position` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.stability` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.mutation` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.element` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.order` | 129 | 100 | 27 | 2 | 0 | 77.5% | 78.7% | 1.6% | 0.0% |
-| `consumption.mode` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.into` | 113 | 101 | 0 | 12 | 0 | 89.4% | 100.0% | 10.6% | 0.0% |
-| `early_exit` | 113 | 112 | 1 | 0 | 0 | 99.1% | 99.1% | 0.0% | 0.0% |
-| `mutation` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `execution` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escapes` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 172 | 122 | 50 | 0 | 0 | 70.9% | 70.9% | 0.0% | 0.0% |
+| `kind_family` | 167 | 165 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `kind` | 164 | 162 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `stages.ops` | 172 | 166 | 4 | 2 | 0 | 96.5% | 97.6% | 1.2% | 0.0% |
+| `stages.forms` | 172 | 167 | 3 | 2 | 0 | 97.1% | 98.2% | 1.2% | 0.0% |
+| `uses` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 172 | 1 | 171 | 0 | 0 | 0.6% | 0.6% | 0.0% | 0.0% |
+| `sources.count` | 172 | 165 | 7 | 0 | 0 | 95.9% | 95.9% | 0.0% | 0.0% |
+| `sources.role` | 202 | 197 | 3 | 0 | 2 | 98.5% | 98.5% | 0.0% | 1.0% |
+| `sources.class` | 202 | 8 | 0 | 192 | 2 | 4.0% | 100.0% | 95.0% | 1.0% |
+| `sources.required` | 202 | 148 | 46 | 6 | 2 | 74.0% | 76.3% | 3.0% | 1.0% |
+| `sources.required.passes` | 200 | 193 | 3 | 4 | 0 | 96.5% | 98.5% | 2.0% | 0.0% |
+| `sources.required.direction` | 200 | 195 | 1 | 4 | 0 | 97.5% | 99.5% | 2.0% | 0.0% |
+| `sources.required.access` | 200 | 195 | 1 | 4 | 0 | 97.5% | 99.5% | 2.0% | 0.0% |
+| `sources.required.size` | 200 | 191 | 5 | 4 | 0 | 95.5% | 97.4% | 2.0% | 0.0% |
+| `sources.required.position` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required.stability` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required.mutation` | 200 | 195 | 1 | 4 | 0 | 97.5% | 99.5% | 2.0% | 0.0% |
+| `sources.required.element` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required.order` | 200 | 152 | 41 | 7 | 0 | 76.0% | 78.8% | 3.5% | 0.0% |
+| `sources.required_min` | 202 | 149 | 45 | 6 | 2 | 74.5% | 76.8% | 3.0% | 1.0% |
+| `sources.required_min.passes` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required_min.direction` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required_min.access` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required_min.size` | 200 | 191 | 5 | 4 | 0 | 95.5% | 97.4% | 2.0% | 0.0% |
+| `sources.required_min.position` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required_min.stability` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required_min.mutation` | 200 | 195 | 1 | 4 | 0 | 97.5% | 99.5% | 2.0% | 0.0% |
+| `sources.required_min.element` | 200 | 196 | 0 | 4 | 0 | 98.0% | 100.0% | 2.0% | 0.0% |
+| `sources.required_min.order` | 200 | 152 | 41 | 7 | 0 | 76.0% | 78.8% | 3.5% | 0.0% |
+| `consumption.mode` | 172 | 167 | 4 | 1 | 0 | 97.1% | 97.7% | 0.6% | 0.0% |
+| `consumption.into` | 172 | 156 | 0 | 16 | 0 | 90.7% | 100.0% | 9.3% | 0.0% |
+| `early_exit` | 172 | 168 | 2 | 2 | 0 | 97.7% | 98.8% | 1.2% | 0.0% |
+| `mutation` | 172 | 169 | 1 | 2 | 0 | 98.3% | 99.4% | 1.2% | 0.0% |
+| `execution` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escapes` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escape_kinds` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `idiom` | 172 | 167 | 5 | 0 | 0 | 97.1% | 97.1% | 0.0% | 0.0% |
+| `nest_depth` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 172 | 170 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `context.code_role` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 172 | 172 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 32 | 31 | 0 | 0 | 1 | 100.0% | 100.0% | 0.0% | 3.1% |
+| `stages.args.k` | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `stages.args.from_end` | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 3 | 0 | 3 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
-| `context.generic` | 3 | 0 | 3 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `context.text_op` | 4 | 4 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 4 | 0 | 4 | 0 | 0 | 0.0% | 0.0% | 0.0% | 0.0% |
+| `context.generic` | 5 | 1 | 4 | 0 | 0 | 20.0% | 20.0% | 0.0% | 0.0% |
 | `context.header` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 
 ### Idioms
 
@@ -335,7 +416,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I06 | FAIL | I06.a: sources, sources.class, sources.count; I06.b: sources, sources.class |
 | I07 | FAIL | I07.a: sources, sources.class |
 | I08 | FAIL | I08.a: sources, sources.class, sources.count |
-| I09 | FAIL | I09.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I09 | FAIL | I09.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I10 | FAIL | I10.a: sources, sources.class |
 | I11 | FAIL | I11.a: sources, sources.class |
 | I12 | FAIL | I12.a: sources, sources.class |
@@ -348,29 +429,29 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I19 | FAIL | I19.a: sources, sources.class |
 | I20 | FAIL | I20.a: sources, sources.class |
 | I21 | FAIL | I21.a: sources, sources.class |
-| I22 | FAIL | I22.a: sources, sources.class |
+| I22 | FAIL | I22.a: site_status, sources, sources.class |
 | I23 | FAIL | I23.a: sources, sources.class |
 | I24 | FAIL | I24.a: sources, sources.class |
-| I25 | FAIL | I25.a: sources, sources.class |
+| I25 | FAIL | I25.a: consumption.mode, early_exit, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops |
 | I26 | FAIL | I26.a: sources, sources.class |
-| I27 | FAIL | I27.a: consumption.into, early_exit, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
+| I27 | FAIL | I27.a: consumption.into, early_exit, site_status, sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
 | I28 | FAIL | I28.a: sources, sources.class |
 | I29 | FAIL | I29.a: sources, sources.class |
-| I30 | FAIL | I30.a: consumption.into, sources, sources.class |
-| I31 | FAIL | I31.a: sources, sources.class |
-| I32 | FAIL | I32.a: consumption.into, sources, sources.class; I32.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I33 | FAIL | I33.a: consumption.into, sources, sources.class |
-| I34 | FAIL | I34.a: consumption.into, sources, sources.class; I34.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I35 | FAIL | I35.a: consumption.into, sources, sources.class |
-| I36 | FAIL | I36.a: sources, sources.class |
-| I38 | FAIL | I38.a: consumption.into, sources, sources.class |
-| I39 | FAIL | I39.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I40 | FAIL | I40.a: sources, sources.class |
+| I30 | FAIL | I30.a: consumption.into, site_status, sources, sources.class |
+| I31 | FAIL | I31.a: site_status, sources, sources.class |
+| I32 | FAIL | I32.a: consumption.into, site_status, sources, sources.class; I32.b: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I33 | FAIL | I33.a: consumption.into, site_status, sources, sources.class |
+| I34 | FAIL | I34.a: consumption.into, site_status, sources, sources.class; I34.b: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I35 | FAIL | I35.a: consumption.into, site_status, sources, sources.class |
+| I36 | FAIL | I36.a: site_status, sources, sources.class |
+| I38 | FAIL | I38.a: consumption.into, site_status, sources, sources.class |
+| I39 | FAIL | I39.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I40 | FAIL | I40.a: site_status, sources, sources.class |
 | I41 | FAIL | I41.a: sources, sources.class |
 | I42 | FAIL | I42.a: sources, sources.class |
-| I43 | FAIL | I43.a: sources, sources.class |
-| I44 | FAIL | I44.a: sources, sources.class |
-| I45 | FAIL | I45.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I43 | FAIL | I43.a: site_status, sources, sources.class |
+| I44 | FAIL | I44.a: site_status, sources, sources.class |
+| I45 | FAIL | I45.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I46 | FAIL | I46.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I47 | FAIL | I47.a: sources, sources.class |
 | I48 | FAIL | I48.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
@@ -392,53 +473,126 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I64 | FAIL | I64.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I65 | FAIL | I65.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I66 | FAIL | I66.a: sources, sources.class |
-| I67 | FAIL | I67.a: sources, sources.class |
+| I67 | FAIL | I67.a: site_status, sources, sources.class |
 | I68 | FAIL | I68.a: sources, sources.class; I68.b: sources, sources.class |
-| I69 | FAIL | I69.a: sources, sources.class |
+| I69 | FAIL | I69.a: site_status, sources, sources.class |
 | I70 | FAIL | I70.a: sources, sources.class |
 | I71 | FAIL | I71.a: sources, sources.class |
-| I72 | FAIL | I72.a: sources, sources.class; I72.b: sources, sources.class |
-| I73 | FAIL | I73.a: sources, sources.class |
+| I72 | FAIL | I72.a: site_status, sources, sources.class; I72.b: site_status, sources, sources.class |
+| I73 | FAIL | I73.a: site_status, sources, sources.class |
 | I74 | FAIL | I74.a: consumption.into, sources, sources.class |
 | I75 | FAIL | I75.a: sources, sources.class |
 | I77 | FAIL | I77.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I78 | FAIL | I78.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I79 | FAIL | I79.a: sources, sources.class, stages.forms, stages.ops |
-| I80 | FAIL | I80.a: consumption.into, sources, sources.class |
-| I81 | FAIL | I81.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I80 | FAIL | I80.a: consumption.into, site_status, sources, sources.class |
+| I81 | FAIL | I81.a: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I83 | pass |  |
-| I85 | FAIL | record on NOSITE line idioms.cpp:493 |
-| I86 | FAIL | record on NOSITE line idioms.cpp:497 |
+| I85 | FAIL | record on NOSITE line idioms.cpp:500 |
+| I86 | FAIL | record on NOSITE line idioms.cpp:504 |
 | I87 | FAIL | I87.a: sources, sources.class |
 | I88 | FAIL | I88.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I89 | FAIL | I89.a: consumption.into, sources, sources.class |
+| I89 | FAIL | I89.a: consumption.into, site_status, sources, sources.class |
 | I90 | FAIL | I90.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I91 | FAIL | I91.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I92 | FAIL | I92.a: sources, sources.class |
 | I93 | pass |  |
-| I94 | FAIL | I94.a: context.generic, sources, sources.declared, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I94.i: no record at idioms.cpp:550 |
+| I94 | FAIL | I94.a: context.generic, sources, sources.declared, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I94.i: no record at idioms.cpp:557 |
 | I95 | FAIL | I95.a: context.generic, sources, sources.declared |
 | I96 | FAIL | I96.a: context.generic, sources, sources.declared |
 | I97 | FAIL | I97.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I98 | FAIL | I98.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I99 | FAIL | I99.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I99 | FAIL | I99.a: no record at gen/generated_sum.cpp:7 |
 | I100 | FAIL | I100.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I101 | FAIL | I101.a: sources, sources.class |
-| I102 | FAIL | I102.a: sources, sources.class |
+| I101 | FAIL | I101.a: site_status, sources, sources.class |
+| I102 | FAIL | I102.a: site_status, sources, sources.class |
 | I103 | FAIL | I103.a: sources, sources.class |
-| I104 | FAIL | I104.a: sources, sources.class |
+| I104 | FAIL | I104.a: site_status, sources, sources.class |
 | I105 | FAIL | I105.a: sources, sources.class; I105.b: sources, sources.class |
-| I106 | FAIL | I106.a: sources, sources.class |
-| I107 | FAIL | I107.a: sources, sources.class |
+| I106 | FAIL | I106.a: site_status, sources, sources.class |
+| I107 | FAIL | I107.a: site_status, sources, sources.class |
 | I109 | FAIL | I109.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I109.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I110 | FAIL | I110.a: sources, sources.class |
+| I110 | FAIL | I110.a: site_status, sources, sources.class |
+| I111 | FAIL | I111.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I112 | FAIL | I112.a: sources, sources.class |
+| I113 | FAIL | I113.a: site_status, sources, sources.class; I113.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I113.c: sources, sources.class |
+| I114 | FAIL | I114.a: site_status, sources, sources.class |
+| I115 | pass |  |
+| I116 | FAIL | I116.a: sources, sources.class |
+| I117 | FAIL | I117.a: access_class, consumption.mode, kind, kind_family, site_status, sources, sources.class, stages.forms, stages.ops |
+| I119 | FAIL | I119.a: no record at idioms.cpp:661 |
+| I120 | FAIL | I120.a: consumption.into, site_status, sources, sources.class |
+| I121 | FAIL | I121.a: no record at idioms.cpp:669 |
+| I122 | FAIL | I122.a: consumption.into, site_status, sources, sources.class |
+| I123 | pass |  |
+| I128 | FAIL | I128.a: sources, sources.class, sources.count; I128.b: sources, sources.class |
+| I129 | FAIL | I129.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I129.b: sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order |
+| I130 | FAIL | I130.a: retraversal_group, sources, sources.class, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.class, sources.required, sources.required.order, sources.required.passes, sources.required_min, sources.required_min.order |
+| I131 | FAIL | I131.a: idiom, sources, sources.class |
+| I132 | FAIL | I132.a: sources, sources.class, sources.count, sources.required, sources.required.order, sources.required_min, sources.required_min.order, sources.role; extra site record at idioms.cpp:714 |
+| I133 | FAIL | I133.a: idiom, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I134 | FAIL | I134.a: no record at idioms.cpp:732; I134.b: sources, sources.class, sources.required, sources.required.access, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I135 | FAIL | I135.a: sources, sources.class |
+| I136 | FAIL | I136.a: sources, sources.class |
+| I137 | FAIL | I137.a: site_status, sources, sources.class |
+| I138 | FAIL | I138.a: sources, sources.class |
+| I139 | FAIL | I139.a: idiom, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I141 | FAIL | I141.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I142 | FAIL | I142.a: sources, sources.class |
+| I143 | FAIL | I143.a: sources, sources.class |
+| I144 | FAIL | I144.a: sources, sources.class, sources.required, sources.required.size, sources.required_min, sources.required_min.size |
+| I146 | FAIL | record on NOSITE line idioms.cpp:797 |
+| I147 | pass |  |
+| I148 | FAIL | record on NOSITE line idioms.cpp:814 |
+| I150 | FAIL | I150.a: sources, sources.class |
+| I151 | FAIL | I151.a: site_status, sources, sources.class |
+| I156 | FAIL | I156.a: sources, sources.class; I156.b: sources, sources.class |
+| I158 | FAIL | I158.a: context.generic, sources, sources.declared |
+| I159 | FAIL | I159.a: site_status, sources, sources.class |
+| I160 | FAIL | I160.a: site_status, sources, sources.class; I160.b: site_status, sources, sources.class |
+| I161 | FAIL | I161.a: site_status, sources, sources.class |
+| I163 | FAIL | I163.a: sources, sources.class |
+| I164 | FAIL | I164.a: consumption.mode, early_exit, mutation, site_status, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, sources.role, stages.forms, stages.ops |
+| I165 | FAIL | I165.a: site_status, sources, sources.class |
+| I169 | FAIL | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, sources.role |
+| I170 | FAIL | I170.a: consumption.mode, kind, kind_family, mutation, site_status, sources, sources.class, sources.required, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.size, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.size, sources.role, stages.ops |
+| I171 | FAIL | I171.a: idiom, sources, sources.class |
+| I172 | FAIL | I172.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I173 | FAIL | I173.a: sources, sources.class |
+| I174 | FAIL | I174.a: sources, sources.class |
+| I175 | FAIL | I175.a: sources, sources.class |
+| I176 | FAIL | I176.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order; I176.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I177 | FAIL | I177.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I178 | FAIL | I178.a: no record at cython/cython_module.cpp:8 |
+| I179 | FAIL | I179.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I180 | pass |  |
+| I181 | FAIL | record on NOSITE line idioms.cpp:928 |
+| I182 | FAIL | I182.a: consumption.into, site_status, sources, sources.class |
+| I183 | FAIL | I183.a: consumption.mode, site_status, sources, sources.class |
+| I185 | FAIL | I185.a: sources, sources.class |
+| I189 | FAIL | I189.a: consumption.into, sources, sources.class |
+| I197 | FAIL | I197.a: sources, sources.class; I197.b: sources, sources.class |
+| I198 | FAIL | I198.a: sources, sources.class; extra site record at idioms.cpp:956 |
+| I200 | FAIL | I200.a: site_status, sources, sources.class |
+| I201 | pass |  |
 
-## Level P2 cpp-frontend-p2 0.2.0, level P2: language `cpp`
+### Records on unmarked lines (6)
+
+Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
+
+- `idioms.cpp:873` col 9 kind access (idiom I165)
+- `idioms.cpp:873` col 29 kind access (idiom I165)
+- `idioms.cpp:884` col 16 kind access (idiom I170)
+- `idioms.cpp:885` col 8 kind access (idiom I170)
+- `idioms.cpp:886` col 19 kind access (idiom I170)
+- `idioms.cpp:951` col 14 kind access (idiom I197)
+
+## Level P2 cpp-frontend-p2 0.3.0; engine 2.0.0+2026-12-06.fa4ee22d8619, level P2: language `cpp`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **101 / 105** (96.2%).
-- Expected records: 114 (113 site, 1 instantiation); traps: 3.
-- Found on their SITE line: 113; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 0.
+- Idioms passed: **145 / 167** (86.8%).
+- Expected records: 178 (177 site, 1 instantiation); traps: 11.
+- Found on their SITE line: 174; missing: 4; extra records on SITE lines: 2; records on NOSITE lines: 0; HELPER-SITE records ignored: 5; records on unmarked lines: 6.
 
 ### Per-field agreement (over matched records)
 
@@ -446,56 +600,61 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 108 | 108 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind` | 105 | 105 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.ops` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.forms` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `uses` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 113 | 110 | 3 | 0 | 0 | 97.3% | 97.3% | 0.0% | 0.0% |
-| `sources.count` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.role` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 129 | 127 | 0 | 2 | 0 | 98.4% | 100.0% | 1.6% | 0.0% |
-| `sources.required` | 129 | 126 | 3 | 0 | 0 | 97.7% | 97.7% | 0.0% | 0.0% |
-| `sources.required.passes` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.direction` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.access` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.size` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.position` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.stability` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.mutation` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.element` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.order` | 129 | 126 | 3 | 0 | 0 | 97.7% | 97.7% | 0.0% | 0.0% |
-| `sources.required_min` | 129 | 126 | 3 | 0 | 0 | 97.7% | 97.7% | 0.0% | 0.0% |
-| `sources.required_min.passes` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.direction` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.access` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.size` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.position` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.stability` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.mutation` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.element` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.order` | 129 | 126 | 3 | 0 | 0 | 97.7% | 97.7% | 0.0% | 0.0% |
-| `consumption.mode` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.into` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `early_exit` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `mutation` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `execution` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escapes` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 174 | 171 | 3 | 0 | 0 | 98.3% | 98.3% | 0.0% | 0.0% |
+| `kind_family` | 169 | 167 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `kind` | 166 | 164 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `stages.ops` | 174 | 171 | 3 | 0 | 0 | 98.3% | 98.3% | 0.0% | 0.0% |
+| `stages.forms` | 174 | 172 | 2 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
+| `uses` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 174 | 160 | 14 | 0 | 0 | 92.0% | 92.0% | 0.0% | 0.0% |
+| `sources.count` | 174 | 172 | 2 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
+| `sources.role` | 206 | 203 | 1 | 0 | 2 | 99.5% | 99.5% | 0.0% | 1.0% |
+| `sources.class` | 206 | 199 | 2 | 3 | 2 | 97.5% | 99.0% | 1.5% | 1.0% |
+| `sources.required` | 206 | 193 | 11 | 0 | 2 | 94.6% | 94.6% | 0.0% | 1.0% |
+| `sources.required.passes` | 204 | 201 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required.direction` | 204 | 203 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.access` | 204 | 203 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.size` | 204 | 201 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required.position` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.stability` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.mutation` | 204 | 203 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.element` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.order` | 204 | 197 | 6 | 1 | 0 | 96.6% | 97.0% | 0.5% | 0.0% |
+| `sources.required_min` | 206 | 196 | 8 | 0 | 2 | 96.1% | 96.1% | 0.0% | 1.0% |
+| `sources.required_min.passes` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.direction` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.access` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.size` | 204 | 201 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required_min.position` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.stability` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.mutation` | 204 | 203 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required_min.element` | 204 | 204 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.order` | 204 | 197 | 6 | 1 | 0 | 96.6% | 97.0% | 0.5% | 0.0% |
+| `consumption.mode` | 174 | 171 | 2 | 1 | 0 | 98.3% | 98.8% | 0.6% | 0.0% |
+| `consumption.into` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `early_exit` | 174 | 173 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `mutation` | 174 | 173 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `execution` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escapes` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escape_kinds` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `idiom` | 174 | 169 | 5 | 0 | 0 | 97.1% | 97.1% | 0.0% | 0.0% |
+| `nest_depth` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 174 | 172 | 2 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
+| `context.code_role` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 32 | 31 | 0 | 0 | 1 | 100.0% | 100.0% | 0.0% | 3.1% |
+| `stages.args.k` | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `stages.args.from_end` | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 3 | 3 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generic` | 3 | 3 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.text_op` | 4 | 4 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 5 | 4 | 1 | 0 | 0 | 80.0% | 80.0% | 0.0% | 0.0% |
+| `context.generic` | 5 | 4 | 1 | 0 | 0 | 80.0% | 80.0% | 0.0% | 0.0% |
 | `context.header` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 
 ### Idioms
 
@@ -532,9 +691,9 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I29 | pass |  |
 | I30 | pass |  |
 | I31 | pass |  |
-| I32 | FAIL | I32.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I32 | FAIL | I32.b: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I33 | pass |  |
-| I34 | FAIL | I34.b: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I34 | FAIL | I34.b: site_status, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I35 | pass |  |
 | I36 | pass |  |
 | I38 | pass |  |
@@ -579,7 +738,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I78 | pass |  |
 | I79 | pass |  |
 | I80 | pass |  |
-| I81 | FAIL | I81.a: sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I81 | pass |  |
 | I83 | pass |  |
 | I85 | pass |  |
 | I86 | pass |  |
@@ -590,12 +749,12 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I91 | pass |  |
 | I92 | pass |  |
 | I93 | pass |  |
-| I94 | FAIL | I94.i: no record at idioms.cpp:550 |
+| I94 | FAIL | I94.i: no record at idioms.cpp:557 |
 | I95 | pass |  |
 | I96 | pass |  |
 | I97 | pass |  |
 | I98 | pass |  |
-| I99 | pass |  |
+| I99 | FAIL | I99.a: no record at gen/generated_sum.cpp:7 |
 | I100 | pass |  |
 | I101 | pass |  |
 | I102 | pass |  |
@@ -606,13 +765,86 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I107 | pass |  |
 | I109 | pass |  |
 | I110 | pass |  |
+| I111 | pass |  |
+| I112 | pass |  |
+| I113 | FAIL | I113.a: sources, sources.class |
+| I114 | FAIL | I114.a: sources, sources.class |
+| I115 | pass |  |
+| I116 | pass |  |
+| I117 | FAIL | I117.a: access_class, consumption.mode, kind, kind_family, stages.forms, stages.ops |
+| I119 | pass |  |
+| I120 | pass |  |
+| I121 | pass |  |
+| I122 | pass |  |
+| I123 | pass |  |
+| I128 | pass |  |
+| I129 | FAIL | I129.b: sources, sources.required, sources.required.passes |
+| I130 | FAIL | I130.a: retraversal_group, sources, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.required, sources.required.passes |
+| I131 | FAIL | I131.a: idiom |
+| I132 | FAIL | I132.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role; extra site record at idioms.cpp:714 |
+| I133 | FAIL | I133.a: idiom, sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I134 | FAIL | I134.a: no record at idioms.cpp:732; I134.b: sources, sources.required, sources.required.access, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I135 | pass |  |
+| I136 | pass |  |
+| I137 | pass |  |
+| I138 | pass |  |
+| I139 | FAIL | I139.a: context.generic, idiom, sources, sources.class, sources.declared, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I141 | FAIL | I141.a: sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I142 | pass |  |
+| I143 | pass |  |
+| I144 | pass |  |
+| I146 | pass |  |
+| I147 | pass |  |
+| I148 | pass |  |
+| I150 | pass |  |
+| I151 | pass |  |
+| I156 | pass |  |
+| I158 | pass |  |
+| I159 | pass |  |
+| I160 | pass |  |
+| I161 | pass |  |
+| I163 | pass |  |
+| I164 | pass |  |
+| I165 | pass |  |
+| I169 | FAIL | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, sources.role |
+| I170 | FAIL | I170.a: consumption.mode, kind, kind_family, mutation, sources, sources.required, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.size, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.size, sources.role, stages.ops |
+| I171 | FAIL | I171.a: idiom |
+| I172 | pass |  |
+| I173 | pass |  |
+| I174 | pass |  |
+| I175 | pass |  |
+| I176 | pass |  |
+| I177 | pass |  |
+| I178 | FAIL | I178.a: no record at cython/cython_module.cpp:8 |
+| I179 | pass |  |
+| I180 | pass |  |
+| I181 | pass |  |
+| I182 | pass |  |
+| I183 | FAIL | I183.a: consumption.mode |
+| I185 | pass |  |
+| I189 | pass |  |
+| I197 | pass |  |
+| I198 | FAIL | extra site record at idioms.cpp:956 |
+| I200 | FAIL | I200.a: site_status |
+| I201 | pass |  |
 
-## Level P3 cpp-frontend-p3 0.2.0, level P3: language `cpp`
+### Records on unmarked lines (6)
+
+Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
+
+- `idioms.cpp:873` col 9 kind access (idiom I165)
+- `idioms.cpp:873` col 29 kind access (idiom I165)
+- `idioms.cpp:884` col 16 kind access (idiom I170)
+- `idioms.cpp:885` col 8 kind access (idiom I170)
+- `idioms.cpp:886` col 19 kind access (idiom I170)
+- `idioms.cpp:951` col 14 kind access (idiom I197)
+
+## Level P3 cpp-frontend-p3 0.3.0; engine 2.0.0+2026-12-06.fa4ee22d8619, level P3: language `cpp`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **104 / 105** (99.0%).
-- Expected records: 114 (113 site, 1 instantiation); traps: 3.
-- Found on their SITE line: 113; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 0.
+- Idioms passed: **146 / 167** (87.4%).
+- Expected records: 178 (177 site, 1 instantiation); traps: 11.
+- Found on their SITE line: 173; missing: 5; extra records on SITE lines: 2; records on NOSITE lines: 0; HELPER-SITE records ignored: 5; records on unmarked lines: 6.
 
 ### Per-field agreement (over matched records)
 
@@ -620,56 +852,61 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 108 | 108 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind` | 105 | 105 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.ops` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.forms` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `uses` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.count` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.role` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.passes` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.direction` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.access` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.size` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.position` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.stability` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.mutation` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.element` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.order` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.passes` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.direction` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.access` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.size` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.position` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.stability` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.mutation` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.element` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.order` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.mode` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.into` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `early_exit` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `mutation` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `execution` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escapes` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 173 | 172 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `kind_family` | 168 | 166 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `kind` | 165 | 163 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `stages.ops` | 173 | 170 | 3 | 0 | 0 | 98.3% | 98.3% | 0.0% | 0.0% |
+| `stages.forms` | 173 | 171 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `uses` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 173 | 161 | 12 | 0 | 0 | 93.1% | 93.1% | 0.0% | 0.0% |
+| `sources.count` | 173 | 171 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `sources.role` | 204 | 201 | 1 | 0 | 2 | 99.5% | 99.5% | 0.0% | 1.0% |
+| `sources.class` | 204 | 199 | 2 | 1 | 2 | 98.5% | 99.0% | 0.5% | 1.0% |
+| `sources.required` | 204 | 193 | 9 | 0 | 2 | 95.5% | 95.5% | 0.0% | 1.0% |
+| `sources.required.passes` | 202 | 199 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required.direction` | 202 | 201 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.access` | 202 | 201 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.size` | 202 | 199 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required.position` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.stability` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.mutation` | 202 | 201 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.element` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.order` | 202 | 197 | 4 | 1 | 0 | 97.5% | 98.0% | 0.5% | 0.0% |
+| `sources.required_min` | 204 | 196 | 6 | 0 | 2 | 97.0% | 97.0% | 0.0% | 1.0% |
+| `sources.required_min.passes` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.direction` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.access` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.size` | 202 | 199 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required_min.position` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.stability` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.mutation` | 202 | 201 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required_min.element` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.order` | 202 | 197 | 4 | 1 | 0 | 97.5% | 98.0% | 0.5% | 0.0% |
+| `consumption.mode` | 173 | 170 | 2 | 1 | 0 | 98.3% | 98.8% | 0.6% | 0.0% |
+| `consumption.into` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `early_exit` | 173 | 172 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `mutation` | 173 | 172 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `execution` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escapes` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escape_kinds` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `idiom` | 173 | 168 | 5 | 0 | 0 | 97.1% | 97.1% | 0.0% | 0.0% |
+| `nest_depth` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 173 | 171 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `context.code_role` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 32 | 31 | 0 | 0 | 1 | 100.0% | 100.0% | 0.0% | 3.1% |
+| `stages.args.k` | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `stages.args.from_end` | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 3 | 3 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generic` | 3 | 3 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.text_op` | 4 | 4 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 5 | 4 | 1 | 0 | 0 | 80.0% | 80.0% | 0.0% | 0.0% |
+| `context.generic` | 5 | 4 | 1 | 0 | 0 | 80.0% | 80.0% | 0.0% | 0.0% |
 | `context.header` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 
 ### Idioms
 
@@ -764,12 +1001,12 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I91 | pass |  |
 | I92 | pass |  |
 | I93 | pass |  |
-| I94 | FAIL | I94.i: no record at idioms.cpp:550 |
+| I94 | FAIL | I94.i: no record at idioms.cpp:557 |
 | I95 | pass |  |
 | I96 | pass |  |
 | I97 | pass |  |
 | I98 | pass |  |
-| I99 | pass |  |
+| I99 | FAIL | I99.a: no record at gen/generated_sum.cpp:7 |
 | I100 | pass |  |
 | I101 | pass |  |
 | I102 | pass |  |
@@ -780,13 +1017,86 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I107 | pass |  |
 | I109 | pass |  |
 | I110 | pass |  |
+| I111 | pass |  |
+| I112 | pass |  |
+| I113 | FAIL | I113.a: sources, sources.class |
+| I114 | FAIL | I114.a: sources, sources.class |
+| I115 | pass |  |
+| I116 | pass |  |
+| I117 | FAIL | I117.a: access_class, consumption.mode, kind, kind_family, stages.forms, stages.ops |
+| I119 | pass |  |
+| I120 | pass |  |
+| I121 | pass |  |
+| I122 | pass |  |
+| I123 | pass |  |
+| I128 | pass |  |
+| I129 | FAIL | I129.b: sources, sources.required, sources.required.passes |
+| I130 | FAIL | I130.a: retraversal_group, sources, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.required, sources.required.passes |
+| I131 | FAIL | I131.a: idiom |
+| I132 | FAIL | I132.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role; extra site record at idioms.cpp:714 |
+| I133 | FAIL | I133.a: idiom, sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I134 | FAIL | I134.a: no record at idioms.cpp:732; I134.b: sources, sources.required, sources.required.access, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I135 | pass |  |
+| I136 | pass |  |
+| I137 | pass |  |
+| I138 | pass |  |
+| I139 | FAIL | I139.a: context.generic, idiom, sources, sources.class, sources.declared, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I141 | FAIL | I141.a: sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I142 | pass |  |
+| I143 | pass |  |
+| I144 | pass |  |
+| I146 | pass |  |
+| I147 | pass |  |
+| I148 | pass |  |
+| I150 | pass |  |
+| I151 | pass |  |
+| I156 | pass |  |
+| I158 | pass |  |
+| I159 | pass |  |
+| I160 | pass |  |
+| I161 | pass |  |
+| I163 | pass |  |
+| I164 | pass |  |
+| I165 | pass |  |
+| I169 | FAIL | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, sources.role |
+| I170 | FAIL | I170.a: consumption.mode, kind, kind_family, mutation, sources, sources.required, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.size, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.size, sources.role, stages.ops |
+| I171 | FAIL | I171.a: idiom |
+| I172 | pass |  |
+| I173 | pass |  |
+| I174 | FAIL | I174.a: no record at idioms.cpp:908 |
+| I175 | pass |  |
+| I176 | pass |  |
+| I177 | pass |  |
+| I178 | FAIL | I178.a: no record at cython/cython_module.cpp:8 |
+| I179 | pass |  |
+| I180 | pass |  |
+| I181 | pass |  |
+| I182 | pass |  |
+| I183 | FAIL | I183.a: consumption.mode |
+| I185 | pass |  |
+| I189 | pass |  |
+| I197 | pass |  |
+| I198 | FAIL | extra site record at idioms.cpp:956 |
+| I200 | FAIL | I200.a: site_status |
+| I201 | pass |  |
 
-## Level F cpp-frontend-f 0.2.0, level F: language `cpp`
+### Records on unmarked lines (6)
+
+Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
+
+- `idioms.cpp:873` col 9 kind access (idiom I165)
+- `idioms.cpp:873` col 29 kind access (idiom I165)
+- `idioms.cpp:884` col 16 kind access (idiom I170)
+- `idioms.cpp:885` col 8 kind access (idiom I170)
+- `idioms.cpp:886` col 19 kind access (idiom I170)
+- `idioms.cpp:951` col 14 kind access (idiom I197)
+
+## Level F cpp-frontend-f 0.3.0; engine 2.0.0+2026-12-06.fa4ee22d8619, level F: language `cpp`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **104 / 105** (99.0%).
-- Expected records: 114 (113 site, 1 instantiation); traps: 3.
-- Found on their SITE line: 114; missing: 0; extra records on SITE lines: 1; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 0.
+- Idioms passed: **147 / 167** (88.0%).
+- Expected records: 178 (177 site, 1 instantiation); traps: 11.
+- Found on their SITE line: 174; missing: 4; extra records on SITE lines: 2; records on NOSITE lines: 0; HELPER-SITE records ignored: 6; records on unmarked lines: 6.
 
 ### Per-field agreement (over matched records)
 
@@ -794,56 +1104,61 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 
 | Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
 |---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 114 | 114 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 108 | 108 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind` | 105 | 105 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.ops` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.forms` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `uses` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 114 | 114 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.count` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.role` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 130 | 130 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.passes` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.direction` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.access` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.size` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.position` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.stability` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.mutation` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.element` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.order` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.passes` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.direction` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.access` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.size` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.position` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.stability` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.mutation` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.element` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.order` | 129 | 129 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.mode` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.into` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `early_exit` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `mutation` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `execution` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escapes` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 113 | 113 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `record_type` | 174 | 174 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `site_status` | 173 | 172 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `kind_family` | 168 | 166 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `kind` | 165 | 163 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `stages.ops` | 173 | 170 | 3 | 0 | 0 | 98.3% | 98.3% | 0.0% | 0.0% |
+| `stages.forms` | 173 | 171 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `uses` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 174 | 162 | 12 | 0 | 0 | 93.1% | 93.1% | 0.0% | 0.0% |
+| `sources.count` | 173 | 171 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `sources.role` | 204 | 201 | 1 | 0 | 2 | 99.5% | 99.5% | 0.0% | 1.0% |
+| `sources.class` | 205 | 200 | 2 | 1 | 2 | 98.5% | 99.0% | 0.5% | 1.0% |
+| `sources.required` | 204 | 193 | 9 | 0 | 2 | 95.5% | 95.5% | 0.0% | 1.0% |
+| `sources.required.passes` | 202 | 199 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required.direction` | 202 | 201 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.access` | 202 | 201 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.size` | 202 | 199 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required.position` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.stability` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.mutation` | 202 | 201 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required.element` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.order` | 202 | 197 | 4 | 1 | 0 | 97.5% | 98.0% | 0.5% | 0.0% |
+| `sources.required_min` | 204 | 196 | 6 | 0 | 2 | 97.0% | 97.0% | 0.0% | 1.0% |
+| `sources.required_min.passes` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.direction` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.access` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.size` | 202 | 199 | 3 | 0 | 0 | 98.5% | 98.5% | 0.0% | 0.0% |
+| `sources.required_min.position` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.stability` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.mutation` | 202 | 201 | 1 | 0 | 0 | 99.5% | 99.5% | 0.0% | 0.0% |
+| `sources.required_min.element` | 202 | 202 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.order` | 202 | 197 | 4 | 1 | 0 | 97.5% | 98.0% | 0.5% | 0.0% |
+| `consumption.mode` | 173 | 170 | 2 | 1 | 0 | 98.3% | 98.8% | 0.6% | 0.0% |
+| `consumption.into` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `early_exit` | 173 | 172 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `mutation` | 173 | 172 | 1 | 0 | 0 | 99.4% | 99.4% | 0.0% | 0.0% |
+| `execution` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escapes` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escape_kinds` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `idiom` | 173 | 168 | 5 | 0 | 0 | 97.1% | 97.1% | 0.0% | 0.0% |
+| `nest_depth` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 173 | 171 | 2 | 0 | 0 | 98.8% | 98.8% | 0.0% | 0.0% |
+| `context.code_role` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 173 | 173 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `access_class` | 32 | 31 | 0 | 0 | 1 | 100.0% | 100.0% | 0.0% | 3.1% |
+| `stages.args.k` | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `stages.args.from_end` | 20 | 20 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 3 | 3 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generic` | 3 | 3 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.text_op` | 4 | 4 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 5 | 4 | 1 | 0 | 0 | 80.0% | 80.0% | 0.0% | 0.0% |
+| `context.generic` | 5 | 4 | 1 | 0 | 0 | 80.0% | 80.0% | 0.0% | 0.0% |
 | `context.header` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.conditional` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 
 ### Idioms
 
@@ -891,7 +1206,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I41 | pass |  |
 | I42 | pass |  |
 | I43 | pass |  |
-| I44 | FAIL | extra instantiation record at idioms.cpp:244 |
+| I44 | pass |  |
 | I45 | pass |  |
 | I46 | pass |  |
 | I47 | pass |  |
@@ -943,7 +1258,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I96 | pass |  |
 | I97 | pass |  |
 | I98 | pass |  |
-| I99 | pass |  |
+| I99 | FAIL | I99.a: no record at gen/generated_sum.cpp:7 |
 | I100 | pass |  |
 | I101 | pass |  |
 | I102 | pass |  |
@@ -954,4 +1269,77 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I107 | pass |  |
 | I109 | pass |  |
 | I110 | pass |  |
+| I111 | pass |  |
+| I112 | pass |  |
+| I113 | FAIL | I113.a: sources, sources.class |
+| I114 | FAIL | I114.a: sources, sources.class |
+| I115 | pass |  |
+| I116 | pass |  |
+| I117 | FAIL | I117.a: access_class, consumption.mode, kind, kind_family, stages.forms, stages.ops |
+| I119 | pass |  |
+| I120 | pass |  |
+| I121 | pass |  |
+| I122 | pass |  |
+| I123 | pass |  |
+| I128 | pass |  |
+| I129 | FAIL | I129.b: sources, sources.required, sources.required.passes |
+| I130 | FAIL | I130.a: retraversal_group, sources, sources.required, sources.required.passes; I130.b: retraversal_group, sources, sources.required, sources.required.passes |
+| I131 | FAIL | I131.a: idiom |
+| I132 | FAIL | I132.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role; extra site record at idioms.cpp:714 |
+| I133 | FAIL | I133.a: idiom, sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I134 | FAIL | I134.a: no record at idioms.cpp:732; I134.b: sources, sources.required, sources.required.access, sources.required.size, sources.required_min, sources.required_min.size, stages.forms, stages.ops |
+| I135 | pass |  |
+| I136 | pass |  |
+| I137 | pass |  |
+| I138 | pass |  |
+| I139 | FAIL | I139.a: context.generic, idiom, sources, sources.class, sources.declared, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I141 | FAIL | I141.a: sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I142 | pass |  |
+| I143 | pass |  |
+| I144 | pass |  |
+| I146 | pass |  |
+| I147 | pass |  |
+| I148 | pass |  |
+| I150 | pass |  |
+| I151 | pass |  |
+| I156 | pass |  |
+| I158 | pass |  |
+| I159 | pass |  |
+| I160 | pass |  |
+| I161 | pass |  |
+| I163 | pass |  |
+| I164 | pass |  |
+| I165 | pass |  |
+| I169 | FAIL | I169.a: early_exit, idiom, sources, sources.class, sources.count, sources.required, sources.required.order, sources.required.size, sources.required_min, sources.required_min.order, sources.required_min.size, sources.role |
+| I170 | FAIL | I170.a: consumption.mode, kind, kind_family, mutation, sources, sources.required, sources.required.direction, sources.required.mutation, sources.required.order, sources.required.size, sources.required_min, sources.required_min.mutation, sources.required_min.order, sources.required_min.size, sources.role, stages.ops |
+| I171 | FAIL | I171.a: idiom |
+| I172 | pass |  |
+| I173 | pass |  |
+| I174 | FAIL | I174.a: no record at idioms.cpp:908 |
+| I175 | pass |  |
+| I176 | pass |  |
+| I177 | pass |  |
+| I178 | FAIL | I178.a: no record at cython/cython_module.cpp:8 |
+| I179 | pass |  |
+| I180 | pass |  |
+| I181 | pass |  |
+| I182 | pass |  |
+| I183 | FAIL | I183.a: consumption.mode |
+| I185 | pass |  |
+| I189 | pass |  |
+| I197 | pass |  |
+| I198 | FAIL | extra site record at idioms.cpp:956 |
+| I200 | FAIL | I200.a: site_status |
+| I201 | pass |  |
+
+### Records on unmarked lines (6)
+
+Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
+
+- `idioms.cpp:873` col 9 kind access (idiom I165)
+- `idioms.cpp:873` col 29 kind access (idiom I165)
+- `idioms.cpp:884` col 16 kind access (idiom I170)
+- `idioms.cpp:885` col 8 kind access (idiom I170)
+- `idioms.cpp:886` col 19 kind access (idiom I170)
+- `idioms.cpp:951` col 14 kind access (idiom I197)
 

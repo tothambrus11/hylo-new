@@ -257,11 +257,10 @@ def main(argv=None):
                 if info.get("outcome") in ("ok", "partial") or a.compile_db:
                     pass
                 else:
-                    # no build, no full analysis: F records exist only where the project builds
-                    facts, fstats = [{"fact": "run", "ir_version": "2",
-                                      "front_end": {"name": f"{NAME}-f", "version": VERSION}, "language": "cpp",
-                                      "level": "F"}], {"files_seen": len(files), "files_analysed": 0,
-                                                       "files_failed": 0, "files_skipped": len(files)}
+                    # no build, no full analysis: F records exist only where the project builds; every file still
+                    # gets a file fact (`reason: not_in_build`) so that the comparison counts it as outside the reach
+                    from cppfe.facts import extract
+                    facts, fstats = extract(repo, "F", None, only=set())
             write(facts, facts_path)
         if a.facts_only:
             meta["engine"] = {"note": "not run here; facts stored for the central engine run (D-014)"}
