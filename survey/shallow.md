@@ -1233,9 +1233,10 @@ Patterns:
    ranges) and is not adopted as of the fetch date (status not checked further).
 5. **Scala `LazyList`.** The class doc warns that `++` is strict in its parameter. Whether this
    matches the implementation was not tested.
-6. **C# ranges.** The tutorial says `List<T>` "supports indices but doesn't support ranges",
-   although it is countable. The C# 8 proposal page that would explain implicit range support
-   returned 404.
+6. Not a disagreement, but a gap: the C# tutorial says `List<T>` "supports indices but doesn't
+   support ranges", even though it is countable. The C# 8 proposal page that defines the
+   implicit-support rules returned 404, so the reason could not be confirmed. The likely cause is
+   that `List<T>` lacks a `Slice` method (**unverified**).
 
 ## 16. Questions usage data could answer
 
