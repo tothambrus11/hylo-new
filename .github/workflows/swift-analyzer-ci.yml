@@ -23,21 +23,21 @@ jobs:
       max-parallel: 5
       matrix:
         unit:
-          - {key: bcsuite__astraconnect, url: "https://github.com/bcsuite/astraconnect", sha: b7b62e45729936c0dbbb6e64de5d4534d1ce5f97}
-          - {key: googlearchive__science-journal-ios, url: "https://github.com/googlearchive/science-journal-ios", sha: ecf32a37c6cd98c67b9a1b658adf00172b77e3d5}
-          - {key: ziminny__elegantpages, url: "https://github.com/ziminny/elegantpages", sha: 892408c723f963123dd9f4ee0f0d657fe7e11238}
-          - {key: akshaydevkate__coreml, url: "https://github.com/akshaydevkate/coreml", sha: 4dbca2261ba8b5a8ed691bc3fe0563183f882d91}
-          - {key: zhangxigithub__wechat_jump, url: "https://github.com/zhangxigithub/wechat_jump", sha: 9a118d7695717c9aaa67cdd64a0df2e0b731eb41}
-          - {key: khan__swifttweaks, url: "https://github.com/khan/swifttweaks", sha: 786a423cce8419a35695392abe68f452d0bd879d}
-          - {key: riley-usagi__swiftadvance, url: "https://github.com/riley-usagi/swiftadvance", sha: d54569d0f0edb748504dcee53a9ada573d360ff8}
-          - {key: wallabag__ios-app, url: "https://github.com/wallabag/ios-app", sha: 1cff1471a8c6e23c34c0520a5b518886262a3ee7}
-          - {key: gringoiredm__introsortcompare, url: "https://github.com/gringoiredm/introsortcompare", sha: 22f5ff8cf9bf77f48b3366c188f89c6f9cf03ace}
-          - {key: toxblh__mtmr, url: "https://github.com/toxblh/mtmr", sha: f3f9919abc0cc6183d66ede256cca9094235e072}
-          - {key: william-weng__wwfileservice, url: "https://github.com/william-weng/wwfileservice", sha: c659f6211f528dca68718bd5e175b150b7a39d66}
-          - {key: corinnekrych__aerogear-ios-json-patch, url: "https://github.com/corinnekrych/aerogear-ios-json-patch", sha: dfa3c4ef0f894a974e8fcde05d3443c79ca04137}
-          - {key: silverpinesoftware__uuswiftcore, url: "https://github.com/silverpinesoftware/uuswiftcore", sha: 71abef434c7ebddeda99329db9fc1943c1361e6e}
-          - {key: mojtabahs__swiftuikit, url: "https://github.com/mojtabahs/swiftuikit", sha: bb2496be2f1573ac19518f09f6ecd01f3cfac2a7}
-          - {key: ebardx__xestimonitors, url: "https://github.com/ebardx/xestimonitors", sha: d5dc9aa24b9e84530f3f026f328cec8904215179}
+          - {key: firstcase__til, url: "https://github.com/firstcase/til", sha: 7a15d96821d50e142a2a222f83bcf8c4124ec0f2}
+          - {key: douglasjunior__testswiftrealmalamofireobjectmapper, url: "https://github.com/douglasjunior/testswiftrealmalamofireobjectmapper", sha: 780876a25261804df4496af909fb8b884a9c9ddb}
+          - {key: jwamin__kanbanwa, url: "https://github.com/jwamin/kanbanwa", sha: bbfefdc21ff38661635a072117f7085edb22a74e}
+          - {key: literalpie__arkit-essentials-playgrounds, url: "https://github.com/literalpie/arkit-essentials-playgrounds", sha: 78ace4ddccd49ad83e96a1700566399e714809a1}
+          - {key: cosmos-front-end__tech-architecture, url: "https://github.com/cosmos-front-end/tech-architecture", sha: 74b77ba43ab164e9433f5e66fd8420afe14da5c3}
+          - {key: dkaushik94__aryouthereyet, url: "https://github.com/dkaushik94/aryouthereyet", sha: 589f03cd40fd01efc158e39631beba1b760ff8af}
+          - {key: google__jacquardsdkios, url: "https://github.com/google/jacquardsdkios", sha: 7db0fe2541c641d050584a6167b9ca977332d94e}
+          - {key: rydersel__candela, url: "https://github.com/rydersel/candela", sha: 200f857bde56ac236ac5c7a6468e72f9e2ac2336}
+          - {key: tylurp__cli, url: "https://github.com/tylurp/cli", sha: 1442efd2d2222081dc4386faa90f84dffe5592a2}
+          - {key: ganapathy-shan__employeeslist, url: "https://github.com/ganapathy-shan/employeeslist", sha: a7fb0e3e40468e6c613db005867d5dea1a2ab70f}
+          - {key: yokurin__rxswiftexamples, url: "https://github.com/yokurin/rxswiftexamples", sha: b41afd59c3e24b9a8ffc6e75f933f4a62e019f49}
+          - {key: somegeekintn__simdirs, url: "https://github.com/somegeekintn/simdirs", sha: baee85bcae985aecf3681eeab6d345ead34889a9}
+          - {key: a42io__watchmynft, url: "https://github.com/a42io/watchmynft", sha: f3863399fd3e83c2ea0315a240143ace8d171de3}
+          - {key: cocavo__currencyconverter, url: "https://github.com/cocavo/currencyconverter", sha: f6e0fccb10f0b5e9ce9a5df2431c8278151c9600}
+          - {key: chabokpush__chabok-starter-ios, url: "https://github.com/chabokpush/chabok-starter-ios", sha: 3bcaa12e3e355a891c3e0e1fe1919f54276f7ef6}
     steps:
       - uses: actions/checkout@v7
       - name: F front end
