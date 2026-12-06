@@ -38,3 +38,13 @@
 {"task_id": "Taf524eaf89ee", "status": "labelled", "labels": 56, "minutes": 40}
 {"task_id": "T8bf4d9c98d26", "status": "nosite", "rules": ["R-EXCL-4", "R-EXCL-1"], "minutes": 4, "notes": "isempty(ft) on the NamedTuple of field tags (heterogeneous record used by key via get)"}
 {"task_id": "Tff49474f0820", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "conf[\"params\"][\"backend\"]: keyed lookups in a config Dict"}
+{"task_id": "T1ccc9bb7ed3c", "status": "labelled", "labels": 1, "minutes": 12}
+{"task_id": "Tb23193d995a6", "status": "labelled", "labels": 7, "minutes": 12, "notes": "splats into calls ($(p.args...), parse(ex...)) and == comparisons are not sites; x, ys = p.roots destructuring not recorded"}
+{"task_id": "Tbff4dc51ba38", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "scene_graph[:viewport]: lookup by Symbol in a ComputeGraph"}
+{"task_id": "Tb764f7472571", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "Base.sum methods on an accumulator struct (not a sequence); vsum is a SIMD lane reduction of a Vec scalar-like accumulator"}
+{"task_id": "Ta53e9191704b", "status": "labelled", "labels": 8, "minutes": 20}
+{"task_id": "Tee9667bdaac1", "status": "labelled", "labels": 21, "minutes": 30, "notes": "docstring example lines 296-303 excluded (R-EXCL-10); tryparse and string interpolation not recorded as sites"}
+{"task_id": "Tb34e95868737", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T6abe996eede0", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T47122fbc4f23", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tdf6080f998e6", "status": "labelled", "labels": 1, "minutes": 6}

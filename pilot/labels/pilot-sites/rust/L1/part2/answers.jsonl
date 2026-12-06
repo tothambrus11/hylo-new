@@ -68,3 +68,13 @@
 {"task_id": "T07fcfd25ccf7", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "Te2e000de97b9", "status": "labelled", "labels": 1, "minutes": 7}
 {"task_id": "Taf5dd11f1307", "status": "labelled", "labels": 3, "minutes": 5}
+{"task_id": "Te4b46309f30a", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T615834819ac2", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T4aaf907121fc", "status": "nosite", "rules": [], "minutes": 2, "notes": "imports, struct, constructor and store/tomb setup only"}
+{"task_id": "Tb465164f9084", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tc5cf1d6c1a4a", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Tea9a01aa2874", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Td7ea6150c2e3", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Tb42ce787eb82", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T403c2540e26a", "status": "nosite", "rules": ["R-EXCL-8", "R-UNIT-3"], "minutes": 6, "notes": "loop { match listener.accept().await .. } accepts connections on a tokio TcpListener (not a sequence type); writes through p and the push to entries (line 253) belong to the loop over rewritten.proxies anchored on line 195, outside the range"}
+{"task_id": "Td724d02646b3", "status": "labelled", "labels": 1, "minutes": 2}
