@@ -25,3 +25,4 @@
 {"task_id": "T108625ec2bc5", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
 {"task_id": "T174fa879d210", "status": "nosite", "rules": [], "minutes": 1, "notes": "use declarations and a const: no candidate"}
 {"task_id": "T18790f798744", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 7, "notes": "String::from(&str) R-EXCL-3; routes contains_key/remove/insert keyed R-EXCL-1; println! R-EXCL-5"}
+{"task_id": "Tda989cab27a8", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}

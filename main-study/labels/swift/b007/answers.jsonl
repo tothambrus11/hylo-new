@@ -9,3 +9,4 @@
 {"task_id": "Td5b476893eb9", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "property declarations only; [CAEmitterLayer]() is construction without traversal"}
 {"task_id": "T09575b266e8a", "status": "nosite", "rules": [], "minutes": 3, "notes": "line ranges hold imports, doc comments, enum cases and stored properties only; no candidate"}
 {"task_id": "T4df5faf70eb3", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "T0ceb9f3af659", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 10, "notes": "Storage.append/remove/forEach/removeAll/isEmpty are repository methods (R-EXCL-7)"}

@@ -1,1 +1,2 @@
 {"task_id": "T5d9db345217a", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
+{"task_id": "T01f659a9e20e", "status": "nosite", "minutes": 3, "rules": ["R-EXCL-7", "R-EXCL-11"], "notes": "Unmanaged.fromOpaque on a pointer parameter (passing the pointer itself, no traversal or positional access); CoreBluetooth setNotifyValue is not a sequence operation"}
