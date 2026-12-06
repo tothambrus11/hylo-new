@@ -1,0 +1,49 @@
+{"task_id": "Tdf8f47317e80", "status": "labelled", "labels": 2, "minutes": 6}
+{"task_id": "T4a921af85d50", "status": "nosite", "minutes": 2, "notes": "lines 51-100 are entirely commented-out code; no code, no site"}
+{"task_id": "T11732d10d935", "status": "labelled", "labels": 2, "minutes": 7}
+{"task_id": "Ted4c468ea48b", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "s[\"max_type\"] with s::Dict{String,Any}: keyed lookup"}
+{"task_id": "Te90e68b5b0c6", "status": "labelled", "labels": 1, "minutes": 12}
+{"task_id": "T919c935c2bd1", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tbc2bd18e098f", "status": "labelled", "labels": 6, "minutes": 20}
+{"task_id": "T2d17e1a6d32b", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tf87f6f5742e2", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T357342ea01ff", "status": "labelled", "labels": 8, "minutes": 18}
+{"task_id": "T4792ad848168", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T94b365293822", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "T375e7e0172fd", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T196bfdb962bd", "status": "nosite", "minutes": 2, "notes": "lines 701-750 are TOML manifest text inside the notebook's string literal; no code"}
+{"task_id": "Ta0bf6fd16be9", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Teb6440fcd443", "status": "nosite", "rules": ["R-EXCL-4"], "minutes": 4, "notes": "parts = (parts..., [v]) is a Tuple of vectors with different element types (UnionArray parts)"}
+{"task_id": "Te42d39507875", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T464e38cac8ca", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T95fc52f20526", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tb8fb5a3523f8", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Te34c81bf9a75", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Tec7431adb4b9", "status": "labelled", "labels": 16, "minutes": 25}
+{"task_id": "T6c32a7c43ca4", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "construction with a size"}
+{"task_id": "T9305843e61c6", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T7d397b88e557", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "T0514d75df858", "status": "labelled", "labels": 7, "minutes": 25}
+{"task_id": "T24bded41d2a8", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T3a05063aa03c", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "T8cfd98da3413", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T7cc7c2f896e6", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "nles = 16 at line 18: iterating a number, receiver not a sequence"}
+{"task_id": "T1ddcd8e435d0", "status": "labelled", "labels": 4, "minutes": 12}
+{"task_id": "Te5a482589dfb", "status": "nosite", "minutes": 2, "notes": "struct field declarations and docstrings only"}
+{"task_id": "Td55f89daefc5", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T28c8fd1a091a", "status": "nosite", "rules": ["R-EXCL-4"], "minutes": 4, "notes": "args... are colour components whose types are promoted against each other (map(typeof, args)); heterogeneous tuple"}
+{"task_id": "T0b4b5d72c960", "status": "nosite", "minutes": 2, "notes": "exports, abstract type, docstrings and empty function declarations only"}
+{"task_id": "Tdbefb7bd8c70", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Td04eb21b210b", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tfec3dcd599f3", "status": "labelled", "labels": 10, "minutes": 30}
+{"task_id": "T4ad10eb99568", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T3383625efbe8", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "plotattributes[:x]: keyed lookup in the attribute dictionary"}
+{"task_id": "T1254e735bba3", "status": "nosite", "rules": ["R-EXCL-5", "R-EXCL-3"], "minutes": 4, "notes": "only container == comparisons with literals (excluded), literal construction, joinpath and string interpolation"}
+{"task_id": "T9c54fe5a60af", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T1bf95141ba26", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T78065238ea1c", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tc43811915513", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T148ba7ac4e31", "status": "labelled", "labels": 7, "minutes": 22}
+{"task_id": "Tee98d380b422", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "results is a parsed JSON dictionary; keyed lookup"}
+{"task_id": "T927f313d92ac", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Te190e317bec6", "status": "labelled", "labels": 3, "minutes": 10}

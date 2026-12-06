@@ -1,0 +1,66 @@
+{"task_id": "T3edb91c7f329", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T3e74686e7715", "status": "labelled", "labels": 5, "minutes": 8}
+{"task_id": "T56e6619d581b", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "T48a2981b1c3d", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "CompressionContext members and SnappyIOVecReader constructor: no traversal or positional access on a sequence in 2001-2050 (iov->iov_base is a pointer member access, not a listed access form).", "minutes": 4}
+{"task_id": "T189b53cb9977", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "_triggers[type].erase(triggerID): erase by key on std::unordered_map<unsigned, std::function> (EventAggregator.h:61).", "minutes": 3}
+{"task_id": "Tce61d5fc5805", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "lines 1-50: includes, functor structs and operator== definitions; no sequence.", "minutes": 2}
+{"task_id": "Tb98e461b2ddc", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T7209111d1ca2", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "doc comments and class declarations only.", "minutes": 2}
+{"task_id": "T8a1bdf9e9d8b", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T89646a234b99", "status": "labelled", "labels": 1, "minutes": 9}
+{"task_id": "T03d1c7d96679", "status": "labelled", "labels": 6, "minutes": 14}
+{"task_id": "Tf1211273389a", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Ta4594062e81c", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "get_set()->find(StringData(v)): value lookup in a realm Set (object_store::Set from realm-core, outside the repository); keyed/membership operation on a set.", "minutes": 4}
+{"task_id": "Tfc7813b78dc2", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T852e459cc41a", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T63f160bb18a8", "status": "labelled", "labels": 17, "minutes": 12}
+{"task_id": "T3bdd0042888c", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Tcff47085d08a", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T9828d57c4069", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "Te9d623ee0e89", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T01ad3e501812", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T7bebf0fa4844", "status": "labelled", "labels": 3, "minutes": 9}
+{"task_id": "T60a83c5508dc", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "std::min(c, (double) 1): scalar arguments.", "minutes": 2}
+{"task_id": "Tcb925acf4162", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "Td037a2729063", "status": "labelled", "labels": 3, "minutes": 18}
+{"task_id": "Td84cbd999d3c", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "T38b254553224", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T22dd3d9d5ca2", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "Tea78d3633478", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tc551afc782bf", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tad72dbd528f5", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tfbcb0bb2c872", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T0e923e2295db", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "grid_lookup.at(path_grid): keyed lookup on std::unordered_map<nyan::fqon_t, grid_id_t> (map.h:82).", "minutes": 3}
+{"task_id": "Te32a5741f5ff", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tdb6d404f38a4", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T2375206cef77", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T9784a0341b51", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "Tbf5e359968f5", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T8f814e37ed17", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tbbe80d8f6a95", "status": "nosite", "rules": ["R-EXCL-8", "R-REC"], "notes": "while (corner_id != kInvalidCornerIndex) walks the corners around a vertex of a mesh corner table via SwingLeft/SwingRight: graph connectivity, not a sequence (R-REC: user-defined graphs are not sites). pred_vals[num_parallelograms][0] in the body is a separate access site (not the anchor). Path is under engine/lib/assimp/contrib/draco (no R-CTX-VENDOR segment matches contrib).", "minutes": 6}
+{"task_id": "Td1bb32263d9a", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Ta029cdddda33", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "pieceToOriginals.erase(originalsIt): removal at an iterator obtained by the keyed find(edge) on an unordered_map (line 419-420); a keyed removal, not a traversal or positional access of a sequence.", "minutes": 4}
+{"task_id": "T080f7df6e150", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "static PyMethodDef / PyGetSetDef / PyTypeObject initialisers in Cython output; no traversal or positional access.", "minutes": 3}
+{"task_id": "T7175fe600e82", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T32cec989650d", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "Cython refnanny macro definitions; do { ... } while (0) bodies are not traversals.", "minutes": 2}
+{"task_id": "Tf898c44a3da9", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T9d35d94575fd", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "c->insert(ns, obj): mongo DBClientBase insert of a BSON document into a collection; receiver is not a sequence.", "minutes": 2}
+{"task_id": "T5b7f26a19523", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "class declaration only.", "minutes": 2}
+{"task_id": "T181a96a13c45", "status": "labelled", "labels": 5, "notes": "code.size() at 108:17 is also in this range; it is labelled once, under task T38b254553224, to avoid a duplicate anchor.", "minutes": 16}
+{"task_id": "T9f9bf6afbad9", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Td34a5586896f", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "Vulkan handle macros, #defines and an enum.", "minutes": 2}
+{"task_id": "T673cbf0a960e", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "test.data() on QSharedPointer<Test>: raw pointer of a smart pointer, not a sequence.", "minutes": 2}
+{"task_id": "T8d537bb5cac2", "status": "labelled", "labels": 2, "minutes": 8}
+{"task_id": "T3a8d6c927263", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "slot declarations only.", "minutes": 1}
+{"task_id": "Teb03fd679ab9", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "Ta88cccc1aefb", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T4d34ea14dd23", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "header guards, GUID definitions and declarations.", "minutes": 1}
+{"task_id": "T60244b7f4526", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T06c9cfa8ae64", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T462231989995", "status": "nosite", "rules": ["R-EXCL-8", "R-EXCL-1"], "notes": "for (int i = 0; i < num; ++i): i only forms map keys (out[start_id + i] = val on std::map<int,double>, keyed): counting loop.", "minutes": 3}
+{"task_id": "T2b701b219b3c", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T6547a6dcf53b", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "Tb438bb92721e", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "Taa7649f9835d", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tc5c31efe7129", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "overlapCount[half2]: keyed subscript on unordered_map<Edge, BoundaryOverlapCount>.", "minutes": 2}
+{"task_id": "T71506888b3bf", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "lines 351-400: register bit writes/reads (Adafruit_BusIO) and scalar arithmetic; no sequence.", "minutes": 3}

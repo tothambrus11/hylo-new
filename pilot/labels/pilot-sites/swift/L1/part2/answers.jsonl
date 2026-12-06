@@ -1,0 +1,105 @@
+{"task_id": "T3d6e2a85015f", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "only an array literal [testCase(...)] in range (lines 1-9 exist)"}
+{"task_id": "T0655e99cd811", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T45c0193a8bc0", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "nextEligibleAt: [RefreshSource: Date] keyed assignment"}
+{"task_id": "T1dc8fc30c10f", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 1, "notes": "userInfo: [String: Any] keyed assignment"}
+{"task_id": "Te476fac272db", "status": "nosite", "minutes": 2, "notes": "properties and an initializer call only; no sequence operation in lines 1-50"}
+{"task_id": "T8f62bb29e895", "status": "labelled", "labels": 3, "minutes": 8}
+{"task_id": "T36606f9d9899", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "line 32 assigns an array literal; no traversal in 1-50"}
+{"task_id": "T15071eb9607b", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "Realm results.observe callback registration, not a traversal"}
+{"task_id": "Tec12a2707bc3", "status": "nosite", "minutes": 1, "notes": "file has 60 lines; lock calls only, no sequence operation"}
+{"task_id": "T166571b0eb9b", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Td28fc8be3048", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T6d3be6e01bdc", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T54af1dfef64b", "status": "labelled", "labels": 2, "minutes": 5}
+{"task_id": "T8db192e12d78", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T5e504027cbe5", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 2, "notes": "XCUIElementQuery subscript by identifier string (keyed lookup, not a sequence)"}
+{"task_id": "Tf42f707e4897", "status": "nosite", "minutes": 1, "notes": "class with stored properties and initializers only"}
+{"task_id": "Ta79dc2ffbd86", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T133965fae69d", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 1, "notes": "XCUIElementQuery subscript by string"}
+{"task_id": "T0e1154968062", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T0062d5ac3ac1", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tdfde2e7c8633", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 1, "notes": "entries: [String: Entry] keyed lookup"}
+{"task_id": "Tef453275c167", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "T7e11a939d689", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T43c21b620038", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T0fe6adef88b3", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T505b839e95ac", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "static constants and an array literal only"}
+{"task_id": "T5ed249d64e2d", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T12a3b27342f9", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "counts: [String:Int], keyed subscript with default; stack.last on the same line is a separate back site anchored at last"}
+{"task_id": "T2d160d4702e2", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T04472f2f49a3", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tc5e84affde23", "status": "nosite", "minutes": 2, "notes": "stored property declarations and computed Combine subjects; updateListeners is a dictionary declaration only"}
+{"task_id": "Tdb2546c59c08", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tffadc6214c69", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T5d5fe258794a", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Td5ccf374190a", "status": "labelled", "labels": 1, "minutes": 5, "notes": "String(cString: nameC, encoding:) on line 142 not labelled: nameC is a pointer from __dispatch_queue_get_label, not shown to be a sequence in the file (codebook 6, R-EXCL-7)"}
+{"task_id": "T11be12b79473", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T7481db67c550", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T1174fc99bd4e", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "request.headers[name] keyed header lookup (HTTPHeaders)"}
+{"task_id": "T831cf9ec853f", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T0e500335beda", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T4c27253dae4b", "status": "labelled", "labels": 5, "minutes": 14}
+{"task_id": "Tb55358ea110b", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "removeObject(forKey:) / removeValue(for:) keyed; userInfo dictionary literal with array literal"}
+{"task_id": "T0b064d36ae9b", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T8630d0737ed5", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tfbbdbb22374f", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 2, "notes": "OptionSet contains (set membership), DefaultValuePersistOption: OptionSet"}
+{"task_id": "T03d9f6f7e19d", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Td08544fcccfb", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T2dac83bbc4d4", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-3"], "minutes": 2, "notes": "array literals for NSStackView(views:); store(in: &cancellables) inserts into a Set"}
+{"task_id": "Td47e27213f15", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "Tb459aff467f4", "status": "nosite", "minutes": 1, "notes": "properties and gesture wiring only"}
+{"task_id": "Tce7f6742bf52", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "Te8c0c0462aef", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 1, "notes": "String(format:...) formatting of integers"}
+{"task_id": "T398bd6eb7dcc", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T21e118a3f898", "status": "nosite", "minutes": 2, "notes": "property declarations and initialisers only in 1-50"}
+{"task_id": "T20e1ed974128", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tb8a7c35da705", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T64b772aa3972", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "String(data: data, encoding:) on line 47: data comes from session.data(from:) and is not shown to be a sequence in the file (codebook 6)"}
+{"task_id": "T1798732d7ecc", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T075fcbe13bd6", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T5e20ef59fb87", "status": "labelled", "labels": 7, "minutes": 8}
+{"task_id": "T35bd5a7337ac", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T98b57e68b1ff", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T629770a87b15", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T57414333d261", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Ta7c428f1b292", "status": "labelled", "labels": 8, "minutes": 12}
+{"task_id": "T6fe5d95d4c14", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 2, "notes": "date formatting and string equality assertions only"}
+{"task_id": "T45b636864497", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tf69bc6c29e11", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T4897b845e397", "status": "nosite", "minutes": 1, "notes": "whole file is commented out"}
+{"task_id": "T86f07e206c83", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Tc43eafb68764", "status": "nosite", "minutes": 2, "notes": "Quick/Nimble expectations on frames and insets; class declarations"}
+{"task_id": "Tbb0efde5d7dd", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T8f430309c5c0", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "Td166c777fb4e", "status": "nosite", "minutes": 1, "notes": "protocol declaration only"}
+{"task_id": "T38614d3423ab", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T78394ca978c3", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T2aebb6cd5b8b", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T5f516f22caf7", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 1, "notes": "BSONDocument keyed assignment doc[\"timestamp\"]"}
+{"task_id": "T1de4607da0f3", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T4e0afc4e81f8", "status": "nosite", "minutes": 1, "notes": "struct with stored properties only"}
+{"task_id": "Tf1b3af3bb47d", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tf4e375f2ac7e", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tff123fb197aa", "status": "labelled", "labels": 1, "minutes": 12}
+{"task_id": "Ta36bace5a63b", "status": "labelled", "labels": 1, "minutes": 2, "notes": "one site: the forEach at line 9 col 38, identical anchor to task T0e500335beda; the record is written once in labels.jsonl (under that task) to keep anchors unique"}
+{"task_id": "T11f0387e80b0", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "layer/animation code; option-set literal [.titled, .closable, ...]"}
+{"task_id": "T4ffe898d44b2", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T78501c1489f1", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "fields: [Character: String] keyed lookup inside compactMap closure"}
+{"task_id": "Td442c4fd44dc", "status": "nosite", "minutes": 2, "notes": "struct fields and scalar trigonometry only in 601-650"}
+{"task_id": "T3319f2c85bef", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 1, "notes": "newField.dictionaryObject?[\"fields\"] keyed dictionary assignment"}
+{"task_id": "T6d1507437401", "status": "labelled", "labels": 3, "minutes": 4}
+{"task_id": "T8fe77d015102", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 1, "notes": "executionTimeMeterStorage: [String: ExecutionTimeMeter] keyed lookup"}
+{"task_id": "T01234d829396", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T1cf410711944", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tdd611e5033df", "status": "nosite", "minutes": 1, "notes": "struct declarations only"}
+{"task_id": "T663e22f0c4b3", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tb81d8a8d6276", "status": "nosite", "minutes": 1, "notes": "initialiser calls only; max(spring, 0) is scalar"}
+{"task_id": "Tf64989605616", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 1, "notes": "lines 201-250 are DocC comments and enum cases"}
+{"task_id": "Tef75c02403b5", "status": "nosite", "minutes": 2, "notes": "doc comments and calls to meters; no sequence operation in 51-100"}
+{"task_id": "Tb70b531a0c3d", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "asInt/asUInt are project coercion properties, not sequence operations"}
+{"task_id": "Tcba922e4528f", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 1, "notes": "updateListeners: [String: [UUID: UpdateListener]] keyed removeValue(forKey:)"}
+{"task_id": "Tc716b862832f", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T938eec433fee", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T328323492965", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 1, "notes": "XCUIElementQuery subscript by identifier string"}
+{"task_id": "T5f454bb921fa", "status": "nosite", "minutes": 1, "notes": "cell configuration; Data(contentsOf:) is I/O, no sequence traversal"}
+{"task_id": "Td4375a334729", "status": "labelled", "labels": 1, "minutes": 2}

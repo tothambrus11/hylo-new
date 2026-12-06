@@ -1,0 +1,45 @@
+{"task_id": "T99cdcd1abf8b", "status": "labelled", "labels": 2, "minutes": 12}
+{"task_id": "Tce127dae9a16", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T0a62e7cb5801", "status": "labelled", "labels": 2, "minutes": 8}
+{"task_id": "Te04566118f25", "status": "labelled", "labels": 2, "minutes": 14}
+{"task_id": "T60ebcb743f9c", "status": "labelled", "labels": 4, "minutes": 10, "notes": "line 17 zip over the tuple (crv, left, right) is a heterogeneous tuple (R-EXCL-4); docstring code excluded (R-EXCL-10)"}
+{"task_id": "T082e90ee74af", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tb84b7d2a312c", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "tls[:SOURCE_PATH] on task_local_storage() (IdDict) is a keyed lookup"}
+{"task_id": "T7717c3eaa74d", "status": "labelled", "labels": 3, "minutes": 15}
+{"task_id": "Td8aa50433a8c", "status": "labelled", "labels": 7, "minutes": 12}
+{"task_id": "T02a62710f13d", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Te2a002ef9fb5", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T82af54e1c993", "status": "nosite", "rules": ["R-EXCL-8"], "minutes": 4, "notes": "lines 1-50 hold only integer arithmetic loops (jacobisymbol) and @assert calls; eliminatecolumns body starts at line 51"}
+{"task_id": "T0580b06b8b84", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Taf732d1d9172", "status": "labelled", "labels": 1, "minutes": 10, "notes": "anchor-differs"}
+{"task_id": "T5c5f952d587f", "status": "labelled", "labels": 6, "minutes": 10, "notes": "for n in 100:110 loops (63, 73) are counting loops (R-EXCL-8)"}
+{"task_id": "T0ea167b80af0", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T89572976fa6d", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "nextk[nm] = k + 1 is setindex! on a Dict{Symbol,Int}"}
+{"task_id": "T604d3e241ef5", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 6, "notes": "accumulate here is the project function Summation.accumulate (src/Summation.jl:25, @generated dot/sum kernel), not Base.accumulate; a call passing containers to a project function is not a site, its body holds the traversal"}
+{"task_id": "Tbdee9b21df96", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "project_dict[\"uuid\"] is a Dict lookup on the parsed TOML"}
+{"task_id": "Tccd5ef9c3aa9", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "Te9973ecad033", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "Td0169151db69", "status": "labelled", "labels": 18, "minutes": 25, "notes": "== comparisons of getIgnoredErrors results with literals are R-EXCL-5; xf[1] on a workbook not shown to be a sequence (R-EXCL-7)"}
+{"task_id": "Td141e55e9a88", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T06bb4f0b6775", "status": "labelled", "labels": 2, "minutes": 6, "notes": "lines 246-252 are a typed array literal (R-EXCL-3)"}
+{"task_id": "T43a1451caa8b", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "call of the project function Summation.accumulate (src/Summation.jl:25) with (x,) - not Base.accumulate; the traversal is in its body"}
+{"task_id": "Tf9485a75c0b7", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Tdda541f04648", "status": "labelled", "labels": 1, "minutes": 8, "notes": "anchor-differs"}
+{"task_id": "T2f192bd10941", "status": "labelled", "labels": 2, "minutes": 5, "notes": "for source in (Dict, Dict, Vector) at 77 iterates a heterogeneous tuple (R-EXCL-4); == comparisons R-EXCL-5"}
+{"task_id": "T3767b6156769", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tdb58f0b44c96", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T079797295806", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tbc03b705d572", "status": "labelled", "labels": 14, "minutes": 25, "notes": "copy(l2) R-EXCL-3; msk[keep] = fill(...) is setindex! on a layer by coordinate keys (user type, not shown to be a sequence: R-EXCL-7); fill(true, n) construction"}
+{"task_id": "T94cd86caada3", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T175d0deb3548", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "lines 151-200 hold colour component accessors and type queries only; the length(RGB) tests start at 201"}
+{"task_id": "T0ddfcc25d5ac", "status": "labelled", "labels": 10, "minutes": 15, "notes": "Dict(...) of literal pairs is construction; the while loop on stateFlags is not a traversal"}
+{"task_id": "T437355e79677", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Td4a9bae86103", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "err[] dereferences a Ref{UErrorCode}, not a sequence"}
+{"task_id": "Taf524eaf89ee", "status": "labelled", "labels": 56, "minutes": 30, "notes": "matrix literals are construction; matrix products and scalar*vector arithmetic without dots are R-EXCL-9; z = [z1,...] and dataE vector-of-vectors literals are construction"}
+{"task_id": "T8bf4d9c98d26", "status": "nosite", "rules": ["R-EXCL-4", "R-EXCL-1"], "minutes": 5, "notes": "isempty(ft) on the field-tag NamedTuple (fieldtags returns NamedTuple, line 167) used as a keyed record via get(ft, field, ...): heterogeneous tuple / keyed container, not a sequence"}
+{"task_id": "Tff49474f0820", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "conf[\"params\"][\"backend\"] = ... is setindex! on a config Dict"}
+{"task_id": "T1ccc9bb7ed3c", "status": "labelled", "labels": 1, "minutes": 15, "notes": "anchor-differs"}
+{"task_id": "Tb23193d995a6", "status": "labelled", "labels": 7, "minutes": 10, "notes": "== comparisons R-EXCL-5; splats and destructuring are not operations; macro body (lines 2-10) has no sequence operation"}
+{"task_id": "Tbff4dc51ba38", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "scene_graph[:viewport] is a Symbol-keyed lookup on a ComputeGraph"}
+{"task_id": "Tb764f7472571", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-9"], "minutes": 4, "notes": "only method definitions on a SIMD accumulator; vsum(acc.s) is a lane reduction of a VectorizationBase Vec register (not a sequence collection; codebook silent on SIMD types, see gaps.md)"}
+{"task_id": "Ta53e9191704b", "status": "labelled", "labels": 8, "minutes": 20, "notes": "falses/bitrand/GF2Array(...) are constructions; for colidx in 1:ncol is a counting loop (R-EXCL-8)"}

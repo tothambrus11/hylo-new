@@ -1,0 +1,40 @@
+{"task_id": "T99cdcd1abf8b", "status": "labelled", "labels": 2, "minutes": 12}
+{"task_id": "Tce127dae9a16", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T0a62e7cb5801", "status": "labelled", "labels": 2, "minutes": 10}
+{"task_id": "Te04566118f25", "status": "labelled", "labels": 11, "minutes": 25}
+{"task_id": "T60ebcb743f9c", "status": "labelled", "labels": 5, "minutes": 15}
+{"task_id": "T082e90ee74af", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tb84b7d2a312c", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "tls[:SOURCE_PATH] keyed lookup in task_local_storage (IdDict)"}
+{"task_id": "T7717c3eaa74d", "status": "labelled", "labels": 3, "minutes": 15}
+{"task_id": "Td8aa50433a8c", "status": "labelled", "labels": 7, "minutes": 15}
+{"task_id": "T02a62710f13d", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Te2a002ef9fb5", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T82af54e1c993", "status": "nosite", "rules": ["R-EXCL-8", "R-EXCL-10"], "minutes": 4, "notes": "only integer arithmetic loops in jacobisymbol (while n > 0 ...) and a docstring; eliminatecolumns body starts at line 51"}
+{"task_id": "T0580b06b8b84", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Taf732d1d9172", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "T5c5f952d587f", "status": "labelled", "labels": 6, "minutes": 12}
+{"task_id": "T0ea167b80af0", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T89572976fa6d", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T604d3e241ef5", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "accumulate is AccurateArithmetic.Summation.accumulate (project-defined dot/sum kernel, imported at line 4), not Base.accumulate; a call to a project function is not a site, its loops are their own sites"}
+{"task_id": "Tbdee9b21df96", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "project_dict[\"uuid\"]: keyed lookup in a Dict from TOML.parsefile"}
+{"task_id": "Tccd5ef9c3aa9", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Te9973ecad033", "status": "labelled", "labels": 1, "minutes": 10}
+{"task_id": "Td0169151db69", "status": "labelled", "labels": 19, "minutes": 30}
+{"task_id": "Td141e55e9a88", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T06bb4f0b6775", "status": "labelled", "labels": 2, "minutes": 6}
+{"task_id": "T43a1451caa8b", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "accumulate here is the project-defined @generated Summation.accumulate (line 25), not Base.accumulate; a call to a project function is not a site"}
+{"task_id": "Tf9485a75c0b7", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tdda541f04648", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "T2f192bd10941", "status": "labelled", "labels": 2, "minutes": 6}
+{"task_id": "T3767b6156769", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tdb58f0b44c96", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T079797295806", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tbc03b705d572", "status": "labelled", "labels": 14, "minutes": 30}
+{"task_id": "T94cd86caada3", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T175d0deb3548", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "only color component accessors (comp1..comp5, color, to_top) on color values, which are not sequences"}
+{"task_id": "T0ddfcc25d5ac", "status": "labelled", "labels": 10, "minutes": 15}
+{"task_id": "T437355e79677", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Td4a9bae86103", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 2, "notes": "err[] dereferences a Ref{UErrorCode}"}
+{"task_id": "Taf524eaf89ee", "status": "labelled", "labels": 56, "minutes": 40}
+{"task_id": "T8bf4d9c98d26", "status": "nosite", "rules": ["R-EXCL-4", "R-EXCL-1"], "minutes": 4, "notes": "isempty(ft) on the NamedTuple of field tags (heterogeneous record used by key via get)"}
+{"task_id": "Tff49474f0820", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "conf[\"params\"][\"backend\"]: keyed lookups in a config Dict"}

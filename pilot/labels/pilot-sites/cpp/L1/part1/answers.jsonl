@@ -1,0 +1,47 @@
+{"task_id":"Tf679f9b75660","status":"nosite","rules":["R-EXCL-7","R-SCOPE"],"minutes":6,"notes":"contains(vowels, c) is a call of the file-local user function contains(const std::string&, char) (line 73); the traversal is the characters.find(value) != npos inside it (line 75, its own site). Codebook gap: a user function named like a sequence op whose argument IS a sequence is not covered by R-EXCL-7; see gaps.md"}
+{"task_id":"T1d44ae318f12","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T3dff06aa047f","status":"labelled","labels":2,"minutes":7}
+{"task_id":"Tdd9556a411f4","status":"nosite","rules":[],"minutes":2,"notes":"lines 1251-1300 hold member declarations and the SplitMix64RandGen functor (scalar arithmetic); no sequence operation"}
+{"task_id":"T8592aa0b3a0d","status":"labelled","labels":1,"minutes":4}
+{"task_id":"T8b55f18fc8bd","status":"labelled","labels":1,"minutes":4,"notes":"only name.isEmpty() on a QString; setActions({..}) is construction from literals (R-EXCL-3); task gives no commit"}
+{"task_id":"T7c68d5c58626","status":"nosite","rules":["R-EXCL-3"],"minutes":2,"notes":"lines 101-150 are rows of a static string-literal test-vector table"}
+{"task_id":"Tc70b7f2d5544","status":"labelled","labels":1,"minutes":9}
+{"task_id":"T81a2afa1c221","status":"nosite","rules":["R-EXCL-1"],"minutes":2,"notes":"m_map.insert(key, value) on QMap<QString,QString>: keyed insert"}
+{"task_id":"Tf772c7f346ad","status":"labelled","labels":1,"minutes":4}
+{"task_id":"T90f2767a3e6e","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T84721358c6e9","status":"labelled","labels":1,"minutes":6}
+{"task_id":"Tc24d739806aa","status":"nosite","rules":[],"minutes":2,"notes":"function prototypes and #define macros only"}
+{"task_id":"T7ea2c6a38acd","status":"labelled","labels":1,"minutes":8}
+{"task_id":"Tfdf790321984","status":"nosite","rules":["R-EXCL-10"],"minutes":2,"notes":"class declaration; the usage snippet is inside a doc comment"}
+{"task_id":"T252aa2c7f622","status":"labelled","labels":1,"minutes":5}
+{"task_id":"T565127a6c2c3","status":"labelled","labels":1,"minutes":4}
+{"task_id":"Tde8d5a8e8a7f","status":"nosite","rules":["R-EXCL-7"],"minutes":2,"notes":"sortModel->sort(0) on a QSortFilterProxyModel, not a sequence"}
+{"task_id":"T43c3c994514e","status":"nosite","rules":["R-EXCL-7"],"minutes":2,"notes":"t_model3d->clear() on an Analitza plots model, not shown to be a sequence"}
+{"task_id":"Tc70e39c5d46e","status":"labelled","labels":1,"minutes":14}
+{"task_id":"Tb1ef24baa028","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T57fcf112b767","status":"labelled","labels":1,"minutes":7}
+{"task_id":"Tf8ce0984462f","status":"nosite","rules":[],"minutes":2,"notes":"license, includes and an asm memory barrier; no sequence operation"}
+{"task_id":"T5ee5457e2c48","status":"labelled","labels":1,"minutes":5}
+{"task_id":"T7a63c7d05e12","status":"labelled","labels":1,"minutes":5}
+{"task_id":"Tb7c3e409a6c7","status":"labelled","labels":1,"minutes":5}
+{"task_id":"T4b14b7962717","status":"nosite","rules":["R-EXCL-1"],"minutes":5,"notes":"unresolved is a std::multimap; erase(range.first, range.second) of equal_range(label) is the keyed erase(key) spelled with the iterator pair; low confidence, see gaps.md"}
+{"task_id":"Tcaa1ae913f2b","status":"nosite","rules":[],"minutes":1,"notes":"end of class declaration"}
+{"task_id":"Te1ae57a1a083","status":"nosite","rules":[],"minutes":2,"notes":"doc comments and three function prototypes"}
+{"task_id":"Ta89bf7941746","status":"labelled","labels":13,"minutes":12,"notes":"loop at 763 plus 12 USBCommandBuffer.data[0] reads (777-782); func_RS485SendBytes(buf.data, buf.count) passes the array itself (not a site)"}
+{"task_id":"Ta17c2ecdac34","status":"nosite","rules":["R-EXCL-7"],"minutes":2,"notes":"m_model.data() returns the raw pointer of a smart pointer, not a sequence"}
+{"task_id":"T703862aa969c","status":"labelled","labels":1,"minutes":3}
+{"task_id":"Td5e1a2c4a495","status":"nosite","rules":[],"minutes":2,"notes":"functor manager: allocator and pointer operations only"}
+{"task_id":"T26b2adfaa603","status":"nosite","rules":[],"minutes":1,"notes":"private member declarations"}
+{"task_id":"Te03b38b4e270","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T0992ec2e4b18","status":"labelled","labels":1,"minutes":4}
+{"task_id":"T05c744e67931","status":"labelled","labels":1,"minutes":8}
+{"task_id":"Tda4e6294884a","status":"nosite","rules":["R-EXCL-8"],"minutes":2,"notes":"for i < numJoysticks: counting loop, i passed to SDL_JoystickOpen, keyed map insert"}
+{"task_id":"Tf2344ed20f38","status":"labelled","labels":1,"minutes":9}
+{"task_id":"T6313f65ef0de","status":"nosite","rules":["R-EXCL-5"],"minutes":2,"notes":"QDataStream serialisation of scalars and a QString"}
+{"task_id":"T71a7f4978c1d","status":"labelled","labels":1,"minutes":5}
+{"task_id":"Td1408a342fe6","status":"labelled","labels":1,"minutes":4}
+{"task_id":"T69eebf39e9dd","status":"labelled","labels":1,"minutes":3}
+{"task_id":"Ta66fb1003379","status":"labelled","labels":4,"minutes":6,"notes":"answer(\"...\", 3) is construction from a literal (R-EXCL-3); OutStream() << answer is R-EXCL-5"}
+{"task_id":"T6c9fdfa18869","status":"labelled","labels":1,"minutes":4}
+{"task_id":"Tfcc46047244d","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T3521ae248f8d","status":"labelled","labels":17,"minutes":20,"notes":"boost::filesystem::path iterator tests in BOOST_TEST; lines 726-728 (itr = begin(); itr->string(); ++itr == end()) not labelled: straight-line held-iterator use has no unit rule, see gaps.md"}

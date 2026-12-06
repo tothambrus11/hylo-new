@@ -1,0 +1,68 @@
+{"task_id": "T3edb91c7f329", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T3e74686e7715", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-5"], "minutes": 5, "notes": "args.push_back(...) x5 on Poco::Process::Args: type defined outside the repository, never shown to be a sequence in files read (R-EXCL-7, labeller rule of codebook 6); stream output of strings is formatting (R-EXCL-5). See gaps.md"}
+{"task_id": "T56e6619d581b", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "T48a2981b1c3d", "status": "nosite", "rules": [], "minutes": 3, "notes": "lines 2001-2050: constructors/destructors and pointer members; iov->iov_base is a pointer dereference, not a subscript, method access or loop"}
+{"task_id": "T189b53cb9977", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "_triggers[type].erase(triggerID): keyed erase on std::unordered_map<unsigned,std::function> (EventAggregator.h:61)"}
+{"task_id": "Tce61d5fc5805", "status": "nosite", "rules": [], "minutes": 1, "notes": "free functions and functor structs only"}
+{"task_id": "Tb98e461b2ddc", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T7209111d1ca2", "status": "nosite", "rules": [], "minutes": 1, "notes": "comments and class declarations only"}
+{"task_id": "T8a1bdf9e9d8b", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T89646a234b99", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T03d1c7d96679", "status": "labelled", "labels": 6, "minutes": 14}
+{"task_id": "Tf1211273389a", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Ta4594062e81c", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 3, "notes": "get_set()->find(value) on a realm object-store Set: keyed membership lookup; receiver type outside the files read"}
+{"task_id": "Tfc7813b78dc2", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T852e459cc41a", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T63f160bb18a8", "status": "labelled", "labels": 17, "minutes": 12}
+{"task_id": "T3bdd0042888c", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Tcff47085d08a", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T9828d57c4069", "status": "labelled", "labels": 1, "minutes": 12}
+{"task_id": "Te9d623ee0e89", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "T01ad3e501812", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T7bebf0fa4844", "status": "labelled", "labels": 3, "minutes": 12}
+{"task_id": "T60a83c5508dc", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "std::min(c, (double) 1) on two scalars"}
+{"task_id": "Tcb925acf4162", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Td037a2729063", "status": "labelled", "labels": 4, "minutes": 18, "notes": "loop over i (23106) never indexes a source: counting loop, R-EXCL-8; PyList_AsTuple is a whole-container conversion, R-EXCL-3"}
+{"task_id": "Td84cbd999d3c", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "T38b254553224", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T22dd3d9d5ca2", "status": "labelled", "labels": 1, "minutes": 9}
+{"task_id": "Tea78d3633478", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tc551afc782bf", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tad72dbd528f5", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tfbcb0bb2c872", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T0e923e2295db", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "grid_lookup.at(path_grid) on std::unordered_map (map.h:82)"}
+{"task_id": "Te32a5741f5ff", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tdb6d404f38a4", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "msg->data.c_str(): msg is a std_msgs::msg::String::SharedPtr parameter; data is never declared, constructed, iterated or indexed in the files read (contrast T56e6619d581b, where a std::string is assigned to message.data)"}
+{"task_id": "T2375206cef77", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T9784a0341b51", "status": "labelled", "labels": 1, "minutes": 9}
+{"task_id": "Tbf5e359968f5", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T8f814e37ed17", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Tbbe80d8f6a95", "status": "nosite", "rules": ["R-EXCL-8"], "minutes": 6, "notes": "while (corner_id != kInvalidCornerIndex) walks mesh corners via CornerTable::SwingLeft/SwingRight (graph navigation), not a sequence; pred_vals[num_parallelograms] in the body is a separate access site. Path under engine/lib/assimp/contrib is not a vendored segment by R-CTX-VENDOR (see gaps.md)"}
+{"task_id": "Td1bb32263d9a", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Ta029cdddda33", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 4, "notes": "pieceToOriginals.erase(originalsIt) on std::unordered_map<Edge, EdgeVec>, iterator from the keyed find on line 420: keyed removal"}
+{"task_id": "T080f7df6e150", "status": "nosite", "rules": [], "minutes": 2, "notes": "static Cython method/getset/type tables"}
+{"task_id": "T7175fe600e82", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T32cec989650d", "status": "nosite", "rules": [], "minutes": 2, "notes": "refnanny macro definitions; do { } while (0) in macro bodies is not a traversal"}
+{"task_id": "Tf898c44a3da9", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T9d35d94575fd", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "c->insert(ns, obj) on a mongo::DBClientBase (database insert)"}
+{"task_id": "T5b7f26a19523", "status": "nosite", "rules": [], "minutes": 1, "notes": "class declarations only"}
+{"task_id": "T181a96a13c45", "status": "labelled", "labels": 5, "minutes": 20, "notes": "the size site at line 108 (code.size()) is also in this range; labelled once under task T38b254553224 to keep anchors unique. char_at(...) calls outside loops call a file-local helper (its subscript at line 86 is its own site, outside the range); string literals assigned at 112-114 are R-EXCL-3"}
+{"task_id": "T9f9bf6afbad9", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Td34a5586896f", "status": "nosite", "rules": [], "minutes": 1, "notes": "handle macros, #defines and enum declarations"}
+{"task_id": "T673cbf0a960e", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "test.data() on a QSharedPointer<Test> (smart pointer, not a sequence)"}
+{"task_id": "T8d537bb5cac2", "status": "labelled", "labels": 2, "minutes": 8}
+{"task_id": "T3a8d6c927263", "status": "nosite", "rules": [], "minutes": 1, "notes": "slot declarations only"}
+{"task_id": "Teb03fd679ab9", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "Ta88cccc1aefb", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T4d34ea14dd23", "status": "nosite", "rules": [], "minutes": 1, "notes": "GUID definitions and declarations"}
+{"task_id": "T60244b7f4526", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T06c9cfa8ae64", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T462231989995", "status": "nosite", "rules": ["R-EXCL-8", "R-EXCL-1"], "minutes": 3, "notes": "i only forms map keys out[start_id + i] on a std::map (keyed insert); counting loop"}
+{"task_id": "T2b701b219b3c", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T6ef6a11462ae", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1, "notes": "ec->clear() on system::error_code"}
+{"task_id": "T0e9ee3dd6103", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T3692d27dc18a", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "boost::function<int()>::contains(f): target test of a function wrapper"}
+{"task_id": "T5b00dcffa1ce", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Te26ba0e626fa", "status": "labelled", "labels": 6, "minutes": 14, "notes": "while (n--) is a counting loop (R-EXCL-8); std::cin >> a is stream parsing (R-EXCL-5)"}
+{"task_id": "T24516721196b", "status": "nosite", "rules": ["R-SCOPE", "R-EXCL-7"], "minutes": 4, "notes": "split(strs, \"\\t\\t\") calls the project function cli::detail::split (include/cli/detail/split.h:239); a call that passes containers to a project function is not a site, the traversals are sites of the callee"}
+{"task_id": "T160785734e9c", "status": "labelled", "labels": 1, "minutes": 4}
