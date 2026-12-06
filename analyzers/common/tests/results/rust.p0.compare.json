@@ -3,7 +3,7 @@
  "language": "rust",
  "analyzer": {
   "name": "p0-lexical",
-  "version": "1",
+  "version": "1; engine 1.1.0+2026-12-06.f35663c6a395",
   "level": "P0"
  },
  "counts": {
@@ -99,37 +99,37 @@
   },
   "kind": {
    "expected": 95,
-   "agree": 54,
-   "disagree": 13,
+   "agree": 55,
+   "disagree": 12,
    "unknown": 28,
    "absent": 0,
    "present": 95,
-   "agreement_present": 0.5684210526315789,
-   "agreement_known": 0.8059701492537313,
+   "agreement_present": 0.5789473684210527,
+   "agreement_known": 0.8208955223880597,
    "unknown_share": 0.29473684210526313,
    "absent_share": 0.0
   },
   "stages.ops": {
    "expected": 102,
-   "agree": 81,
-   "disagree": 18,
+   "agree": 82,
+   "disagree": 17,
    "unknown": 3,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.7941176470588235,
-   "agreement_known": 0.8181818181818182,
+   "agreement_present": 0.803921568627451,
+   "agreement_known": 0.8282828282828283,
    "unknown_share": 0.029411764705882353,
    "absent_share": 0.0
   },
   "stages.forms": {
    "expected": 102,
-   "agree": 84,
-   "disagree": 16,
+   "agree": 85,
+   "disagree": 15,
    "unknown": 2,
    "absent": 0,
    "present": 102,
-   "agreement_present": 0.8235294117647058,
-   "agreement_known": 0.84,
+   "agreement_present": 0.8333333333333334,
+   "agreement_known": 0.85,
    "unknown_share": 0.0196078431372549,
    "absent_share": 0.0
   },
@@ -1385,7 +1385,7 @@
     "I87.a"
    ],
    "failures": [
-    "I87.a: consumption.mode, escapes, kind, sources, sources.class, stages.forms, stages.ops"
+    "I87.a: consumption.mode, escapes, sources, sources.class"
    ]
   },
   "I88": {
@@ -1697,7 +1697,7 @@
   {
    "line": "idioms.rs:466",
    "col": 20,
-   "kind": "pipeline",
+   "kind": "access",
    "attributed_idiom": "I78"
   },
   {
@@ -11419,34 +11419,6 @@
    "record": "I87.a",
    "line": "idioms.rs:497",
    "fields": [
-    {
-     "field": "kind",
-     "status": "disagree",
-     "expected": "call",
-     "actual": "pipeline"
-    },
-    {
-     "field": "stages.ops",
-     "status": "disagree",
-     "expected": [
-      "find"
-     ],
-     "actual": [
-      "find",
-      "map"
-     ]
-    },
-    {
-     "field": "stages.forms",
-     "status": "disagree",
-     "expected": [
-      "terminal"
-     ],
-     "actual": [
-      "terminal",
-      "lazy"
-     ]
-    },
     {
      "field": "sources",
      "status": "disagree",

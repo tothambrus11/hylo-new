@@ -156,3 +156,45 @@ Counts: 69 items in the eight files (C++ 3, Swift 25, Rust 22, Julia 19). Engine
 (C++ 1, Swift 16, Rust 3, Julia 7, including Julia E7, resolved by spec v1) and 2 that are not engine defects (Swift
 E12: front-end type; Rust E4: comparator). IR requests: 16 optional fields or boxes adopted (`x_` spellings still
 accepted); the rest kept as `x_` (baselines, audit, run metadata) or answered by an existing field.
+
+
+## G. Freeze round (engine 1.1.0, frozen for the pilot)
+
+### G1. Issues resolved in this round
+
+| Item | Resolution |
+|---|---|
+| Rust E5 `multi_use` without `uses` | **Fixed** two ways: stages chained after a scalar-producing terminal (`find`, `min_max`, `fold`, `position`, …) are not sequence operations (`find(..).map(..)` is `Option::map`), so such a chain is not a lazy pipeline; and `multi_use` is chosen only when at least two consumers contribute an operation (otherwise the consumers stay separate sites). No record can have `multi_use` without `uses` |
+| Rust E6, Julia E9 site-level resolution while a source is unknown | **Fixed**: a source whose `structure`, `provided` or `required` is entirely unknown while the site-level resolution of that field is determined gets `sources[i].resolution = {field: "unknown"}` (schema §6 per-source override) |
+| Julia E8 element type behind `skipmissing` at P2 | **Fixed**: after a `filter_map` stage without a result type the element type is the optional pattern's inner type (`Union{Missing, Int64}` → `Int64`; also `Option<T>`, `std::optional<T>`, `T?`) |
+| Swift "Open" section | none open (E-a fixed in the previous round, E-b a front-end correction) |
+| C++ `engine-issues.md` | nothing new (E1 fixed in the previous round) |
+| `ir-requests.md` (all four, re-read 2026-12-06 ~03:00) | no new requests since section F; the C++ file now reports element types of view locals and generic-lambda parameters at F (front-end side), the Swift file confirms the `{value, lvl}` box for `var_type` |
+| Duplicate anchors in pilot facts (found by this round's check) | The reference P0 front end took C++ `for (…) {` for a function definition named `for`, so its "recursion" candidates shared the loop's anchor. **Fixed** in `p0/frontend.py` (keywords are never function names). Because facts produced before the fix are stored, the engine also numbers records that share an anchor by `ordinal` (R-ANCHOR-6) and adds the note `{"duplicate_anchor": true}`, so every records file has unique anchors |
+
+### G2. Robustness and versioning
+
+- `run()` never loses a site: an exception while mapping, building or writing a site becomes a schema-valid record
+  with `kind`, `stages`, sources and every decided field `unknown`, rule `ENGINE-ERROR` and the note
+  `{"engine_error": "...", "fact_id": "..."}`; unreadable fact lines are skipped and counted. The run summary
+  (`--summary`) gives sites in, records out, absorbed sites by rule (`R-UNIT-2`, `R-UNIT-5`, `R-UNIT-4`, `R-REC`,
+  `R-CANON-5`, `R-UNIT-1`), rejected sites by rule (`R-EXCL-*`, `R-CANON-0`), duplicate anchors, internal errors with
+  the failing step, and the table additions log. `.gz` facts and records are read and written directly.
+- Version `1.1.0+2026-12-06.<hash>` where the hash covers `engine/*.py` and `spec/tables/*.json`; printed by
+  `--version`, written into every record (`analyzer.version = "<front-end version>; engine <version>"`) and into
+  the summary.
+
+### G3. Views on the conformance artefacts reported by the teams (spec frozen; for settlement after the pilot)
+
+| Idiom | Report | View |
+|---|---|---|
+| I44 (C++, Swift, Rust at F) | an instantiation record of the helper `project_helper`/`projectHelper` lands on the I44 SITE line | **The record is correct** (R-CTX-GENERIC 4: one instantiation record per distinct type tuple seen at F; the helper is generic and instantiated at that call). It is neither an expected-record error in the sense of a wrong value nor an engine error: the expected file lists only records of the compared sites, and the comparator places instantiation records by `instantiated_at` (schema §2.3 item 5). Recommended settlement: the comparator ignores instantiation records whose `site_anchor` lies on a HELPER-SITE line (or schema §8 says so); no change to the expected records |
+| I75 (Julia) idiom | the Julia form `Threads.@threads for i in eachindex(a); out[i] = a[i]^2; end` matches R-IDIOM `map`; the Julia override keeps `idiom: null` | **Expected-record error** in my reading: the signature "`out[i] = f(a[i])` for every element" fits exactly, and C++/Rust/Swift I49 and I105.b (the same loop shape without `@threads`) are expected `map`; parallel execution changes R-PAR requirements, not the idiom. The override probably inherited `null` from the C++ `std::transform` form, which is a call, not a loop |
+| I95, I96 (Julia) `declared` | the expected records lacked `declared` | **Resolved in spec v1** (CHANGELOG A10: `declared` all unknown, `declared_native: "unconstrained"`); the Julia team's note predates v1 and the engine agrees with the v1 records |
+
+### G4. Results after this round
+
+Oracle 201/201 (unchanged); P0 detection and field agreement unchanged on the conformance corpus (the P0 fix
+concerns C/C++ code with `for` loops directly inside a function, which the corpus does not exercise in the way the
+pilot code did); Swift team facts F 84/85, P3 84/85, P2 84/85 (the team's corrected facts; remaining I44 = G3). The
+pilot-facts check is in `tests/results/pilot-check.md` (section G5).

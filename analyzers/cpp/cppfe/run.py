@@ -176,7 +176,7 @@ def main(argv=None):
             meta["network"]["note"] = "no network access"
         elif a.level in ("P1", "P2"):
             from cppfe.facts import extract, write
-            facts, fstats = extract(repo, a.level)
+            facts, fstats = extract(repo, a.level, time_budget=a.extract_budget)
             write(facts, facts_path)
             meta["network"]["note"] = "no network access; no project code run"
         else:
@@ -196,7 +196,7 @@ def main(argv=None):
                                  "tus_fatal": sstats["tus_fatal"], "headers_parsed_alone": sstats["headers_parsed_alone"],
                                  "timed_out": sstats["timed_out"], "clang_tidy_runs": sstats["tidy_runs"]}
                 meta["network"]["note"] = "no network access; no project code run; no dependency fetched"
-                facts, fstats = extract(repo, "P3", sem)
+                facts, fstats = extract(repo, "P3", sem, time_budget=a.extract_budget)
             else:
                 if a.compile_db:
                     sem, sstats, info = f_from_db(repo, a.compile_db, cfi, not a.no_tidy)
@@ -226,7 +226,7 @@ def main(argv=None):
                                    "note": "the project's build was run in a copy of the checkout; network access by the build "
                                            "itself is not monitored, only declared fetching is reported"}
                 if info.get("outcome") in ("ok", "partial") or a.compile_db:
-                    facts, fstats = extract(repo, "F", sem, only=sem.covered)
+                    facts, fstats = extract(repo, "F", sem, only=sem.covered, time_budget=a.extract_budget)
                 if not a.compile_db and not a.keep_build:
                     # the copy is kept until extraction (lambda instantiations are read from it), then deleted
                     for dd in (info.get("build"), info.get("src"), os.path.join(work, "fbuild")):
@@ -273,6 +273,7 @@ def main(argv=None):
         "peak_memory_note": "max resident set size of this process and of its largest child (KB from getrusage / 1024)",
         "files_seen": fstats.get("files_seen", 0), "files_analysed": fstats.get("files_analysed", 0),
         "files_failed": fstats.get("files_failed", 0), "files_not_reached": fstats.get("files_skipped", 0),
+        "extraction_budget_exhausted": fstats.get("budget_exhausted", False),
         "candidate_facts": fstats.get("sites"), "front_end_site_errors": fstats.get("site_errors"),
         "front_end_errors_sample": (fstats.get("errors") or [])[:10], "records": nrec,
         "work_dir": work if a.work else "(temporary, deleted)",

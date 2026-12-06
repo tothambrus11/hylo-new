@@ -88,15 +88,26 @@ def _unbox(obj):
         _unbox(v)
 
 
-def load(path, level):
-    """Return (run, files_by_path, sites list) after the level filter."""
+def load(path, level, bad=None):
+    """Return (run, files_by_path, sites list) after the level filter. Gzip input is read when the name ends in
+    .gz. Unreadable lines are skipped and listed in `bad` (a list) when given, else raise."""
+    import gzip
     run, files, sites = None, {}, []
-    with open(path) as f:
+    opener = gzip.open if path.endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as f:
         for ln, line in enumerate(f, 1):
             line = line.strip()
             if not line:
                 continue
-            raw = json.loads(line)
+            try:
+                raw = json.loads(line)
+                if not isinstance(raw, dict):
+                    raise ValueError("not a JSON object")
+            except ValueError as ex:
+                if bad is None:
+                    raise
+                bad.append({"line": ln, "error": str(ex)[:200]})
+                continue
             kind = raw.get("fact")
             _normalize(raw)
             filt = _filter(copy.deepcopy(raw), raw.get("lvl", "P0"), level)
@@ -110,7 +121,9 @@ def load(path, level):
             elif kind == "site":
                 sites.append(filt)
             else:
-                raise ValueError(f"{path}:{ln}: unknown fact kind {kind!r}")
+                if bad is None:
+                    raise ValueError(f"{path}:{ln}: unknown fact kind {kind!r}")
+                bad.append({"line": ln, "error": f"unknown fact kind {kind!r}"})
     return run, files, sites
 
 

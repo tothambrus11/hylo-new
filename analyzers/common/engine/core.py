@@ -1,5 +1,6 @@
 """The shared engine: links facts, builds site units and writes records (codebook v0)."""
 import copy
+import json
 
 from .caps import U, AXES, BASE, base, delta, vmax, ax_max, ge, unknown_vec, req_min, is_unknown
 from .common import (Res, TypeInfo, type_info, element_kind, values_by_vid, binding_id, FUNC_OPS, COMMUTATIVE_OPS,
@@ -111,8 +112,18 @@ class Engine:
         vals = values_by_vid(site)
         mp = Mapper(self, site, vals)
         out = []
+        terminal_at = set()
         for i, st in enumerate((site.get("chain") or {}).get("stages", []) or []):
+            r = st.get("receiver")
+            if r and r.startswith("stage:") and int(r.split(":")[1]) in terminal_at:
+                out.append(("none", None, st))     # e.g. Option::map after find(): not a sequence operation
+                terminal_at.add(i)
+                continue
             kind, e = mp.map(st)
+            if kind == "op" and e["form"] == "terminal" and e["op"] in (
+                    "find", "find_last", "min_max", "fold", "count", "contains", "any_all", "binary_search", "is_empty",
+                    "size", "compare", "is_sorted", "search_subseq"):
+                terminal_at.add(i)     # the result is a scalar or an optional (index_read/front/back may be a row)
             out.append((kind, e, st))
             if kind == "op":
                 s = Stage(e["op"], e["form"], raw=st, entry=e)
@@ -122,31 +133,129 @@ class Engine:
 
     # ------------------------------------------------------------------ run
     def run(self, files, sites):
+        """Apply the codebook to all site facts. Never loses a site to an exception: a failure becomes a record whose
+        affected fields are unknown, with a machine-readable note, counted in self.summary."""
+        import collections
+        import traceback
         self.files = files
-        self.sites = {s["id"]: s for s in sites}
+        self.sites = {}
+        for i, s_ in enumerate(sites):
+            if not s_.get("id"):
+                s_["id"] = f"__anon{i}"
+            self.sites.setdefault(s_["id"], s_)
         self._maps = {}
-        for s in sites:
-            if s.get("construct") == "chain":
-                self.map_site(s)
+        self.summary = {"sites_in": len(sites), "records_out": 0, "site_records": 0, "instantiation_records": 0,
+                        "absorbed": collections.Counter(), "rejected": collections.Counter(), "internal_errors": 0,
+                        "errors": []}
         self.absorbed = {}        # site id -> reason
         self.merge_into = {}      # consumer id -> producer id
         self.multi_uses = {}      # producer id -> [consumer ids]
         self.size_exact_for = {}  # target site id -> set of binding ids (R-UNIT-5 into index expressions)
-        self._link()
+
+        def err(site, stage, ex):
+            self.summary["internal_errors"] += 1
+            if len(self.summary["errors"]) < 200:
+                self.summary["errors"].append({"site": (site or {}).get("id"), "stage": stage,
+                                               "error": f"{type(ex).__name__}: {ex}",
+                                               "where": traceback.format_exc(limit=-1).strip().splitlines()[-2:]})
+        failed = set()
+        for s_ in sites:
+            if s_.get("construct") == "chain":
+                try:
+                    self.map_site(s_)
+                except Exception as ex:
+                    err(s_, "map", ex)
+                    failed.add(s_["id"])
+                    self._maps[s_["id"]] = []
+        try:
+            self._link()
+        except Exception as ex:       # linking is an optimisation of record count; on failure every fact stands alone
+            err(None, "link", ex)
+            self.absorbed, self.merge_into, self.multi_uses, self.size_exact_for = {}, {}, {}, {}
         units = []
-        for s in sites:
-            if s["id"] in self.absorbed:
+        for s_ in sites:
+            if s_["id"] in self.absorbed:
+                self.summary["absorbed"][self.absorbed[s_["id"]]] += 1
                 continue
+            self._reject_rule = None
             try:
-                units += self.build(s)
-            except Exception as ex:  # a broken fact must not stop the run: record and continue
-                import sys
-                print(f"engine: site {s.get('id')}: {type(ex).__name__}: {ex}", file=sys.stderr)
-        self._retraversal(units)
+                if s_["id"] in failed:
+                    raise RuntimeError("operation mapping failed")
+                got = self.build(s_)
+                if not got:
+                    self.summary["rejected"][self._reject_rule or "no-record"] += 1
+                units += got
+            except Exception as ex:
+                err(s_, "build", ex)
+                units.append(("error", s_, f"{type(ex).__name__}: {ex}"))
+        try:
+            self._retraversal([u for u in units if not isinstance(u, tuple)])
+        except Exception as ex:
+            err(None, "retraversal", ex)
         recs = []
         for u in units:
-            recs += self.records(u)
+            if isinstance(u, tuple):
+                recs.append(self.error_record(u[1], u[2]))
+                continue
+            try:
+                recs += self.records(u)
+            except Exception as ex:
+                err(u.site, "records", ex)
+                recs.append(self.error_record(u.site, f"{type(ex).__name__}: {ex}"))
+        # R-ANCHOR-6: sites sharing an anchor are numbered by ordinal (several facts reported on one token)
+        seen = {}
+        dup = 0
+        for r in recs:
+            if r["record_type"] != "site":
+                continue
+            an = r["anchor"]
+            key = (an["path"], an["line"], an["col"])
+            used = seen.setdefault(key, set())
+            o = an.get("ordinal", 0)
+            if o in used:
+                o = max(used) + 1
+                an["ordinal"] = o
+                dup += 1
+                note = {"duplicate_anchor": True}
+                r["notes"] = (r.get("notes", "") + "; " if r.get("notes") else "") + json.dumps(note)
+            used.add(o)
+        self.summary["duplicate_anchors"] = dup
+        self.summary["records_out"] = len(recs)
+        self.summary["site_records"] = sum(1 for r in recs if r["record_type"] == "site")
+        self.summary["instantiation_records"] = len(recs) - self.summary["site_records"]
+        self.summary["absorbed"] = dict(self.summary["absorbed"])
+        self.summary["rejected"] = dict(self.summary["rejected"])
         return recs
+
+    def error_record(self, site, message):
+        """A schema-valid record for a site the engine failed on: every decided field unknown."""
+        a = dict((site or {}).get("anchor") or {})
+        anchor = {k: a[k] for k in ("path", "line", "col", "token", "ordinal") if k in a}
+        anchor.setdefault("path", "?")
+        anchor["line"] = max(1, int(anchor.get("line") or 1))
+        anchor["col"] = max(1, int(anchor.get("col") or 1))
+        uv = unknown_vec()
+        fam = {"loop": "loop", "recursion": "recursion"}.get((site or {}).get("construct"), U)
+        rec = {"schema_version": "1", "record_type": "site", "anchor": anchor, "repo": self.repo, "commit": self.commit,
+               "language": self.lang, "analyzer": {"name": self.name, "version": self.version, "level": self.level},
+               "function": ((site or {}).get("function") or {}).get("name") or "<toplevel>",
+               "kind": U, "kind_family": fam, "stages": [{"op": U, "form": U}],
+               "sources": [{"id": "s0", "role": U, "structure": {"class": "unknown"}, "provided": uv,
+                            "required": copy.deepcopy(uv), "required_min": copy.deepcopy(uv)}],
+               "consumption": {"mode": U, "into": None}, "early_exit": U, "mutation": U, "execution": U, "escapes": U,
+               "retraversal_group": None,
+               "context": {"code_role": U, "macro": U, "vendored": False, "generated": False},
+               "resolution": {k: U for k in ("kind", "op", "structure", "provided", "required", "consumption",
+                                             "early_exit", "mutation", "execution", "escapes", "context")},
+               "rules": ["ENGINE-ERROR"],
+               "notes": json.dumps({"engine_error": message, "fact_id": (site or {}).get("id")})}
+        try:
+            ff = self.files.get(anchor["path"])
+            rec["context"] = build_context(site, ff, self.lang, self.table, set(), Res(self.level))
+            rec["resolution"]["context"] = "P0"
+        except Exception:
+            pass
+        return rec
 
     # ------------------------------------------------------------------ linking (R-UNIT-2, -5, R-REC, R-CANON-5)
     def _link(self):
@@ -163,6 +272,12 @@ class Engine:
                     self.merge_into[cons[0]] = s["id"]
                     self.absorbed[s["id"]] = "R-UNIT-2"
                 elif len(cons) > 1:
+                    cons = [c for c in cons if any(k == "op" and e["op"] != "view"
+                                                   for k, e, _ in (self._maps.get(c) or self.map_site(self.sites[c])
+                                                                   if self.sites[c].get("construct") == "chain" else
+                                                                   [("op", {"op": "for_each"}, None)]))]
+                    if len(cons) < 2:
+                        continue
                     self.multi_uses[s["id"]] = cons
                     for c in cons:
                         self.absorbed[c] = "R-UNIT-2"
@@ -279,6 +394,7 @@ class Engine:
         for seg in segs:
             r = self._collect_segment(u, seg, pbind, last)
             if r == "excl":
+                self._reject_rule = next((x for x in sorted(u.rules) if x.startswith("R-EXCL")), "R-EXCL")
                 return None
             if r is None:
                 return None
@@ -315,8 +431,11 @@ class Engine:
                         stg.args.update(self._stage_args(e, st, u, cs))
                         u.uses.append(stg)
             u.rules.add("R-UNIT-2")
+            if not u.uses:
+                self.multi_uses.pop(s["id"], None)
         self._canonicalise(u, s)
         if not u.stages:
+            self._reject_rule = "R-CANON-0"
             return None       # only identity adaptors (R-CANON-0): nothing traverses here
         self._kind_chain(u, s)
         self._result(u, s)
@@ -1132,6 +1251,14 @@ class Engine:
             up = u.stages[x]
             if up.op in ("map", "filter_map", "flat_map", "zip", "enumerate", "scan", "window", "chunk", "group", "flatten"):
                 rt = (up.raw or {}).get("result_type") or {}
+                if not rt.get("element") and up.op == "filter_map":
+                    inner = self._elem_ti(u, up, src).element
+                    for pat in self.table.t.get("optional_patterns", []):
+                        from .tables import match_pattern
+                        env = match_pattern(pat, inner) if inner else None
+                        if env and "$T" in env:
+                            return TypeInfo(element=env["$T"])
+                    return TypeInfo(element=None)
                 return TypeInfo(element=rt.get("element"))
             cur = up
         return src.ti
@@ -1896,6 +2023,16 @@ class Engine:
         rec["retraversal_group"] = u.retrav
         rec["context"] = ctx
         rec["resolution"] = self._resolution(u, rec)
+        for sd in rec["sources"]:
+            ov = {}
+            if rec["resolution"].get("structure") not in (None, U) and sd["structure"]["class"] == U:
+                ov["structure"] = U
+            if rec["resolution"].get("provided") not in (None, U) and all(is_unknown(sd["provided"], ax) for ax in AXES):
+                ov["provided"] = U
+            if rec["resolution"].get("required") not in (None, U) and all(is_unknown(sd["required"], ax) for ax in AXES):
+                ov["required"] = U
+            if ov:
+                sd["resolution"] = ov
         rec["rules"] = sorted(u.rules)
         if u.notes:
             rec["notes"] = "; ".join(u.notes)

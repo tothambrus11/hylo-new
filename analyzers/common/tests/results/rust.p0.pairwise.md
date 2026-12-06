@@ -9,13 +9,13 @@ Repositories compared: 1; only in reference: 0; only in test: 0; commit conflict
 | Scope | Family | ref | test | exact | near | precision | recall |
 |---|---|---|---|---|---|---|---|
 | all | (all) | 105 | 144 | 96 | 6 | 0.667 | 0.914 |
-| all | access | 11 | 37 | 9 | 1 | 0.270 | 0.818 |
-| all | library | 54 | 65 | 47 | 5 | 0.708 | 0.870 |
+| all | access | 11 | 38 | 9 | 1 | 0.263 | 0.818 |
+| all | library | 54 | 64 | 47 | 5 | 0.719 | 0.870 |
 | all | loop | 38 | 40 | 38 | 0 | 0.950 | 1.000 |
 | all | recursion | 2 | 2 | 2 | 0 | 1.000 | 1.000 |
 | primary | (all) | 102 | 140 | 93 | 6 | 0.664 | 0.912 |
-| primary | access | 11 | 36 | 9 | 1 | 0.278 | 0.818 |
-| primary | library | 54 | 65 | 47 | 5 | 0.708 | 0.870 |
+| primary | access | 11 | 37 | 9 | 1 | 0.270 | 0.818 |
+| primary | library | 54 | 64 | 47 | 5 | 0.719 | 0.870 |
 | primary | loop | 35 | 37 | 35 | 0 | 0.946 | 1.000 |
 | primary | recursion | 2 | 2 | 2 | 0 | 1.000 | 1.000 |
 

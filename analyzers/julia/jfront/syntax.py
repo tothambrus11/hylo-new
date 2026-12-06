@@ -1949,8 +1949,8 @@ class FileAnalysis:
             items = named(vec)
             st["args"] = [self.subscript_arg(s, x, recv) for x in items]
             st["arity"] = len(items)
-            if self.subscript_is_assign_target(n) and n.parent.type == "compound_assignment_expression":
-                st["x_readwrite"] = True
+            if self.subscript_is_assign_target(n):
+                st["mode"] = "readwrite" if n.parent.type == "compound_assignment_expression" else "write"
         elif syn == "pipe":
             lhs = named(n)[0]
             recv = self.chain_stages(s, lhs, stages) if self.flows_into(strip_parens(lhs), n) else s.vid_for(lhs)
@@ -2080,7 +2080,7 @@ class FileAnalysis:
               "anchor": self.src.anchor(forkw), "x_filters": filters}
         cs = self.site_of_node.get(self.key(gen))
         if cs is not None:
-            st["x_comprehension"] = cs.id
+            st["comprehension_of"] = cs.id
         stages.append(st)
         s.stage_anchor_nodes.append(forkw)
         return f"stage:{len(stages) - 1}"
@@ -2872,7 +2872,7 @@ class FileAnalysis:
             a = {"value": v, "index": ix, "mode": mode, "syntax": "subscript",
                  "anchor": self.src.anchor(vec.children[0]), "lvl": "P1"}
             if subs is not None:
-                a["x_subscripts"] = subs
+                a["subscripts"] = subs
             return a
 
         def visit(n, conditional, in_cond=False):
@@ -2919,7 +2919,7 @@ class FileAnalysis:
                     pos, kw, do = call_args(self.src, n)
                     if pos:
                         c = {"value": s.vid_for(pos[0]), "name": nm_, "spelled": sp or nm_, "anchor": self.src.anchor(nn),
-                             "lvl": "P1"}
+                             "syntax": "call", "lvl": "P1"}
                         pa = POSITION_ARG.get(nm_)
                         c["position"] = self.index_nf(s, pos[pa], ivar_names_all - set(mids), mids) if pa is not None and len(pos) > pa else None
                         others = [p for i, p in enumerate(pos) if i != 0 and i != pa]
@@ -3150,10 +3150,8 @@ class FileAnalysis:
         vt = self.var_type(var, n, rhs, ctx) if eff["kind"] == "update" else None
         eff["lvl"] = "P1"
         if vt is not None:
-            # the IR gives var_type no level of its own: the effect object takes the level of the type
-            # information (as the shared oracle facts do), so a P1 run does not see it (ir-requests.md R2)
-            eff["var_type"] = vt[0]
-            eff["lvl"] = vt[1]
+            # boxed so that the update stays visible at P1 while its type needs P2 (ir.md section 15)
+            eff["var_type"] = {"value": vt[0], "lvl": vt[1]}
         return eff
 
     ELEMENT_PRESERVING = {"reverse", "filter", "take", "drop", "takewhile", "dropwhile", "rest", "cycle", "sort", "unique",
@@ -3549,7 +3547,7 @@ class FileAnalysis:
         if self.included_by:
             f["included_by"] = sorted(self.included_by)
         if self.imports:
-            f["x_imports"] = {"value": sorted(set(self.imports)), "lvl": "P2"}
+            f["imports"] = {"value": sorted(set(self.imports)), "lvl": "P2"}
         f["x_parse"] = {"error_nodes": self.stats["error_nodes"], "parser": "tree-sitter-julia", "lvl": "P1"}
         return f
 

@@ -279,6 +279,7 @@ def _build_node(eng, s, n, nodes):
                 u.escapes = U
                 return u
             u.rules.add("R-EXCL-8")
+            eng._reject_rule = "R-EXCL-8"
             return None
     kinds = {iv.get("kind") for iv in n.ivars.values()}
     integer_index = any(n.ivars.get(t["ivar"], {}).get("kind") == "integer" for a, _ in n.acc

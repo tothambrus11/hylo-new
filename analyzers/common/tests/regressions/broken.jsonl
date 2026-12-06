@@ -1,0 +1,4 @@
+{"fact":"site","id":"b1","lvl":"P0","anchor":{"path":"x.rs","line":3,"col":1,"token":"for"},"construct":"loop","loop":{"syntax":"for_in","induction":[{"name":"i","kind":"integer","updates":[{"delta":{"weird":1}}]}],"accesses":[{"value":"v0","index":{"terms":[{"ivar":"i","coef":1}]},"mode":"read"}],"effects":[]},"values":[{"vid":"v0","expr":"a"}]}
+not json at all
+{"fact":"site","id":"b2","lvl":"P0","anchor":{"path":"x.rs","line":4,"col":1,"token":"sum"},"construct":"chain","chain":{"stages":[{"name":"sum","syntax":"method","receiver":"stage:7"}]}}
+{"fact":"site","id":"b3","lvl":"P0","anchor":{"path":"x.rs","line":5,"col":1,"token":"x"},"construct":"chain","chain":{"stages":"oops"}}

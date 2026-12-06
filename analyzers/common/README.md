@@ -51,11 +51,12 @@ From `analyzers/common`:
 ```
 python3 -m p0 --language cpp --repo ../../spec/conformance/cpp --out facts.jsonl          # P0 front end
 python3 -m engine.validate_ir facts.jsonl                                                 # IR check
-python3 -m engine --facts facts.jsonl --language cpp --level P0 --repo ID --commit SHA --out records.jsonl
+python3 -m engine --facts facts.jsonl --language cpp --level P0 --repo ID --commit SHA --out records.jsonl [--summary s.json]
 python3 -I validate.py records.jsonl                                                      # record check
 python3 -I compare.py conformance --lang cpp --records records.jsonl --md result.md       # schema §8
 python3 tests/run_oracle.py     # oracle test (C++, Rust)
 python3 tests/run_p0.py         # P0 on all four corpora; tests/results/p0-summary.md
+python3 tests/run_pilot_check.py  # engine + validate.py over every stored pilot facts file
 python3 ../../spec/tables/make_tables.py && python3 ../../spec/tables/check_tables.py
 ```
 
@@ -81,6 +82,24 @@ depend on the body become `unknown`); induction variables are normalised relativ
 `end` is one past the last element in every language); bounds are exclusive limits for increasing variables; stage lists
 are in data-flow order and include identity adaptors; a lazy pipeline bound to a local is its own fact, linked to its
 uses through `result.binding.uses` and the uses' `binding.init.site`.
+
+## Frozen version for the pilot
+
+**`1.1.0+2026-12-06.f35663c6a395`** (`python3 -m engine --version`). The hash covers `engine/*.py` and `spec/tables/*.json` (base tables and the
+teams' `*.additions.json`); any change to either changes the version (so the teams' additions files are frozen with it), and every record carries it in
+`analyzer.version` (`"<front-end version>; engine <version>"`), as does the run summary.
+
+Central batch run over stored facts:
+
+```
+python3 -m engine --facts FACTS.jsonl.gz --language LANG --level LEVEL --repo UNIT --commit SHA \
+                  --out records.jsonl.gz --summary run-summary.json
+```
+
+The engine never drops a site because of an internal error (it writes a record with the affected fields `unknown`,
+rule `ENGINE-ERROR`, and a JSON note); the summary counts sites in, records out, sites absorbed into other sites and
+rejected by exclusion rules (by rule id), duplicate anchors renumbered by ordinal, unreadable fact lines and internal
+errors. `tests/run_pilot_check.py` runs this over every stored pilot facts file and validates every records file.
 
 ## Results (2026-12-06, spec version 1)
 

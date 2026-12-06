@@ -138,7 +138,8 @@ class Loops(unittest.TestCase):
         self.assertEqual(iv["updates"], [{"delta": 1}])
         self.assertEqual(lp["accesses"][0]["index"], {"terms": [{"ivar": "i", "coef": 1}], "const": 0})
         eff = lp["effects"][0]
-        self.assertEqual((eff["kind"], eff["op"], eff["rhs"], eff["var_type"], eff["lvl"]), ("update", "+", "element", "Int64", "P2"))
+        self.assertEqual((eff["kind"], eff["op"], eff["rhs"], eff["var_type"], eff["lvl"]),
+                         ("update", "+", "element", {"value": "Int64", "lvl": "P2"}, "P1"))
 
     def test_stride_range(self):
         s = facts("function f(a::Vector{Int})\n    s = 0\n    for i in 1:3:length(a)\n        s += a[i]\n    end\n    s\nend\n")
@@ -279,7 +280,8 @@ class Join(unittest.TestCase):
         v = call["values"][0]
         self.assertEqual(v["types"][-1]["canonical"], "Vector{Int64}")
         self.assertEqual(v["types"][-1]["via"], "trace")
-        self.assertEqual(v["types"][-1]["x_method_table"]["methods"]["iterate_reverse"], "ok")
+        self.assertEqual(v["types"][-1]["method_table"]["iterate_reverse"], "ok")
+        self.assertEqual(v["types"][-1]["method_table"]["supertypes"], ["AbstractArray"])
         self.assertEqual(call["chain"]["stages"][0]["decl"], {"qualified": "Base.sum", "origin": "std", "lvl": "F"})
         self.assertEqual(stats["resolved"], 2)
 

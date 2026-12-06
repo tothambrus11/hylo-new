@@ -77,7 +77,9 @@ def read_commit(repo):
 def julia_env(depot):
     env = dict(os.environ)
     env["JULIA_DEPOT_PATH"] = depot
-    env["JULIA_NUM_PRECOMPILE_TASKS"] = "2"      # at most two Julia worker processes (machine shared by four teams)
+    # at most two Julia worker processes in total (machine shared by four teams); the pilot driver runs two units at a
+    # time with one precompile task each
+    env["JULIA_NUM_PRECOMPILE_TASKS"] = os.environ.get("JULIA_NUM_PRECOMPILE_TASKS", "2")
     env["JULIA_PKG_PRECOMPILE_AUTO"] = "0"
     env["JULIA_CPU_THREADS"] = "2"
     env.pop("JULIA_PROJECT", None)
@@ -131,6 +133,7 @@ def package_info(root):
 
 
 INSTANTIATE_PKG = r"""
+const T_START = time()
 using Pkg
 Pkg.activate(ARGS[1])
 copy = ARGS[2]
@@ -155,15 +158,30 @@ filter!(d -> d != "Test", deps)
 isempty(deps) || Pkg.add([Pkg.PackageSpec(name = d) for d in deps])
 Pkg.add("Test")
 Pkg.instantiate()
+t_resolve = time() - T_START
+t0 = time()
 Pkg.precompile()
+println("TIMING resolve=", round(t_resolve, digits = 1), " precompile=", round(time() - t0, digits = 1))
 println("INSTANTIATED ", join(deps, ","))
 """
 
 INSTANTIATE_ENV = r"""
+const T_START = time()
 using Pkg
 Pkg.activate(ARGS[1])
-Pkg.instantiate()
+try
+    Pkg.instantiate()
+catch e
+    # rule: a manifest that cannot be instantiated with this Julia (e.g. written by another Julia version, or with
+    # unavailable versions) is re-resolved from the Project's compat bounds, once
+    println("MANIFEST_RERESOLVED ", sprint(showerror, e)[1:min(end, 300)])
+    Pkg.resolve()
+    Pkg.instantiate()
+end
+t_resolve = time() - T_START
+t0 = time()
 Pkg.precompile()
+println("TIMING resolve=", round(t_resolve, digits = 1), " precompile=", round(time() - t0, digits = 1))
 println("INSTANTIATED")
 """
 
@@ -216,6 +234,8 @@ def main(argv=None):
     ap.add_argument("--depot", default=os.environ.get("JULIA_DEPOT_PATH", DEPOT_DEFAULT).split(os.pathsep)[0])
     ap.add_argument("--keep-work", action="store_true")
     ap.add_argument("--timeout", type=int, default=CYCLE_LIMIT)
+    ap.add_argument("--no-engine", action="store_true", help="write facts only (pilot: the engine is run centrally)")
+    ap.add_argument("--facts-out", default=None, help="copy the final facts file here")
     ap.add_argument("--engine-only", action="store_true",
                     help="re-run only the engine on the facts of an earlier run (same --work) and update run.json")
     a = ap.parse_args(argv)
@@ -259,11 +279,16 @@ def main(argv=None):
                              "failures": syn_stats["failures"][:20]}
             if a.level in ("P3", "F"):
                 build, types = run_typed(a, repo, work, syn_facts, facts, log, meta)
-        # engine
-        code, text = run_engine(facts, a.level, repo_id, commit, out)
-        meta["engine"] = {"exit": code, "message": (text or "").strip().splitlines()[-1:] or None}
-        if code != 0:
-            meta["engine"]["error"] = first_error(text)
+        if a.facts_out:
+            shutil.copyfile(facts, a.facts_out)
+        if a.no_engine:
+            meta["engine"] = None
+            open(out, "w").close()
+        else:
+            code, text = run_engine(facts, a.level, repo_id, commit, out)
+            meta["engine"] = {"exit": code, "message": (text or "").strip().splitlines()[-1:] or None}
+            if code != 0:
+                meta["engine"]["error"] = first_error(text)
     except Exception as e:   # failures are data: always write run.json
         meta["error"] = f"{type(e).__name__}: {e}"
         if not os.path.exists(out):
@@ -373,6 +398,12 @@ def run_typed(a, repo, work, syn_facts, facts, log, meta):
                 code, text, to, dt = run_cmd([a.julia, "--startup-file=no", "--history-file=no", "-e", INSTANTIATE_ENV, project],
                                              env=env, timeout=max(60, deadline - time.time()), log=log)
             build["instantiate_seconds"] = round(dt, 1)
+            import re as _re
+            mt = _re.search(r"TIMING resolve=([\d.]+) precompile=([\d.]+)", text or "")
+            if mt:
+                build["resolve_seconds"] = float(mt.group(1))
+                build["precompile_seconds"] = float(mt.group(2))
+            build["manifest_reresolved"] = "MANIFEST_RERESOLVED" in (text or "")
             if to:
                 build.update(outcome="timeout", environment_instantiated=False, first_error="instantiate exceeded the time limit")
                 inst_ok = False

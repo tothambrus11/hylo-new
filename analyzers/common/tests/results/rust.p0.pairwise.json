@@ -2,12 +2,12 @@
  "mode": "pairwise",
  "analyzer_ref": {
   "name": "oracle-rust",
-  "version": "1",
+  "version": "1; engine 1.1.0+2026-12-06.f35663c6a395",
   "level": "F"
  },
  "analyzer_test": {
   "name": "p0-lexical",
-  "version": "1",
+  "version": "1; engine 1.1.0+2026-12-06.f35663c6a395",
   "level": "P0"
  },
  "repos_compared": 1,
@@ -28,20 +28,20 @@
    "per_kind_family": {
     "access": {
      "ref": 11,
-     "test": 37,
+     "test": 38,
      "exact_test_side": 10,
      "exact_ref_side": 9,
      "near": 1,
-     "precision": 0.2702702702702703,
+     "precision": 0.2631578947368421,
      "recall": 0.8181818181818182
     },
     "library": {
      "ref": 54,
-     "test": 65,
+     "test": 64,
      "exact_test_side": 46,
      "exact_ref_side": 47,
      "near": 5,
-     "precision": 0.7076923076923077,
+     "precision": 0.71875,
      "recall": 0.8703703703703703
     },
     "loop": {
@@ -91,20 +91,20 @@
    "per_kind_family": {
     "access": {
      "ref": 11,
-     "test": 36,
+     "test": 37,
      "exact_test_side": 10,
      "exact_ref_side": 9,
      "near": 1,
-     "precision": 0.2777777777777778,
+     "precision": 0.2702702702702703,
      "recall": 0.8181818181818182
     },
     "library": {
      "ref": 54,
-     "test": 65,
+     "test": 64,
      "exact_test_side": 46,
      "exact_ref_side": 47,
      "near": 5,
-     "precision": 0.7076923076923077,
+     "precision": 0.71875,
      "recall": 0.8703703703703703
     },
     "loop": {

@@ -14,7 +14,7 @@ def read_file(repo, rel):
         return f.read()
 
 
-def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_bytes=2_000_000):
+def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_bytes=2_000_000, time_budget=None):
     """Return (facts list, stats). `sem` is a semantic oracle for P3/F (else None).
 
     only: optional set of relative paths to analyse (F: files reached by a translation unit).
@@ -35,7 +35,12 @@ def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_byt
     stats = {"files_seen": len(files), "files_analysed": 0, "files_failed": 0, "files_skipped": 0, "sites": 0,
              "site_errors": 0, "errors": []}
     used = set()
+    stats["budget_exhausted"] = False
     for rel in files:
+        if time_budget is not None and time.time() - t0 > time_budget:
+            stats["budget_exhausted"] = True
+            stats["files_skipped"] += 1
+            continue
         if only is not None and rel not in only:
             stats["files_skipped"] += 1
             continue

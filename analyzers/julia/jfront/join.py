@@ -126,8 +126,14 @@ class Joiner:
         if ti is not None:
             if ti.get("eltype") and ti["eltype"] != "?":
                 d["element"] = ti["eltype"]
-            d["x_method_table"] = {"methods": ti.get("methods"), "isa": ti.get("isa"), "iteratorsize": ti.get("iteratorsize"),
-                                   "module": ti.get("module"), "origin": ti.get("origin")}
+            m = ti.get("methods") or {}
+            names = {"getindex_int": "getindex", "setindex_int": "setindex!", "push": "push!", "deleteat": "deleteat!"}
+            mt = {names.get(k, k): v for k, v in m.items()}
+            mt["supertypes"] = ti.get("isa") or []
+            mt["iteratorsize"] = ti.get("iteratorsize")
+            mt["module"] = ti.get("module")
+            mt["origin"] = ti.get("origin")
+            d["method_table"] = mt
         return d
 
     def value_type(self, v, mi, span):
@@ -330,8 +336,7 @@ class Joiner:
             x = stack.pop()
             for e in x.get("effects", []) or []:
                 if e.get("kind") == "update" and "var_type" not in e and e.get("var") in slots and slots[e["var"]]["c"]:
-                    e["var_type"] = slots[e["var"]]["t"]
-                    e["lvl"] = self.level     # the type of the accumulator needed this level (ir-requests.md R2)
+                    e["var_type"] = {"value": slots[e["var"]]["t"], "lvl": self.level}
             stack.extend(x.get("loops", []) or [])
 
 
