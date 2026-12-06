@@ -1160,6 +1160,9 @@ class FileAnalysis:
                 ix = self.index_nf(site, items[0], ivs, None) if len(items) == 1 else {"unknown": True}
                 d = {"from": base, "how": "slice" if self.is_range_index(nm[1]) else "index", "lvl": "P1"}
                 if d["how"] == "index":
+                    if len(items) == 1 and strip_parens(items[0]).type == "identifier" and ix.get("var") and \
+                            not ix.get("constant"):
+                        ix = dict(ix, value=site.vid_for(items[0]))      # `v[idx]`: the index's value (its type)
                     d["index"] = ix
                 else:
                     d["x_range"] = self.range_arg(site, nm[1], base)
@@ -1210,6 +1213,10 @@ class FileAnalysis:
             op, on = cst.op_text(self.src, n)
             if op in ("in", "∈", "∉"):
                 return op, op, None, on, "operator"
+            if op == "*" and self.string_concat_level(n) is not None:
+                # string concatenation `a * b` (R-CANON-10/T8; CB-string-star-concat): an operand is a string
+                # literal (P1) or declared/literal-typed String (P2)
+                return op, op, None, on, "operator"
             if op == "|>":
                 rhs = named(n)[-1]
                 if rhs.type in ("identifier", "field_expression"):
@@ -1248,6 +1255,35 @@ class FileAnalysis:
             return False
         return not any(self.is_scalar_literal(named(r)[0]) or named(r)[0].type in LITERALS for r in rows)
 
+    def string_concat_level(self, n):
+        """'P1' when an operand of `*` is a string literal (or another such concatenation), 'P2' when an operand has
+        a String type fact, else None."""
+        cache = self.__dict__.setdefault("_concat_cache", {})
+        k = self.key(n)
+        if k in cache:
+            return cache[k]
+        cache[k] = None
+        ops = [strip_parens(c) for c in named(n) if c.type != "operator"]
+        lvl = None
+        for o in ops:
+            if o.type in ("string_literal",):
+                lvl = "P1"
+                break
+            if o.type == "binary_expression" and cst.op_text(self.src, o)[0] == "*" and self.string_concat_level(o) == "P1":
+                lvl = "P1"
+                break
+        if lvl is None:
+            for o in ops:
+                if o.type in ("identifier", "field_expression", "call_expression", "index_expression") and \
+                        any(t.get("canonical") in ("String", "SubString{String}") for t in self.expr_type_facts(o)):
+                    lvl = "P2"
+                    break
+                if o.type == "binary_expression" and cst.op_text(self.src, o)[0] == "*" and self.string_concat_level(o):
+                    lvl = "P2"
+                    break
+        cache[k] = lvl
+        return lvl
+
     def is_range_index(self, vec):
         if vec is None:
             return False
@@ -1268,7 +1304,7 @@ class FileAnalysis:
         if syn == "subscript":
             yields = self.is_range_index(named(inner)[1] if len(named(inner)) > 1 else None)
         elif syn == "operator":
-            yields = False
+            yields = name == "*"          # a string concatenation yields a string
         elif name == "@view":
             yields = True
         else:
@@ -1286,6 +1322,8 @@ class FileAnalysis:
         if osyn == "macro":
             return False
         if osyn == "operator":
+            if oname == "*":
+                return any(strip_parens(c) == inner for c in named(outer) if c.type != "operator")
             return named(outer)[-1] == inner
         if oname in MUTATORS:
             # push!(out, v[1:3]) appends a sequence only for append!/prepend!
@@ -2562,8 +2600,10 @@ class FileAnalysis:
         elif syn == "operator":
             ops = [c for c in named(n) if c.type != "operator"]
             args = []
+            if name == "*" and self.string_concat_level(n) == "P2":
+                s.fact["lvl"] = "P2"            # the candidate is only visible with type facts
             for i, x in enumerate(ops):
-                if i == len(ops) - 1 and self.flows_into(strip_parens(x), n):
+                if (i == len(ops) - 1 or name == "*") and self.flows_into(strip_parens(x), n):
                     args.append({"kind": "stage", "stage": self.chain_stages(s, x, stages)})
                 else:
                     args.append(self.arg_obj(s, x))
@@ -2751,6 +2791,10 @@ class FileAnalysis:
             out.update(d)
             return out
         base = recv if not str(recv).startswith("stage:") else None
+        ivs = set(getattr(s, "all_ivars", None) or ()) if s.construct == "loop" else set()
+        if ivs and self.mentions_ivar(x, ivs):
+            # a loop-header subscript by a variable of the enclosing loop (`for x in m[i]`): normal form in it
+            return {"kind": "index", "index": self.index_nf(s, x, ivs, None)}
         key = self.literal_key(x)
         if key is not None:
             # a non-integer literal key (`d[:x]`, `d["k"]`): IR 2 index `key`, never reduced to {var: true}

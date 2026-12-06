@@ -2267,7 +2267,10 @@ class Extractor:
                 names.append(nm)
         for nm in sorted(n_index & (body_mod | cond_mod)):
             if nm not in names and (nm not in not_carried or nm in cond_mod):
-                names.append(nm)
+                # an accumulator updated by arithmetic on itself (`crc = (crc >> 8) ^ t[...]`) is not a cursor;
+                # a step (`++`, `+=`, `p = p->next`) or a jump through the data (`j = next[j]`) is
+                if nm in cond_mod or self.self_stepped(nm, body) or self.jump_assigned(nm, body) or nm in n_upd:
+                    names.append(nm)
         # F-PTRCHASE: a pointer declared before the loop and stepped in the body (`ip++`, `p += k`, `p = p->next`)
         # is a cursor even when it is only handed to calls (`Load64(ip)`)
         for nm in sorted(body_mod - body_decl - set(names)):
@@ -2322,6 +2325,21 @@ class Extractor:
                     if op == "=" and r is not None and r.type == "field_expression" and \
                             self.t(strip_parens(field(r, "argument")) or r) == nm:
                         return True
+        return False
+
+    def jump_assigned(self, nm, body):
+        """`j = next[j]`, `p = *p`, `it = v.erase(it)`, `it = f(it)`: nm is reassigned from data or a call that
+        reads it."""
+        for x in self.body_nodes(body, stop_loops=False):
+            if x.type == "assignment_expression" and self.t(field(x, "operator")) == "=":
+                left = strip_parens(field(x, "left"))
+                if left is not None and left.type == "identifier" and self.t(left) == nm:
+                    r = field(x, "right")
+                    for y in walk(r):
+                        if y.type in ("subscript_expression", "call_expression") and self.mentions(y, {nm}):
+                            return True
+                        if y.type == "pointer_expression" and self.t(y).startswith("*") and self.mentions(y, {nm}):
+                            return True
         return False
 
     def only_fresh_assignments(self, nm, body):
@@ -3632,6 +3650,29 @@ class Extractor:
         o["updates"] = self.updates_of(nm, L, li, ctx, post_dec)
         return o
 
+    def pointer_offset(self, init_node, src_node, d, depth=0):
+        """Offset of a pointer initialiser from its base (`p = base` 0, `base + 2` 2, `base + k` "var"), through
+        casts and aliasing locals; None when the initialiser is not that base."""
+        n = self.strip_cast(init_node)
+        if n is None or depth > 3:
+            return None
+        if self.key(n) == self.key(strip_parens(src_node)) or self.squash(n) == self.squash(strip_parens(src_node)):
+            return 0
+        if n.type == "binary_expression" and self.t(field(n, "operator")) in ("+", "-"):
+            b = self.pointer_offset(field(n, "left"), src_node, d, depth + 1)
+            if b is None:
+                return None
+            r = strip_parens(field(n, "right"))
+            k = _int(self.t(r)) if r is not None and r.type == "number_literal" else None
+            if k is None or b == "var":
+                return "var"
+            return b + (k if self.t(field(n, "operator")) == "+" else -k)
+        if n.type == "identifier":
+            dd = self.lookup(self.t(n), n.start_byte, self.func_at(n))
+            if dd is not None and dd.kind == "local" and dd.init is not None:
+                return self.pointer_offset(dd.init, src_node, dd, depth + 1)
+        return None
+
     def pointer_base(self, init_node, f, L, depth=0):
         """F-ALIAS: the storage a pointer cursor starts in, through casts (`(const uint8_t*) this->p`), offsets
         (`argnames + num_pos_args`) and locals that alias another pointer and are not reassigned
@@ -3822,6 +3863,11 @@ class Extractor:
             if d is not None and d.kind == "param":
                 return {"kind": "param"}
             return {"kind": "var"}
+        if kind == "pointer" and src_node is not None:
+            off = self.pointer_offset(init_node, src_node, d)
+            if off is not None:
+                return {"kind": "start", "of": values.vid(src_node), "offset": off} if isinstance(off, int) else \
+                    {"kind": "var"}
         p = self.pos_of(init_node, values, nest_ivars, d, kind)
         if p["kind"] == "const" and src_node is not None:
             p = {"kind": "start", "of": values.vid(src_node), "offset": p["value"]}
@@ -4196,8 +4242,10 @@ class Extractor:
                 itf = self.iter_form(init_node) if init_node is not None else None
                 if itf is not None:
                     return values.vid(itf[0])
-                if init_node is not None and strip_parens(init_node).type == "identifier":
-                    return values.vid(strip_parens(init_node))
+                if init_node is not None:
+                    base = self.pointer_base(init_node, info["func"], li2["loop"])
+                    if base is not None:
+                        return values.vid(base)
                 dd = self.lookup(iv, li2["loop"].start_byte, info["func"])
                 if dd is not None and dd.kind == "param":
                     ident = self._param_ident(dd)
