@@ -28,3 +28,4 @@
 {"task_id": "T62c16ecea8af", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
 {"task_id": "T465242f4bae6", "status": "labelled", "sites": 1, "undetermined": 2, "minutes": 12}
 {"task_id": "T0bd209af3790", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5, "notes": "print interpolation R-EXCL-5"}
+{"task_id": "Tfa56b4e787d1", "status": "labelled", "sites": 0, "undetermined": 1, "rules": ["R-EXCL-5"], "minutes": 8, "notes": "JSONSerialization, print, String(describing:), Int(results) parsing: R-EXCL-5"}

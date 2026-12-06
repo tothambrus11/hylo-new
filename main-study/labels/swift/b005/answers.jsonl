@@ -25,3 +25,6 @@
 {"task_id": "T8b2db6d9feed", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
 {"task_id": "Tf6cd099a521d", "status": "nosite", "rules": [], "minutes": 1, "notes": "property initializer closure configuring a UITableView; no sequence candidate"}
 {"task_id": "Tb93da0444bae", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "T6b850b34c051", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 4}
+{"task_id": "Tb266b4a1981c", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 5}
+{"task_id": "Te842b8ac5185", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 2}

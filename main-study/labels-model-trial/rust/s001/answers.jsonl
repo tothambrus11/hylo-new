@@ -46,3 +46,5 @@
 {"task_id":"S84a186c5bf0","status":"nosite","rules":["R-EXCL-7"],"minutes":1}
 {"task_id":"Sd3e44d22d25","status":"nosite","rules":[],"notes":"function signature with unimplemented!() body","minutes":1}
 {"task_id":"Sfd022d06bad","status":"labelled","sites":10,"undetermined":1,"minutes":30}
+{"task_id":"S17876d32ef5","status":"labelled","sites":1,"undetermined":0,"minutes":6}
+{"task_id":"Sba63eba91d8","status":"nosite","rules":["R-EXCL-7","R-EXCL-8","R-EXCL-12","R-EXCL-5"],"minutes":6}
