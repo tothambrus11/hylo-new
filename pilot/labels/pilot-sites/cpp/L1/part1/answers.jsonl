@@ -67,3 +67,44 @@
 {"task_id":"T16782b4a9bae","status":"labelled","labels":4,"minutes":10}
 {"task_id":"Ta00ab150bd84","status":"nosite","rules":[],"minutes":1,"notes":"warning pragmas"}
 {"task_id":"Td83341181910","status":"labelled","labels":1,"minutes":8,"notes":"other lines are Eigen linear-algebra calls (R-EXCL-9)"}
+{"task_id":"T2366d973deb1","status":"labelled","labels":1,"minutes":4}
+{"task_id":"Tc74c9f0b3b19","status":"nosite","rules":["R-EXCL-1"],"minutes":3,"notes":"col 16 is the subscript of std::map noisy_poses (keyed); stamps[2] at col 23 is a different site not asked for"}
+{"task_id":"Te024aeda2028","status":"labelled","labels":1,"minutes":2}
+{"task_id":"Te5844d2f4691","status":"nosite","rules":["R-EXCL-7"],"minutes":2,"notes":"QSortFilterProxyModel::sort(column)"}
+{"task_id":"T8f713e37f14f","status":"nosite","rules":[],"minutes":1,"notes":"includes, macros and stub class declarations"}
+{"task_id":"T1fb6d7c285e7","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T606c69901a23","status":"labelled","labels":6,"minutes":12}
+{"task_id":"T81b1d2caa997","status":"labelled","labels":1,"minutes":4,"notes":"rest of range is GTK dialog code"}
+{"task_id":"T84b135d4e656","status":"labelled","labels":1,"minutes":7}
+{"task_id":"T5ee7c0e27366","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T8a180d640031","status":"labelled","labels":12,"minutes":8,"notes":"12 meta += char appends; calls of the file-local helpers contains/char_at/matches_at not labelled (same reading as Tf679f9b75660)"}
+{"task_id":"T4b9678e606de","status":"labelled","labels":1,"minutes":4}
+{"task_id":"T55b59829162c","status":"nosite","rules":["R-EXCL-7"],"minutes":2,"notes":"rotate(uint32_t, uint32_t) is a bit rotation (md5.cpp:58)"}
+{"task_id":"Tb11203734f68","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T87cbc145ab24","status":"nosite","rules":[],"minutes":1,"notes":"GraphBLAS kernel prototypes"}
+{"task_id":"T31f2ca6dfd74","status":"labelled","labels":1,"minutes":4}
+{"task_id":"T5c747c1da0d8","status":"labelled","labels":1,"minutes":4}
+{"task_id":"T1f317814d689","status":"nosite","rules":[],"minutes":1,"notes":"struct field declarations and an enum"}
+{"task_id":"Ted5b622ef1cc","status":"labelled","labels":3,"minutes":6}
+{"task_id":"T695f173a45af","status":"nosite","rules":["R-EXCL-1"],"minutes":2,"notes":"visited.insert on std::unordered_set (line 146)"}
+{"task_id":"Tf662cb4702c4","status":"nosite","rules":["R-EXCL-7"],"minutes":2,"notes":"display->resize(width, height) on a render target"}
+{"task_id":"T37c13e51de47","status":"labelled","labels":3,"minutes":7}
+{"task_id":"T4998000bbe3c","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T33f79fe7ef03","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T87cf2a15577d","status":"nosite","rules":["R-EXCL-7"],"minutes":2,"notes":"Eigen::Isometry3d::rotate(Quaterniond): geometric rotation, not std::rotate"}
+{"task_id":"T17636668e5bd","status":"nosite","rules":[],"minutes":1,"notes":"includes, forward declarations, class declaration"}
+{"task_id":"T26df30f421ed","status":"nosite","rules":[],"minutes":1,"notes":"zlib prototypes and doc comments"}
+{"task_id":"Tc7c9098afd3f","status":"nosite","rules":[],"minutes":1,"notes":"class declaration; task gives no commit"}
+{"task_id":"Tc302235c6b85","status":"labelled","labels":1,"minutes":3}
+{"task_id":"Tdb9a9a6f9249","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T66e36395f579","status":"labelled","labels":1,"minutes":4}
+{"task_id":"Tcffc30178b00","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T87cb8312b512","status":"nosite","rules":[],"minutes":1,"notes":"printf of a literal; no sequence operation"}
+{"task_id":"T3a79d469ca66","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T41f86b4b71c9","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T4dd1860a98aa","status":"labelled","labels":1,"minutes":2}
+{"task_id":"Taca1f9355ba9","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T535496de61c9","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T423bf66f2a4a","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T9d5fbb901533","status":"labelled","labels":4,"minutes":6}
+{"task_id":"T64385496925b","status":"labelled","labels":1,"minutes":2}

@@ -81,3 +81,5 @@
 {"task_id": "Td301670b04ce", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "T9c128685b20e", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "lines 1-50 return literal arrays (construction from literals) under if conditions; no traversal"}
 {"task_id": "T9dde10eef05c", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T2e678e0c19e8", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tfaffee688630", "status": "labelled", "labels": 1, "minutes": 6}
