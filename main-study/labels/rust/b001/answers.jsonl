@@ -20,3 +20,5 @@
 {"task_id": "T2f4a3d315976", "status": "labelled", "sites": 11, "undetermined": 0, "minutes": 22, "notes": "read_to_string I/O, Vec::with_capacity construction, println formatting, gl calls: not sites"}
 {"task_id": "Taa97892e16fc", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "repository method call and a borrow of a field returned (container itself)"}
 {"task_id": "Tb55065fa3591", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 10, "notes": "Path/PathBuf operations are not sequences (tables); string != format! comparisons (R-EXCL-5); array literal construction (R-EXCL-3)"}
+{"task_id": "T5818cdbb9c67", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 15, "notes": "Vec::with_capacity is a size construction (R-EXCL-3)"}
+{"task_id": "T247c280dcd61", "status": "nosite", "rules": ["R-STATUS-2", "R-EXCL-5", "R-EXCL-7"], "minutes": 4, "notes": "PathBuf::to_str (PathBuf is a table non-sequence); OpenOptions::truncate(true) is a builder flag on a non-sequence std type; debug!/format! formatting; serde_json::to_writer_pretty serialisation"}

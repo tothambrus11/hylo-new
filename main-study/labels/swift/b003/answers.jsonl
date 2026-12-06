@@ -46,3 +46,5 @@
 {"task_id": "T9e69363c9795", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
 {"task_id": "Tf20e84b3431a", "status": "nosite", "minutes": 4, "rules": ["R-EXCL-7"], "notes": "backing.withUnsafeBytes resolves to the repository method NIOSSLSecureBytes.Backing.withUnsafeBytes (NIOSSLSecureBytes.swift:353); constantTimeCompare is a repository function (SafeCompare.swift:17): R-EXCL-7a"}
 {"task_id": "Te7e578996c31", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 8}
+{"task_id": "Tfe3617176bc5", "status": "nosite", "minutes": 2, "rules": ["R-EXCL-5", "R-EXCL-11"], "notes": "predictedLabel(for:) on an NLModel (unlisted external, not a sequence op); switch over string literals is whole-value equality (R-EXCL-5)"}
+{"task_id": "T6e42393e32ea", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8, "notes": "environment.keys.contains(..) at lines 30-34 judged keyed (R-EXCL-1), no records"}

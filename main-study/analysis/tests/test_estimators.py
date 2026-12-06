@@ -90,6 +90,25 @@ class HandComputed(unittest.TestCase):
         r = E.share(repos, regs, "repo", domain=lambda x: x["lib"] == "yes")
         self.assertAlmostEqual(r["est"], 0.5)        # (5*.25 + 5*.75)/10
 
+    def test_domain_contrast_variance_in_take_all_stratum(self):
+        # all repositories in one take-all stratum: the first-stage term is 0, so the contrast's
+        # variance is the second-stage term alone; the domains are disjoint, hence
+        # V(diff) = V(in) + V(out) with each V the share() variance of the domain (defect fixed
+        # 2026-12-06: the contrast had no second-stage term, so diff_se was nan here)
+        repos = {k: {"stratum": "T", "w": 1.0, "N_h": 4, "certainty": True, "lev": lev}
+                 for k, lev in (("a", "x"), ("b", "x"), ("c", "y"), ("d", "y"))}
+        regs = []
+        for k, ys in (("a", (1, 0, 2)), ("b", (0, 0, 1)), ("c", (2, 1, 0)), ("d", (1, 1, 1))):
+            for j, y in enumerate(ys):
+                regs.append({"repo": k, "g": "_", "pi": 0.5, "y": y, "n": 2 + j})
+        for w in ("repo", "site"):
+            rows = E.domain_contrasts(repos, regs, "lev", w, min_repos=1)
+            x = next(r for r in rows if r["level"] == "x")
+            vin = E.share(repos, regs, w, domain=lambda r: r["lev"] == "x")["var"]
+            vout = E.share(repos, regs, w, domain=lambda r: r["lev"] == "y")["var"]
+            self.assertGreater(vin, 0)
+            self.assertAlmostEqual(x["diff_se"] ** 2, vin + vout, places=12)
+
     def test_undetermined_bounds(self):
         repos = {"a": {"stratum": "h", "w": 1, "N_h": 1000}, "b": {"stratum": "h", "w": 1, "N_h": 1000}}
         regs = [{"repo": "a", "pi": 1, "y": 1, "n": 2, "yu": 1, "nu": 2}, {"repo": "b", "pi": 1, "y": 0, "n": 2}]

@@ -378,6 +378,9 @@ def domain_contrasts(repos, regions, covariate, weighting="repo", q=0.05, min_re
             zo = _domain_scores(repos, tot, weighting, dout)
             z = {i: zd[i] - zo[i] for i in repos}
             v, _, _ = _strata_var(z, repos)
+            # second-stage term where f_h > 0.05 (take-all and census strata), as in share();
+            # without it a contrast inside such strata had no variance at all (fixed 2026-12-06)
+            v += _domain_v2(repos, tot, weighting, din) + _domain_v2(repos, tot, weighting, dout)
             se = math.sqrt(v) if v > 0 else float("nan")
             row["diff_se"] = se
             row["p"] = 2 * _norm_sf(abs(row["diff"]) / se) if se == se and se > 0 else 1.0
@@ -390,6 +393,33 @@ def domain_contrasts(repos, regions, covariate, weighting="repo", q=0.05, min_re
             rows[j]["p_bh"] = adj[k]
             rows[j]["discovery"] = rej[k]
     return rows
+
+
+def _domain_v2(repos, tot, weighting, dom):
+    """Second-stage variance term of one domain's linearised score, summed over repositories
+    of strata with f_h > 0.05 (the term share() adds). The two domains of a contrast are
+    complements, so each repository contributes to one of them only and the terms add."""
+    _, _, fpc = _strata_var({i: 0.0 for i in repos}, repos)
+    ind = {i: 1.0 if dom(repos[i]) else 0.0 for i in repos}
+    v2 = 0.0
+    if weighting == "site":
+        den = sum(repos[i]["w"] * ind[i] * tot[i]["N"] for i in repos)
+        if den <= 0:
+            return 0.0
+        R = sum(repos[i]["w"] * ind[i] * tot[i]["Y"] for i in repos) / den
+        for i in repos:
+            if ind[i] and fpc[repos[i]["stratum"]][0] < 1.0 and tot[i]["N"] > 0:
+                v2 += repos[i]["w"] * _within_var_ratio(tot[i], R) * tot[i]["N"] ** 2 / den ** 2
+        return v2
+    used = [i for i in repos if ind[i] and tot[i]["N"] > 0 and _aval(repos[i], weighting) > 0]
+    T = sum(repos[i]["w"] * _aval(repos[i], weighting) for i in used)
+    if T <= 0:
+        return 0.0
+    for i in used:
+        if fpc[repos[i]["stratum"]][0] < 1.0:
+            p = tot[i]["Y"] / tot[i]["N"]
+            v2 += repos[i]["w"] * (_aval(repos[i], weighting) / T) ** 2 * _within_var_ratio(tot[i], p)
+    return v2
 
 
 def _domain_scores(repos, tot, weighting, dom):

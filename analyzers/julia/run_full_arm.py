@@ -156,7 +156,7 @@ def write_status(rows):
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         for o in out:
-            w.writerow({k: ("" if o.get(k) is None else o.get(k)) for k in FIELDS})
+            w.writerow({k: ("" if o.get(k) is None else " | ".join(str(o.get(k)).split("\n"))) for k in FIELDS})
     os.replace(tmp, STATUS)
 
 
