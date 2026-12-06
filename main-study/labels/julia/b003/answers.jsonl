@@ -10,3 +10,4 @@
 {"task_id": "T384e1324c3d8", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "docstring and struct declarations only"}
 {"task_id": "T620075d506f9", "status": "nosite", "rules": ["R-EXCL-3", "R-EXCL-11"], "minutes": 3, "notes": "inner constructor new(...) with literal/size constructions ([0 0], [:Q, :E], Dict(), [], Array{Float64}(undef, 0, 2)) and an external DataFrame constructor"}
 {"task_id": "Td17756fc7cce", "status": "labelled", "sites": 5, "undetermined": 4, "minutes": 20}
+{"task_id": "Tdd532f189a8e", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "line ranges hold using statements, a struct declaration and docstrings only"}

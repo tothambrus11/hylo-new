@@ -29,3 +29,4 @@
 {"task_id": "T88e3012b05b4", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
 {"task_id": "T94e4325c012e", "status": "nosite", "rules": ["R-EXCL-2", "R-STATUS-2"], "minutes": 2, "notes": "env::var_os Option and_then/or_else; PathBuf::join (non-sequence row)"}
 {"task_id": "Tbe03a66fed76", "status": "nosite", "rules": [], "minutes": 2, "notes": "std::process::Command construction and env_remove; no candidate"}
+{"task_id": "Tfe0469234224", "status": "labelled", "sites": 2, "undetermined": 1, "minutes": 8, "notes": "as_bytes() views handed to blake3 Hasher::update: identity views not consumed by a stage (R-EXCL-12, R-EXCL-11)"}
