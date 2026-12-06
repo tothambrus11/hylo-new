@@ -19,3 +19,17 @@
 {"task_id":"S09e93b75f75","status":"labelled","sites":1,"undetermined":0,"minutes":6}
 {"task_id":"S706bc1e5fa6","status":"labelled","sites":2,"undetermined":0,"minutes":8}
 {"task_id":"S8f60a0ddc6a","status":"labelled","sites":21,"undetermined":0,"minutes":40}
+{"task_id":"Se37441f259a","status":"labelled","sites":1,"undetermined":0,"minutes":8}
+{"task_id":"S35725d69ac3","status":"labelled","sites":2,"undetermined":0,"minutes":15}
+{"task_id":"S16836050c8d","status":"nosite","rules":["R-EXCL-7","R-EXCL-2"],"notes":"single Iterator::next on a held iterator field: no unit rule; see gaps","minutes":5}
+{"task_id":"Sdfc02424527","status":"labelled","sites":4,"undetermined":0,"minutes":15}
+{"task_id":"S8b884eff9f1","status":"nosite","rules":["R-EXCL-12"],"minutes":1}
+{"task_id":"Sefe63ff442f","status":"nosite","rules":[],"notes":"trait method signatures only; no executable code","minutes":1}
+{"task_id":"S324192efab4","status":"nosite","rules":[],"notes":"ranges hold only attributes and a closing brace","minutes":1}
+{"task_id":"S3ca9f84484e","status":"labelled","sites":1,"undetermined":0,"minutes":4}
+{"task_id":"Sd4abf178206","status":"labelled","sites":1,"undetermined":0,"minutes":4}
+{"task_id":"See8467c3a34","status":"nosite","rules":["R-EXCL-7","R-EXCL-2","R-EXCL-12"],"minutes":3}
+{"task_id":"Sefb13f3ad93","status":"labelled","sites":30,"undetermined":0,"minutes":25}
+{"task_id":"S716dd6e42aa","status":"labelled","sites":2,"undetermined":1,"minutes":12}
+{"task_id":"Sef9e4aee032","status":"nosite","rules":["R-EXCL-7","R-EXCL-3","R-EXCL-5"],"minutes":2}
+{"task_id":"See39b0a20fd","status":"nosite","rules":[],"notes":"trait declarations and macro invocations of ffi_func! with no sequence code","minutes":2}

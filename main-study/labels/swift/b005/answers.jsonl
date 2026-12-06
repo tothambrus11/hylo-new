@@ -14,3 +14,5 @@
 {"task_id": "Tc2e66eadc85c", "status": "nosite", "rules": [], "minutes": 1, "notes": "forwards a closure to a stored handler; no sequence candidate"}
 {"task_id": "Ta4c37098c886", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 14}
 {"task_id": "T00173123ed61", "status": "nosite", "rules": [], "minutes": 1, "notes": "import, struct headers and closing braces only"}
+{"task_id": "Td05a0a40ae1e", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
+{"task_id": "Tc43e598d911a", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty delegate method (comments only)"}

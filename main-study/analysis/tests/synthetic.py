@@ -217,14 +217,17 @@ def write_units_md(path, lang, strata_alt):
 
 
 # ----------------------------------------------------------------------------- in-memory draw
-def draw_regions_inmemory(sample, seed, lang="rust"):
-    """Region draw with the frozen tool's per-repository rule; returns run_main-style region dicts
-    (single-labelled, labels = truth) for the in-memory simulation."""
+def draw_regions_inmemory(sample, seed, lang="rust", whole=False):
+    """Region draw with the frozen tool's per-repository rule (or every region with pi = 1 when
+    whole); returns run_main-style region dicts (single-labelled, labels = truth)."""
     import run_main as RM
     tv = RM.class_vectors(lang)
     out = []
     for repo, u in sample.items():
-        regs, M, m = SR.draw_repo({"regions": u["regions"]}, repo, lang, seed)
+        if whole:
+            regs = [dict(r, draw_stratum=SR.draw_stratum(r["stratum"]), pi_r_given_i=1.0) for r in u["regions"]]
+        else:
+            regs, M, m = SR.draw_repo({"regions": u["regions"]}, repo, lang, seed)
         for r in regs:
             recs = [label(repo, r["path"], s["line"], fam=s["fam"], needed=s["needed"], role=s["role"],
                           status=s["status"], sclass=s["sclass"], kind=s["kind"], sort=s["sort"]) for s in r["sites"]]
@@ -312,6 +315,7 @@ def write_labels_root(root, sample, lang="rust", seed="SYN-SEED", batch_size=20,
 
 def write_dataset(d, seed=3, lang="rust", strata=DEFAULT_STRATA, **kw):
     """A complete synthetic analysis input under d: population sample, units CSV and table, labels."""
+    os.makedirs(d, exist_ok=True)
     pop = make_population(seed, strata=strata, lang=lang)
     sample = sample_units(pop, random.Random(seed))
     units_csv, units_md = os.path.join(d, "units.csv"), os.path.join(d, "units.md")

@@ -23,3 +23,4 @@
 {"task_id":"T62f27415cb6a","status":"nosite","rules":[],"minutes":2,"notes":"imports, class header and property declarations; closing brace"}
 {"task_id":"T6eae25aaca48","status":"nosite","rules":["R-EXCL-5"],"minutes":3,"notes":"NSString doubleValue parsing; validator and formatting calls are not sequence operations"}
 {"task_id":"T94bdf0be0294","status":"labelled","sites":1,"undetermined":0,"minutes":10}
+{"task_id":"T86c94708d173","status":"labelled","sites":2,"undetermined":0,"minutes":7}
