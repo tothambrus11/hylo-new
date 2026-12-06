@@ -78,3 +78,13 @@
 {"task_id": "Tb42ce787eb82", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "T403c2540e26a", "status": "nosite", "rules": ["R-EXCL-8", "R-UNIT-3"], "minutes": 6, "notes": "loop { match listener.accept().await .. } accepts connections on a tokio TcpListener (not a sequence type); writes through p and the push to entries (line 253) belong to the loop over rewritten.proxies anchored on line 195, outside the range"}
 {"task_id": "Td724d02646b3", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "Tb0bb032daccf", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Te560cc121e00", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "BTreeSet::contains (keyed set lookup) through a RefCell borrow"}
+{"task_id": "Te2fe804b2207", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "flat.properties.insert(name, prop): keyed insert into a JSON-schema property map"}
+{"task_id": "Tdb0aa481a3cd", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T416ec92461f3", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 2, "notes": "config.map(..) on the Option returned by objects.get"}
+{"task_id": "T814708205ea3", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T63447b394c80", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T4daac2b0e740", "status": "nosite", "rules": [], "minutes": 2, "notes": "arithmetic on Range fields and allocator init; no sequence operation"}
+{"task_id": "T1e6193a28fbb", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 1, "notes": "Option::unwrap_or after a keyed store lookup"}
+{"task_id": "Tb245a4981239", "status": "nosite", "rules": ["R-CTX-MACRO"], "minutes": 1, "notes": "struct declarations with derives (derive output is generated code, not recorded)"}

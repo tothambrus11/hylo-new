@@ -77,3 +77,20 @@
 {"task_id": "Tc40e2298caa9", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "Tb256a452d905", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 2, "notes": "stroke.map on Option<(Color, f64)>"}
 {"task_id": "T55e9474465e2", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T4fca79fcee46", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "m.get(\"buttons\") on a map (m.contains_key used nearby)"}
+{"task_id": "T9a26c70f4821", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T559fe42b7616", "status": "labelled", "labels": 1, "minutes": 6, "notes": "anchor-differs: task line 498 has no token at col 35; site at line 499 col 35"}
+{"task_id": "T02bd51b2ff35", "status": "nosite", "rules": [], "minutes": 2, "notes": "unimplemented!() stubs of the test trait impl"}
+{"task_id": "T339f1190d00f", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tc160c4340f1e", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T534c5aacc4fc", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "Tff7345ac5757", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "Tfec7b724381e", "status": "labelled", "labels": 1, "minutes": 7}
+{"task_id": "T38ada091fa09", "status": "labelled", "labels": 5, "minutes": 14, "notes": "rx.len() on a tokio channel receiver (lines 333, 338) not treated as a sequence size; vec![x; n] constructions excluded (R-EXCL-3)"}
+{"task_id": "Tce57e3d47afc", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T3c7b0aaa61a6", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T69b146b1b046", "status": "labelled", "labels": 2, "minutes": 9}
+{"task_id": "Tec5434550603", "status": "labelled", "labels": 1, "minutes": 5, "notes": "&decoded[..] reborrows and assert_eq! comparisons are not sites"}
+{"task_id": "T14ea28e15b2d", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "struct declarations, Mutex::new(Vec::new()), atomics"}
+{"task_id": "Tfafd337befc5", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "winnow parser combinators (repeat/take_while/take) on parsers, not sequences"}
+{"task_id": "T7513f36f137d", "status": "labelled", "labels": 1, "minutes": 4, "notes": "anchor-differs: labelled at get"}

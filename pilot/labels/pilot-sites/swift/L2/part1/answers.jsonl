@@ -78,3 +78,14 @@
 {"task_id":"Td4ae1b93b16b","status":"nosite","rules":[],"minutes":2,"notes":"SwiftUI view code; Text + Text concatenates views, not sequences; commit of this repo not given in the tasks"}
 {"task_id":"Tcdd108eb2803","status":"labelled","labels":1,"minutes":5}
 {"task_id":"Tc48941132d15","status":"labelled","labels":4,"minutes":5}
+{"task_id":"Tc396414c08dc","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T7fe7670e7d56","status":"labelled","labels":1,"minutes":6}
+{"task_id":"Ta96caf53e9f7","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T7e3f9457d2c3","status":"labelled","labels":3,"minutes":6}
+{"task_id":"Tf2068cd1a286","status":"nosite","rules":[],"minutes":2,"notes":"lines 1-50: declarations and initialisers; Chart(model.data) is on line 52, outside the range"}
+{"task_id":"T6e46da8799da","status":"nosite","rules":[],"minutes":1,"notes":"error enum and description switch only"}
+{"task_id":"T0acb6e19940b","status":"labelled","labels":3,"minutes":6}
+{"task_id":"Tfa70cd4c24fe","status":"nosite","rules":["R-EXCL-1"],"minutes":3,"notes":"ids.contains($0.id) with ids = Set(...): set membership"}
+{"task_id":"Tda33fb2515f8","status":"nosite","rules":["R-EXCL-1","R-EXCL-7"],"minutes":2,"notes":"parser![\"root\"][\"attributeItem\"]: XMLIndexer subscript by element name (keyed lookup on a project type)"}
+{"task_id":"T6a4f77ca862a","status":"nosite","rules":["R-EXCL-3"],"minutes":3,"notes":"conf=low; String(self) on a StringProtocol value: conversion between string containers of the same elements (R-EXCL-3); the contrast case (construction from a range or iterator = collect) was considered"}
+{"task_id":"Td24f759558d4","status":"labelled","labels":6,"minutes":10,"notes":"control.conflicts != conflicts is a whole-array comparison (R-EXCL-5)"}

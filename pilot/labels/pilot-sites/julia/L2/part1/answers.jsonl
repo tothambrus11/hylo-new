@@ -43,3 +43,7 @@
 {"task_id": "Tbff4dc51ba38", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "scene_graph[:viewport] is a Symbol-keyed lookup on a ComputeGraph"}
 {"task_id": "Tb764f7472571", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-9"], "minutes": 4, "notes": "only method definitions on a SIMD accumulator; vsum(acc.s) is a lane reduction of a VectorizationBase Vec register (not a sequence collection; codebook silent on SIMD types, see gaps.md)"}
 {"task_id": "Ta53e9191704b", "status": "labelled", "labels": 8, "minutes": 20, "notes": "falses/bitrand/GF2Array(...) are constructions; for colidx in 1:ncol is a counting loop (R-EXCL-8)"}
+{"task_id": "Tee9667bdaac1", "status": "labelled", "labels": 21, "minutes": 25, "notes": "docstring example at 301 excluded (R-EXCL-10); haskey/atts[...] keyed (R-EXCL-1); string interpolation treated as formatting (R-EXCL-5)"}
+{"task_id": "Tb34e95868737", "status": "labelled", "labels": 1, "minutes": 3, "notes": "vector-of-pairs literal for pages is construction"}
+{"task_id": "T6abe996eede0", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T47122fbc4f23", "status": "labelled", "labels": 1, "minutes": 5}

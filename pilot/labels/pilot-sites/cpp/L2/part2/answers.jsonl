@@ -59,7 +59,14 @@
 {"task_id": "T06c9cfa8ae64", "status": "labelled", "labels": 1, "minutes": 3}
 {"task_id": "T462231989995", "status": "nosite", "rules": ["R-EXCL-8", "R-EXCL-1"], "notes": "for (int i = 0; i < num; ++i): i only forms map keys (out[start_id + i] = val on std::map<int,double>, keyed): counting loop.", "minutes": 3}
 {"task_id": "T2b701b219b3c", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T6ef6a11462ae", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "ec->clear() on boost::system::error_code.", "minutes": 2}
+{"task_id": "T0e9ee3dd6103", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T3692d27dc18a", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "fn.contains(f) on boost::function: target comparison, not a sequence.", "minutes": 2}
+{"task_id": "T5b00dcffa1ce", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Te26ba0e626fa", "status": "labelled", "labels": 6, "minutes": 8}
+{"task_id": "T24516721196b", "status": "labelled", "labels": 1, "minutes": 6}
 {"task_id": "T6547a6dcf53b", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T79cbe58f3c77", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "fn.contains(g) on boost::function: target comparison, not a sequence.", "minutes": 1}
 {"task_id": "Tb438bb92721e", "status": "labelled", "labels": 1, "minutes": 2}
 {"task_id": "Taa7649f9835d", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "Tc5c31efe7129", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "overlapCount[half2]: keyed subscript on unordered_map<Edge, BoundaryOverlapCount>.", "minutes": 2}

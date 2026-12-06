@@ -100,3 +100,6 @@
 {"task_id": "T4a609cce5b79", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 1, "notes": "doc comment and the start of a struct declaration"}
 {"task_id": "T890d946fc7f5", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 1, "notes": "String(self) whole-container conversion of a StringProtocol value"}
 {"task_id": "T3726659293e7", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T0d71ca7c3694", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tf1393240ee3b", "status": "labelled", "labels": 5, "minutes": 12}
+{"task_id": "T1b7b3b35ac66", "status": "labelled", "labels": 1, "minutes": 3}
