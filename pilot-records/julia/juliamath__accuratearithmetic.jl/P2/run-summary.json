@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P2",
  "repo": "https://github.com/juliamath/accuratearithmetic.jl",
- "commit": "unknown",
+ "commit": "3427289bce235db64d31042fc43bc2eaf802f637",
  "facts": "/home/user/research-work/pilot-runs/julia/juliamath__accuratearithmetic.jl/P2/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliamath__accuratearithmetic.jl/P2/records.jsonl.gz",
  "file_facts": 16,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.08,
+ "seconds": 0.102,
  "sites_in": 192,
  "records_out": 167,
  "site_records": 167,

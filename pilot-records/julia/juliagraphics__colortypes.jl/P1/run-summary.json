@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P1",
  "repo": "https://github.com/juliagraphics/colortypes.jl",
- "commit": "unknown",
+ "commit": "eb5bb6c9aa6fabf15d9262e04a8b04801b919ea7",
  "facts": "/home/user/research-work/pilot-runs/julia/juliagraphics__colortypes.jl/P1/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliagraphics__colortypes.jl/P1/records.jsonl.gz",
  "file_facts": 17,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.104,
+ "seconds": 0.05,
  "sites_in": 200,
  "records_out": 210,
  "site_records": 210,

@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P3",
  "repo": "https://github.com/juliaservices/structutils.jl",
- "commit": "unknown",
+ "commit": "5efb0a61f5afc29bcb35ca0bc6e17adc8f47faa9",
  "facts": "/home/user/research-work/pilot-runs/julia/juliaservices__structutils.jl/P3/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliaservices__structutils.jl/P3/records.jsonl.gz",
  "file_facts": 26,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.184,
+ "seconds": 0.176,
  "sites_in": 423,
  "records_out": 381,
  "site_records": 381,

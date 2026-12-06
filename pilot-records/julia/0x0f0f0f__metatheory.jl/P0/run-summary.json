@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P0",
  "repo": "https://github.com/0x0f0f0f/metatheory.jl",
- "commit": "unknown",
+ "commit": "59a736e8450da6ea3e106051ca1492e221d97c8c",
  "facts": "/home/user/research-work/pilot-runs/julia/0x0f0f0f__metatheory.jl/P0/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/0x0f0f0f__metatheory.jl/P0/records.jsonl.gz",
  "file_facts": 48,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.078,
+ "seconds": 0.068,
  "sites_in": 534,
  "records_out": 497,
  "site_records": 497,

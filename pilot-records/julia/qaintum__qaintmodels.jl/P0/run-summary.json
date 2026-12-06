@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P0",
  "repo": "https://github.com/qaintum/qaintmodels.jl",
- "commit": "unknown",
+ "commit": "50ee63d7658cee0402dd00ca4baf6704e8d68bd1",
  "facts": "/home/user/research-work/pilot-runs/julia/qaintum__qaintmodels.jl/P0/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/qaintum__qaintmodels.jl/P0/records.jsonl.gz",
  "file_facts": 4,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.015,
+ "seconds": 0.016,
  "sites_in": 86,
  "records_out": 93,
  "site_records": 93,

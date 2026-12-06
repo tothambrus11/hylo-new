@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P3",
  "repo": "https://github.com/ecojulia/simplesdmlayers.jl",
- "commit": "unknown",
+ "commit": "764e677ce652a0ed0c9ce23cda65c9577fbd8c64",
  "facts": "/home/user/research-work/pilot-runs/julia/ecojulia__simplesdmlayers.jl/P3/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/ecojulia__simplesdmlayers.jl/P3/records.jsonl.gz",
  "file_facts": 71,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.58,
+ "seconds": 0.304,
  "sites_in": 781,
  "records_out": 764,
  "site_records": 764,

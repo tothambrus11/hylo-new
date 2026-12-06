@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P3",
  "repo": "https://github.com/juliadata/csv.jl",
- "commit": "unknown",
+ "commit": "b9d8f5e35343288c349f85c86f4b085578a8cf99",
  "facts": "/home/user/research-work/pilot-runs/julia/juliadata__csv.jl/P3/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliadata__csv.jl/P3/records.jsonl.gz",
  "file_facts": 34,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 2.434,
+ "seconds": 1.78,
  "sites_in": 4741,
  "records_out": 4539,
  "site_records": 4539,

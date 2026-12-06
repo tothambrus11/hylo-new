@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P2",
  "repo": "https://github.com/ptfem/numericalmethodsforengineers.jl",
- "commit": "unknown",
+ "commit": "673c14f9cce6e5257a5711488bb7b863154928fd",
  "facts": "/home/user/research-work/pilot-runs/julia/ptfem__numericalmethodsforengineers.jl/P2/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/ptfem__numericalmethodsforengineers.jl/P2/records.jsonl.gz",
  "file_facts": 128,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.565,
+ "seconds": 0.311,
  "sites_in": 806,
  "records_out": 829,
  "site_records": 829,

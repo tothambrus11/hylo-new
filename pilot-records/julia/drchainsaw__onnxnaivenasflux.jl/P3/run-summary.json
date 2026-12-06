@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P3",
  "repo": "https://github.com/drchainsaw/onnxnaivenasflux.jl",
- "commit": "unknown",
+ "commit": "beb05a37e61ed9790ab087ec61a9cae9f09b618d",
  "facts": "/home/user/research-work/pilot-runs/julia/drchainsaw__onnxnaivenasflux.jl/P3/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/drchainsaw__onnxnaivenasflux.jl/P3/records.jsonl.gz",
  "file_facts": 27,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.948,
+ "seconds": 0.467,
  "sites_in": 1275,
  "records_out": 1091,
  "site_records": 1091,

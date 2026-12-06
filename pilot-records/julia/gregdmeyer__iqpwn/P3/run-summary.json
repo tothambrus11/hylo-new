@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P3",
  "repo": "https://github.com/gregdmeyer/iqpwn",
- "commit": "unknown",
+ "commit": "4af51d684aa162e1d3e5a070a65365ac3b3d3e51",
  "facts": "/home/user/research-work/pilot-runs/julia/gregdmeyer__iqpwn/P3/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/gregdmeyer__iqpwn/P3/records.jsonl.gz",
  "file_facts": 9,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.089,
+ "seconds": 0.096,
  "sites_in": 176,
  "records_out": 180,
  "site_records": 180,

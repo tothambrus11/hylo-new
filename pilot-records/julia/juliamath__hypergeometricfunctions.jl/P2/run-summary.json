@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P2",
  "repo": "https://github.com/juliamath/hypergeometricfunctions.jl",
- "commit": "unknown",
+ "commit": "cb9d4ff51572d91d324f687370f19508dd8e8d34",
  "facts": "/home/user/research-work/pilot-runs/julia/juliamath__hypergeometricfunctions.jl/P2/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliamath__hypergeometricfunctions.jl/P2/records.jsonl.gz",
  "file_facts": 10,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.471,
+ "seconds": 0.213,
  "sites_in": 604,
  "records_out": 563,
  "site_records": 563,

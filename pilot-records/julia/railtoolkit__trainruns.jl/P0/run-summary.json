@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P0",
  "repo": "https://github.com/railtoolkit/trainruns.jl",
- "commit": "unknown",
+ "commit": "7ca94cb81230c09153102532ba32225785a9ea42",
  "facts": "/home/user/research-work/pilot-runs/julia/railtoolkit__trainruns.jl/P0/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/railtoolkit__trainruns.jl/P0/records.jsonl.gz",
  "file_facts": 20,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.162,
+ "seconds": 0.16,
  "sites_in": 1273,
  "records_out": 1211,
  "site_records": 1211,

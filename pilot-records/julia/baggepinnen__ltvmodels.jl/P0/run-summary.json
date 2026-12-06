@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P0",
  "repo": "https://github.com/baggepinnen/ltvmodels.jl",
- "commit": "unknown",
+ "commit": "2b01378e6f0e0d199a13d4682b88fa4229e5f5e9",
  "facts": "/home/user/research-work/pilot-runs/julia/baggepinnen__ltvmodels.jl/P0/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/baggepinnen__ltvmodels.jl/P0/records.jsonl.gz",
  "file_facts": 13,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.051,
+ "seconds": 0.046,
  "sites_in": 340,
  "records_out": 338,
  "site_records": 338,

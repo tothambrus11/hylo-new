@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P2",
  "repo": "https://github.com/juliastring/stricu.jl",
- "commit": "unknown",
+ "commit": "6496e1f1924c6cda0541f9372aaa25fafa6ff4f1",
  "facts": "/home/user/research-work/pilot-runs/julia/juliastring__stricu.jl/P2/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliastring__stricu.jl/P2/records.jsonl.gz",
  "file_facts": 11,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.062,
+ "seconds": 0.059,
  "sites_in": 152,
  "records_out": 139,
  "site_records": 139,

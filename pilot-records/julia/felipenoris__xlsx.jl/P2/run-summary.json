@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P2",
  "repo": "https://github.com/felipenoris/xlsx.jl",
- "commit": "unknown",
+ "commit": "9a7e00becd16ab1794b55f0637ddfed5e86ba530",
  "facts": "/home/user/research-work/pilot-runs/julia/felipenoris__xlsx.jl/P2/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/felipenoris__xlsx.jl/P2/records.jsonl.gz",
  "file_facts": 163,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 7.139,
+ "seconds": 5.002,
  "sites_in": 15518,
  "records_out": 14559,
  "site_records": 14559,

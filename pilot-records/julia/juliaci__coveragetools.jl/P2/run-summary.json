@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P2",
  "repo": "https://github.com/juliaci/coveragetools.jl",
- "commit": "unknown",
+ "commit": "466e3c32ecbf7191e152fe1277a6bc1568bf6f70",
  "facts": "/home/user/research-work/pilot-runs/julia/juliaci__coveragetools.jl/P2/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliaci__coveragetools.jl/P2/records.jsonl.gz",
  "file_facts": 14,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.056,
+ "seconds": 0.049,
  "sites_in": 166,
  "records_out": 176,
  "site_records": 176,

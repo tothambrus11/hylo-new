@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P1",
  "repo": "https://github.com/juliaplots/makie.jl",
- "commit": "unknown",
+ "commit": "b2ab9c3f206e7cde4b45ea8346d6faa8e0e5e85a",
  "facts": "/home/user/research-work/pilot-runs/julia/juliaplots__makie.jl/P1/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliaplots__makie.jl/P1/records.jsonl.gz",
  "file_facts": 387,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 9.86,
+ "seconds": 6.012,
  "sites_in": 21904,
  "records_out": 21434,
  "site_records": 21434,

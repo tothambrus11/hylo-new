@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P0",
  "repo": "https://github.com/quadraturerules/tabulatedquadraturerules.jl",
- "commit": "unknown",
+ "commit": "214d0be2964928fbddb9ab3b809eb15ca596f03f",
  "facts": "/home/user/research-work/pilot-runs/julia/quadraturerules__tabulatedquadraturerules.jl/P0/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/quadraturerules__tabulatedquadraturerules.jl/P0/records.jsonl.gz",
  "file_facts": 15,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 15.702,
+ "seconds": 13.621,
  "sites_in": 82213,
  "records_out": 82213,
  "site_records": 82213,

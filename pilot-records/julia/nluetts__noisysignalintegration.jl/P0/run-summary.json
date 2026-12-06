@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P0",
  "repo": "https://github.com/nluetts/noisysignalintegration.jl",
- "commit": "unknown",
+ "commit": "6cbad113606f8c026778a808c0b00ebde3f979c5",
  "facts": "/home/user/research-work/pilot-runs/julia/nluetts__noisysignalintegration.jl/P0/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/nluetts__noisysignalintegration.jl/P0/records.jsonl.gz",
  "file_facts": 23,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.085,
+ "seconds": 0.041,
  "sites_in": 298,
  "records_out": 288,
  "site_records": 288,

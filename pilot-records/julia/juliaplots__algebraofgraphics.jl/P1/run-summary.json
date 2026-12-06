@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P1",
  "repo": "https://github.com/juliaplots/algebraofgraphics.jl",
- "commit": "unknown",
+ "commit": "a233d29eeb1dab2dd504743c3aa0c36d144ba09e",
  "facts": "/home/user/research-work/pilot-runs/julia/juliaplots__algebraofgraphics.jl/P1/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliaplots__algebraofgraphics.jl/P1/records.jsonl.gz",
  "file_facts": 52,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 1.174,
+ "seconds": 0.725,
  "sites_in": 3112,
  "records_out": 3026,
  "site_records": 3026,

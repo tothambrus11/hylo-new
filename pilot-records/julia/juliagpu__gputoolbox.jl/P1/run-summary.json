@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P1",
  "repo": "https://github.com/juliagpu/gputoolbox.jl",
- "commit": "unknown",
+ "commit": "49bc1ecd78a0b327c0d2637357a681621158ea7b",
  "facts": "/home/user/research-work/pilot-runs/julia/juliagpu__gputoolbox.jl/P1/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/juliagpu__gputoolbox.jl/P1/records.jsonl.gz",
  "file_facts": 21,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.113,
+ "seconds": 0.1,
  "sites_in": 455,
  "records_out": 443,
  "site_records": 443,

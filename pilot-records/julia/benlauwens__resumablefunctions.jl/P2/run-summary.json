@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P2",
  "repo": "https://github.com/benlauwens/resumablefunctions.jl",
- "commit": "unknown",
+ "commit": "60268086ff9e5bf338c126bcbd7220a865c5e27e",
  "facts": "/home/user/research-work/pilot-runs/julia/benlauwens__resumablefunctions.jl/P2/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/benlauwens__resumablefunctions.jl/P2/records.jsonl.gz",
  "file_facts": 24,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.164,
+ "seconds": 0.154,
  "sites_in": 533,
  "records_out": 488,
  "site_records": 488,

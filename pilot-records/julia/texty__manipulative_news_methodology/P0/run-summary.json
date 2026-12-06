@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P0",
  "repo": "https://github.com/texty/manipulative_news_methodology",
- "commit": "unknown",
+ "commit": "1a7ae1ecd78224c3edd08f21a4bdd00f036b4eb1",
  "facts": "/home/user/research-work/pilot-runs/julia/texty__manipulative_news_methodology/P0/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/texty__manipulative_news_methodology/P0/records.jsonl.gz",
  "file_facts": 2,

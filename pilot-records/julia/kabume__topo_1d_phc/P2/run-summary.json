@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P2",
  "repo": "https://github.com/kabume/topo_1d_phc",
- "commit": "unknown",
+ "commit": "52a18ccf7facb1a47a8a4a419745f37a9d6b09d7",
  "facts": "/home/user/research-work/pilot-runs/julia/kabume__topo_1d_phc/P2/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/kabume__topo_1d_phc/P2/records.jsonl.gz",
  "file_facts": 11,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.853,
+ "seconds": 0.46,
  "sites_in": 1884,
  "records_out": 1884,
  "site_records": 1884,

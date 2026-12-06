@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "F",
  "repo": "https://github.com/petrkryslucsd/symrcm.jl",
- "commit": "unknown",
+ "commit": "370ef03b65680d26b13f25d1fa121ded1b122fc7",
  "facts": "/home/user/research-work/pilot-runs/julia/petrkryslucsd__symrcm.jl/F/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/petrkryslucsd__symrcm.jl/F/records.jsonl.gz",
  "file_facts": 2,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.206,
+ "seconds": 0.203,
  "sites_in": 151,
  "records_out": 212,
  "site_records": 151,

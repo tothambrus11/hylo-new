@@ -8,7 +8,7 @@
  "language": "julia",
  "level": "P1",
  "repo": "https://github.com/julia-vscode/debugadapter.jl",
- "commit": "unknown",
+ "commit": "a39a4bcc83734a77e5d39175709be2c9591c05eb",
  "facts": "/home/user/research-work/pilot-runs/julia/julia-vscode__debugadapter.jl/P1/facts.jsonl.gz",
  "records": "/home/user/research-work/pilot-records/julia/julia-vscode__debugadapter.jl/P1/records.jsonl.gz",
  "file_facts": 25,
@@ -19,7 +19,7 @@
   "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
   "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
  ],
- "seconds": 0.101,
+ "seconds": 0.098,
  "sites_in": 457,
  "records_out": 442,
  "site_records": 442,
