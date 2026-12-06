@@ -255,7 +255,9 @@ class DriverTest(unittest.TestCase):
 
     def test_failure_classes(self):
         self.assertEqual(driver.classify_failure("error: SWIFT_VERSION '3.0' is unsupported, supported versions are: 4.0"),
-                         "other")
+                         "toolchain-mismatch")
+        self.assertEqual(driver.classify_failure("error: could not find a branch named 'master' in https://x/y.git"),
+                         "dependency-failure")
         self.assertEqual(driver.classify_failure("x.swift:3:4: error: cannot find 'y' in scope\n** BUILD FAILED **"),
                          "build-script-failure")
         self.assertEqual(driver.classify_failure("error: Dependencies could not be resolved because ..."),

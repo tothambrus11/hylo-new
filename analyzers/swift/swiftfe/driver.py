@@ -342,6 +342,11 @@ def classify_failure(log):
 
 def _classify(log):
     l = log
+    if re.search(r"(could not find a branch named|couldn't find remote ref|Failed to resolve dependencies|"
+                 r"fatal: (repository|unable to access)|revision .* does not exist)", l, re.I):
+        return "dependency-failure"
+    if re.search(r"SWIFT_VERSION '[^']*' is unsupported", l):
+        return "toolchain-mismatch"
     if re.search(r"error: (the package at|failed to clone|Failed to clone|could not resolve|"
                  r"package resolution failed|Dependencies could not be resolved|unable to access)", l, re.I) or \
             "Could not resolve package dependencies" in l or "failed downloading" in l:
@@ -411,6 +416,20 @@ def guess_destination(scheme, imps):
     return "generic/platform=iOS Simulator"
 
 
+def own_module_built(log_path, pkg_real):
+    """Did the build compile any Swift module whose sources lie in the checkout copy?"""
+    try:
+        with open(log_path, errors="replace") as fh:
+            log = fh.read()
+    except OSError:
+        return False
+    for mod, (args, cwd) in parse_build_log(log, pkg_real).items():
+        _, sources, _ = driver_to_frontend(args, cwd)
+        if any(os.path.realpath(x).startswith(pkg_real + os.sep) for x in sources):
+            return True
+    return False
+
+
 def xcode_build(pkg, work, opts, log_path, scan, container, budget):
     """xcodebuild for Apple-platform units (macOS runners only).  container None = package mode."""
     dd = os.path.join(work, "DerivedData")
@@ -428,8 +447,14 @@ def xcode_build(pkg, work, opts, log_path, scan, container, budget):
     common = ["CODE_SIGNING_ALLOWED=NO", "CODE_SIGNING_REQUIRED=NO", "CODE_SIGN_IDENTITY=",
               "COMPILER_INDEX_STORE_ENABLE=NO", "SWIFT_COMPILATION_MODE=singlefile"]
     rc, secs, tried = 1, 0, []
-    # prefer library/app schemes over test and demo schemes
-    order = sorted(schemes, key=lambda x: (("test" in x.lower()) * 2 + ("demo" in x.lower() or "example" in x.lower()), x))
+    # prefer schemes of the project's own targets (package dependencies also appear as schemes),
+    # then library/app schemes over demo and test schemes
+    targets = set((j.get("project") or {}).get("targets") or [])
+    cname = os.path.splitext(os.path.basename(container[1]))[0] if container else None
+    own = lambda x: x in targets or x == cname
+    order = sorted(schemes, key=lambda x: (0 if own(x) else 1,
+                                           ("test" in x.lower()) * 2 + ("demo" in x.lower() or "example" in x.lower()), x))
+    pkg_real = os.path.realpath(pkg)
     for sch in (order[:3] if order else [None]):
         dest = guess_destination(sch, imps)
         if sch:
@@ -441,6 +466,10 @@ def xcode_build(pkg, work, opts, log_path, scan, container, budget):
         rc, s2 = run_logged(cmd, pkg, max(60, budget - int(secs)), log_path)
         secs += s2
         tried.append({"scheme": sch, "destination": dest, "rc": rc})
+        if rc == 0 and not own_module_built(log_path, pkg_real):
+            tried[-1]["note"] = "built no module of the checkout"
+            rc = 1
+            continue
         if rc == 0 or rc == -9 or secs > budget:
             break
     info["attempts"] = tried
