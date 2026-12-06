@@ -68,3 +68,30 @@
 {"task_id": "T3c40d60b8a57", "status": "nosite", "rules": ["R-EXCL-4", "R-UNIT-4"], "minutes": 3, "notes": "last(p) on a Pair argument (heterogeneous pair) inside the comprehension body; the comprehension itself is anchored at its ["}
 {"task_id": "T87c5ad06348a", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "comments, a docstring and scalar field reads"}
 {"task_id": "T01c10135f345", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Teb9053d635e1", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T2a7d621f3258", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "ENV[\"DISABLE_CACHE\"] keyed lookup (and \"x\" in keys(ENV) is a key test)"}
+{"task_id": "Tce5d08298e5f", "status": "labelled", "labels": 1, "minutes": 12}
+{"task_id": "Ta2568dfe166d", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "CS[:v_limit] keyed Dict lookup"}
+{"task_id": "T31e87d361a3b", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tf74874bfe050", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tb68ea298b438", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T3c0ef90ea49b", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T6b065a56abb4", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T8f59a15086cc", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Ta8935fa81e81", "status": "labelled", "labels": 8, "minutes": 25, "notes": "lines 180-199 are inside a #= =# block comment"}
+{"task_id": "Teb223e479db3", "status": "nosite", "rules": ["R-EXCL-8"], "minutes": 2, "notes": "module header, using and export lists"}
+{"task_id": "T00f1b8a1a275", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T78d031ea9ffd", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T30821c1eccf2", "status": "labelled", "labels": 11, "minutes": 20, "notes": "get(makie_seriestype_map, st, ...) and plotattributes[:x] are keyed lookups"}
+{"task_id": "Tf0b505fd8940", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T43dd81e7c214", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T5db2b1298c67", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 2, "notes": "index_nothing_call_count[] dereferences a Ref counter"}
+{"task_id": "T430df7373e12", "status": "labelled", "labels": 0, "minutes": 2, "notes": "same site as the loop labelled under task Ta53e9191704b (solver/solver.jl:76:5); the record is written once there to keep anchors unique"}
+{"task_id": "Tcb7607d9c14c", "status": "nosite", "rules": ["R-EXCL-4"], "minutes": 4, "notes": "_real.(args) broadcasts over args::Vararg{Any,N}, a tuple whose element types may differ (not shown homogeneous)"}
+{"task_id": "Tbaf22b9d4f4e", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "Tfb194834a3f8", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tfddcc156f700", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T34d153343a0b", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T8504e3196ab5", "status": "labelled", "labels": 5, "minutes": 15, "notes": "y .~ ... inside @model is GraphPPL model syntax, not a Julia broadcast (not recorded); the loop at 231 iterates a heterogeneous tuple (R-EXCL-4); calls[] is a Ref"}
+{"task_id": "T4a5e36547f34", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T28105d9f39c7", "status": "labelled", "labels": 1, "minutes": 2}

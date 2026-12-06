@@ -78,8 +78,16 @@
 {"task_id": "T6547a6dcf53b", "status": "labelled", "labels": 1, "minutes": 2}
 {"task_id": "T297bceb1dc99", "status": "labelled", "labels": 1, "minutes": 3}
 {"task_id": "T3e9eb0c220e4", "status": "labelled", "labels": 16, "notes": "Commit not given in the task (no sample-A task for this repo): commit written as unknown.", "minutes": 16}
+{"task_id": "T6b43ae75e119", "status": "nosite", "rules": ["R-EXCL-3"], "notes": "class declaration; QVector<int>() default argument is an empty construction.", "minutes": 2}
+{"task_id": "T29ed76fc4e87", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "class declaration only.", "minutes": 1}
+{"task_id": "T922100a61adc", "status": "labelled", "labels": 15, "notes": "Eigen normalize/norm/transpose/products in the range treated as linear algebra (R-EXCL-9), not labelled.", "minutes": 14}
+{"task_id": "Tc2a76b2136f0", "status": "labelled", "labels": 1, "minutes": 10}
 {"task_id": "T79cbe58f3c77", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "fn.contains(g) on boost::function: target comparison, not a sequence.", "minutes": 1}
+{"task_id": "Tc7ec83765873", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T1ca791893ba2", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "i0.clear() on boost::function0.", "minutes": 1}
 {"task_id": "Tb438bb92721e", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T67e9bbb59f05", "status": "labelled", "labels": 8, "minutes": 14}
+{"task_id": "T414dc87d8e7f", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "move(deltaPos): sf::Transformable::move of the ship (geometry), not a sequence operation.", "minutes": 2}
 {"task_id": "Taa7649f9835d", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "Tc5c31efe7129", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "overlapCount[half2]: keyed subscript on unordered_map<Edge, BoundaryOverlapCount>.", "minutes": 2}
 {"task_id": "T71506888b3bf", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "lines 351-400: register bit writes/reads (Adafruit_BusIO) and scalar arithmetic; no sequence.", "minutes": 3}

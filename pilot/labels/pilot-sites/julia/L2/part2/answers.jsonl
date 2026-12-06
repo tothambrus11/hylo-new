@@ -63,3 +63,13 @@
 {"task_id": "T4a0d7216416e", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "T69392e35fb4c", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "func_def[:body]: func_def is the Dict returned by MacroTools splitdef; keyed lookup"}
 {"task_id": "T60cbf5289c30", "status": "labelled", "labels": 6, "minutes": 12}
+{"task_id": "Tbdcb618cf0eb", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "Tfc5a31838cb6", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "CircuitGate[] is an empty typed array literal (construction from a literal)"}
+{"task_id": "T60c6cb3508ac", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T4c86da105e15", "status": "nosite", "rules": ["R-EXCL-4"], "minutes": 4, "notes": "nargs[3]: nargs is the vararg tuple pushed by NotifyMe.add_require(args...) (test/pkgs/NotifyMe/src/NotifyMe.jl:6), holding a path String, a Module, a uuid String, a name String and an Expr: heterogeneous tuple"}
+{"task_id": "T9f7c0a9000b6", "status": "labelled", "labels": 3, "minutes": 14, "notes": "Tuple{fargtypes...} type application and svec literal constructions not treated as sites"}
+{"task_id": "Tb4cddc924ac0", "status": "labelled", "labels": 2, "minutes": 6}
+{"task_id": "Teaed53399fe8", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Td991749f82e2", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "CartesianIndex[] is an empty typed array literal (construction from a literal)"}
+{"task_id": "Tf6ee145c88f3", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T53989da3534a", "status": "labelled", "labels": 3, "minutes": 12, "notes": "Ref dereferences (locale[], err[]) and string building not treated as sites"}
