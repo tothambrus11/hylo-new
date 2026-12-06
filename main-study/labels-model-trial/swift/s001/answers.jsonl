@@ -24,3 +24,27 @@
 {"task_id": "S74f06ba1d18", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1}
 {"task_id": "S3e7fa4062e1", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 3}
 {"task_id": "S853eef82c8e", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "Sb8694b15b7f", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 9}
+{"task_id": "Sc13a9a1cc3e", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "Se8cc3e327e6", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10}
+{"task_id": "Sb4642c2c7e6", "status": "nosite", "rules": ["R-EXCL-5", "R-EXCL-7"], "minutes": 2}
+{"task_id": "S1a92dac28f4", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2}
+{"task_id": "S0643d12310b", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2}
+{"task_id": "Sbc97dae9a25", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2}
+{"task_id": "S737eae2cd42", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2}
+{"task_id": "S33aa59fa925", "status": "nosite", "rules": ["R-STATUS-2", "R-EXCL-7"], "minutes": 2}
+{"task_id": "Sd9832b268c9", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2}
+{"task_id": "S71343ec7521", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10}
+{"task_id": "Sdb766c6d624", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 22}
+{"task_id": "Sd3e87a1b70d", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1}
+{"task_id": "S3f831f026be", "status": "labelled", "sites": 0, "undetermined": 2, "minutes": 8}
+{"task_id": "S8e21e53d395", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 1}
+{"task_id": "S81b038ee695", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1}
+{"task_id": "S933afd9f0da", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 14}
+{"task_id": "Sa621689bb52", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1}
+{"task_id": "S80aaf24187c", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "S4b7ab810856", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2}
+{"task_id": "Sef9085c8c61", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 7}
+{"task_id": "S114b9fb8f37", "status": "labelled", "sites": 0, "undetermined": 3, "minutes": 12}
+{"task_id": "S21f725627c8", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 10}
+{"task_id": "Se8b5dade6bc", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}

@@ -33,3 +33,14 @@
 {"task_id":"S716dd6e42aa","status":"labelled","sites":2,"undetermined":1,"minutes":12}
 {"task_id":"Sef9e4aee032","status":"nosite","rules":["R-EXCL-7","R-EXCL-3","R-EXCL-5"],"minutes":2}
 {"task_id":"See39b0a20fd","status":"nosite","rules":[],"notes":"trait declarations and macro invocations of ffi_func! with no sequence code","minutes":2}
+{"task_id":"S621f9ab57ba","status":"nosite","rules":[],"notes":"ranges hold only #[test] attributes","minutes":1}
+{"task_id":"Se6061061e3e","status":"labelled","sites":1,"undetermined":0,"minutes":6}
+{"task_id":"S5191d93b0bb","status":"labelled","sites":2,"undetermined":0,"minutes":20}
+{"task_id":"Sdfe022f6fdc","status":"labelled","sites":1,"undetermined":0,"minutes":6}
+{"task_id":"S387c7c5c00e","status":"nosite","rules":[],"notes":"ranges hold declarations, impl headers and test! macro invocations with repository constructor calls","minutes":3}
+{"task_id":"S5213beca245","status":"nosite","rules":["R-EXCL-3"],"minutes":2}
+{"task_id":"S3cded162619","status":"labelled","sites":3,"undetermined":0,"minutes":8}
+{"task_id":"S95ef09d98c0","status":"nosite","rules":["R-EXCL-3","R-EXCL-7"],"minutes":2}
+{"task_id":"S0e3ba320094","status":"nosite","rules":["R-EXCL-2","R-EXCL-7"],"minutes":2}
+{"task_id":"S15a0991b790","status":"nosite","rules":["R-EXCL-7"],"minutes":1}
+{"task_id":"S84a186c5bf0","status":"nosite","rules":["R-EXCL-7"],"minutes":1}
