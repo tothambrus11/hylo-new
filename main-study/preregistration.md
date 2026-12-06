@@ -7,10 +7,10 @@ deviations (§10). Intended format: registered report (methods-lessons S10).
 
 Companion documents: `sampling-plan.md` (design and sample sizes), `region-frame.md` (labelled
 unit), `variance.md` and `pilot-estimates.md` (pilot evidence, exploratory), the estimators in
-`main-study/analysis/`. Field names follow `spec/schema.md` (version 1). Version 2 adds a
-**site-status field** (D-021: site, not a site, undetermined) and an **access sub-kind field**
-(D-020: constant-index, computed-index, slice, size query, structural modification); they are
-referred to here as `status[D-021]` and `access_subkind[D-020]`.
+`main-study/analysis/`. Field names follow `spec/schema.md` version 2: `site_status` (D-021:
+`site`, `undetermined`; candidates that are not sites produce no record) and `access_class`
+(D-020: the closed sub-classification of access sites, with the index kind on index reads and
+writes).
 
 ## 1. Questions
 
@@ -23,21 +23,28 @@ are out of scope here except where §4 maps a question to data.
 
 - **Inferential population** per language: publicly readable repositories at a pinned commit on
   the freeze date, eligible under `sampling/design.md` §5 (E1 to E12, E6 on names only, D-008;
-  rules frozen by D-023), reachable through the frames R, D (C++), A, H1, H2 and U
-  (`sampling-plan.md` §4.1). Language implementations are excluded (E11) and reported as named
+  rules frozen by D-023), reachable through the frames R, D (C++), A and H1 (D-027: the
+  primary population is defined identically in the four languages; the C++ stratum H2 of
+  repositories created from July 2022 to September 2025 is supplementary, and the C++ strata U
+  and CHK are check strata; none of the three enters a primary estimate). Language implementations are excluded (E11) and reported as named
   reference cases. Pilot repositories are excluded.
 - **Scope inside a repository**: in-scope files (language extension, not vendored, not
-  generated, `R-CTX-VENDOR`, `R-CTX-GEN`); cross-sample duplicate files counted once (design
+  generated, `R-CTX-VENDOR`, `R-CTX-GEN`; files over 1 MB and files flagged generated are not
+  analysed and hold no regions); cross-sample duplicate files counted once (design
   §5.1). **Primary scope** = `context.code_role = src`; test, example and benchmark code are a
   separate scope, reported separately and combined.
 - **Labelled unit**: a code region (`region-frame.md`), three per repository drawn in the proxy
-  strata R, T, Q; every site anchored in a sampled region is labelled.
-- **Site population** (D-020): **traversal sites** = records with `status[D-021] = site` and
+  strata R, T, Q; every site anchored in a sampled region is labelled. The strata are built
+  from the records of the frozen syntax level with local type inference (P2), with
+  `undetermined` candidates counted as candidates: the pure syntax level reports almost every
+  receiver as undetermined under version 2, so its predicted classes alone would not separate
+  regions.
+- **Site population** (D-020): **traversal sites** = records with `site_status = site` and
   `kind_family` in {`library`, `loop`, `recursion`} (primary population); **access sites** =
-  `status[D-021] = site` and `kind_family = access`, reported separately by
-  `access_subkind[D-020]`. Sort sites are reported separately in every cross-language comparison
+  `site_status = site` and `kind_family = access`, reported separately by
+  `access_class`. Sort sites are reported separately in every cross-language comparison
   (D-006).
-- **Undetermined candidates** (`status[D-021] = undetermined`) are excluded from the primary
+- **Undetermined candidates** (`site_status = undetermined`) are excluded from the primary
   estimates and enter the bound analysis (§7.4).
 
 ## 3. Primary outcome and primary estimands (confirmatory)
@@ -85,7 +92,7 @@ from labels; "no" = needs information labels do not carry.
 | Flux Q2, Q13 (U22) infinite sources with positions or multipass | sites whose source class is `generator` or an unbounded `integer_range` with `required.position` >= equality or `required.passes` >= restartable | partial: infinite size is a provided property, recorded by labellers only through the class and expression | secondary, counts |
 | Flux Q3 (U12) out-of-range offsets | – | **no**: clamping and optional-result control flow are not record fields | not answered |
 | Flux Q6, Q16 (U17) mutation through filter | sites with a `filter` stage and `mutation` in {assign, swap} | partial: whether the mutated member is in the predicate is not recorded (upper bound only) | exploratory |
-| Flux Q8 (U7, U8) ordered positions, slices | as U7; slices of slices: `access_subkind[D-020] = slice` on a `slice_view` source | partial | exploratory |
+| Flux Q8 (U7, U8) ordered positions, slices | as U7; slices of slices: `access_class = slice` on a `slice_view` source | partial | exploratory |
 | Flux Q10 (U18, U19) `transform | filter`, `take(n)` on input sources | sites whose `stages[].op` contains `map` followed by `filter`; sites with a `take` stage on an `io` or `generator` source | yes for the counts; non-triviality of the transform is not recorded | exploratory |
 | Flux Q12 (U20, U21) permutable / proxy elements | rearrangement sites (`sort`, `partition`, `rotate`, `reverse`, `shuffle`) whose source class is `bit_array` or a `zip` stage feeds them; `swap_elements` sites | partial (proxy element is a provided property) | exploratory |
 | Flux Q15 (U23) moved or stored iterators | sites with `escapes = true` and `escape_kinds` containing returned or stored, `consumption.mode` in {lazy_escape, position} | partial (an escaping lazy pipeline is not always an iterator object) | exploratory |
@@ -105,9 +112,11 @@ from labels; "no" = needs information labels do not carry.
 
 ## 6. Sample sizes and justification
 
-Per language: C++ 227, Rust 196, Swift 214, Julia 163 labelled eligible repositories (including
-take-all strata of 33, 28, 31, 25 repositories), three regions each: 2,400 regions, 3,000
-labelling tasks with the double-labelled quarter; 194 to 281 repositories processed per language.
+Per language: C++ 227, Rust 194, Swift 214, Julia 159 labelled eligible repositories planned
+(including take-all strata of 33, 28, 31, 25 repositories; Rust and Julia are 2 and 4 below the
+plan's 196 and 163 because their top application strata hold only 3 and 1 units and are taken
+whole), three regions each: about 2,380 regions, about 2,980 labelling tasks with the
+double-labelled quarter. The realised numbers after the walk are in section 0.
 Justification (`sampling-plan.md` §2-§3): with conservative planning values (between-repository
 variance 0.10, within-repository variance from the expected 4 to 8 labelled traversal sites per
 repository, allocation design effect 1.18 to 1.36), the 95% half-width of P1 is **0.073** in
@@ -129,7 +138,8 @@ language). The pre-registered precision claim is the capped plan's.
   linearised one by more than 25%, the bootstrap percentile interval is reported as primary for
   that estimate and the difference noted.
 - **Model-assisted variant** (`estimators.share_greg`): region-level regression of labelled
-  counts on the proxy counts of the region (P1 traversal records, P1 records above single), with
+  counts on the proxy counts of the region (P2 traversal records, P2 records above single,
+  undetermined candidates counted), with
   the proxy totals of every region of the repository from the region frame. Reported beside the
   primary estimate for P1 to P3; it is design-consistent whatever the proxy's error. If the two
   differ by more than twice the standard error of their difference (repository bootstrap),
@@ -191,7 +201,7 @@ labelled exploratory; no causal reading.
 - **Confirmatory**: P1 to P6 per language under per-repository weighting, with the estimators and
   intervals above.
 - **Secondary (pre-specified, descriptive)**: the other weightings of P1 to P6; access sites by
-  `access_subkind[D-020]`; the ★ items marked secondary in §4; estimates by build status and
+  `access_class`; the ★ items marked secondary in §4; estimates by build status and
   scope; the model-assisted variant; label-error and undetermined sensitivity.
 - **Exploratory**: covariate domains (§7.6); everything marked exploratory in §4; the full-level
   arm's reach and accuracy against labels; proxy accuracy against fresh labels (out-of-sample
@@ -245,8 +255,10 @@ can continue in PRN order within the stratum; otherwise the drop is reported.
   (D-002, D-011). Agreement and label-error figures are upper bounds for what human labellers
   would reach; correlated errors are not detected by agreement. A human check of a sample is owed.
 - **The host-level frame H1 is a 2022 snapshot** (B33) and appears to require at least one star
-  (B34); H2 reaches repositories created up to 2025-09 only and may be infeasible for Swift and
-  Julia (B35). Per-repository estimates for C++ and Swift are dominated by host-level
+  (B34). Repositories created after mid-2022 outside registries are outside the primary
+  population (D-027): sampling them proved infeasible for Rust, Swift and Julia (2, 3 and 0
+  eligible units per 1,000 creation events). In C++ that long tail is most repositories by
+  count, so "per repository" here does not mean "per repository on the host". Per-repository estimates for C++ and Swift are dominated by host-level
   repositories (70% of their samples).
 - **Static sites are not execution frequency**; no claim about runtime importance.
 - **Required capability is judged within the enclosing function** (D-003); escaping sites carry
@@ -255,5 +267,9 @@ can continue in PRN order within the stratum; otherwise the drop is reported.
   rare classes (bidirectional, `reverse_step`, ordered positions, node-based sources) are
   described, not estimated with relative precision; per-line and per-dependents estimates are
   imprecise.
-- **Questions not answerable from labels**: U14, U12, U16, U24; U28 only if v2 adds the
-  `declared` field to the labelled fields.
+- **Questions not answerable from labels**: U14, U12, U16, U24. U28 and the "how obtained"
+  split of U3 depend on the labelled fields `declared` and `retraversal`; they are reported only
+  for labels that carry them, with the share that does.
+- **Analyzer limits known at the freeze**: engine issues filed after the engine was frozen stay
+  open (`analyzers/*/engine-issues.md`); they affect analyzer accuracy figures and the efficiency
+  of the region strata, not the label-based estimates.
