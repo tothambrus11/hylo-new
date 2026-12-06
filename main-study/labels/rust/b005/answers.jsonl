@@ -30,3 +30,5 @@
 {"task_id": "Tef9df01d1983", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 1}
 {"task_id": "T77ee200270fc", "status": "nosite", "rules": [], "minutes": 1, "notes": "imports and test attributes only in the given line ranges"}
 {"task_id": "T2df5f1eac491", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 14}
+{"task_id": "T6746f8262c93", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 14}
+{"task_id": "T5882959c0e41", "status": "nosite", "rules": ["R-EXCL-5", "R-EXCL-7", "R-EXCL-2", "R-EXCL-3"], "minutes": 6, "notes": "read_exact into a fixed buffer and matching the array against constant patterns are not sequence operations of the codebook"}
