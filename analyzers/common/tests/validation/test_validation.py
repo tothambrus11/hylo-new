@@ -177,6 +177,14 @@ class TestValidate(TmpMixin, unittest.TestCase):
         self.assertIn("SCHEMA", codes(self.validate([r])))
         self.assertEqual(self.validate([r], profile="compact")["errors"], 0)
 
+    def test_labelling_guide_example_is_a_valid_compact_label(self):
+        import re
+        with open(os.path.join(V.REPO_ROOT, "pilot", "labelling-guide.md")) as f:
+            m = re.search(r'```json\n(\{"schema_version".*?)\n```', f.read(), re.S)
+        rec = json.loads(m.group(1))
+        self.assertEqual(self.validate([rec], profile="compact")["errors"], 0)
+        self.assertEqual(V.needed_class(rec), "single")
+
     def test_minivalidator_agrees_with_jsonschema(self):
         try:
             import jsonschema  # noqa: F401
@@ -230,7 +238,11 @@ class TestConformance(TmpMixin, unittest.TestCase):
         raise AssertionError("no record")
 
     def test_perturbed_copy_caught_field_by_field(self):
-        lang = "rust"
+        for lang in ("cpp", "rust", "swift", "julia"):
+            with self.subTest(lang=lang):
+                self._perturb(lang)
+
+    def _perturb(self, lang):
         base = C.synth_expected(self.rows, lang)
         sites = [i for i, r in enumerate(base) if r["record_type"] == "site"]
         # (field reported by compare, perturbation, expected status)
@@ -731,6 +743,26 @@ class TestSampleSites(TmpMixin, unittest.TestCase):
                 # 50-line block holding all 10 lines of the file: 1 - C(10,3)/C(20,3) = 1 - 120/1140
                 self.assertAlmostEqual(d["pi_f_given_i"], 1 - 120 / 1140)
         self.assertEqual(sum(len(d["drawn_lines"]) for d in B), 3)
+
+
+
+# ============================================================================ cross-check on real labels
+class TestLegacyLabels(unittest.TestCase):
+    """pilot/labels/conformance/{L1,L2}: the coordinator's ad-hoc agreement.py reports, for C++,
+    L1 vs L2 agreement 0.982 on early_exit and 0.961 on required.size (agreement.md). The
+    comparator, run on the converted labels, must give the same counts (111/113, 124/129)."""
+
+    def test_agrees_with_independent_script(self):
+        base = os.path.join(V.REPO_ROOT, "pilot", "labels", "conformance")
+        a, b = os.path.join(base, "L1", "cpp.jsonl"), os.path.join(base, "L2", "cpp.jsonl")
+        if not (os.path.exists(a) and os.path.exists(b)):
+            self.skipTest("pilot labels not present")
+        res = C.pairwise(C.load_any(a), C.load_any(b))
+        f = res["fields"]
+        self.assertEqual(f["early_exit"]["n_both_present"], 113)
+        self.assertAlmostEqual(f["early_exit"]["raw"]["est"], 111 / 113)
+        self.assertEqual(f["sources.required.size"]["n_both_present"], 129)
+        self.assertAlmostEqual(f["sources.required.size"]["raw"]["est"], 124 / 129)
 
 
 if __name__ == "__main__":

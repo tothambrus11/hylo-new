@@ -1,0 +1,10 @@
+# Optional dependency of analyzers/common/validate.py (JSON Schema 2020-12 validation).
+# Without it validate.py falls back to its built-in validator for the schema subset used by
+# spec/record.schema.json. compare.py, metrics.py and sample_sites.py use the standard library only.
+# Tested with Python 3.13.18 in a virtual environment under /home/user/research-work/validation/venv
+# (pip install -r this file); exact versions of the resolved set:
+jsonschema==4.26.0
+attrs==26.1.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.9.1

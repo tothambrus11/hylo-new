@@ -156,6 +156,36 @@
     "result": {
      "$ref": "#/$defs/result"
     },
+    "instantiations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "type_args": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "at": {
+        "$ref": "#/$defs/anchor"
+       },
+       "values": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/value"
+        }
+       },
+       "lvl": {
+        "$ref": "#/$defs/lvl"
+       }
+      },
+      "patternProperties": {
+       "^x_": {}
+      },
+      "additionalProperties": false
+     }
+    },
     "lvl": {
      "$ref": "#/$defs/lvl"
     }
@@ -895,6 +925,9 @@
     "via_local": {
      "type": "string"
     },
+    "from_size_of": {
+     "type": "string"
+    },
     "lvl": {
      "$ref": "#/$defs/lvl"
     }
@@ -1181,6 +1214,7 @@
      "enum": [
       "element",
       "elements",
+      "index",
       "const",
       "position",
       "other"

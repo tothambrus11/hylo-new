@@ -1,0 +1,2820 @@
+{
+ "table_version": "1",
+ "generated_by": "spec/tables/make_tables.py",
+ "status_marks": {
+  "V": "verified (schema)",
+  "S": "secondary (schema)",
+  "U": "unverified",
+  "unmarked": "schema row without a mark",
+  "corpus": "attested by the conformance corpus and its expected records",
+  "V-table": "verified while writing this table (source given)"
+ },
+ "pattern_syntax": "$X matches one balanced type argument; $... matches any argument list; matched against type.canonical, then type.spelled after removing the normalize regexes",
+ "language": "cpp",
+ "normalize": [
+  "^\\s*const\\s+",
+  "\\s+const\\s*$",
+  "\\s*&&?\\s*$",
+  "^\\s*volatile\\s+",
+  "^(class|struct)\\s+"
+ ],
+ "default_basis": {
+  "passes": "type",
+  "direction": "type",
+  "access": "type",
+  "size": "type",
+  "position": "type",
+  "stability": "doc",
+  "mutation": "type",
+  "element": "type",
+  "order": "doc"
+ },
+ "element_rule": "per iter_reference_t (schema §7.1): reference for containers, value for prvalue views",
+ "types": [
+  {
+   "pattern": [
+    "std::vector<bool>"
+   ],
+   "class": "bit_array",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "proxy",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::vector<bool>",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "std::vector<$T>",
+    "std::vector<$T, $A>",
+    "std::pmr::vector<$T>"
+   ],
+   "class": "contiguous_growable",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::vector<T>",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "not": [
+    "std::vector<bool>"
+   ]
+  },
+  {
+   "pattern": [
+    "std::string",
+    "std::basic_string<$T>",
+    "std::wstring",
+    "std::u8string",
+    "std::u16string",
+    "std::u32string",
+    "std::pmr::string"
+   ],
+   "class": "string",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::string (with std::vector<T>)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "code_unit"
+  },
+  {
+   "pattern": [
+    "std::array<$T, $N>",
+    "$T[$N]",
+    "$T[]"
+   ],
+   "class": "fixed_array",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::array, C array",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "std::deque<$T>"
+   ],
+   "class": "deque",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::deque",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "std::list<$T>"
+   ],
+   "class": "linked_list",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "stable",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::list",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "std::forward_list<$T>"
+   ],
+   "class": "linked_list",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "finite",
+    "position": "equality",
+    "stability": "stable",
+    "mutation": [
+     "swap",
+     "assign",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::forward_list",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "std::set<$T>",
+    "std::set<$T, $C>"
+   ],
+   "class": "sorted_set",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "stable",
+    "mutation": [
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::set / std::map",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "std::multiset<$T>"
+   ],
+   "class": "sorted_set",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "stable",
+    "mutation": [
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::set / std::map (multiset: not distinct)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": false
+   }
+  },
+  {
+   "pattern": [
+    "std::map<$K, $V>",
+    "std::map<$K, $V, $C>"
+   ],
+   "class": "sorted_map",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "stable",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::set / std::map (map: + assign of mapped value)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "std::multimap<$K, $V>"
+   ],
+   "class": "sorted_map",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "stable",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::set / std::map",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": false
+   }
+  },
+  {
+   "pattern": [
+    "std::unordered_set<$T>",
+    "std::unordered_multiset<$T>"
+   ],
+   "class": "hash_set",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "none",
+    "mutation": [
+     "structural"
+    ],
+    "element": "reference",
+    "order": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::unordered_set/map",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "std::unordered_map<$K, $V>",
+    "std::unordered_multimap<$K, $V>"
+   ],
+   "class": "hash_map",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "equality",
+    "stability": "none",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::unordered_set/map (map: + assign)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "std::span<const $T>",
+    "std::span<const $T, $N>"
+   ],
+   "class": "slice_view",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::span, string_view (no mutation for a span of const)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "std::span<$T>",
+    "std::span<$T, $N>"
+   ],
+   "class": "slice_view",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::span (span of non-const)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "std::string_view",
+    "std::basic_string_view<$T>"
+   ],
+   "class": "string",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row string_view (the swap/assign of the row is for a span of non-const)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "code_unit"
+  },
+  {
+   "pattern": [
+    "const char*",
+    "char*",
+    "const char *",
+    "char *"
+   ],
+   "class": "string",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "none",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row const char* C string (loop while (*p)); mutation copied from the row although a const char* is not writable",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "code_unit",
+   "note": "row value kept; see analyzers/common/codebook-issues.md"
+  },
+  {
+   "pattern": [
+    "std::istream",
+    "std::basic_istream<$T>",
+    "std::ifstream",
+    "std::istringstream",
+    "std::istream_iterator<$T>",
+    "std::ranges::istream_view<$T>",
+    "std::ranges::basic_istream_view<$T, $C, $U>"
+   ],
+   "class": "io",
+   "std": true,
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row istream_view, istream_iterator; std::istream (getline loops) from schema §5.3 class io",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "std::ranges::iota_view<$T, std::unreachable_sentinel_t>",
+    "std::ranges::iota_view<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "infinite",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row iota_view(a) (infinite)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "std::ranges::iota_view<$T, $U>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row iota_view(a,b)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "std::priority_queue<$T>",
+    "std::stack<$T>",
+    "std::queue<$T>"
+   ],
+   "class": "heap",
+   "std": true,
+   "provided": null,
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row std::priority_queue: not a range (no iteration)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "note": "not a range; provided is unknown"
+  },
+  {
+   "pattern": [
+    "std::optional<$T>",
+    "std::tuple<$...>",
+    "std::pair<$T, $U>",
+    "std::variant<$...>",
+    "std::future<$T>"
+   ],
+   "class": "not_a_sequence",
+   "std": true,
+   "provided": null,
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-2, R-EXCL-4",
+   "note": "zero-or-one containers and heterogeneous tuples are never sources"
+  }
+ ],
+ "protocols": [
+  {
+   "name": "std::ranges::input_range",
+   "axes": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 concept table, row input_iterator / input_range",
+   "aliases": [
+    "std::input_iterator",
+    "input_range",
+    "input_iterator"
+   ]
+  },
+  {
+   "name": "std::ranges::forward_range",
+   "axes": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "equality"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 concept table, row forward_iterator",
+   "aliases": [
+    "std::forward_iterator",
+    "forward_range",
+    "forward_iterator"
+   ]
+  },
+  {
+   "name": "std::ranges::bidirectional_range",
+   "axes": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "none",
+    "position": "equality"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 concept table, row bidirectional_iterator",
+   "aliases": [
+    "std::bidirectional_iterator",
+    "bidirectional_range",
+    "bidirectional_iterator"
+   ]
+  },
+  {
+   "name": "std::ranges::random_access_range",
+   "axes": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 concept table, row random_access_iterator (size exact: '(with sized_sentinel_for) exact')",
+   "aliases": [
+    "std::random_access_iterator",
+    "random_access_range",
+    "random_access_iterator"
+   ]
+  },
+  {
+   "name": "std::ranges::contiguous_range",
+   "axes": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "element": "reference"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 concept table, row contiguous_iterator",
+   "aliases": [
+    "std::contiguous_iterator",
+    "contiguous_range",
+    "contiguous_iterator"
+   ]
+  },
+  {
+   "name": "std::ranges::sized_range",
+   "axes": {
+    "size": "exact"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 concept table, row sized_range",
+   "aliases": [
+    "sized_range"
+   ]
+  },
+  {
+   "name": "std::indirectly_writable",
+   "axes": {
+    "mutation": [
+     "assign"
+    ]
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 concept table, row indirectly_writable (output)"
+  },
+  {
+   "name": "std::permutable",
+   "axes": {
+    "mutation": [
+     "swap"
+    ]
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 concept table, row permutable / indirectly_swappable",
+   "aliases": [
+    "std::indirectly_swappable"
+   ]
+  }
+ ],
+ "adaptors": [
+  {
+   "op": "filter",
+   "provided": {
+    "passes": "as_base",
+    "direction": "min:reverse_step",
+    "access": "sequential",
+    "size": "finite",
+    "position": "min:equality",
+    "stability": "none",
+    "mutation": [
+     "assign"
+    ],
+    "element": "as_base",
+    "order": "as_base"
+   },
+   "provided_traits": {
+    "costs": [
+     "cached_first"
+    ],
+    "const_iterable": false
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row filter_view<V>"
+  },
+  {
+   "op": "map",
+   "provided": {
+    "passes": "as_base",
+    "direction": "as_base",
+    "access": "min:random",
+    "size": "as_base",
+    "position": "as_base",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row transform_view<V>"
+  },
+  {
+   "op": "zip",
+   "provided": {
+    "passes": "min",
+    "direction": "min",
+    "access": "min:random",
+    "size": "min",
+    "position": "min",
+    "stability": "none",
+    "mutation": [
+     "swap"
+    ],
+    "element": "proxy",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row zip_view<...>"
+  },
+  {
+   "op": "reverse",
+   "provided": {
+    "passes": "as_base",
+    "direction": "as_base",
+    "access": "as_base",
+    "size": "as_base",
+    "position": "as_base",
+    "stability": "none",
+    "mutation": "as_base",
+    "element": "as_base",
+    "order": "sequenced"
+   },
+   "provided_traits": {
+    "costs": [
+     "cached_first"
+    ]
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.1 provided_traits.costs: reverse_view over non-common ranges caches (schema §4.2); other axes as base (U)"
+  }
+ ],
+ "library_returns": [
+  {
+   "callee": "std::views::iota",
+   "returns": {
+    "canonical": "std::ranges::iota_view<$A1>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 row iota_view(a)",
+   "arity": 1
+  },
+  {
+   "callee": "std::views::iota",
+   "returns": {
+    "canonical": "std::ranges::iota_view<$A1, $A2>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 row iota_view(a,b)",
+   "arity": 2
+  },
+  {
+   "callee": "std::ranges::views::iota",
+   "returns": {
+    "canonical": "std::ranges::iota_view<$A1>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 row iota_view(a)",
+   "arity": 1
+  },
+  {
+   "callee": "std::views::istream",
+   "returns": {
+    "canonical": "std::ranges::istream_view<$T>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 row istream_view"
+  }
+ ],
+ "operations": [
+  {
+   "names": [
+    "accumulate"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold",
+   "qualifiers": [
+    "std"
+   ],
+   "args": {
+    "fold_op": "+"
+   },
+   "fold_op_arg": 3
+  },
+  {
+   "names": [
+    "reduce"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold; R-ORDER-2: order unspecified by contract",
+   "qualifiers": [
+    "std"
+   ],
+   "args": {
+    "fold_op": "+",
+    "commutative": true
+   },
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "fold_left",
+    "fold_left_first",
+    "fold_right",
+    "fold_right_last"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold (fold_left)",
+   "qualifiers": [
+    "std::ranges"
+   ],
+   "fold_op_arg": 2
+  },
+  {
+   "names": [
+    "inner_product"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold; spec/codebook.md §1 R-CANON-6",
+   "qualifiers": [
+    "std"
+   ],
+   "expand": [
+    [
+     "zip",
+     "lazy"
+    ],
+    [
+     "map",
+     "lazy"
+    ],
+    [
+     "fold",
+     "terminal"
+    ]
+   ],
+   "args": {
+    "fold_op": "+",
+    "map_op": "*"
+   }
+  },
+  {
+   "names": [
+    "transform_reduce"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold; spec/codebook.md §1 R-CANON-6 (binary)",
+   "qualifiers": [
+    "std"
+   ],
+   "when": {
+    "value_inputs_min": 2
+   },
+   "expand": [
+    [
+     "zip",
+     "lazy"
+    ],
+    [
+     "map",
+     "lazy"
+    ],
+    [
+     "fold",
+     "terminal"
+    ]
+   ],
+   "args": {
+    "commutative": true
+   },
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "transform_reduce"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold; spec/codebook.md §1 R-CANON-6 (unary)",
+   "qualifiers": [
+    "std"
+   ],
+   "expand": [
+    [
+     "map",
+     "lazy"
+    ],
+    [
+     "fold",
+     "terminal"
+    ]
+   ],
+   "args": {
+    "commutative": true
+   },
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "partial_sum",
+    "inclusive_scan",
+    "exclusive_scan",
+    "transform_inclusive_scan",
+    "transform_exclusive_scan"
+   ],
+   "op": "scan",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 scan",
+   "qualifiers": [
+    "std"
+   ],
+   "output_arg": true
+  },
+  {
+   "names": [
+    "for_each"
+   ],
+   "op": "for_each",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 for_each",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "count",
+    "count_if"
+   ],
+   "op": "count",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I03, I71",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "distance"
+   ],
+   "op": "count",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-14 (distance without a predicate)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "size",
+    "ssize"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/codebook.md §1 R-CANON-14",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "empty"
+   ],
+   "op": "is_empty",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 is_empty",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "data"
+   ],
+   "op": "raw_view",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 raw_view",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "find",
+    "find_if",
+    "find_if_not"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "position_result": true,
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "find_last",
+    "find_last_if",
+    "find_last_if_not"
+   ],
+   "op": "find_last",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/schema.md §7.6 find_last (ranges::find_last*, C++23)",
+   "qualifiers": [
+    "std::ranges"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "find_end",
+    "search",
+    "search_n"
+   ],
+   "op": "search_subseq",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find_last row: find_end (subseq: search_subseq)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "contains"
+   ],
+   "op": "contains",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 contains (ranges::contains)",
+   "qualifiers": [
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "contains_subrange"
+   ],
+   "op": "search_subseq",
+   "form": "terminal",
+   "status": "U",
+   "source": "C++23 ranges::contains_subrange",
+   "qualifiers": [
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "any_of",
+    "all_of",
+    "none_of"
+   ],
+   "op": "any_all",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 any_all",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "min_element",
+    "max_element",
+    "minmax_element"
+   ],
+   "op": "min_max",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 min_max",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "position_result": true,
+   "key_args": true
+  },
+  {
+   "names": [
+    "min",
+    "max",
+    "minmax"
+   ],
+   "op": "min_max",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 min_max (ranges::min/max)",
+   "qualifiers": [
+    "std::ranges",
+    "std"
+   ],
+   "when": {
+    "has_sequence_input": true
+   },
+   "key_args": true
+  },
+  {
+   "names": [
+    "equal",
+    "lexicographical_compare",
+    "mismatch",
+    "lexicographical_compare_three_way",
+    "starts_with"
+   ],
+   "op": "compare",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 compare (codebook R-OP compare)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "ends_with"
+   ],
+   "op": "compare",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "codebook R-OP compare (ends_with)",
+   "qualifiers": [
+    "std::ranges"
+   ],
+   "args": {
+    "ends_with": true
+   }
+  },
+  {
+   "names": [
+    "is_sorted",
+    "is_sorted_until"
+   ],
+   "op": "is_sorted",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 is_sorted",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "adjacent_find"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-6 adjacent_find -> window(k=2), find",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "expand": [
+    [
+     "window",
+     "lazy"
+    ],
+    [
+     "find",
+     "terminal"
+    ]
+   ],
+   "args": {
+    "k": "literal",
+    "k_value": 2
+   }
+  },
+  {
+   "names": [
+    "adjacent_difference"
+   ],
+   "op": "map",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-6 adjacent_difference -> window(k=2), map",
+   "qualifiers": [
+    "std"
+   ],
+   "expand": [
+    [
+     "window",
+     "lazy"
+    ],
+    [
+     "map",
+     "eager"
+    ]
+   ],
+   "args": {
+    "k": "literal",
+    "k_value": 2
+   },
+   "output_arg": true
+  },
+  {
+   "names": [
+    "sort"
+   ],
+   "op": "sort",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 sort; codebook R-OP sort (O(log n) memory: introsort)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "args": {
+    "stable": false
+   },
+   "key_args": true,
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "stable_sort"
+   ],
+   "op": "sort",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 sort (stable_sort: buffer)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "args": {
+    "stable": true
+   },
+   "key_args": true,
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "sort"
+   ],
+   "op": "sort",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 sort (list::sort relinks: structural, codebook R-OP)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "linked_list"
+    ]
+   },
+   "args": {
+    "stable": true,
+    "relinks": true
+   },
+   "key_args": true
+  },
+  {
+   "names": [
+    "partial_sort",
+    "nth_element"
+   ],
+   "op": "select",
+   "form": "in_place",
+   "status": "U",
+   "source": "schema §5.2 select",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "partial_sort_copy"
+   ],
+   "op": "select",
+   "form": "eager",
+   "status": "U",
+   "source": "schema §5.2 select",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "reverse"
+   ],
+   "op": "reverse",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 reverse (in place)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "reverse"
+   ],
+   "op": "reverse",
+   "form": "in_place",
+   "status": "U",
+   "source": "std::list::reverse member",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "reverse_copy"
+   ],
+   "op": "reverse",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 reverse (reverse_copy)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "output_arg": true
+  },
+  {
+   "names": [
+    "rotate"
+   ],
+   "op": "rotate",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I19",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "rotate_copy"
+   ],
+   "op": "rotate",
+   "form": "eager",
+   "status": "U",
+   "source": "std::rotate_copy",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "output_arg": true
+  },
+  {
+   "names": [
+    "partition"
+   ],
+   "op": "partition",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 partition (in place)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "args": {
+    "stable": false
+   }
+  },
+  {
+   "names": [
+    "stable_partition"
+   ],
+   "op": "partition",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 partition (stable_partition)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "args": {
+    "stable": true
+   }
+  },
+  {
+   "names": [
+    "partition_copy"
+   ],
+   "op": "partition",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 partition (partition_copy: eager)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "output_arg": true
+  },
+  {
+   "names": [
+    "shuffle",
+    "random_shuffle"
+   ],
+   "op": "shuffle",
+   "form": "in_place",
+   "status": "U",
+   "source": "schema §5.2 shuffle",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "make_heap",
+    "push_heap",
+    "pop_heap",
+    "sort_heap"
+   ],
+   "op": "heap",
+   "form": "in_place",
+   "status": "U",
+   "source": "schema §5.2 heap",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "lower_bound",
+    "upper_bound",
+    "equal_range",
+    "partition_point"
+   ],
+   "op": "binary_search",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 binary_search",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "binary_search"
+   ],
+   "op": "binary_search",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 binary_search",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "merge",
+    "set_union",
+    "inplace_merge"
+   ],
+   "op": "merge",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 merge",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "args": {
+    "merge_kind": "union"
+   },
+   "output_arg": true
+  },
+  {
+   "names": [
+    "set_intersection"
+   ],
+   "op": "merge",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I74",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "args": {
+    "merge_kind": "intersection"
+   },
+   "output_arg": true
+  },
+  {
+   "names": [
+    "set_difference",
+    "set_symmetric_difference",
+    "includes"
+   ],
+   "op": "merge",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 merge",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "args": {
+    "merge_kind": "difference"
+   },
+   "output_arg": true
+  },
+  {
+   "names": [
+    "fill",
+    "fill_n",
+    "generate",
+    "generate_n",
+    "iota"
+   ],
+   "op": "fill",
+   "form": "in_place",
+   "status": "U",
+   "source": "schema §5.2 fill",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "when": {
+    "no_sink_value": true
+   }
+  },
+  {
+   "names": [
+    "replace",
+    "replace_if"
+   ],
+   "op": "replace",
+   "form": "in_place",
+   "status": "U",
+   "source": "schema §5.2 replace",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "copy",
+    "copy_n",
+    "copy_backward",
+    "move",
+    "move_backward"
+   ],
+   "op": "copy",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 copy",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "output_arg": true
+  },
+  {
+   "names": [
+    "copy_if",
+    "remove_copy_if",
+    "remove_copy"
+   ],
+   "op": "filter",
+   "form": "eager",
+   "status": "U",
+   "source": "copy_if writes the matching elements into an output",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "output_arg": true
+  },
+  {
+   "names": [
+    "transform"
+   ],
+   "op": "map",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I23, I75, I79 (expected map in_place)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "output_arg": true,
+   "policy_ok": true
+  },
+  {
+   "names": [
+    "swap",
+    "iter_swap",
+    "swap_ranges"
+   ],
+   "op": "swap_elements",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-8",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "when": {
+    "args_subscripts_same_value": true
+   }
+  },
+  {
+   "names": [
+    "unique"
+   ],
+   "op": "dedup",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 dedup: erase(unique(...), end) (R-CANON-2)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "canon2_partial": true
+  },
+  {
+   "names": [
+    "remove",
+    "remove_if"
+   ],
+   "op": "retain",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 retain: erase(remove_if(...), end) (R-CANON-2)",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "canon2_partial": true
+  },
+  {
+   "names": [
+    "erase_if",
+    "erase"
+   ],
+   "op": "retain",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 retain (erase_if)",
+   "qualifiers": [
+    "std"
+   ],
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "to"
+   ],
+   "op": "collect",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 collect (ranges::to, C++23; absent in libstdc++ 13, V)",
+   "qualifiers": [
+    "std::ranges"
+   ]
+  },
+  {
+   "names": [
+    "filter"
+   ],
+   "op": "filter",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::filter",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "transform",
+    "keys",
+    "values",
+    "elements"
+   ],
+   "op": "map",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 map (views::transform, views::keys/values/elements)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "take"
+   ],
+   "op": "take",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::take",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "take_while"
+   ],
+   "op": "take_while",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::take_while",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "drop"
+   ],
+   "op": "drop",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::drop",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "drop_while"
+   ],
+   "op": "drop_while",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::drop_while",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "reverse"
+   ],
+   "op": "reverse",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 reverse (views::reverse)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "join"
+   ],
+   "op": "flatten",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 flatten (join)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "join_with"
+   ],
+   "op": "intersperse",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 intersperse (join_with)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "expand": [
+    [
+     "intersperse",
+     "lazy"
+    ],
+    [
+     "flatten",
+     "lazy"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "zip"
+   ],
+   "op": "zip",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::zip",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "zip_transform"
+   ],
+   "op": "zip",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::zip_transform",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "expand": [
+    [
+     "zip",
+     "lazy"
+    ],
+    [
+     "map",
+     "lazy"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "enumerate"
+   ],
+   "op": "enumerate",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::enumerate (C++23)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "chunk"
+   ],
+   "op": "chunk",
+   "form": "lazy",
+   "status": "U",
+   "source": "std::views::chunk",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "chunk_by"
+   ],
+   "op": "group",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 group (chunk_by)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "slide"
+   ],
+   "op": "window",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 window (views::slide)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "adjacent",
+    "pairwise"
+   ],
+   "op": "window",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 window (views::adjacent<k>)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "args": {
+    "k": "literal",
+    "k_value": 2
+   }
+  },
+  {
+   "names": [
+    "adjacent_transform",
+    "pairwise_transform"
+   ],
+   "op": "window",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I33 (window + map)",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "expand": [
+    [
+     "window",
+     "lazy"
+    ],
+    [
+     "map",
+     "lazy"
+    ]
+   ],
+   "args": {
+    "k": "literal",
+    "k_value": 2
+   }
+  },
+  {
+   "names": [
+    "stride"
+   ],
+   "op": "step",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I31",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "split",
+    "lazy_split"
+   ],
+   "op": "split",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 split",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "cartesian_product"
+   ],
+   "op": "product",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 product",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "concat"
+   ],
+   "op": "concat",
+   "form": "lazy",
+   "status": "U",
+   "source": "C++26 views::concat",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "all",
+    "common",
+    "as_const",
+    "as_rvalue",
+    "ref",
+    "owning"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-0",
+   "qualifiers": [
+    "std::views",
+    "std::ranges::views"
+   ]
+  },
+  {
+   "names": [
+    "size"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/codebook.md §1 R-CANON-14 (member size)",
+   "syntax": [
+    "method"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "length"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "U",
+   "source": "spec/codebook.md §1 R-CANON-14 (std::string::length)",
+   "syntax": [
+    "method"
+   ],
+   "canon14": true,
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   }
+  },
+  {
+   "names": [
+    "empty"
+   ],
+   "op": "is_empty",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I110, I77",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "data",
+    "c_str"
+   ],
+   "op": "raw_view",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I69",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "front"
+   ],
+   "op": "front",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I77; codebook R-CANON-12",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "back"
+   ],
+   "op": "back",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I104; codebook R-CANON-12",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "at"
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 index_read",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "["
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I40, I67, I95, I101",
+   "syntax": [
+    "subscript"
+   ]
+  },
+  {
+   "names": [
+    "push_back",
+    "emplace_back",
+    "append",
+    "push"
+   ],
+   "op": "append",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I107",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "push_front",
+    "emplace_front",
+    "emplace",
+    "insert_after",
+    "emplace_after",
+    "splice"
+   ],
+   "op": "insert",
+   "form": "in_place",
+   "status": "U",
+   "source": "schema §5.2 insert",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "insert"
+   ],
+   "op": "insert",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I15, I25 (insert at end -> append, R-CANON-15)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "pop_back"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I106",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "at_back": true
+   }
+  },
+  {
+   "names": [
+    "pop_front",
+    "erase",
+    "erase_after",
+    "clear",
+    "resize",
+    "remove",
+    "remove_if",
+    "unique"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I06 (erase); others schema §5.2 erase (list::remove/remove_if/unique are retain/dedup)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "find"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I72, I73; codebook R-SCOPE-TEXT (string::find(c) is a find over code units; s.find(\"ab\") is search_subseq)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "position_result": true,
+   "text_op": true,
+   "subseq_if_literal_string": true
+  },
+  {
+   "names": [
+    "rfind",
+    "find_last_of"
+   ],
+   "op": "find_last",
+   "form": "terminal",
+   "status": "U",
+   "source": "std::string::rfind",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "position_result": true,
+   "text_op": true
+  },
+  {
+   "names": [
+    "contains"
+   ],
+   "op": "contains",
+   "form": "terminal",
+   "status": "U",
+   "source": "std::string::contains (C++23)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true
+  },
+  {
+   "names": [
+    "starts_with",
+    "ends_with"
+   ],
+   "op": "compare",
+   "form": "terminal",
+   "status": "U",
+   "source": "std::string::starts_with/ends_with (C++20)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "text_op": true
+  },
+  {
+   "names": [
+    "substr"
+   ],
+   "op": "slice",
+   "form": "eager",
+   "status": "U",
+   "source": "std::string::substr",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   }
+  },
+  {
+   "names": [
+    "subspan",
+    "first",
+    "last"
+   ],
+   "op": "slice",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance cpp/idioms.cpp I77, I78",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "slice_view"
+    ]
+   }
+  },
+  {
+   "names": [
+    "$container"
+   ],
+   "op": "collect",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 collect (vector(b, e)); codebook R-EXCL-3 (construction from a range)",
+   "syntax": [
+    "constructor"
+   ],
+   "when": {
+    "iter_pair_args": true
+   }
+  }
+ ],
+ "collisions": [
+  {
+   "names": [
+    "find",
+    "count",
+    "contains",
+    "erase",
+    "insert",
+    "at",
+    "[",
+    "lower_bound",
+    "upper_bound",
+    "equal_range",
+    "emplace",
+    "try_emplace",
+    "insert_or_assign",
+    "extract"
+   ],
+   "rule": "R-EXCL-1",
+   "when": {
+    "syntax": [
+     "method",
+     "subscript"
+    ],
+    "receiver_class": [
+     "hash_map",
+     "hash_set",
+     "sorted_map",
+     "sorted_set"
+    ]
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-1",
+   "reason": "keyed operation on an associative container"
+  },
+  {
+   "names": [
+    "transform",
+    "and_then",
+    "or_else",
+    "value_or",
+    "has_value",
+    "value"
+   ],
+   "rule": "R-EXCL-2",
+   "when": {
+    "receiver_class": [
+     "not_a_sequence"
+    ]
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-2",
+   "reason": "operation on std::optional / expected"
+  },
+  {
+   "names": [
+    "apply"
+   ],
+   "rule": "R-EXCL-4",
+   "when": {
+    "qualifiers": [
+     "std"
+    ]
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-4",
+   "reason": "std::apply over a heterogeneous tuple"
+  },
+  {
+   "names": [
+    "min",
+    "max",
+    "minmax",
+    "clamp"
+   ],
+   "rule": "R-EXCL-7",
+   "when": {
+    "no_sequence_input": true
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-7",
+   "reason": "std::min/std::max of scalars"
+  }
+ ],
+ "scalar_types": {
+  "integer": [
+   "int",
+   "long",
+   "long long",
+   "short",
+   "unsigned",
+   "unsigned int",
+   "unsigned long",
+   "unsigned long long",
+   "std::size_t",
+   "size_t",
+   "std::ptrdiff_t",
+   "ptrdiff_t",
+   "int8_t",
+   "int16_t",
+   "int32_t",
+   "int64_t",
+   "uint8_t",
+   "uint16_t",
+   "uint32_t",
+   "uint64_t",
+   "std::int32_t",
+   "std::int64_t",
+   "std::uint32_t",
+   "std::uint64_t",
+   "char",
+   "unsigned char",
+   "signed char"
+  ],
+  "boolean": [
+   "bool"
+  ],
+  "float": [
+   "float",
+   "double",
+   "long double"
+  ]
+ },
+ "optional_patterns": [
+  "std::optional<$T>"
+ ],
+ "parallel_markers": [
+  "std::execution::par",
+  "std::execution::par_unseq",
+  "std::execution::unseq",
+  "par",
+  "par_unseq"
+ ],
+ "async_markers": [],
+ "test_attrs": [
+  "TEST",
+  "TEST_F",
+  "TEST_P",
+  "TEST_CASE",
+  "SCENARIO",
+  "BOOST_AUTO_TEST_CASE",
+  "BOOST_FIXTURE_TEST_CASE"
+ ],
+ "bench_attrs": [
+  "BENCHMARK",
+  "BENCHMARK_F"
+ ],
+ "known_library_origins": [
+  "std"
+ ]
+}

@@ -428,18 +428,20 @@ def canonical_repo(u):
     return low
 
 
-def load_sample_weights(paths, outcomes=("SELECTED", "OK", "BUILD-FAIL")):
-    """Reads sampling/pilot-sample/*.csv (design.md 6.5 columns). Returns
-    {canonical repo: {"pi", "w", "stratum", "N_h", "n_h", "language", "row"}} for rows with an
-    inclusion probability and an outcome in `outcomes`."""
+def load_sample_weights(paths, outcomes=("SELECTED", "OK", "BUILD-FAIL"), pi_column="pi_i"):
+    """Reads sampling/pilot-sample/*.csv or pilot/units.csv (design.md 6.5 columns). Returns
+    {canonical repo: {"pi", "w", "stratum", "N_h", "n_h", "language", "file"}} for rows with an
+    inclusion probability and an outcome in `outcomes`. pi_column="phase2_pi" (pilot/units.csv)
+    gives the phase-2 (full analyzer) inclusion probability pi_i * m_h / n_h (design.md 7.1);
+    the weight is then 1 / phase2_pi."""
     out = {}
     for p in paths:
         with open(p, newline="", encoding="utf-8") as f:
             for row in csv.DictReader(f):
-                if row.get("outcome") not in outcomes or not row.get("pi_i"):
+                if row.get("outcome") not in outcomes or not row.get(pi_column):
                     continue
-                pi = float(row["pi_i"])
-                info = {"pi": pi, "w": float(row["w_i"]) if row.get("w_i") else 1 / pi,
+                pi = float(row[pi_column])
+                info = {"pi": pi, "w": float(row["w_i"]) if (row.get("w_i") and pi_column == "pi_i") else 1 / pi,
                         "stratum": f"{row.get('language')}|{row.get('stratum')}",
                         "N_h": float(row["N_h"]) if row.get("N_h") else None,
                         "n_h": float(row["n_h"]) if row.get("n_h") else None,
@@ -720,6 +722,7 @@ def main(argv=None):
     s.add_argument("--records", nargs="*", help="records files; class = needed class of each site")
     s.add_argument("--primary", action="store_true", help="with --records: only src, non-vendored, non-generated")
     s.add_argument("--sample", nargs="+", required=True, help="sampling/pilot-sample/*.csv")
+    s.add_argument("--pi-column", default="pi_i", help="pi_i, or phase2_pi with pilot/units.csv")
     s.add_argument("--covariates", help="CSV: repo,L,D (lines of code, dependents)")
     s.add_argument("--bootstrap", type=int, default=1000)
     s.add_argument("--seed", type=int, default=20261206)
@@ -763,7 +766,7 @@ def main(argv=None):
                 out[m] = correct_shares(P, Cb, classes, None, m, not args.no_stratify)
         _dump(out, args.out)
     elif args.cmd == "shares":
-        wmap = load_sample_weights(args.sample)
+        wmap = load_sample_weights(args.sample, pi_column=args.pi_column)
         counts = defaultdict(lambda: defaultdict(float))
         if args.counts:
             for r in _read_csv(args.counts):

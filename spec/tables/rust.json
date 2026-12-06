@@ -1,0 +1,2353 @@
+{
+ "table_version": "1",
+ "generated_by": "spec/tables/make_tables.py",
+ "status_marks": {
+  "V": "verified (schema)",
+  "S": "secondary (schema)",
+  "U": "unverified",
+  "unmarked": "schema row without a mark",
+  "corpus": "attested by the conformance corpus and its expected records",
+  "V-table": "verified while writing this table (source given)"
+ },
+ "pattern_syntax": "$X matches one balanced type argument; $... matches any argument list; matched against type.canonical, then type.spelled after removing the normalize regexes",
+ "language": "rust",
+ "normalize": [
+  "^\\s*&\\s*mut\\s+(?!\\[)",
+  "^\\s*&\\s*(?!\\[|str$)",
+  "^\\s*mut\\s+"
+ ],
+ "default_basis": {
+  "passes": "doc",
+  "direction": "type",
+  "access": "type",
+  "size": "type",
+  "position": "type",
+  "stability": "doc",
+  "mutation": "type",
+  "element": "type",
+  "order": "doc"
+ },
+ "element_rule": "per Iterator::Item: &T reference, &mut T reference, T value (schema §7.2)",
+ "types": [
+  {
+   "pattern": [
+    "Vec<$T>",
+    "std::vec::Vec<$T>",
+    "alloc::vec::Vec<$T>"
+   ],
+   "class": "contiguous_growable",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row Vec<T> (and .iter())",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "SmallVec<$T>"
+   ],
+   "class": "contiguous_growable",
+   "std": false,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "schema §5.3 lists SmallVec as contiguous_growable; vector values copied from the Vec<T> row",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "[$T; $N]"
+   ],
+   "class": "fixed_array",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row [T; N], &mut [T], &[T]",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "&mut [$T]"
+   ],
+   "class": "slice_view",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row [T; N], &mut [T], &[T]",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "&[$T]",
+    "[$T]",
+    "Box<[$T]>"
+   ],
+   "class": "slice_view",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row &[T] (no swap/assign for &[T])",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "VecDeque<$T>",
+    "std::collections::VecDeque<$T>"
+   ],
+   "class": "deque",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row VecDeque",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "segmented": true
+   }
+  },
+  {
+   "pattern": [
+    "LinkedList<$T>",
+    "std::collections::LinkedList<$T>"
+   ],
+   "class": "linked_list",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row LinkedList",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "HashMap<$K, $V>",
+    "HashMap<$K, $V, $S>",
+    "std::collections::HashMap<$K, $V>"
+   ],
+   "class": "hash_map",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row HashMap, HashSet (map: + assign)",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "HashSet<$T>",
+    "HashSet<$T, $S>",
+    "std::collections::HashSet<$T>"
+   ],
+   "class": "hash_set",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "structural"
+    ],
+    "element": "reference",
+    "order": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row HashMap, HashSet",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "BTreeMap<$K, $V>",
+    "std::collections::BTreeMap<$K, $V>"
+   ],
+   "class": "sorted_map",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "reference",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row BTreeMap, BTreeSet",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "BTreeSet<$T>",
+    "std::collections::BTreeSet<$T>"
+   ],
+   "class": "sorted_set",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "structural"
+    ],
+    "element": "reference",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row BTreeMap, BTreeSet",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "BinaryHeap<$T>",
+    "std::collections::BinaryHeap<$T>"
+   ],
+   "class": "heap",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "sequential",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [
+     "append",
+     "structural"
+    ],
+    "element": "reference",
+    "order": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row BinaryHeap (iter)",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "String"
+   ],
+   "class": "string",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "sequential",
+    "size": "finite",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row str via chars() (the default when no view selects bytes())",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "scalar",
+   "views": {
+    "bytes": {
+     "provided": {
+      "passes": "multi",
+      "direction": "reverse_step",
+      "access": "contiguous",
+      "size": "exact",
+      "position": "ordered",
+      "stability": "none",
+      "mutation": [],
+      "element": "value",
+      "order": "sequenced"
+     },
+     "element_unit": "byte",
+     "status": "S",
+     "source": "spec/schema.md §7.2 class table, row str via bytes() / as_bytes()"
+    },
+    "chars": {
+     "element_unit": "scalar",
+     "status": "S",
+     "source": "spec/schema.md §7.2 row str via chars()"
+    }
+   }
+  },
+  {
+   "pattern": [
+    "&str",
+    "str",
+    "&'static str",
+    "Box<str>"
+   ],
+   "class": "string",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "sequential",
+    "size": "finite",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 class table, row str via chars() (mutation only for String)",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "scalar",
+   "views": {
+    "bytes": {
+     "provided": {
+      "passes": "multi",
+      "direction": "reverse_step",
+      "access": "contiguous",
+      "size": "exact",
+      "position": "ordered",
+      "stability": "none",
+      "mutation": [],
+      "element": "value",
+      "order": "sequenced"
+     },
+     "element_unit": "byte",
+     "status": "S",
+     "source": "spec/schema.md §7.2 class table, row str via bytes() / as_bytes()"
+    },
+    "chars": {
+     "element_unit": "scalar",
+     "status": "S",
+     "source": "spec/schema.md §7.2 row str via chars()"
+    }
+   }
+  },
+  {
+   "pattern": [
+    "Range<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "random",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "V-table",
+   "source": "spec/schema.md §7.2 row Range<i32> and other ExactSize ranges; the ExactSize element types are those of range_exact_iter_impl! in core/src/iter/range.rs:1063-1074 at rustc 1.97.0 (read this session)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "assumption",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "when_param": {
+    "T": [
+     "usize",
+     "u8",
+     "u16",
+     "isize",
+     "i8",
+     "i16",
+     "u32",
+     "i32"
+    ]
+   }
+  },
+  {
+   "pattern": [
+    "Range<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "random",
+    "size": "finite",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row Range<u64> (not ExactSize)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "assumption",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "RangeInclusive<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "random",
+    "size": "exact",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "V-table",
+   "source": "core/src/iter/range.rs:1096-1110 at rustc 1.97.0 (range_incl_exact_iter_impl!: u8 i8 u16 i16)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "assumption",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   },
+   "when_param": {
+    "T": [
+     "u8",
+     "i8",
+     "u16",
+     "i16"
+    ]
+   }
+  },
+  {
+   "pattern": [
+    "RangeInclusive<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "double_ended",
+    "access": "random",
+    "size": "finite",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row RangeInclusive<i32> (not ExactSize)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "assumption",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "RangeFrom<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "random",
+    "size": "infinite",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row RangeFrom (a..)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "assumption",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "FromFn<$F>",
+    "std::iter::FromFn<$F>"
+   ],
+   "class": "generator",
+   "std": true,
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row iter::from_fn",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "Successors<$T, $F>",
+    "std::iter::Successors<$T, $F>"
+   ],
+   "class": "generator",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row successors (Clone; basis assumption)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "Lines<$B>",
+    "std::io::Lines<$B>"
+   ],
+   "class": "io",
+   "std": true,
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row BufRead::lines",
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "Option<$T>",
+    "Result<$T, $E>",
+    "($...)"
+   ],
+   "class": "not_a_sequence",
+   "std": true,
+   "provided": null,
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-2, R-EXCL-4",
+   "note": "zero-or-one containers and tuples are never sources"
+  }
+ ],
+ "protocols": [
+  {
+   "name": "Iterator",
+   "axes": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 trait table, row Iterator"
+  },
+  {
+   "name": "DoubleEndedIterator",
+   "axes": {
+    "direction": "double_ended"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 trait table, row DoubleEndedIterator",
+   "implies": [
+    "Iterator"
+   ]
+  },
+  {
+   "name": "ExactSizeIterator",
+   "axes": {
+    "size": "exact"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 trait table, row ExactSizeIterator (basis doc: may lie)",
+   "implies": [
+    "Iterator"
+   ]
+  },
+  {
+   "name": "AsRef<[$T]>",
+   "axes": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "U",
+   "source": "spec/schema.md §7.2 row &[T], since as_ref() yields &[T] (stability left unknown, as in conformance DECLARED_I94)"
+  },
+  {
+   "name": "IntoIterator",
+   "axes": {},
+   "status": "S",
+   "source": "spec/schema.md §7.2 trait table (IntoIterator: nothing beyond Iterator)"
+  }
+ ],
+ "adaptors": [
+  {
+   "op": "filter",
+   "provided": {
+    "passes": "as_base",
+    "direction": "min:double_ended",
+    "access": "sequential",
+    "size": "finite",
+    "position": "none",
+    "stability": "none",
+    "mutation": "as_base",
+    "element": "as_base",
+    "order": "as_base"
+   },
+   "evaluation": "recompute",
+   "status": "U",
+   "source": "spec/schema.md §7.2 'Iterator adaptors: provided computed from the base by the adaptor rows of the probe table' (probe table not transcribed; values from std docs, U)"
+  },
+  {
+   "op": "map",
+   "provided": {
+    "passes": "as_base",
+    "direction": "min:double_ended",
+    "access": "sequential",
+    "size": "as_base",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "U",
+   "source": "spec/schema.md §7.2 adaptor rows (U)"
+  },
+  {
+   "op": "zip",
+   "provided": {
+    "passes": "min",
+    "direction": "min:double_ended",
+    "access": "sequential",
+    "size": "min",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "proxy",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.2 trait table, row zip items (&A, &B): element proxy; direction needs ExactSize (R-ZIP-REV)"
+  },
+  {
+   "op": "reverse",
+   "provided": {
+    "passes": "as_base",
+    "direction": "as_base",
+    "access": "sequential",
+    "size": "as_base",
+    "position": "none",
+    "stability": "none",
+    "mutation": "as_base",
+    "element": "as_base",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "U",
+   "source": "spec/schema.md §7.2 adaptor rows (U)"
+  },
+  {
+   "op": "group",
+   "provided": {
+    "passes": "as_base",
+    "direction": "min:double_ended",
+    "access": "sequential",
+    "size": "finite",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "U",
+   "source": "slice::ChunkBy is not ExactSizeIterator (U)"
+  }
+ ],
+ "library_returns": [
+  {
+   "callee": "$range_from",
+   "returns": {
+    "canonical": "RangeFrom<$T>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row RangeFrom (a..)",
+   "syntax": "a.."
+  },
+  {
+   "callee": "$range",
+   "returns": {
+    "canonical": "Range<$T>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row Range",
+   "syntax": "a..b"
+  },
+  {
+   "callee": "lines",
+   "returns": {
+    "canonical": "Lines<$B>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row BufRead::lines",
+   "receiver_trait": "BufRead"
+  },
+  {
+   "callee": "std::iter::from_fn",
+   "returns": {
+    "canonical": "FromFn<$F>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row iter::from_fn"
+  },
+  {
+   "callee": "std::iter::successors",
+   "returns": {
+    "canonical": "Successors<$T, $F>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.2 row successors"
+  }
+ ],
+ "operations": [
+  {
+   "names": [
+    "iter",
+    "iter_mut",
+    "into_iter",
+    "copied",
+    "cloned",
+    "by_ref",
+    "fuse",
+    "as_slice",
+    "as_mut_slice",
+    "drain"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-0 (identity adaptors); drain/as_slice added (U)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "chars",
+    "char_indices"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-0 (chars()/bytes() select the element unit)",
+   "syntax": [
+    "method"
+   ],
+   "selects_unit": "chars"
+  },
+  {
+   "names": [
+    "bytes",
+    "as_bytes"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-0",
+   "syntax": [
+    "method"
+   ],
+   "selects_unit": "bytes"
+  },
+  {
+   "names": [
+    "clone"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I39 (f.clone().count(): clone of an iterator copies the traversal state)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "map"
+   ],
+   "op": "map",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 map",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "map"
+   ],
+   "op": "map",
+   "form": "eager",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I84 ([T; N]::map)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "fixed_array"
+    ]
+   }
+  },
+  {
+   "names": [
+    "filter"
+   ],
+   "op": "filter",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::filter",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "filter_map"
+   ],
+   "op": "filter_map",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 filter_map",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "flat_map"
+   ],
+   "op": "flat_map",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 flat_map",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "flatten"
+   ],
+   "op": "flatten",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 flatten; over Option elements R-CANON-11 filter_map",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   },
+   "filter_map_if_optional_elements": true
+  },
+  {
+   "names": [
+    "scan"
+   ],
+   "op": "scan",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 scan",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "inspect"
+   ],
+   "op": "inspect",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 inspect",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "zip"
+   ],
+   "op": "zip",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::zip",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "enumerate"
+   ],
+   "op": "enumerate",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::enumerate",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "take"
+   ],
+   "op": "take",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::take",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0,
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "take_while",
+    "map_while"
+   ],
+   "op": "take_while",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::take_while",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "skip"
+   ],
+   "op": "drop",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::skip",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "skip_while"
+   ],
+   "op": "drop_while",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::skip_while",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "step_by"
+   ],
+   "op": "step",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I31",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "chain"
+   ],
+   "op": "concat",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I37",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "cycle"
+   ],
+   "op": "cycle",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::cycle",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "rev"
+   ],
+   "op": "reverse",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 reverse (rev: lazy)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "peekable"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "U",
+   "source": "Iterator::peekable (no reordering)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "windows"
+   ],
+   "op": "window",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 window (windows)",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "chunks",
+    "chunks_exact",
+    "rchunks"
+   ],
+   "op": "chunk",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 chunk (chunks, chunks_exact)",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "chunk_by"
+   ],
+   "op": "group",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I36",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "split",
+    "splitn",
+    "rsplit",
+    "split_whitespace",
+    "lines"
+   ],
+   "op": "split",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 split",
+   "syntax": [
+    "method"
+   ],
+   "text_op_if_string": true
+  },
+  {
+   "names": [
+    "keys",
+    "values",
+    "values_mut",
+    "into_keys",
+    "into_values"
+   ],
+   "op": "map",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 map (keys(), values())",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "intersection",
+    "union",
+    "difference",
+    "symmetric_difference"
+   ],
+   "op": "merge",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I74 (BTreeSet::intersection, expected merge)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "sorted_set"
+    ]
+   },
+   "args_by_name": {
+    "intersection": {
+     "merge_kind": "intersection"
+    }
+   }
+  },
+  {
+   "names": [
+    "intersection",
+    "union",
+    "difference",
+    "symmetric_difference"
+   ],
+   "op": "set_algebra",
+   "form": "lazy",
+   "status": "U",
+   "source": "schema §5.2 set_algebra (HashSet)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "hash_set"
+    ]
+   }
+  },
+  {
+   "names": [
+    "sum"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold (sum)",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "fold_op": "+"
+   }
+  },
+  {
+   "names": [
+    "product"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold (product)",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "fold_op": "*"
+   }
+  },
+  {
+   "names": [
+    "fold",
+    "reduce",
+    "try_fold",
+    "rfold"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold",
+   "syntax": [
+    "method"
+   ],
+   "fold_op_arg": -1
+  },
+  {
+   "names": [
+    "count"
+   ],
+   "op": "count",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-14 (count without predicate)",
+   "syntax": [
+    "method"
+   ],
+   "canon14": true,
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "min",
+    "max"
+   ],
+   "op": "min_max",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 min_max",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "min_by_key",
+    "max_by_key",
+    "min_by",
+    "max_by"
+   ],
+   "op": "min_max",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 min_max (min_by_key, ...)",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "key": true
+   }
+  },
+  {
+   "names": [
+    "find",
+    "find_map"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "position"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find (position)",
+   "syntax": [
+    "method"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "rposition"
+   ],
+   "op": "find_last",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find_last (rposition)",
+   "syntax": [
+    "method"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "rfind"
+   ],
+   "op": "find_last",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find_last (rfind)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "any",
+    "all"
+   ],
+   "op": "any_all",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 any_all",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "nth"
+   ],
+   "op": "nth",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I67 (chars().nth(k))",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0
+  },
+  {
+   "names": [
+    "last"
+   ],
+   "op": "back",
+   "form": "terminal",
+   "status": "U",
+   "source": "Iterator::last / slice::last",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "collect"
+   ],
+   "op": "collect",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 collect",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "for_each",
+    "try_for_each"
+   ],
+   "op": "for_each",
+   "form": "terminal",
+   "status": "U",
+   "source": "Iterator::for_each",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "partition"
+   ],
+   "op": "partition",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 partition (iterator -> two collections, eager)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "partition_in_place"
+   ],
+   "op": "partition",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 partition (partition_in_place, unstable)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "eq",
+    "ne",
+    "cmp",
+    "partial_cmp",
+    "lt",
+    "le",
+    "gt",
+    "ge"
+   ],
+   "op": "compare",
+   "form": "terminal",
+   "status": "U",
+   "source": "Iterator::eq etc.",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_is_iterator": true
+   }
+  },
+  {
+   "names": [
+    "is_sorted",
+    "is_sorted_by",
+    "is_sorted_by_key"
+   ],
+   "op": "is_sorted",
+   "form": "terminal",
+   "status": "U",
+   "source": "slice::is_sorted",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "sort",
+    "sort_by",
+    "sort_by_key",
+    "sort_by_cached_key"
+   ],
+   "op": "sort",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 sort (stable, buffer)",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "stable": true
+   },
+   "key_by_name": [
+    "sort_by",
+    "sort_by_key",
+    "sort_by_cached_key"
+   ]
+  },
+  {
+   "names": [
+    "sort_unstable",
+    "sort_unstable_by",
+    "sort_unstable_by_key"
+   ],
+   "op": "sort",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 sort (sort_unstable)",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "stable": false
+   },
+   "key_by_name": [
+    "sort_unstable_by",
+    "sort_unstable_by_key"
+   ]
+  },
+  {
+   "names": [
+    "select_nth_unstable",
+    "select_nth_unstable_by",
+    "select_nth_unstable_by_key"
+   ],
+   "op": "select",
+   "form": "in_place",
+   "status": "U",
+   "source": "codebook R-OP sort row (select_nth_unstable)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "reverse"
+   ],
+   "op": "reverse",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 reverse (slice)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "rotate_left",
+    "rotate_right"
+   ],
+   "op": "rotate",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I19",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "contains"
+   ],
+   "op": "contains",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 contains (slice, str)",
+   "syntax": [
+    "method"
+   ],
+   "text_op_if_string": true
+  },
+  {
+   "names": [
+    "starts_with",
+    "ends_with"
+   ],
+   "op": "compare",
+   "form": "terminal",
+   "status": "U",
+   "source": "slice/str starts_with/ends_with",
+   "syntax": [
+    "method"
+   ],
+   "args_by_name": {
+    "ends_with": {
+     "ends_with": true
+    }
+   },
+   "text_op_if_string": true
+  },
+  {
+   "names": [
+    "binary_search",
+    "binary_search_by",
+    "binary_search_by_key"
+   ],
+   "op": "binary_search",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 binary_search",
+   "syntax": [
+    "method"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "partition_point"
+   ],
+   "op": "binary_search",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 binary_search (partition_point)",
+   "syntax": [
+    "method"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "dedup",
+    "dedup_by",
+    "dedup_by_key"
+   ],
+   "op": "dedup",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 dedup",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "retain",
+    "retain_mut"
+   ],
+   "op": "retain",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 retain",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "fill",
+    "fill_with"
+   ],
+   "op": "fill",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I24",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "copy_from_slice",
+    "clone_from_slice"
+   ],
+   "op": "copy",
+   "form": "terminal",
+   "status": "U",
+   "source": "schema §5.2 copy",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "swap"
+   ],
+   "op": "swap_elements",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I102 (slice::swap)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "arity": 2
+   }
+  },
+  {
+   "names": [
+    "push",
+    "push_back",
+    "push_str"
+   ],
+   "op": "append",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I107",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "extend",
+    "extend_from_slice",
+    "append"
+   ],
+   "op": "append",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-6/R-CANON-15 (Rust extend -> append)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "insert"
+   ],
+   "op": "insert",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I15",
+   "syntax": [
+    "method"
+   ],
+   "position_arg": 0
+  },
+  {
+   "names": [
+    "remove",
+    "swap_remove"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I06",
+   "syntax": [
+    "method"
+   ],
+   "position_arg": 0
+  },
+  {
+   "names": [
+    "pop",
+    "pop_back"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I106",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "at_back": true
+   }
+  },
+  {
+   "names": [
+    "pop_front",
+    "truncate",
+    "clear",
+    "split_off"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "U",
+   "source": "schema §5.2 erase (pop/truncate/clear)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "len"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I62, I105; codebook R-CANON-14",
+   "syntax": [
+    "method"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "is_empty"
+   ],
+   "op": "is_empty",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I110",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "first"
+   ],
+   "op": "front",
+   "form": "terminal",
+   "status": "U",
+   "source": "slice::first; codebook R-CANON-12",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "get"
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "U",
+   "source": "slice::get",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_not_class": [
+     "hash_map",
+     "sorted_map",
+     "hash_set",
+     "sorted_set"
+    ]
+   }
+  },
+  {
+   "names": [
+    "as_ptr",
+    "as_mut_ptr"
+   ],
+   "op": "raw_view",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I69",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "concat",
+    "join"
+   ],
+   "op": "flatten",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-15 (vv.concat(), vv.join(sep))",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_not_class": [
+     "string"
+    ]
+   }
+  },
+  {
+   "names": [
+    "split_at",
+    "split_first",
+    "split_last"
+   ],
+   "op": "slice",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I78",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "find"
+   ],
+   "op": "search_subseq",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I72 (str::find with a string pattern)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "position_result": true,
+   "text_op": true,
+   "find_char_is_find": true
+  },
+  {
+   "names": [
+    "["
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance rust/idioms.rs I66, I101, I103",
+   "syntax": [
+    "subscript"
+   ]
+  }
+ ],
+ "collisions": [
+  {
+   "names": [
+    "map",
+    "and_then",
+    "filter",
+    "flatten",
+    "iter",
+    "unwrap_or",
+    "ok_or",
+    "map_or",
+    "copied",
+    "cloned",
+    "is_some",
+    "is_none",
+    "is_ok",
+    "unwrap"
+   ],
+   "rule": "R-EXCL-2",
+   "when": {
+    "receiver_class": [
+     "not_a_sequence"
+    ]
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-2",
+   "reason": "operation on Option / Result"
+  },
+  {
+   "names": [
+    "get",
+    "get_mut",
+    "insert",
+    "remove",
+    "contains_key",
+    "entry",
+    "contains",
+    "["
+   ],
+   "rule": "R-EXCL-1",
+   "when": {
+    "syntax": [
+     "method",
+     "subscript"
+    ],
+    "receiver_class": [
+     "hash_map",
+     "hash_set",
+     "sorted_map",
+     "sorted_set"
+    ]
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-1",
+   "reason": "keyed operation on an associative container"
+  },
+  {
+   "names": [
+    "max",
+    "min",
+    "clamp"
+   ],
+   "rule": "R-EXCL-7",
+   "when": {
+    "receiver_scalar": true
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-7",
+   "reason": "Ord::max/min on scalars"
+  },
+  {
+   "names": [
+    "clone",
+    "to_vec",
+    "to_owned"
+   ],
+   "rule": "R-EXCL-3",
+   "when": {
+    "receiver_is_iterator": false
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-3",
+   "reason": "whole-container copy without traversal at the site"
+  }
+ ],
+ "scalar_types": {
+  "integer": [
+   "i8",
+   "i16",
+   "i32",
+   "i64",
+   "i128",
+   "isize",
+   "u8",
+   "u16",
+   "u32",
+   "u64",
+   "u128",
+   "usize"
+  ],
+  "boolean": [
+   "bool"
+  ],
+  "float": [
+   "f32",
+   "f64"
+  ]
+ },
+ "optional_patterns": [
+  "Option<$T>",
+  "Result<$T, $E>"
+ ],
+ "parallel_markers": [
+  "par_iter",
+  "par_iter_mut",
+  "into_par_iter",
+  "par_chunks",
+  "par_bridge"
+ ],
+ "async_markers": [],
+ "test_attrs": [
+  "test",
+  "cfg(test)",
+  "tokio::test"
+ ],
+ "bench_attrs": [
+  "bench"
+ ],
+ "known_library_origins": [
+  "std",
+  "core",
+  "alloc"
+ ]
+}

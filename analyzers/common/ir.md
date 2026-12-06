@@ -11,6 +11,7 @@ entry keep working.
 | Date | Change |
 |---|---|
 | 2026-12-06 | IR 1, first complete version. |
+| 2026-12-06 | Added optional site field `instantiations` (F only: concrete type arguments seen for a generic site, §5.5), optional effect `rhs` value `index` (the update reads an induction variable or enumerate counter as a number, §7.6), optional `bound.from_size_of` (a bound variable computed from the size of a source, e.g. `rows = a.size() / cols`, §7.1), and the convention that a loop fact **without** `effects` means the body was not analysed (§7). |
 
 ---
 
@@ -222,6 +223,15 @@ once in `values` and referred to elsewhere by its `vid`.
   (local inference by the front end, P2), `compiler` (P3/F), `trace` (Julia tracing, F).
 - `lvl`: required in practice (P2 for a declared type, P3/F for compiler types).
 
+### 5.5 `instantiations` (F only)
+
+```json
+"instantiations": [{"type_args": ["std::vector<int>"], "at": {"path": "idioms.cpp", "line": 553, "col": 10, "token": "gsum"},
+                    "values": [{"vid": "v0", "types": [{"canonical": "std::vector<int>", "via": "compiler", "lvl": "F"}]}], "lvl": "F"}]
+```
+
+For a site in a generic definition, one entry per distinct tuple of concrete type arguments the front end saw: `type_args` as spelled, `at` the point of instantiation (or the call that caused it), and `values` giving the concrete types of the site's values (same `vid`s as in `values`). The engine emits one `instantiation` record per entry (`R-CTX-GENERIC` 4).
+
 ## 6. `chain` (library calls, methods, pipes, nested calls, operators, subscripts)
 
 ```json
@@ -328,7 +338,7 @@ an engine decision.
 | `accesses` | every access to a source in the body, outside nested loops (§7.2) |
 | `calls` | every call on a source in the body: push, insert, erase, swap, … (§7.3) |
 | `exits` | `break`, `return`, `throw`, `?`, `goto` out of the loop (§7.5) |
-| `effects` | the body's other statements, classified by shape (§7.6) |
+| `effects` | the body's other statements, classified by shape (§7.6). Give `effects: []` when the body was analysed and has none; omit the field when the body was not analysed (then every field that depends on the body is `unknown`) |
 | `loops` | nested loops, same shape, each with its own `anchor` |
 | `body_sites` | ids of other candidate site facts that lie inside the body (chains in the body that are not accesses or calls on a source of this loop); informative |
 
@@ -348,7 +358,7 @@ an engine decision.
 | `of` | for `iterator`, `pointer`, `state`: the vid it points into |
 | `range` | for `for i in R` loops: the vid of the range value `R` (an `integer_range`) when there is one |
 | `init` | where it starts, **normalised relative to a source**: `{kind: "start", of, offset}` = the first position of `of` plus `offset` (C++/Rust/Swift index 0, Julia `firstindex`/1, `begin()`, `startIndex`); `{kind: "end", of, offset}` = the past-the-end position plus `offset` (`end` always means one past the last element in every language: C++ `a.size()` and Rust `a.len()` are `{end, 0}`; the last element `a.size()-1`, Julia `length(a)` or `lastindex(a)` is `{end, -1}`); `{kind: "ivar", ivar, offset}` (`j = i + 1`, `j = i`); `{kind: "const", value}` when no source relates; `{kind: "var"}` (a variable the front end cannot relate); `{kind: "param"}` (a parameter of the function, e.g. a pointer argument) |
-| `bound` | the termination test on this variable, same normalisation, written as the limit position the variable must stay below (increasing variables: exclusive upper limit, so C++ `i < a.size()` and Julia `i <= length(a)` are both `{end, of, offset: 0}`) or must not go below (decreasing variables: `inclusive: true` means the limit itself is visited): `{kind: "end", of, offset, via_local}` (`i < a.size()`, `i <= length(a)`, `it != v.end()`; `via_local`: the bound is a local such as `n` initialised from the size of `of`), `{kind: "start", of, offset, inclusive}` (descending to the first element), `{kind: "ivar", ivar, offset}` (`i + 1 < j` → `{ivar: "j", offset: -1}`), `{kind: "var", name}` (another variable: `rows`, `cols`, `k`), `{kind: "const", value}`, `{kind: "sentinel", of}` (`while (*p)`), `{kind: "none"}` (no test on this variable) |
+| `bound` | the termination test on this variable, same normalisation, written as the limit position the variable must stay below (increasing variables: exclusive upper limit, so C++ `i < a.size()` and Julia `i <= length(a)` are both `{end, of, offset: 0}`) or must not go below (decreasing variables: `inclusive: true` means the limit itself is visited): `{kind: "end", of, offset, via_local}` (`i < a.size()`, `i <= length(a)`, `it != v.end()`; `via_local`: the bound is a local such as `n` initialised from the size of `of`), `{kind: "start", of, offset, inclusive}` (descending to the first element), `{kind: "ivar", ivar, offset}` (`i + 1 < j` → `{ivar: "j", offset: -1}`), `{kind: "var", name, from_size_of}` (another variable: `rows`, `cols`, `k`; `from_size_of`: the vid whose size the variable was computed from, as in `rows = a.size() / cols`), `{kind: "const", value}`, `{kind: "sentinel", of}` (`while (*p)`), `{kind: "none"}` (no test on this variable) |
 | `updates` | every change in the loop step or body: `{delta, conditional, from_call}`; `delta` is an integer (`1`, `-1`, `3`), `"var"` (loop-invariant non-constant), `"data"` (data-dependent), `"midpoint"` (`lo = mid + 1`, `hi = mid` in a binary search), `"call"` (assigned from a call result, `it = v.erase(it)`; `from_call` = index into `calls`) ; `conditional`: the update is under a condition inside the body |
 | `derived` | variables computed from others each iteration: `{kind: "midpoint", of: ["lo", "hi"]}` for `mid` |
 | `lvl` | |
@@ -414,7 +424,7 @@ reads; `returns`: for `return`, what is returned (`element`, `position`, `const`
 
 | `kind` | Fields | Example |
 |---|---|---|
-| `update` | `var`, `var_type`, `op`, `rhs` ∈ `element` (one element read by this loop), `elements` (an expression of elements), `const`, `other`; `conditional` | `s += a[i]` (`op "+"`, `rhs element`), `s += (x-m)*(x-m)` (`rhs elements`), `++n` (`op "+"`, `rhs const`), `s = s * 0.5 + x` (`op "other"`) |
+| `update` | `var`, `var_type`, `op`, `rhs` ∈ `element` (one element read by this loop), `elements` (an expression of elements and loop-invariant values), `index` (the expression also reads an induction variable or an enumerate counter as a number), `const`, `other`; `conditional` | `s += a[i]` (`op "+"`, `rhs element`), `s += (x-m)*(x-m)` (`rhs elements`), `++n` (`op "+"`, `rhs const`), `s = s * 0.5 + x` (`op "other"`) |
 | `assign` | `var`, `rhs` ∈ `element` `position` `const` `other`, `conditional` | `r = x; break`, `found = true` |
 | `call` | `callee`, `origin`, `args_from_elements`, `conditional` | `print(x)`, `helper(x)` |
 | `element_ref_escapes` | `how` ∈ `collected` `stored` `returned` `compared` | `out.push_back(&x)` (also visible as a call with `element_ref: kept`) |

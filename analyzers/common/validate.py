@@ -633,10 +633,11 @@ def validate_file(path, profile="full", schema_path=DEFAULT_SCHEMA, use_jsonsche
     for n, r in recs:
         if r.get("record_type") == "site" and isinstance(r.get("anchor"), dict):
             a = r["anchor"]
-            by_tok.setdefault((a.get("path"), a.get("line"), a.get("col")), []).append(a.get("ordinal", 0) or 0)
+            by_tok.setdefault((r.get("repo"), r.get("commit"), a.get("path"), a.get("line"), a.get("col")),
+                              []).append(a.get("ordinal", 0) or 0)
     for k, ords in by_tok.items():
         if sorted(ords) != list(range(len(ords))):
-            F.add(None, None, "ANCHOR-ORDINAL", "warning", f"{k[0]}:{k[1]}:{k[2]} ordinals {sorted(ords)} "
+            F.add(None, None, "ANCHOR-ORDINAL", "warning", f"{k[0]} {k[2]}:{k[3]}:{k[4]} ordinals {sorted(ords)} "
                   "are not 0..n-1", "schema.md 2.1 / R-ANCHOR-6")
     for n, r in recs:
         rt = r.get("record_type")

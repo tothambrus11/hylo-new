@@ -1,0 +1,1488 @@
+{
+ "table_version": "1",
+ "generated_by": "spec/tables/make_tables.py",
+ "status_marks": {
+  "V": "verified (schema)",
+  "S": "secondary (schema)",
+  "U": "unverified",
+  "unmarked": "schema row without a mark",
+  "corpus": "attested by the conformance corpus and its expected records",
+  "V-table": "verified while writing this table (source given)"
+ },
+ "pattern_syntax": "$X matches one balanced type argument; $... matches any argument list; matched against type.canonical, then type.spelled after removing the normalize regexes",
+ "language": "swift",
+ "normalize": [
+  "^\\s*inout\\s+",
+  "^\\s*borrowing\\s+",
+  "^\\s*consuming\\s+"
+ ],
+ "default_basis": {
+  "passes": "type",
+  "direction": "type",
+  "access": "type",
+  "size": "type",
+  "position": "type",
+  "stability": "doc",
+  "mutation": "type",
+  "element": "type",
+  "order": "doc"
+ },
+ "element_rule": "always value (R-PROV-3)",
+ "types": [
+  {
+   "pattern": [
+    "Array<$T>",
+    "[$T]",
+    "ContiguousArray<$T>"
+   ],
+   "class": "contiguous_growable",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row Array, ContiguousArray",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "doc",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "ArraySlice<$T>"
+   ],
+   "class": "slice_view",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "swap",
+     "assign",
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row ArraySlice",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "doc",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "String",
+    "Substring"
+   ],
+   "class": "string",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "finite",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "append",
+     "structural"
+    ],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row String, Substring",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "grapheme"
+  },
+  {
+   "pattern": [
+    "String.UTF8View",
+    "Substring.UTF8View"
+   ],
+   "class": "string",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "sequential",
+    "size": "finite",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row String.UTF8View",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "code_unit"
+  },
+  {
+   "pattern": [
+    "Dictionary<$K, $V>",
+    "[$K: $V]"
+   ],
+   "class": "hash_map",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "structural",
+     "assign"
+    ],
+    "element": "value",
+    "order": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row Dictionary, Set (Dictionary: + assign of values)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true,
+    "costs": [
+     "linear_first"
+    ]
+   }
+  },
+  {
+   "pattern": [
+    "Set<$T>"
+   ],
+   "class": "hash_set",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [
+     "structural"
+    ],
+    "element": "value",
+    "order": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row Dictionary, Set",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "Range<$T>",
+    "ClosedRange<$T>",
+    "CountableRange<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "random",
+    "size": "exact",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row Range<Int>, ClosedRange<Int>",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "PartialRangeFrom<$T>",
+    "CountablePartialRangeFrom<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "restartable",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "infinite",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sorted"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row PartialRangeFrom<Int> (1...)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "provided_traits": {
+    "distinct": true
+   }
+  },
+  {
+   "pattern": [
+    "StrideTo<$T>",
+    "StrideThrough<$T>"
+   ],
+   "class": "integer_range",
+   "std": true,
+   "provided": {
+    "passes": "restartable",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "unknown"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row StrideTo, StrideThrough (order sorted only if step > 0: recorded unknown unless the step is known)",
+   "provided_basis": {
+    "passes": "assumption",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "order_if_positive_step": "sorted"
+  },
+  {
+   "pattern": [
+    "UnfoldSequence<$T, $S>",
+    "UnfoldFirstSequence<$T>"
+   ],
+   "class": "generator",
+   "std": true,
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row UnfoldSequence",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   }
+  },
+  {
+   "pattern": [
+    "AsyncStream<$T>",
+    "AsyncThrowingStream<$T, $E>"
+   ],
+   "class": "generator",
+   "std": true,
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row AsyncStream; protocol row AsyncSequence: execution async",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "async_source": true
+  },
+  {
+   "pattern": [
+    "Optional<$T>",
+    "$T?"
+   ],
+   "class": "not_a_sequence",
+   "std": true,
+   "provided": null,
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-2"
+  }
+ ],
+ "protocols": [
+  {
+   "name": "Sequence",
+   "axes": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 protocol table, row Sequence / IteratorProtocol",
+   "aliases": [
+    "IteratorProtocol"
+   ]
+  },
+  {
+   "name": "Collection",
+   "axes": {
+    "passes": "multi",
+    "position": "ordered",
+    "size": "finite"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 protocol table, row Collection",
+   "implies": [
+    "Sequence"
+   ]
+  },
+  {
+   "name": "BidirectionalCollection",
+   "axes": {
+    "direction": "reverse_step"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 protocol table, row BidirectionalCollection",
+   "implies": [
+    "Collection"
+   ]
+  },
+  {
+   "name": "RandomAccessCollection",
+   "axes": {
+    "access": "random",
+    "size": "exact"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 protocol table, row RandomAccessCollection",
+   "implies": [
+    "BidirectionalCollection"
+   ]
+  },
+  {
+   "name": "MutableCollection",
+   "axes": {
+    "mutation": [
+     "swap",
+     "assign"
+    ]
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 protocol table, row MutableCollection",
+   "implies": [
+    "Collection"
+   ]
+  },
+  {
+   "name": "RangeReplaceableCollection",
+   "axes": {
+    "mutation": [
+     "append",
+     "structural"
+    ]
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 protocol table, row RangeReplaceableCollection",
+   "implies": [
+    "Collection"
+   ]
+  },
+  {
+   "name": "LazySequenceProtocol",
+   "axes": {},
+   "status": "S",
+   "source": "spec/schema.md §7.3 protocol table, row LazySequenceProtocol (stages are lazy, no axis)",
+   "implies": [
+    "Sequence"
+   ]
+  },
+  {
+   "name": "AsyncSequence",
+   "axes": {
+    "passes": "single"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 protocol table, row AsyncSequence (execution async)"
+  }
+ ],
+ "adaptors": [
+  {
+   "op": "filter",
+   "provided": {
+    "passes": "as_base",
+    "direction": "min:reverse_step",
+    "access": "sequential",
+    "size": "finite",
+    "position": "as_base",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "as_base"
+   },
+   "provided_traits": {
+    "costs": [
+     "linear_first"
+    ]
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row LazyFilterSequence/Collection"
+  },
+  {
+   "op": "map",
+   "provided": {
+    "passes": "as_base",
+    "direction": "as_base",
+    "access": "min:random",
+    "size": "as_base",
+    "position": "as_base",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row LazyMapSequence/Collection"
+  },
+  {
+   "op": "zip",
+   "provided": {
+    "passes": "restartable_if_bases",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "S",
+   "source": "spec/schema.md §7.3 class table, row Zip2Sequence (a Sequence only)"
+  },
+  {
+   "op": "enumerate",
+   "provided": {
+    "passes": "as_base",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "evaluation": "recompute",
+   "status": "U",
+   "source": "EnumeratedSequence is a Sequence (U)"
+  }
+ ],
+ "library_returns": [
+  {
+   "callee": "$partial_range_from",
+   "returns": {
+    "canonical": "PartialRangeFrom<$T>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 row PartialRangeFrom",
+   "syntax": "a..."
+  },
+  {
+   "callee": "$half_open_range",
+   "returns": {
+    "canonical": "Range<$T>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 row Range<Int>",
+   "syntax": "a..<b"
+  },
+  {
+   "callee": "$closed_range",
+   "returns": {
+    "canonical": "ClosedRange<$T>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 row ClosedRange<Int>",
+   "syntax": "a...b"
+  },
+  {
+   "callee": "stride",
+   "returns": {
+    "canonical": "StrideTo<$T>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 row StrideTo",
+   "labels": [
+    "from",
+    "to",
+    "by"
+   ]
+  },
+  {
+   "callee": "stride",
+   "returns": {
+    "canonical": "StrideThrough<$T>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 row StrideThrough",
+   "labels": [
+    "from",
+    "through",
+    "by"
+   ]
+  },
+  {
+   "callee": "sequence",
+   "returns": {
+    "canonical": "UnfoldSequence<$T, $S>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 row UnfoldSequence (sequence(first:next:))"
+  },
+  {
+   "callee": "zip",
+   "returns": {
+    "canonical": "Zip2Sequence<$A, $B>"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.3 row Zip2Sequence"
+  },
+  {
+   "callee": "indices",
+   "returns": {
+    "canonical": "Range<Int>"
+   },
+   "status": "U",
+   "source": "Array.indices is Range<Int> (U)",
+   "receiver_class": [
+    "contiguous_growable",
+    "slice_view"
+   ]
+  }
+ ],
+ "operations": [
+  {
+   "names": [
+    "reduce"
+   ],
+   "op": "fold",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 fold (reduce, reduce(into:))",
+   "syntax": [
+    "method"
+   ],
+   "fold_op_arg": -1
+  },
+  {
+   "names": [
+    "count"
+   ],
+   "op": "count",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I03 (count(where:))",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "count"
+   ],
+   "op": "size",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-14 (.count property)",
+   "syntax": [
+    "property"
+   ],
+   "canon14": true
+  },
+  {
+   "names": [
+    "first"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find (first(where:))",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "label": "where"
+   }
+  },
+  {
+   "names": [
+    "firstIndex"
+   ],
+   "op": "find",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find (firstIndex(of:/where:))",
+   "syntax": [
+    "method"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "firstRange",
+    "range"
+   ],
+   "op": "search_subseq",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I72",
+   "syntax": [
+    "method"
+   ],
+   "position_result": true,
+   "text_op": true
+  },
+  {
+   "names": [
+    "last"
+   ],
+   "op": "find_last",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find_last (last(where:))",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "label": "where"
+   }
+  },
+  {
+   "names": [
+    "lastIndex"
+   ],
+   "op": "find_last",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 find_last (lastIndex)",
+   "syntax": [
+    "method"
+   ],
+   "position_result": true
+  },
+  {
+   "names": [
+    "contains"
+   ],
+   "op": "contains",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 contains (contains(_:))",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "label": null
+   },
+   "text_op_if_string": true
+  },
+  {
+   "names": [
+    "contains"
+   ],
+   "op": "any_all",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 any_all (contains(where:))",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "label": "where"
+   }
+  },
+  {
+   "names": [
+    "allSatisfy"
+   ],
+   "op": "any_all",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 any_all (allSatisfy)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "min",
+    "max"
+   ],
+   "op": "min_max",
+   "form": "terminal",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 min_max (min(), max(), min(by:))",
+   "syntax": [
+    "method"
+   ],
+   "key_if_label": "by"
+  },
+  {
+   "names": [
+    "elementsEqual",
+    "starts",
+    "lexicographicallyPrecedes"
+   ],
+   "op": "compare",
+   "form": "terminal",
+   "status": "U",
+   "source": "Sequence.elementsEqual etc.",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "hasPrefix",
+    "hasSuffix"
+   ],
+   "op": "compare",
+   "form": "terminal",
+   "status": "U",
+   "source": "String.hasPrefix/hasSuffix",
+   "syntax": [
+    "method"
+   ],
+   "args_by_name": {
+    "hasSuffix": {
+     "ends_with": true
+    }
+   },
+   "text_op": true
+  },
+  {
+   "names": [
+    "sort"
+   ],
+   "op": "sort",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 sort (sort() in place; stable with a buffer, codebook §8.1)",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "stable": true
+   },
+   "key_if_closure": true
+  },
+  {
+   "names": [
+    "sorted"
+   ],
+   "op": "sort",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 sort (sorted() eager)",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "stable": true
+   },
+   "key_if_closure": true
+  },
+  {
+   "names": [
+    "reverse"
+   ],
+   "op": "reverse",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 reverse (reverse() in place)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "reversed"
+   ],
+   "op": "reverse",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 reverse (reversed(): lazy on Bidirectional)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_direction_min": "reverse_step"
+   }
+  },
+  {
+   "names": [
+    "reversed"
+   ],
+   "op": "reverse",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 reverse (reversed(): eager array on Sequence; codebook §8.2)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_direction_below": "reverse_step"
+   }
+  },
+  {
+   "names": [
+    "partition"
+   ],
+   "op": "partition",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I20 (partition(by:))",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "stable": false
+   }
+  },
+  {
+   "names": [
+    "removeAll"
+   ],
+   "op": "retain",
+   "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 retain (removeAll(where:))",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "label": "where"
+   }
+  },
+  {
+   "names": [
+    "removeAll"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "U",
+   "source": "removeAll() clears",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "arity": 0
+   }
+  },
+  {
+   "names": [
+    "append"
+   ],
+   "op": "append",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I25, I107",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "insert"
+   ],
+   "op": "insert",
+   "form": "in_place",
+   "status": "U",
+   "source": "RangeReplaceableCollection.insert(_:at:)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "remove"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I06 (remove(at:))",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "removeLast",
+    "popLast"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I106",
+   "syntax": [
+    "method"
+   ],
+   "args": {
+    "at_back": true
+   }
+  },
+  {
+   "names": [
+    "removeFirst",
+    "removeSubrange",
+    "replaceSubrange"
+   ],
+   "op": "erase",
+   "form": "in_place",
+   "status": "U",
+   "source": "RangeReplaceableCollection",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "swapAt"
+   ],
+   "op": "swap_elements",
+   "form": "in_place",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I102",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "map"
+   ],
+   "op": "map",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 map (map eager, lazy.map)",
+   "syntax": [
+    "method"
+   ],
+   "lazy_if_lazy_receiver": true
+  },
+  {
+   "names": [
+    "filter"
+   ],
+   "op": "filter",
+   "form": "eager",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I38",
+   "syntax": [
+    "method"
+   ],
+   "lazy_if_lazy_receiver": true
+  },
+  {
+   "names": [
+    "compactMap"
+   ],
+   "op": "filter_map",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-11 (compactMap)",
+   "syntax": [
+    "method"
+   ],
+   "lazy_if_lazy_receiver": true
+  },
+  {
+   "names": [
+    "flatMap"
+   ],
+   "op": "flat_map",
+   "form": "eager",
+   "status": "U",
+   "source": "Sequence.flatMap",
+   "syntax": [
+    "method"
+   ],
+   "lazy_if_lazy_receiver": true
+  },
+  {
+   "names": [
+    "joined"
+   ],
+   "op": "flatten",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I35, I37 (joined)",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "enumerated"
+   ],
+   "op": "enumerate",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I29",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "prefix"
+   ],
+   "op": "take",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I30",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0,
+   "when": {
+    "label": null
+   }
+  },
+  {
+   "names": [
+    "prefix"
+   ],
+   "op": "take_while",
+   "form": "lazy",
+   "status": "U",
+   "source": "prefix(while:)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "label": "while"
+   }
+  },
+  {
+   "names": [
+    "dropFirst"
+   ],
+   "op": "drop",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I66; codebook R-CANON-7",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0,
+   "k_default": "literal"
+  },
+  {
+   "names": [
+    "dropLast"
+   ],
+   "op": "drop_last",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I66; codebook R-CANON-7",
+   "syntax": [
+    "method"
+   ],
+   "k_arg": 0,
+   "k_default": "literal"
+  },
+  {
+   "names": [
+    "drop"
+   ],
+   "op": "drop_while",
+   "form": "lazy",
+   "status": "U",
+   "source": "drop(while:)",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "label": "while"
+   }
+  },
+  {
+   "names": [
+    "lazy"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-0 (.lazy)",
+   "syntax": [
+    "property"
+   ]
+  },
+  {
+   "names": [
+    "first"
+   ],
+   "op": "front",
+   "form": "terminal",
+   "status": "U",
+   "source": "Collection.first; codebook R-CANON-12",
+   "syntax": [
+    "property"
+   ]
+  },
+  {
+   "names": [
+    "last"
+   ],
+   "op": "back",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I104",
+   "syntax": [
+    "property"
+   ]
+  },
+  {
+   "names": [
+    "isEmpty"
+   ],
+   "op": "is_empty",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I110",
+   "syntax": [
+    "property"
+   ]
+  },
+  {
+   "names": [
+    "withUnsafeBufferPointer",
+    "withUnsafeMutableBufferPointer",
+    "withContiguousStorageIfAvailable",
+    "withUnsafeBytes"
+   ],
+   "op": "raw_view",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I69",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "forEach"
+   ],
+   "op": "for_each",
+   "form": "terminal",
+   "status": "U",
+   "source": "Sequence.forEach",
+   "syntax": [
+    "method"
+   ]
+  },
+  {
+   "names": [
+    "zip"
+   ],
+   "op": "zip",
+   "form": "lazy",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I26-I28, I33",
+   "syntax": [
+    "call"
+   ]
+  },
+  {
+   "names": [
+    "max",
+    "min"
+   ],
+   "op": "min_max",
+   "form": "terminal",
+   "status": "U",
+   "source": "free max/min over a sequence argument",
+   "syntax": [
+    "call"
+   ],
+   "when": {
+    "has_sequence_input": true
+   }
+  },
+  {
+   "names": [
+    "$container"
+   ],
+   "op": "collect",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/schema.md §7.6 collect (Array(...))",
+   "syntax": [
+    "constructor"
+   ],
+   "when": {
+    "has_sequence_input": true
+   }
+  },
+  {
+   "names": [
+    "["
+   ],
+   "op": "index_read",
+   "form": "terminal",
+   "status": "corpus",
+   "source": "conformance swift/idioms.swift I40, I67, I95, I101",
+   "syntax": [
+    "subscript"
+   ]
+  },
+  {
+   "names": [
+    "+"
+   ],
+   "op": "concat",
+   "form": "eager",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-10 (a + b on Swift arrays)",
+   "syntax": [
+    "operator"
+   ],
+   "when": {
+    "has_sequence_input": true
+   }
+  }
+ ],
+ "collisions": [
+  {
+   "names": [
+    "map",
+    "flatMap",
+    "compactMap",
+    "filter"
+   ],
+   "rule": "R-EXCL-2",
+   "when": {
+    "receiver_class": [
+     "not_a_sequence"
+    ]
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-2",
+   "reason": "operation on Optional"
+  },
+  {
+   "names": [
+    "[",
+    "index",
+    "updateValue",
+    "removeValue",
+    "contains"
+   ],
+   "rule": "R-EXCL-1",
+   "when": {
+    "syntax": [
+     "subscript",
+     "method"
+    ],
+    "receiver_class": [
+     "hash_map",
+     "hash_set"
+    ],
+    "label_not": [
+     "where"
+    ]
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-1",
+   "reason": "keyed operation on Dictionary/Set"
+  },
+  {
+   "names": [
+    "max",
+    "min"
+   ],
+   "rule": "R-EXCL-7",
+   "when": {
+    "no_sequence_input": true,
+    "syntax": [
+     "call"
+    ]
+   },
+   "status": "unmarked",
+   "source": "spec/codebook.md §2 R-EXCL-7",
+   "reason": "max/min of scalars"
+  }
+ ],
+ "scalar_types": {
+  "integer": [
+   "Int",
+   "Int8",
+   "Int16",
+   "Int32",
+   "Int64",
+   "UInt",
+   "UInt8",
+   "UInt16",
+   "UInt32",
+   "UInt64"
+  ],
+  "boolean": [
+   "Bool"
+  ],
+  "float": [
+   "Double",
+   "Float",
+   "Float16",
+   "Float80",
+   "CGFloat"
+  ]
+ },
+ "optional_patterns": [
+  "Optional<$T>",
+  "$T?"
+ ],
+ "parallel_markers": [
+  "DispatchQueue.concurrentPerform",
+  "concurrentPerform"
+ ],
+ "async_markers": [
+  "for_await"
+ ],
+ "test_attrs": [
+  "Test",
+  "XCTestCase"
+ ],
+ "bench_attrs": [],
+ "known_library_origins": [
+  "std",
+  "Swift",
+  "Foundation"
+ ]
+}
