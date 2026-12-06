@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/maustinstar/swiftui-drawer",
  "commit": "6d22f5c1362bfa71f2915c28aebba343b9243363",
- "start": "2026-12-06T02:10:04+00:00",
+ "start": "2026-12-06T02:18:37+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,15 +15,15 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 7.032,
- "engine_seconds": 0.04,
+ "front_end_seconds": 8.193,
+ "engine_seconds": 0.064,
  "engine_messages": [
   "engine: 10 candidate facts -> 9 records (swift, level P3)"
  ],
- "end": "2026-12-06T02:10:11+00:00",
- "wall_seconds": 7.072,
- "cpu_seconds": 7.115,
- "peak_memory_mb": 187.6,
+ "end": "2026-12-06T02:18:45+00:00",
+ "wall_seconds": 8.257,
+ "cpu_seconds": 7.246,
+ "peak_memory_mb": 187.3,
  "files_seen": 9,
  "files_analysed": 9,
  "files_failed": 0,
@@ -35,7 +35,7 @@
  "first_error": "Sources/Drawer/Drawer.swift:11:52: error: cannot find type 'View' in scope",
  "network_used": false,
  "project_code_run": false,
- "compiler_seconds": 6.92,
+ "compiler_seconds": 7.95,
  "files_typechecked": 8,
  "compiler_errors": 106,
  "imports_blanked": {

@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/instant-solutions/istimeline",
  "commit": "4c4b8ca7d15288cea38c31eb77e48226d1765a99",
- "start": "2026-12-06T02:10:15+00:00",
+ "start": "2026-12-06T02:18:52+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,16 +15,16 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.046,
- "engine_seconds": 0.031,
+ "front_end_seconds": 0.128,
+ "engine_seconds": 0.063,
  "engine_messages": [
   "engine: site f1-10: AttributeError: 'Unit' object has no attribute 'pos_used'",
   "engine: 11 candidate facts -> 10 records (swift, level P2)"
  ],
- "end": "2026-12-06T02:10:15+00:00",
- "wall_seconds": 0.077,
- "cpu_seconds": 0.127,
- "peak_memory_mb": 20.4,
+ "end": "2026-12-06T02:18:52+00:00",
+ "wall_seconds": 0.191,
+ "cpu_seconds": 0.142,
+ "peak_memory_mb": 20.5,
  "files_seen": 5,
  "files_analysed": 5,
  "files_failed": 0,

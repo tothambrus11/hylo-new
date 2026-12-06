@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/dreymonde/time",
  "commit": "999a19b07607bdfc8f02ddba2275054f1b612984",
- "start": "2026-12-06T02:10:13+00:00",
+ "start": "2026-12-06T02:18:49+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,15 +15,15 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.047,
- "engine_seconds": 0.028,
+ "front_end_seconds": 0.13,
+ "engine_seconds": 0.051,
  "engine_messages": [
   "engine: 33 candidate facts -> 33 records (swift, level P0)"
  ],
- "end": "2026-12-06T02:10:13+00:00",
- "wall_seconds": 0.075,
- "cpu_seconds": 0.129,
- "peak_memory_mb": 20.4,
+ "end": "2026-12-06T02:18:49+00:00",
+ "wall_seconds": 0.181,
+ "cpu_seconds": 0.154,
+ "peak_memory_mb": 20.5,
  "files_seen": 15,
  "files_analysed": 15,
  "files_failed": 0,

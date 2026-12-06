@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/aguilarpgc/timelapse",
  "commit": "3150a438d45ea056d72211e3f595197e095f673c",
- "start": "2026-12-06T02:10:12+00:00",
+ "start": "2026-12-06T02:18:47+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,14 +15,14 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.118,
- "engine_seconds": 0.025,
+ "front_end_seconds": 0.197,
+ "engine_seconds": 0.03,
  "engine_messages": [
   "engine: site f2-1: AttributeError: 'Unit' object has no attribute 'pos_used'",
   "engine: 4 candidate facts -> 3 records (swift, level F)"
  ],
- "end": "2026-12-06T02:10:12+00:00",
- "wall_seconds": 0.143,
+ "end": "2026-12-06T02:18:47+00:00",
+ "wall_seconds": 0.227,
  "cpu_seconds": 0.196,
  "peak_memory_mb": 76.5,
  "files_seen": 9,

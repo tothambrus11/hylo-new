@@ -7,7 +7,7 @@
  "language": "swift",
  "repo": "https://github.com/aguilarpgc/timelapse",
  "commit": "3150a438d45ea056d72211e3f595197e095f673c",
- "start": "2026-12-06T02:10:12+00:00",
+ "start": "2026-12-06T02:18:46+00:00",
  "tool_versions": {
   "python": "3.13.18",
   "os": "Linux 6.18.44-fc-v1252",
@@ -15,15 +15,15 @@
   "tree-sitter-swift": "0.7.4"
  },
  "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
- "front_end_seconds": 0.419,
- "engine_seconds": 0.026,
+ "front_end_seconds": 0.577,
+ "engine_seconds": 0.045,
  "engine_messages": [
   "engine: site f2-1: AttributeError: 'Unit' object has no attribute 'pos_used'",
   "engine: 4 candidate facts -> 3 records (swift, level P3)"
  ],
- "end": "2026-12-06T02:10:12+00:00",
- "wall_seconds": 0.445,
- "cpu_seconds": 0.499,
+ "end": "2026-12-06T02:18:47+00:00",
+ "wall_seconds": 0.622,
+ "cpu_seconds": 0.521,
  "peak_memory_mb": 130.8,
  "files_seen": 9,
  "files_analysed": 9,
@@ -36,7 +36,7 @@
  "first_error": "Example/ExampleTimeLapse/ExampleTimeLapse/AppDelegate.swift:11:1: error: 'UIApplicationMain' class must conform to the 'UIApplicationDelegate' protocol",
  "network_used": false,
  "project_code_run": false,
- "compiler_seconds": 0.28,
+ "compiler_seconds": 0.41,
  "files_typechecked": 8,
  "compiler_errors": 79,
  "imports_blanked": {

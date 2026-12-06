@@ -7,7 +7,7 @@
   "repo": "https://github.com/acm-vit/reverse-coding-2022-solutions",
   "commit": "06f769da5e2406577c3073c758534936c26df0de",
   "level": "P3",
-  "start_time": "2026-12-06T02:14:09+00:00",
+  "start_time": "2026-12-06T02:18:30+00:00",
   "tool_versions": {
     "python": "3.13.18",
     "tree-sitter": "0.27.0",
@@ -41,10 +41,10 @@
       "engine: 213 candidate facts -> 185 records (cpp, level P3)"
     ]
   },
-  "end_time": "2026-12-06T02:14:47+00:00",
-  "wall_seconds": 38.2,
-  "cpu_seconds": 37.75,
-  "peak_memory_mb": 154.7,
+  "end_time": "2026-12-06T02:19:10+00:00",
+  "wall_seconds": 40.68,
+  "cpu_seconds": 37.8,
+  "peak_memory_mb": 154.4,
   "peak_memory_note": "max resident set size of this process and of its largest child (KB from getrusage / 1024)",
   "files_seen": 41,
   "files_analysed": 41,
