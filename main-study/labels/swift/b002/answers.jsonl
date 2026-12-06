@@ -44,3 +44,7 @@
 {"task_id": "Tbda3da21d2dd", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
 {"task_id": "Tb52963910de1", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1, "notes": "imports and one call of a repository function"}
 {"task_id": "T8eb182fac421", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 12}
+{"task_id": "Tb765337ecb2d", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 16}
+{"task_id": "T57de4b4affe8", "status": "nosite", "rules": [], "minutes": 1, "notes": "UITableView construction closure"}
+{"task_id": "Tdaf2bfa4d0c8", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 14}
+{"task_id": "Tfd9f62174070", "status": "labelled", "sites": 0, "undetermined": 2, "minutes": 8}

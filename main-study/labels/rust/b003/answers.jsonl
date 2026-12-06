@@ -30,3 +30,7 @@
 {"task_id": "T94e4325c012e", "status": "nosite", "rules": ["R-EXCL-2", "R-STATUS-2"], "minutes": 2, "notes": "env::var_os Option and_then/or_else; PathBuf::join (non-sequence row)"}
 {"task_id": "Tbe03a66fed76", "status": "nosite", "rules": [], "minutes": 2, "notes": "std::process::Command construction and env_remove; no candidate"}
 {"task_id": "Tfe0469234224", "status": "labelled", "sites": 2, "undetermined": 1, "minutes": 8, "notes": "as_bytes() views handed to blake3 Hasher::update: identity views not consumed by a stage (R-EXCL-12, R-EXCL-11)"}
+{"task_id": "Tfd0f0ce90b9e", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T6fe3c669e725", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "calls of repository trait method HasVariables::add_variables"}
+{"task_id": "T0b1c3c32dcfa", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5}
+{"task_id": "T96ed89f83f18", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 6, "notes": "\"a\".repeat(n) is construction with a size (R-EXCL-3)"}

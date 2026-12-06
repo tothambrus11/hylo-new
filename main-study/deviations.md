@@ -28,3 +28,14 @@ effect. Departures that happened before the freeze are in section 0.5 of the pre
 - **Effect.** None on the pre-registered estimates: trial labels go to
   `main-study/labels-model-trial/` and enter no estimate. The main labellers are not told
   about the trial.
+
+## DV-3 (2026-12-06) Labeller training is practice, not a blind test
+
+- **Plan.** Section 0.4 of the pre-registration says each labeller labels the worked examples
+  W21 to W30 "blind" before its batch.
+- **Change.** The brief also tells labellers to read the whole codebook first, which contains
+  the answers. The first labeller to finish reported this. Training is now described as
+  practice: the labeller writes its own label for each example before rereading that answer.
+  Reworded in `main-study/labeller-brief.md`. Labellers already running keep the old wording.
+- **Effect.** None on the estimates. Training results are not used as an accuracy measure;
+  label accuracy comes from the doubled quarter.

@@ -22,3 +22,6 @@
 {"task_id": "Tb55065fa3591", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 10, "notes": "Path/PathBuf operations are not sequences (tables); string != format! comparisons (R-EXCL-5); array literal construction (R-EXCL-3)"}
 {"task_id": "T5818cdbb9c67", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 15, "notes": "Vec::with_capacity is a size construction (R-EXCL-3)"}
 {"task_id": "T247c280dcd61", "status": "nosite", "rules": ["R-STATUS-2", "R-EXCL-5", "R-EXCL-7"], "minutes": 4, "notes": "PathBuf::to_str (PathBuf is a table non-sequence); OpenOptions::truncate(true) is a builder flag on a non-sequence std type; debug!/format! formatting; serde_json::to_writer_pretty serialisation"}
+{"task_id": "Te0fcb7d5da14", "status": "labelled", "sites": 0, "undetermined": 3, "minutes": 14, "notes": "get_at on goblin Strtab (third-party method, R-EXCL-11); name == literal comparisons (R-EXCL-5); read(path) file I/O"}
+{"task_id": "T8d411c21800a", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8, "notes": "params.get / headers[..] keyed on HashMap (R-EXCL-1); == string comparisons (R-EXCL-5); vec! literal; repository methods"}
+{"task_id": "Tc4aab05b8874", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}

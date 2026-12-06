@@ -51,10 +51,12 @@ audit is thrown away and relabelled.
 
 ## Training, before your first task
 
-Label the ten version 2 worked examples of the codebook (section 5, W21 to W30) on your own:
-cover each example's answer, write your label in `<workdir>/training.jsonl`, then compare with
-the codebook's answer and note every difference in `<workdir>/training-notes.md` with the rule
-that explains it. This replaces the longer training of guide section 10.
+Study the ten version 2 worked examples of the codebook (section 5, W21 to W30). For each, write
+your own label in `<workdir>/training.jsonl` before you reread the codebook's answer for that
+example, then note every difference in `<workdir>/training-notes.md` with the rule that explains
+it. You will already have read the answers while reading the codebook; that is expected. The
+aim is practice with the format and the rules, not a test. This replaces the longer training of
+guide section 10.
 
 ## Working through the batch
 
