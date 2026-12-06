@@ -77,7 +77,7 @@ the 161 agreed sites 110/161 = 0.683, needed class right on 82/109 = 0.75, all c
 | 6 | F-ALIAS (FE): cursor through a cast or an alias of the induction variable (`it = (T*)p; *++it`, Cython `d = t13`) not linked, loop dropped by R-EXCL-8 or wrong source | 5 (3 misses, 2 field) (+3) | solvespace `src/util.cpp:53` do-loop over `*++it`, T91bc4f289ad7 | recall +0.02; needed class +2/109 |
 | 7 | E-RETRAV (ENG): R-PASS-2 groups include keyed lookups, appends into the source, constant-index accesses | 4 field (+2) | solvespace `src/export.cpp:918` loop over `colors` restartable because of the keyed `colors.find`/`emplace`/`[]`, T5b00dcffa1ce | needed class and core axes +4/109 (+0.04) |
 | 8 | F-P3MEMBER (FE): P3/F compiler types are not attached to member expressions (`a.b`, `p->b`) | 4 field at P3, and the reason the 20 I-HEADER field cases do not recover at P3 | endless-sky `source/test/Test.cpp:435` `context.callstack.pop_back()` still class unknown at P3, Te32a5741f5ff | at P3, class right on up to 20 more of 49 matched sites |
-| 9 | E-CANON12W + E-ATLIT (ENG): R-CANON-12 only for index_read (written `v[0] = x` stays index_write); `at(0)`/`at(3)` not constant (random) | 5 field (+2) | turtlebot3 `turtlebot3_fake_node.cpp:219` `odom_pose_[0] += ...` (label front), Tcffc30178b00; timerrunnner `args.at(3)` random, T6547a6dcf53b | ops +3/109, needed class +2/109; at scale 18 636 P2 `index_write` records with a sequential index |
+| 9 | E-CANON12W + E-ATLIT (ENG): R-CANON-12 only for index_read (written `v[0] = x` stays index_write); `at(0)`/`at(3)` not constant (random) | 5 field (+2) | turtlebot3 `turtlebot3_fake_node.cpp:219` `odom_pose_[0] += ...` (label front), Tcffc30178b00; timerrunnner `args.at(3)` random, T6547a6dcf53b | ops +3/109, needed class +2/109; at scale none of the 30 474 P2 `index_write` subscript records is ever canonicalised (18 636 have a constant index) |
 | 10 | E-SLICE (ENG): `substr(1)` not `drop`; slice with constant start and variable end treated as a jump | 2 field (+2) | daniele77/cli `fromstring.h:132` `s = s.substr(1)`, T423bf66f2a4a (wrong at P2, P3 and F) | needed class +2/109 |
 
 Next in line, two cases each: F-FIELDWRITE (field write through `v[0].x =`/`back().x =` not reported as
@@ -118,7 +118,7 @@ repositories.
 because the 29 agreed false detections fall mostly in low-weight strata; the four largest repositories
 hold 0.81 of the sample-A weight and 14 of their 16 tasks are hits. Unweighted it is 0.77. 17 of the 29
 false detections are the codebook's analyzer/labeller split on unconfirmed name collisions (C-EXCL7),
-7 are keyed operations on std maps whose type is declared in another file (INFO), 3 engine defects
+7 are keyed operations on std maps whose type is declared in another file or a dependency (INFO), 3 engine defects
 (E-UNQUAL twice, E-LOOPKEYED), 1 front-end induction-variable error, 1 Qt table gap.
 
 ## Why the full level is no better than the syntax levels

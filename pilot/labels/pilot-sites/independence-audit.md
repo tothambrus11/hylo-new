@@ -44,6 +44,13 @@ Produced by `pilot/labels/audit_independence.py` after all sixteen labelling run
   output for its own tasks. The three runs that do not mention the folder finished
   before the coordinator's notice.
 
+- **A consequence found later by the error analysis.** Four Rust labels carry the same
+  wrong anchor column in both labellers. The two labellers of the first half of the
+  Rust tasks used the same column helper after the file-name collision above, so the
+  error was shared. It affects anchor columns only, not any judgement field, but it
+  is a real loss of independence for that field on those tasks, and it shows that
+  the shared folder had an effect and not merely a risk.
+
 ## Limits
 
 A log search finds files opened by name. It cannot show a file read through a
