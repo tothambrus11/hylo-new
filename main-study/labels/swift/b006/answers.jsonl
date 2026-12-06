@@ -13,3 +13,4 @@
 {"task_id": "T2ec17520043c", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 7, "notes": "line 435 '+' joins two interpolated string literals: constant operands only (R-CANON-20, R-EXCL-5), not a candidate"}
 {"task_id": "T27071c52a981", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 14}
 {"task_id": "Tbf4be9aa0edf", "status": "nosite", "minutes": 4, "notes": "event-loop construction and next() on event loop groups (NIOTSEventLoopGroup is a repository non-sequence class; next() is not a Swift sequence operation of the tables); no candidate"}
+{"task_id": "T7b7f1da50af7", "status": "labelled", "sites": 3, "undetermined": 0, "rules": ["R-EXCL-7", "R-EXCL-2", "R-EXCL-8", "R-EXCL-5"], "minutes": 8, "notes": "source.partition is a repository Publisher method (R-EXCL-7a); sink is a publisher op (R-EXCL-2); (0 ... 10).forEach sends values and positions no source (R-EXCL-8); XCTAssertEqual comparison R-EXCL-5"}
