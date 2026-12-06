@@ -16,3 +16,4 @@ cleared; any other occurrence fails the batch, which is then relabelled.
 | swift | b004 | `_manifests` 1, `records.jsonl` 1 above baseline | all 3 occurrences are in reads of allowed files (brief, guide, schema) | cleared |
 | julia | b003 | `records.jsonl` 2 above baseline | occurrences in reads of allowed files and in the `--help` text of `validate.py`; the same command listed `analyzers/common/` (engine source, not analyzer output) | cleared |
 | julia | b002 | `records.jsonl` 1 above baseline | all 3 occurrences are in reads of allowed files | cleared |
+| swift | b005 | `records.jsonl` 1 above baseline | all 3 occurrences are in reads of allowed files; the labeller also read `spec/CHANGELOG.md`, which guide section 7 directs labellers to | cleared |
