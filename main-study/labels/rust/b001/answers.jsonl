@@ -1,0 +1,3 @@
+{"task_id": "T6a3b20b8fdba", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "mem::swap of two whole fields (self.b, self.c): a whole-value swap, not a positional swap_elements"}
+{"task_id": "T1f4b267d9b41", "status": "nosite", "rules": [], "minutes": 2, "notes": "top-level attributes, mod/use items and closing braces only; no candidate"}
+{"task_id": "Tb69c5116cab3", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-3", "R-EXCL-5", "R-EXCL-7"], "minutes": 4, "notes": "BTreeMap insert by key; vec! literal constructions; assert_eq! struct comparison; repository constructors/methods"}
