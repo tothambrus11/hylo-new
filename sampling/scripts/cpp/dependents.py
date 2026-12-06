@@ -9,7 +9,10 @@ non-build dependency on it:
          tool_requires/build_requires/test_requires are excluded.
 Dependents are counted within each registry and stored as "vcpkg:N" / "conan:N".
 Repository-level D_i is the number of distinct (registry, dependent) pairs over
-all packages mapping to the repository (computed in draw_pilot.py).
+all packages mapping to the repository, EXCLUDING dependents whose own repository
+has the same owner (computed in draw_pilot.py). Without that exclusion the ~170
+modular Boost ports (one repository each under boostorg, depending on each other)
+fill the head tier.
 
 Usage: python3 -I dependents.py DATA_DIR OUT_TSV
 """
@@ -64,10 +67,10 @@ def conan(data):
 def main():
     data, out = sys.argv[1], sys.argv[2]
     with open(out, "w") as fh:
-        fh.write("registry\tpackage\tdependents\n")
+        fh.write("registry\tpackage\tdependents\tdependent_names\n")
         for reg, fn in (("vcpkg", vcpkg), ("conan", conan)):
             for k, v in sorted(fn(data).items()):
-                fh.write(f"{reg}\t{k}\t{len(v)}\n")
+                fh.write(f"{reg}\t{k}\t{len(v)}\t{','.join(sorted(v))}\n")
 
 
 if __name__ == "__main__":

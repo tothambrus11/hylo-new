@@ -36,10 +36,13 @@ def joss(out):
             if not js:
                 break
             for p in js:
+                langs = p.get("languages") or []
+                if isinstance(langs, str):  # the API returns "Kotlin, C++, Python"
+                    langs = [x.strip() for x in langs.split(",") if x.strip()]
                 fh.write(json.dumps({
                     "name": p.get("title", "")[:120], "version": p.get("doi", ""),
                     "repo_url": p.get("software_repository", ""), "pkg_type": "joss-paper",
-                    "lang_signal": "declared:" + ",".join(p.get("languages") or []),
+                    "lang_signal": "declared:" + ",".join(langs),
                     "domain_hint": "research:" + ",".join((p.get("tags") or [])[:4]),
                     "extra": f"year:{p.get('year')}"}) + "\n")
             page += 1

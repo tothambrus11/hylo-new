@@ -41,7 +41,7 @@ SEED = "D3-pilot-2026-12-06"
 LANG = "cpp"
 R_SRC, D_SRC = ["conan", "vcpkg"], ["spack", "ros2-jazzy", "arduino"]
 A_SRC = ["homebrew", "debian-stable", "flathub", "osgameclones", "kde", "joss"]
-E6 = re.compile(r"advent-?of-?code|\baoc\b|exercism|leetcode|homework|assignment|course|tutorial|learning-|-examples|\bkata\b|practice|\blab\d|exercise|cs\d{2,3}|dotfiles", re.I)
+E6 = re.compile(r"advent-?of-?code|\baoc\b|exercism|leetcode|homework|assignment|course|tutorial|learning-|-examples|\bkata\b|practice|\blab\d|exercise|cs\d{2,3}|dotfiles|solutions|koans|codeforces|competitive-programming", re.I)
 E11 = {"github.com/llvm/llvm-project", "github.com/gcc-mirror/gcc", "github.com/microsoft/stl",
        "github.com/llvm-mirror/libcxx", "github.com/llvm/llvm-project-release-prs"}
 ALLOC = {
@@ -104,15 +104,24 @@ def resolves(url):
 def main():
     union_p, deps_p, fdir, host_p = sys.argv[1:5]
     verify = "--no-verify" not in sys.argv
-    deps = {}
-    for r in csv.DictReader(open(deps_p), delimiter="\t"):
-        deps[(r["registry"], r["package"])] = int(r["dependents"])
-    # repo -> registry D_i (sum over packages of dependents; approximation of distinct pairs)
-    d_repo = defaultdict(int)
+    pkg_repo = {}
     for src in ("vcpkg", "conan"):
         for r in csv.DictReader(open(os.path.join(fdir, src + ".tsv")), delimiter="\t"):
             if r["repo_url"]:
-                d_repo[canonical_url(r["repo_url"])] += deps.get((src, r["name"]), 0)
+                pkg_repo[(src, r["name"])] = canonical_url(r["repo_url"])
+    owner = lambda cu: "/".join(cu.split("/")[:4])
+    # repo -> registry D_i: distinct (registry, dependent) pairs, dependents of the same owner excluded
+    d_sets = defaultdict(set)
+    for r in csv.DictReader(open(deps_p), delimiter="\t"):
+        cu = pkg_repo.get((r["registry"], r["package"]))
+        if not cu:
+            continue
+        for dname in filter(None, r["dependent_names"].split(",")):
+            dcu = pkg_repo.get((r["registry"], dname), "")
+            if dcu and owner(dcu) == owner(cu):
+                continue
+            d_sets[cu].add((r["registry"], dname))
+    d_repo = {k: len(v) for k, v in d_sets.items()}
     # kde mirrors on GitHub for popularity
     host = {}
     for line in open(host_p, encoding="utf-8"):
