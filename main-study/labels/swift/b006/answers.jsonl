@@ -14,3 +14,10 @@
 {"task_id": "T27071c52a981", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 14}
 {"task_id": "Tbf4be9aa0edf", "status": "nosite", "minutes": 4, "notes": "event-loop construction and next() on event loop groups (NIOTSEventLoopGroup is a repository non-sequence class; next() is not a Swift sequence operation of the tables); no candidate"}
 {"task_id": "T7b7f1da50af7", "status": "labelled", "sites": 3, "undetermined": 0, "rules": ["R-EXCL-7", "R-EXCL-2", "R-EXCL-8", "R-EXCL-5"], "minutes": 8, "notes": "source.partition is a repository Publisher method (R-EXCL-7a); sink is a publisher op (R-EXCL-2); (0 ... 10).forEach sends values and positions no source (R-EXCL-8); XCTAssertEqual comparison R-EXCL-5"}
+{"task_id": "T028279dad624", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 8}
+{"task_id": "T8ab95e9c3bb9", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "content.map resolves to the repository extension View.map (BaseModifier.swift:57): R-EXCL-7a"}
+{"task_id": "T545966aab412", "status": "nosite", "minutes": 1, "notes": "initializer calling super.init only; no candidate"}
+{"task_id": "T75e94bd439e1", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 4, "notes": "map/flatMap chain on EventLoopFuture (the channelInitializer closure is declared to return EventLoopFuture<Void>, NIOTSConnectionBootstrap.swift:118): R-EXCL-2"}
+{"task_id": "T713ac339c1fa", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "T86693106fdbc", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 12}
+{"task_id": "T4674b3d1b6ef", "status": "nosite", "minutes": 2, "notes": "TLS handler construction (external NIOSSL types, nil-coalescing); no candidate"}

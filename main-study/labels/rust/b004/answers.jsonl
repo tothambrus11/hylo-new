@@ -1,1 +1,5 @@
 {"task_id": "T8a468731e13b", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 8}
+{"task_id": "T9b926f4fde39", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 15, "notes": "config[\"token\"] (yaml_rust::Yaml, string key) keyed lookup R-EXCL-1, no record; rx.try_recv() once in a closure (not a draining loop): not recorded, see gaps.md"}
+{"task_id": "Td1f963252fb6", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6, "notes": "[0; 10] literal R-EXCL-3; reader.read_exact(&mut buf) passes the array itself to an I/O call: not a site"}
+{"task_id": "T0a40e7d0b136", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4, "notes": "array literal argument R-EXCL-3; repository helper calls R-EXCL-7; {cats:?} formatting R-EXCL-5"}
+{"task_id": "T7486b02f7056", "status": "nosite", "rules": ["R-CTX-MACRO"], "minutes": 2, "notes": "imports, a derive(Parser) with an inline grammar string, a unit struct and #[test]: no candidate (derive output is generated code)"}

@@ -16,3 +16,10 @@
 {"task_id":"T6a9e62a7a5f9","status":"labelled","sites":1,"undetermined":0,"minutes":5}
 {"task_id":"T04f61f151aab","status":"labelled","sites":2,"undetermined":0,"minutes":12}
 {"task_id":"T3d59753679d6","status":"labelled","sites":1,"undetermined":0,"minutes":5}
+{"task_id":"T02ef53f085a1","status":"labelled","sites":4,"undetermined":0,"minutes":22}
+{"task_id":"Tb0dda8afbb81","status":"labelled","sites":3,"undetermined":0,"minutes":18}
+{"task_id":"T0637dbb09463","status":"nosite","rules":[],"minutes":1,"notes":"typealiases only"}
+{"task_id":"T6f173fcd1518","status":"nosite","rules":[],"minutes":2,"notes":"UISceneConfiguration construction; no sequence candidate"}
+{"task_id":"T62f27415cb6a","status":"nosite","rules":[],"minutes":2,"notes":"imports, class header and property declarations; closing brace"}
+{"task_id":"T6eae25aaca48","status":"nosite","rules":["R-EXCL-5"],"minutes":3,"notes":"NSString doubleValue parsing; validator and formatting calls are not sequence operations"}
+{"task_id":"T94bdf0be0294","status":"labelled","sites":1,"undetermined":0,"minutes":10}

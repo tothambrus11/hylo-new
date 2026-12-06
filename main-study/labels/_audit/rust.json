@@ -57,19 +57,19 @@
    "batch": "b002",
    "labeller": "L-m-rust-b002",
    "tasks": 48,
-   "records": 159,
-   "answers": 46,
+   "records": 170,
+   "answers": 48,
    "labeller_names": {
-    "L-m-rust-b002": 159
+    "L-m-rust-b002": 170
    },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 2,
+   "unanswered_tasks": 0,
    "commit_mismatches": 0,
-   "gaps_md": false,
+   "gaps_md": true,
    "validator_errors": 0,
    "log": {
     "other_batches": 0,
@@ -81,7 +81,7 @@
      "draw\\.json": 0
     },
     "analyzer_output": {
-     "records\\.jsonl": 0,
+     "records\\.jsonl": 2,
      "facts\\.jsonl": 0,
      "run-summary\\.json": 0,
      "pilot-records": 0,
@@ -99,7 +99,9 @@
     "manifests_beyond_baseline": {
      "_manifests": 1
     },
-    "analyzer_output_beyond_baseline": {}
+    "analyzer_output_beyond_baseline": {
+     "records\\.jsonl": 2
+    }
    },
    "verdict": "fail"
   },
@@ -159,17 +161,17 @@
    "batch": "b004",
    "labeller": "L-m-rust-b004",
    "tasks": 48,
-   "records": 7,
-   "answers": 1,
+   "records": 14,
+   "answers": 5,
    "labeller_names": {
-    "L-m-rust-b004": 7
+    "L-m-rust-b004": 14
    },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 47,
+   "unanswered_tasks": 43,
    "commit_mismatches": 0,
    "gaps_md": false,
    "validator_errors": 0,
@@ -207,17 +209,20 @@
    "batch": "b005",
    "labeller": "L-m-rust-b005",
    "tasks": 49,
-   "records": 0,
-   "answers": 0,
-   "labeller_names": {},
+   "records": 1,
+   "answers": 2,
+   "labeller_names": {
+    "L-m-rust-b005": 1
+   },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 49,
+   "unanswered_tasks": 47,
    "commit_mismatches": 0,
    "gaps_md": false,
+   "validator_errors": 0,
    "log": {
     "other_batches": 0,
     "manifests": {

@@ -27,3 +27,6 @@
 {"task_id": "Te7da0147d898", "status": "labelled", "sites": 6, "undetermined": 4, "minutes": 35}
 {"task_id": "T609b4186a2ba", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 6, "notes": "lines 11-28 are literal constructions (R-EXCL-3)"}
 {"task_id": "T4703570a73c3", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 10}
+{"task_id": "T5c4b8f2759b7", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 12}
+{"task_id": "T08737e414e3c", "status": "labelled", "sites": 0, "undetermined": 10, "minutes": 15}
+{"task_id": "T97c25c0cce1e", "status": "labelled", "sites": 1, "undetermined": 2, "minutes": 12}

@@ -33,3 +33,9 @@
 {"task_id": "T29e028b3ea33", "status": "nosite", "rules": [], "minutes": 2, "notes": "lines 1 and 50-52: module header, export, end; no candidate"}
 {"task_id": "T7a341bf37daa", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
 {"task_id": "Tc9a0a4c03126", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 10}
+{"task_id": "Te0ae09b7aa08", "status": "labelled", "sites": 4, "undetermined": 2, "minutes": 18}
+{"task_id": "T67ab2f44f4bd", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 14}
+{"task_id": "T39248447fbf1", "status": "nosite", "rules": [], "minutes": 2, "notes": "module header, using/include/export lines and @reexport of modules; no candidate"}
+{"task_id": "Tef490e96f1a3", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "T3b4109b54b2d", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T1f311993f66a", "status": "labelled", "sites": 1, "undetermined": 2, "minutes": 8}

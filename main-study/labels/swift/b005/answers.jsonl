@@ -4,3 +4,12 @@
 {"task_id": "T55cbc809afbd", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
 {"task_id": "Te8a0b656a4c9", "status": "nosite", "rules": [], "minutes": 2, "notes": "castOrThrow: a cast and a throw; no sequence candidate"}
 {"task_id": "T90409d19aaee", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10}
+{"task_id": "T325c8d8184a1", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "T7202070ba7cd", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 7}
+{"task_id": "T3eeea957858a", "status": "nosite", "rules": [], "minutes": 3, "notes": "initializer: property assignments, an option-set literal and an observer closure; no sequence candidate"}
+{"task_id": "T1148696c1e2b", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 5}
+{"task_id": "T2c952318a97a", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "Td05aa385fcdd", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty delegate method (comments only)"}
+{"task_id": "Td60a6ddc4121", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "Tc2e66eadc85c", "status": "nosite", "rules": [], "minutes": 1, "notes": "forwards a closure to a stored handler; no sequence candidate"}
+{"task_id": "Ta4c37098c886", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 14}
