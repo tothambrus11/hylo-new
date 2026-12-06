@@ -14,7 +14,7 @@ mkdir -p "$B"
 RV3=$DEPS/range-v3/include
 FLUX=$DEPS/flux-v0.4.0/include
 SALG=$DEPS/swift-algorithms/Sources/Algorithms
-export SWIFT_BACKTRACE=enable=no
+export SWIFT_BACKTRACE=enable=no SWIFT_DETERMINISTIC_HASHING=1
 
 versions() {
   echo "# demo: $DEMO_NAME   run: $(date -u +%Y-%m-%dT%H:%MZ)"

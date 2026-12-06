@@ -107,3 +107,30 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
 - **Evidence.** In the pilot check samples, none of 10 C-labelled repositories
   contained C++ files, and 1 of 10 unknown-language repositories did. Samples are
   small; the main study repeats the check at a larger size.
+
+## D-011 First agreement test of the codebook: usable, with a known ceiling
+
+- **Evidence.** Two labellers independently labelled every candidate in the C++ and
+  Julia conformance files from the schema and codebook alone (blind copy: descriptive
+  function names and trap markers removed). `pilot/labels/conformance/agreement.md`:
+  - labeller versus labeller: 116 of 116 C++ candidate lines and 104 of 105 Julia
+    lines given the same number of sites; identical operation sequences on all 216
+    matched sites; all nine required axes identical on 96.5% (C++) and 97.1% (Julia)
+    of sites; the weakest axis is size (96.1% and 97.5%);
+  - each labeller versus the spec author's expected records: all required axes
+    identical on 93.0% to 96.4% of sites; the weakest fields are consumption,
+    early exit, size and order.
+- **Reading.** The codebook is mechanical enough that independent applications of it
+  converge on clean, single-idiom code. This is an upper bound, for two reasons: the
+  labellers and the author are the same underlying model, and the corpus is
+  textbook code written to illustrate the rules. Agreement on real repositories is
+  the test that matters and is measured in the pilot.
+- **Decision.** Proceed to analyzers with this codebook. Revise it once, after the
+  engine builder's issue list arrives, using the labellers' notes and the
+  disagreement list (`agreement-details.json`). Known conflicts to fix: the order
+  rules against worked example W14; the two derivations of the minimum vector; where
+  a position requirement is recorded when one site produces a position and another
+  uses it; loop-nest bounds and the decomposition of insertion sort.
+- **Open.** A rater that is not the same model (a human, or the coordinator on a
+  subsample) is needed before agreement figures are quoted as more than an upper
+  bound.

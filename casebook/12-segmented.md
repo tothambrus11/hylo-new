@@ -56,7 +56,7 @@ n = 10 000, 100 000 and 1 000 000 to two decimals):
 Other output: the Rust `VecDeque` used has segments (500, 500); Swift `Deque` returns `nil` from
 `withContiguousStorageIfAvailable` when wrapped; `RigidDeque` of 7 elements after prepends
 reports `nextSpan` segment sizes `[3, 4]`. Julia (minimum wall time): `DataStructures.Deque`
-iteration 0.5-0.7 ns per element against 0.09-0.31 ns for `Vector`.
+iteration 0.5-0.8 ns per element against 0.09-0.31 ns for `Vector`.
 
 Confirmed: the cost of the flat traversal and the benefit of segment awareness, in all three
 compiled languages; [rust surprise 5] (segment-aware `VecDeque` internals). New: in libstdc++

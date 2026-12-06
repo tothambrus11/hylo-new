@@ -45,15 +45,17 @@ _ = d.startIndex                                                    // how much 
 ## 4. Demonstration
 
 Instructions executed (callgrind) to obtain the first element, and to iterate fully, after
-inserting n keys and removing all but one with capacity kept (`output.txt`):
+inserting n keys and removing all but the key that comes last in iteration order (C++: the last inserted key), with capacity
+kept (`output.txt`; Rust uses `DefaultHasher` with fixed keys and Swift runs with
+`SWIFT_DETERMINISTIC_HASHING=1`, so the layout is reproducible):
 
 | n | buckets / capacity (C++ / Rust / Swift) | C++ `begin()` | C++ iterate | Rust `iter().next()` | Rust iterate | Swift `startIndex` | Swift iterate |
 |---|---|---|---|---|---|---|---|
-| 10 000 | 10 273 / 13 144 / 12 288 | 5 | 12 | 2 198 | 4 835 | 2 984 | 2 014 |
-| 100 000 | 172 933 / 69 644 / 196 608 | 5 | 12 | 56 658 | 38 915 | 29 864 | 28 894 |
-| 1 000 000 | 1 447 153 / 1 810 776 / 1 572 864 | 5 | 12 | 375 851 | 583 169 | 230 568 | 229 598 |
+| 10 000 | 10 273 / 13 057 / 12 288 | 5 | 12 | 7 182 | 6 173 | 2 984 | 2 014 |
+| 100 000 | 172 933 / 69 976 / 196 608 | 5 | 12 | 57 358 | 49 181 | 29 864 | 28 894 |
+| 1 000 000 | 1 447 153 / 1 811 322 / 1 572 864 | 5 | 12 | 917 518 | 786 461 | 230 568 | 229 598 |
 
-Julia (minimum wall time): `first(d)` 4.2 µs, 67 µs, 512 µs for 16 384, 262 144 and 2 097 152
+Julia (minimum wall time): `first(d)` 4.2 µs, 66 µs, 512 µs for 16 384, 262 144 and 2 097 152
 slots, the same as a full iteration: linear in the slot count, despite the floor cache.
 
 Stability and order: a libstdc++ `unordered_map` rehash kept the relative order of the first 12

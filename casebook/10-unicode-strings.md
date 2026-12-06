@@ -51,7 +51,7 @@ characters alternating `a` and `é` (1.5 n UTF-8 bytes), from `output.txt`:
 | 1 000 000 | 75 002 517 | 232 | 42 053 326 | 1 144 | 178 000 960 | 182 | 351 692 | 25 | 970 782 |
 
 Julia (minimum wall time, a timing measurement; no instruction counter for JIT code was set up):
-`s[nextind(s, 0, n/4)]` 4.2 µs, 40 µs, 396 µs; `length(s)` 7 µs, 67 µs, 684 µs; `ncodeunits`
+`s[nextind(s, 0, n/4)]` 4.0 µs, 40 µs, 396 µs; `length(s)` 6.7 µs, 67 µs, 671 µs; `ncodeunits`
 and a byte-indexed read about 20-30 ns at all sizes. Byte index 3 inside `é` throws
 `StringIndexError`.
 

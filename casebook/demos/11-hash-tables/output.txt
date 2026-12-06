@@ -1,4 +1,4 @@
-# demo: 11-hash-tables   run: 2026-12-06T01:14Z
+# demo: 11-hash-tables   run: 2026-12-06T01:25Z
 # g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 # clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
 # rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
@@ -7,18 +7,18 @@
 # range-v3: 5ba39112  flux: v0.4.0  swift-algorithms: 8fdd7fe
 ## Instructions executed (callgrind) to obtain the first element, and for a full iteration, after inserting n keys and removing all but one (capacity kept)
    n         C++ begin()          C++ iterate          Rust iter().next()   Rust iterate         Swift startIndex     Swift iterate
-   10000     5                    12                   4508                 5111                 2984                 2014
-   100000    5                    12                   23527                35237                29864                28894
-   1000000   5                    12                   548121               356717               230568               229598
-   n=10000: C++ buckets=10273 size=1; Rust capacity=13106; Swift capacity=12288 count=1
-   n=100000: C++ buckets=172933 size=1; Rust capacity=69803; Swift capacity=196608 count=1
-   n=1000000: C++ buckets=1447153 size=1; Rust capacity=1810788; Swift capacity=1572864 count=1
+   10000     5                    12                   7182                 6173                 2984                 2014
+   100000    5                    12                   57358                49181                29864                28894
+   1000000   5                    12                   917518               786461               230568               229598
+   n=10000: C++ buckets=10273 size=1; Rust capacity=13057; Swift capacity=12288 count=1
+   n=100000: C++ buckets=172933 size=1; Rust capacity=69976; Swift capacity=196608 count=1
+   n=1000000: C++ buckets=1447153 size=1; Rust capacity=1811322; Swift capacity=1572864 count=1
 ## Order and position validity under mutation
    C++: relative order of the first 12 keys kept after rehash at 0 of 12 positions
 compile-check  Rust: insert into a HashMap while iterating it: rejected by compiler: error[E0502]: cannot borrow `m` as mutable because it is also borrowed as immutable
    Swift: using an index taken before growth:  -> process exit status 132 (132 = trap, SIGILL)
 ## Julia (minimum wall time; timing, not a count)
-n=10000: slots=16384 count=1; first(d) 4235.0 ns; full iteration 4237.0 ns (min wall time)
-n=100000: slots=262144 count=1; first(d) 65567.0 ns; full iteration 65573.0 ns (min wall time)
-n=1000000: slots=2097152 count=1; first(d) 512050.0 ns; full iteration 525860.0 ns (min wall time)
+n=10000: slots=16384 count=1; first(d) 4258.0 ns; full iteration 4236.0 ns (min wall time)
+n=100000: slots=262144 count=1; first(d) 67250.0 ns; full iteration 67256.0 ns (min wall time)
+n=1000000: slots=2097152 count=1; first(d) 538860.0 ns; full iteration 525975.0 ns (min wall time)
 iterating with explicit state while inserting 101 keys midway: visited 108 entries (dict now has 109)
