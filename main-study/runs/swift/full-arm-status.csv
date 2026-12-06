@@ -1,0 +1,2 @@
+order,unit_key,slug,commit,stratum,platform,where,build_outcome,first_error,extraction,extraction_error,build_seconds,extraction_seconds,wall_seconds,peak_memory_mb,files_seen,files_analysed,files_failed,files_typechecked,typed_share,candidate_sites,needs_other_platform,jobs,ci_run_id,ci_job_minutes,recorded_at
+1,https://github.com/swift-cli/execute,swift-cli__execute,41d3515550531fa06ea1795745634427c3605781,R|T4,linux,local-linux,ok,,ok,,9.79,1.52,12.8,399.6,16,16,0,13,0.8125,3,no,1,,,2026-12-06T11:00:48+00:00

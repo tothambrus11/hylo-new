@@ -1,1 +1,14 @@
 {"task_id": "T6bddb13e4c93", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 2, "notes": "self.name.as_deref() on Option<Box<[u8]>>: operation on an optional"}
+{"task_id": "T9dd4d7aab4e0", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 12, "notes": "one undetermined draining loop over winnow TokenSlice; body next_token()/first() absorbed"}
+{"task_id": "T8d8a65a7ed7c", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "Td8bbaaca97f1", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
+{"task_id": "Tda759d1bcbe8", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "only a call of repository method mock_set_client_config passing the slice itself"}
+{"task_id": "T1ef697885299", "status": "nosite", "rules": ["R-EXCL-2", "R-STATUS-2"], "minutes": 2, "notes": "Option::map; PathBuf::join on a non-sequence (tables: PathBuf not a sequence)"}
+{"task_id": "Ta674323770dc", "status": "labelled", "sites": 19, "undetermined": 0, "minutes": 30, "notes": "b1/b2 and `for _` loops are counting loops (R-EXCL-8); repo engine calls excluded (R-EXCL-7); HashMap insert/get keyed (R-EXCL-1); asserts compare whole containers (R-EXCL-5)"}
+{"task_id": "Tb158cbc6abdc", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10}
+{"task_id": "T992aca08e517", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-3", "R-EXCL-5"], "minutes": 4, "notes": "array literals passed to repository constructors; channel send; assert_eq on values"}
+{"task_id": "T704c385a8e1a", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "call of repository fn find_comments_impl passing the &str itself"}
+{"task_id": "T0c8900714235", "status": "labelled", "sites": 5, "undetermined": 1, "minutes": 18, "notes": "String == and BTreeSet::contains excluded (R-EXCL-5, R-EXCL-1); Option map/unwrap_or excluded (R-EXCL-2); visit recursion is over a user-defined tree (R-REC)"}
+{"task_id": "Tfa550871cfb9", "status": "labelled", "sites": 1, "undetermined": 8, "minutes": 25}
+{"task_id": "Tabbb93d81502", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 8}
+{"task_id": "T39b5cb850114", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}

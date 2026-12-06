@@ -1,3 +1,16 @@
 {"task_id": "T6a3b20b8fdba", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "mem::swap of two whole fields (self.b, self.c): a whole-value swap, not a positional swap_elements"}
 {"task_id": "T1f4b267d9b41", "status": "nosite", "rules": [], "minutes": 2, "notes": "top-level attributes, mod/use items and closing braces only; no candidate"}
 {"task_id": "Tb69c5116cab3", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-3", "R-EXCL-5", "R-EXCL-7"], "minutes": 4, "notes": "BTreeMap insert by key; vec! literal constructions; assert_eq! struct comparison; repository constructors/methods"}
+{"task_id": "Tc4f04d2888d8", "status": "labelled", "sites": 0, "undetermined": 9, "minutes": 18, "notes": "macro_rules jspnode! body; candidates on $val (untyped metavariable). parse/to_owned/String::from/Regexp::new not sites (R-EXCL-5, R-EXCL-3, R-EXCL-11)."}
+{"task_id": "Tf6d0e19a1f28", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "Tf51d34151342", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-3", "R-EXCL-7"], "minutes": 3, "notes": "HashMap::insert by key (channels, sound_handles: HashMap fields of AudioState); to_owned on literals; repository calls"}
+{"task_id": "Te5dd0a95dfd4", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 14, "notes": "HashMap inserts keyed (R-EXCL-1); parse/clone/vec! not sites; match on as_str() is operator comparison (R-EXCL-5)"}
+{"task_id": "T7fb532e5d1ac", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 12}
+{"task_id": "T6d5c5ffd1795", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-3", "R-EXCL-4", "R-EXCL-2"], "minutes": 4, "notes": "stack.pop() is the repository method Stack::pop (src/runtime.rs:551); clone copies; tuple destructuring; ok_or_else on Option"}
+{"task_id": "Tc3081b53c974", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T9483222edc27", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 22, "notes": "qcs.get keyed (R-EXCL-1); Option map/as_ref (R-EXCL-2); debug! formatting (R-EXCL-5); vec![] literal"}
+{"task_id": "T900aad31773b", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 12, "notes": "read_exact(&mut n_buf) passes the whole array (not a site); &n_buf[..] whole-range view passed to a repository function (R-EXCL-12)"}
+{"task_id": "Ted7c3d01bc6d", "status": "nosite", "rules": ["R-EXCL-2", "R-EXCL-11"], "minutes": 2, "notes": "POOL.get() on a OnceCell (not a sequence), unwrap on Option"}
+{"task_id": "T3797059fe385", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T5a9b12829008", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "serde_json::from_str is parsing (R-EXCL-5)"}
+{"task_id": "Teda417eb053f", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 20, "notes": "v[..] on serde_json::Value (tables: not a sequence); to_string copies/literals (R-EXCL-3); from_str/to_string parsing/serialisation (R-EXCL-5); read_to_string I/O; items(&opts) passes the container"}

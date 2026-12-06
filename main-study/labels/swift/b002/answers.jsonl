@@ -1,0 +1,29 @@
+{"task_id": "T503c5af76044", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 14}
+{"task_id": "T88bcf04ad910", "status": "nosite", "rules": [], "minutes": 3, "notes": "only type, constant and extension declarations in the ranges; no candidate"}
+{"task_id": "Te2766af84cc1", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 4, "notes": "process.arguments = command.arguments and process.environment = environment are whole-container assignments"}
+{"task_id": "Tc974bc4acb60", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 12}
+{"task_id": "T9f6742e147b8", "status": "nosite", "rules": [], "minutes": 2, "notes": "computed property returning a wrapper; no candidate"}
+{"task_id": "Tf62cd0aca9ef", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 20}
+{"task_id": "T4f8745efb147", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 12}
+{"task_id": "T9ce44ace9935", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 7}
+{"task_id": "T54fc3016d3bb", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
+{"task_id": "Td87f10836475", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 10}
+{"task_id": "T3ec8f177173d", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "T5b761ae4a492", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 7}
+{"task_id": "T423e23babfbd", "status": "nosite", "rules": [], "minutes": 2, "notes": "switch on indexPath.row (IndexPath.row is a scalar property), no candidate"}
+{"task_id": "T3f2332a6ae17", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 7}
+{"task_id": "T15ee2e89f4bb", "status": "labelled", "sites": 10, "undetermined": 0, "minutes": 22}
+{"task_id": "Tdc07864dd7bf", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 14}
+{"task_id": "T9e5de9763756", "status": "nosite", "rules": [], "minutes": 1, "notes": "one-line method that throws; no candidate"}
+{"task_id": "T541b7f87174f", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 10}
+{"task_id": "Tafa639f15eba", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 10}
+{"task_id": "Tfd76a06dffde", "status": "nosite", "rules": [], "minutes": 2, "notes": "Notification.Name(rawValue:) from a String raw value; no sequence operation"}
+{"task_id": "Tdedb37ef58b9", "status": "nosite", "rules": ["R-EXCL-5", "R-EXCL-7"], "minutes": 2, "notes": "super call (repository method) and print"}
+{"task_id": "Tf054b99956a4", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
+{"task_id": "T705c7e365ace", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 9}
+{"task_id": "T55d9fd54612d", "status": "nosite", "rules": [], "minutes": 1, "notes": "UIColor initialiser"}
+{"task_id": "Tee91619f3176", "status": "nosite", "rules": [], "minutes": 1, "notes": "SwiftUI body with an if/else of views"}
+{"task_id": "T410a84c018b3", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
+{"task_id": "T772371f29af7", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 9}
+{"task_id": "T7070c29e17b7", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 9}
+{"task_id": "T32d42b9211e4", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty initialiser"}

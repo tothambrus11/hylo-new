@@ -1,1 +1,34 @@
 {"task_id": "T4c189ae38a50", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T9239cb153260", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 15}
+{"task_id": "T8580ff55b446", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "T76409a075c54", "status": "nosite", "minutes": 4, "rules": ["R-EXCL-7", "R-EXCL-11"], "notes": "self.match?.range(for:) is a repository extension method (R-EXCL-7a); Range(nsrange, in: self.string) is a Foundation NSRange conversion not listed in the tables (R-EXCL-11)"}
+{"task_id": "T72754ea10033", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 7}
+{"task_id": "T11015425d415", "status": "nosite", "minutes": 2, "rules": ["R-EXCL-7"], "notes": "only a delegating method call (repository/SIApplication method), no sequence candidate"}
+{"task_id": "T5d5306b3f493", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 14}
+{"task_id": "T0ddbfd4ffdce", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
+{"task_id": "Tea45354f3b7a", "status": "nosite", "minutes": 1, "notes": "property declaration with a didSet calling setNeedsDisplay(); no sequence candidate"}
+{"task_id": "T542ce6282c8e", "status": "labelled", "sites": 2, "undetermined": 2, "minutes": 10}
+{"task_id": "T72589b37bbe3", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 7}
+{"task_id": "T1df93d8cc406", "status": "nosite", "minutes": 1, "notes": "empty initialiser"}
+{"task_id": "T4f6bf3e90e5f", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "T1c3c24abdce4", "status": "nosite", "minutes": 1, "notes": "empty initialiser"}
+{"task_id": "T44db58fd3702", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-7"], "notes": "initialiser calling super.init and a repository method"}
+{"task_id": "Tb0ea5b682f0e", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-7"], "notes": "single repository method call with an IndexPath; no sequence candidate"}
+{"task_id": "T72fb712e38af", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 12}
+{"task_id": "Tb813ec0a756d", "status": "nosite", "minutes": 1, "notes": "AVPictureInPictureController calls only; no sequence candidate"}
+{"task_id": "T6e8f531eadbd", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 10}
+{"task_id": "Tb4c1a259eacb", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "T0c688504d54e", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-5"], "notes": "string interpolation only"}
+{"task_id": "Td4a15b8f7846", "status": "nosite", "minutes": 4, "rules": ["R-EXCL-5", "R-EXCL-11"], "notes": "NSPredicate(format:) is formatting; test.evaluate(with: self) is a method of NSPredicate (not a sequence, not listed in the tables) receiving the string; regex-matching semantics not used because the callee is not a listed operation (see gaps.md)"}
+{"task_id": "T3cb448234357", "status": "nosite", "minutes": 4, "rules": ["R-EXCL-7"], "notes": "lhs.path + rhs.path with a Path return type resolves to the repository operator func +(lhs: String, rhs: String) -> Path (Path.swift:166): repository callee, R-EXCL-7a"}
+{"task_id": "Tcb03bd2bd348", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-5"], "notes": "string interpolation and UIImage construction only"}
+{"task_id": "T7570e4d5c2e5", "status": "nosite", "minutes": 1, "notes": "empty method"}
+{"task_id": "Ta8985ede034b", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 18}
+{"task_id": "T02dca77fb14f", "status": "nosite", "minutes": 3, "notes": "pop of a hand-written linked stack: node field updates (_head = _head?.next); no sequence-protocol candidate"}
+{"task_id": "T5d3ce0827037", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T41bcc8e4409a", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 8}
+{"task_id": "T47ece1540c77", "status": "nosite", "minutes": 1, "notes": "SwiftUI view body with a TextField binding; no sequence candidate"}
+{"task_id": "T72fac2f45530", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
+{"task_id": "T9b30fa78e26b", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-7"], "notes": "single call of a repository method"}
+{"task_id": "T97337a763930", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 6}
+{"task_id": "T794c14116b4e", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}

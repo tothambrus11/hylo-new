@@ -1,0 +1,14 @@
+{"task_id":"T78d3c68294c7","status":"labelled","sites":1,"undetermined":0,"minutes":6}
+{"task_id":"Td8b30a3bc4f7","status":"nosite","rules":["R-EXCL-5","R-STATUS-2","R-EXCL-7","R-EXCL-11"],"minutes":4,"notes":"target_env != \"msvc\" is operator comparison (R-EXCL-5); Path::new(..).join(..) receiver is std Path, not a sequence (R-STATUS-1.1/R-EXCL-7b); cc::Build methods are unlisted third-party calls with no sequence-op names; format!/println! formatting"}
+{"task_id":"T8ce0580a397d","status":"labelled","sites":21,"undetermined":0,"minutes":30}
+{"task_id":"Tc3501b97c99a","status":"labelled","sites":4,"undetermined":0,"minutes":6}
+{"task_id":"T8cc83a02ab66","status":"labelled","sites":19,"undetermined":0,"minutes":20}
+{"task_id":"Tceb6d244813b","status":"nosite","rules":[],"minutes":1,"notes":"line 1 is the attribute #[allow(dead_code)]: no candidate token"}
+{"task_id":"Ta81ea0e51f87","status":"labelled","sites":10,"undetermined":1,"minutes":18}
+{"task_id":"T603e99dec217","status":"labelled","sites":1,"undetermined":0,"minutes":4}
+{"task_id":"T05f461c59dba","status":"nosite","rules":["R-EXCL-2"],"minutes":2,"notes":"self.name.as_deref(): Option<Box<[u8]>>::as_deref, an operation on an Option (R-EXCL-2)"}
+{"task_id":"Td1f5962c4697","status":"nosite","rules":["R-EXCL-3"],"minutes":2,"notes":"BTreeMap::new() and IndexMap::with_capacity_and_hasher(capacity, ..) are constructions empty or with a size (R-EXCL-3)"}
+{"task_id":"Tb8ad0db442d4","status":"nosite","rules":["R-EXCL-11"],"minutes":2,"notes":"bevy AppBuilder add_state/add_plugin builder calls: unlisted third-party methods with no sequence-operation names"}
+{"task_id":"T4d4fe7392c8e","status":"labelled","sites":0,"undetermined":2,"minutes":6}
+{"task_id":"T396184d168ac","status":"labelled","sites":4,"undetermined":0,"minutes":10}
+{"task_id":"Te4aad5f0dd81","status":"labelled","sites":0,"undetermined":1,"minutes":8}

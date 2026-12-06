@@ -1,0 +1,9 @@
+{"task_id": "T6b46062b8e64", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3}
+{"task_id": "T5e2dc03d2224", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 9}
+{"task_id": "Tb24d68ecbd54", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 10}
+{"task_id": "Tac0a8f3c4685", "status": "nosite", "rules": ["R-EXCL-11"], "minutes": 2}
+{"task_id": "T230e1618978c", "status": "labelled", "sites": 0, "undetermined": 8, "minutes": 18}
+{"task_id": "T6a6bdbc9356a", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 14}
+{"task_id": "Tc1c3b617585a", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 22}
+{"task_id": "T5a14602287cb", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 12}
+{"task_id": "T32b1d15e2fb0", "status": "labelled", "sites": 8, "undetermined": 2, "minutes": 20}

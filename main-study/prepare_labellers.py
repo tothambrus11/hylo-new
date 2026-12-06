@@ -25,6 +25,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", required=True)
     ap.add_argument("--labels-root", default="main-study/labels")
+    ap.add_argument("--id-prefix", default="L-m", help="labeller ids are <prefix>-<language>-<batch>")
     a = ap.parse_args()
     root = ROOT / a.labels_root
     tag = root.name
@@ -60,7 +61,7 @@ def main():
             for repo, co in sorted(repos.items()):
                 f.write(f"{repo}\t{co}\n")
         rows.append({"language": a.lang, "batch": batch,
-                     "labeller": f"L-{tag[:1] if tag != 'labels' else 'm'}-{a.lang}-{batch}",
+                     "labeller": f"{a.id_prefix}-{a.lang}-{batch}",
                      "workdir": str(work), "log": ""})
     out = root / "_assignments"
     out.mkdir(exist_ok=True)

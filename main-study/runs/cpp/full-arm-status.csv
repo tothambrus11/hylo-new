@@ -1,0 +1,1 @@
+order,unit_key,slug,commit,stratum,frame_source,build_system,build_outcome,first_error,build_seconds,extraction_seconds,wall_seconds,peak_memory_mb,jobs,files_seen,files_analysed,files_failed,files_not_reached,candidate_sites,registry_attempt,submodules,needs_unavailable_platform,note

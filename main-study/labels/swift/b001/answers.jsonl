@@ -1,0 +1,22 @@
+{"task_id": "T561ce02faceb", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T80cae01d838d", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T5674587bd9b2", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2}
+{"task_id": "T380bcaebd885", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10}
+{"task_id": "T9a740ddf028c", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10}
+{"task_id": "Te3f3801406c1", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 15}
+{"task_id": "T6599b1bf324b", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 15}
+{"task_id": "Tecc864184da3", "status": "nosite", "minutes": 2, "notes": "Only an import and declarations of constants and a struct; no candidate."}
+{"task_id": "Tb98812ae80b0", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 15}
+{"task_id": "T6ea3331a898c", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 8}
+{"task_id": "T7fb305f28730", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10}
+{"task_id": "T7353273b7984", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 20}
+{"task_id": "Tf2707f09e8fe", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 4, "notes": "manager.$currentPage is a Combine Published publisher: dropFirst/filter/map/sink are publisher operators (R-EXCL-2 v2)."}
+{"task_id": "T5b3f1579b0e0", "status": "nosite", "minutes": 2, "notes": "UIImage drawing code; no candidate."}
+{"task_id": "T3eaa071639be", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 20}
+{"task_id": "T9335982b3922", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "T34a90216473c", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "Ta3eb33ee5796", "status": "nosite", "minutes": 2, "notes": "Property assignments only; no candidate."}
+{"task_id": "Ta77e2cd30065", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T224a1b73d9cd", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "alterer.alter(value:) is a repository protocol method; optional unwrapping only."}
+{"task_id": "Ta1415cbe3336", "status": "nosite", "minutes": 1, "notes": "Field assignment; no candidate."}
+{"task_id": "T3b88ce876607", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 8}

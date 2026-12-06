@@ -1,0 +1,6 @@
+{"task_id": "T0653fea7ac34", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 12}
+{"task_id": "Ta91d104bf6f2", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "region is a docstring and an abstract type declaration"}
+{"task_id": "Tb7b18d006fcc", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 15}
+{"task_id": "T549ea0b5bc92", "status": "labelled", "sites": 31, "undetermined": 6, "minutes": 45}
+{"task_id": "Tba0b851b2b0c", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "S.pyObject.rewards |> py2df: py2df is a repository function"}
+{"task_id": "T5059c4f63ebe", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}

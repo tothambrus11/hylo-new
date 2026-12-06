@@ -1,0 +1,11 @@
+{"task_id": "Tc5e96685a79f", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 12}
+{"task_id": "Tb55685cea0b6", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 6}
+{"task_id": "T58fa7b3965b4", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
+{"task_id": "T27cfe72fc8bb", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 9}
+{"task_id": "T1b898435b703", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3}
+{"task_id": "T7b54f9965bc9", "status": "nosite", "rules": ["R-EXCL-11", "R-EXCL-5", "R-EXCL-3"], "minutes": 4, "notes": "string(s) is a one-argument conversion of a key (Symbol name), not a concatenation; __setitem__ is a PyCall method (unlisted external)"}
+{"task_id": "T59af48d88a41", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 18}
+{"task_id": "Tdf02b05d3132", "status": "labelled", "sites": 6, "undetermined": 7, "minutes": 35}
+{"task_id": "Td6e1fd9b582d", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-1"], "minutes": 3, "notes": "parse_provider is a repository function; get(FALLBACKS, p, ()) is a keyed Dict lookup"}
+{"task_id": "Tac0b5c6451b9", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "line ranges hold only an export, a struct definition and docstrings"}
+{"task_id": "Tcbfd35df02ac", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10}

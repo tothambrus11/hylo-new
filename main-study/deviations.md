@@ -17,3 +17,14 @@ effect. Departures that happened before the freeze are in section 0.5 of the pre
 - **Effect.** The attempted units are a random subsample of a random half, so reach and accuracy
   estimates stay unbiased for the primary population; their intervals are wider. The number
   attempted per language is reported. No label-based estimate is affected.
+
+## DV-2 (2026-12-06) Added: a labeller-model trial on 50 doubled regions per language
+
+- **Change.** A smaller model labels a seeded sample of 50 doubled regions per language,
+  under the same brief and isolation rules (`main-study/model-trial/protocol.md`). The
+  owner asked for it.
+- **Reason.** To find out whether the cheaper model is accurate enough for this labelling job.
+  The decision rule was fixed before any trial label existed.
+- **Effect.** None on the pre-registered estimates: trial labels go to
+  `main-study/labels-model-trial/` and enter no estimate. The main labellers are not told
+  about the trial.
