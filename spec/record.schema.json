@@ -1,13 +1,16 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://example.invalid/research/spec/record.schema.json",
- "title": "Neutral traversal-site record, version 1 (see spec/schema.md and spec/CHANGELOG.md)",
+ "title": "Neutral traversal-site record, version 2 (see spec/schema.md and spec/CHANGELOG.md)",
  "oneOf": [
   {
    "$ref": "#/$defs/site"
   },
   {
    "$ref": "#/$defs/instantiation"
+  },
+  {
+   "$ref": "#/$defs/file"
   }
  ],
  "$defs": {
@@ -287,6 +290,9 @@
       "lazy_adaptor",
       "tuple_heterogeneous",
       "user_defined",
+      "raw_buffer",
+      "float_range",
+      "sparse_array",
       "unknown"
      ]
     },
@@ -304,6 +310,10 @@
     },
     "std": {
      "type": "boolean"
+    },
+    "extent": {
+     "type": "integer",
+     "minimum": 0
     }
    }
   },
@@ -381,6 +391,8 @@
       "insert",
       "erase",
       "retain",
+      "resize",
+      "trim",
       "unknown"
      ]
     },
@@ -441,6 +453,38 @@
        "type": "boolean"
       },
       "hashed": {
+       "type": "boolean"
+      },
+      "from_end": {
+       "type": "boolean"
+      },
+      "lo": {
+       "enum": [
+        "literal",
+        "constant",
+        "variable",
+        "absent",
+        "unknown"
+       ]
+      },
+      "hi": {
+       "enum": [
+        "literal",
+        "constant",
+        "variable",
+        "absent",
+        "unknown"
+       ]
+      },
+      "ends": {
+       "enum": [
+        "both",
+        "start",
+        "end",
+        "unknown"
+       ]
+      },
+      "unordered": {
        "type": "boolean"
       }
      },
@@ -605,6 +649,9 @@
     },
     "text_op": {
      "type": "boolean"
+    },
+    "conditional": {
+     "type": "boolean"
     }
    }
   },
@@ -649,7 +696,8 @@
     "schema_version": {
      "enum": [
       "0",
-      "1"
+      "1",
+      "2"
      ]
     },
     "record_type": {
@@ -670,7 +718,16 @@
       "rust",
       "swift",
       "julia",
+      "c",
+      "objc",
+      "objcpp",
       "other"
+     ]
+    },
+    "language_basis": {
+     "enum": [
+      "extension",
+      "header_rule"
      ]
     },
     "analyzer": {
@@ -740,6 +797,7 @@
         "lazy_escape",
         "multi_use",
         "discarded",
+        "view",
         "unknown"
        ]
       },
@@ -768,6 +826,9 @@
           "lazy_adaptor",
           "tuple_heterogeneous",
           "user_defined",
+          "raw_buffer",
+          "float_range",
+          "sparse_array",
           "unknown"
          ]
         },
@@ -894,6 +955,8 @@
         "insert",
         "erase",
         "retain",
+        "resize",
+        "trim",
         "unknown"
        ]
       },
@@ -944,6 +1007,64 @@
       "medium",
       "low"
      ]
+    },
+    "low_confidence_fields": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "site_status": {
+     "enum": [
+      "site",
+      "not_site",
+      "undetermined"
+     ]
+    },
+    "status_basis": {
+     "enum": [
+      "external_type",
+      "external_value",
+      "generic_unconstrained",
+      "tuple_homogeneity",
+      "external_macro",
+      "declaration_not_read"
+     ]
+    },
+    "status_checked": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "enum": [
+       "declaration",
+       "repository",
+       "uses",
+       "tables"
+      ]
+     }
+    },
+    "access_class": {
+     "enum": [
+      "const_index",
+      "computed_index",
+      "slice",
+      "size_query",
+      "raw_view",
+      "structural",
+      "unknown"
+     ]
+    },
+    "retraversal_with": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/anchor"
+     }
+    },
+    "rerun": {
+     "type": "boolean"
+    },
+    "continues": {
+     "$ref": "#/$defs/anchor"
     }
    }
   },
@@ -966,7 +1087,8 @@
     "schema_version": {
      "enum": [
       "0",
-      "1"
+      "1",
+      "2"
      ]
     },
     "record_type": {
@@ -990,6 +1112,9 @@
       "rust",
       "swift",
       "julia",
+      "c",
+      "objc",
+      "objcpp",
       "other"
      ]
     },
@@ -1033,6 +1158,76 @@
     },
     "resolution": {
      "$ref": "#/$defs/resolution"
+    },
+    "notes": {
+     "type": "string"
+    }
+   }
+  },
+  "file": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schema_version",
+    "record_type",
+    "repo",
+    "commit",
+    "analyzer",
+    "path",
+    "language",
+    "analysed"
+   ],
+   "properties": {
+    "schema_version": {
+     "enum": [
+      "2"
+     ]
+    },
+    "record_type": {
+     "const": "file"
+    },
+    "repo": {
+     "type": "string"
+    },
+    "commit": {
+     "type": "string"
+    },
+    "analyzer": {
+     "$ref": "#/$defs/analyzer"
+    },
+    "path": {
+     "type": "string"
+    },
+    "language": {
+     "enum": [
+      "cpp",
+      "rust",
+      "swift",
+      "julia",
+      "c",
+      "objc",
+      "objcpp",
+      "other"
+     ]
+    },
+    "language_basis": {
+     "enum": [
+      "extension",
+      "header_rule"
+     ]
+    },
+    "analysed": {
+     "type": "boolean"
+    },
+    "reason": {
+     "enum": [
+      "outside_population",
+      "size_cap",
+      "time_limit",
+      "parse_failure",
+      "not_in_build",
+      "generated_excluded"
+     ]
     },
     "notes": {
      "type": "string"

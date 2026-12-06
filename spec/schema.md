@@ -1,10 +1,12 @@
-# Neutral traversal-site record, version 1
+# Neutral traversal-site record, version 2
 
-Status: version 1, frozen for the pilot (workstream D2). Every change from v0, with its
-reason and compatibility, is in `CHANGELOG.md`. All v1 changes to the record format are
-additions of optional fields or enumeration values; v0 records remain valid against the v1
-JSON schema (`schema_version` accepts `"0"` and `"1"`), but v0 *values* of the fields listed
-in the changelog may differ from what v1 rules give. Companion files: `record.schema.json` (machine
+Status: version 2, frozen for the main study (decision D-023). Every change from v1, with
+its reason, its pilot evidence and its compatibility, is in `CHANGELOG.md` ("Version 2");
+how version 1 labels convert is in `relabel-map.md`. All v2 changes to the record format are
+additions of optional fields, enumeration values and one record type (`file`); v0 and v1
+records remain valid against the v2 JSON schema (`schema_version` accepts `"0"`, `"1"` and
+`"2"`), but v1 *values* of the fields listed in `relabel-map.md` may differ from what v2 rules
+give. Items new or changed in v2 carry the mark **(v2)**. Companion files: `record.schema.json` (machine
 schema, JSON Schema 2020-12), `codebook.md` (decision rules; every rule id such as
 `R-LOOP-3` cited here is defined there), `conformance/` (idioms with expected
 records), `open-questions.md`.
@@ -36,12 +38,22 @@ in its header and every access to the traversed sources through its induction
 variables); a loop nest whose induction variables jointly index one source is one
 site; every other positional access is its own site.
 
-There are two record types, distinguished by `record_type`:
+**Candidates and status (v2, D-021).** A record of `record_type` `site` is written for every
+candidate whose `site_status` (§3) is `site` or `undetermined`; `not_site` records are
+optional (labellers may write them to document a rejection) and are never counted. An
+absent `site_status` means `site` (v0 and v1 records).
+
+**Population (v2, D-020).** The primary population is `site_status: site` with
+`kind_family` `library`, `loop` or `recursion`. Access-family sites are reported
+separately by `access_class`; `undetermined` candidates separately, as a bound.
+
+There are three record types, distinguished by `record_type`:
 
 | `record_type` | Emitted | Counts as a site? |
 |---|---|---|
-| `site` | once per site, at its definition (for generic code: the generic definition; for macro bodies: the macro definition) | yes |
+| `site` | once per candidate with status `site` or `undetermined` (optional for `not_site`), at its definition (for generic code: the generic definition; for macro bodies: the macro definition) | yes when `site_status` is `site` (or absent) |
 | `instantiation` | once per (generic site, distinct concrete type arguments) seen by the analyzer | no; refers to a `site` by `site_anchor` |
+| `file` (v2, optional) | once per file of the checkout an analyzer examined: path, language by codebook R-LANG, whether it was analysed and why not (§3.6) | no |
 
 Every record is one JSON object; an analyzer writes one record per line
 (`records.jsonl`), as fixed in `analyzers/README.md`.
@@ -93,6 +105,21 @@ identifier before the template arguments or the parenthesis. After `R-CANON-4` d
 `collect` stage, the anchor still stays on its spelled token (canonicalisation never moves
 an anchor).
 
+`R-ANCHOR-7` extension (v2): a construction with no spelled type name (the implicit
+construction inside `emplace_back(b, e)`, `push_back({b, e})`, a braced initialiser `{b, e}`
+converted to a container) anchors on the enclosing call's name token (`emplace_back`), or on
+the `{` when there is no call.
+
+`R-ANCHOR-8` (v2): an implicit conversion that has no operation token (Swift `&array` passed to
+a pointer parameter, an array argument converted to a pointer by Julia `ccall` or by C array
+decay) anchors on the first token of the converted argument (`&` in `&ids`, `v` in
+`ccall(.., v, ..)`).
+
+`R-ANCHOR-9` (v2): a dereference of a held iterator outside loops (codebook R-UNIT-10)
+anchors on the `*` or `->` token; a destructuring (R-UNIT-11) on the first token of the
+destructured expression (or the `[` of a slice pattern); a size query indexed by a constant
+(`size(x)[2]`) on the `[` (its last stage).
+
 `R-ANCHOR-5` (macro and generic code): the anchor is always the **spelling
 location** in a source file: for a token that came from a macro argument, its
 position at the macro invocation; for a token that came from a macro body, its
@@ -137,6 +164,16 @@ records for the same repository and commit:
    anchor like any other; where a comparator works per line (conformance mode), records on
    one line are paired with the expected records so as to maximise agreeing fields.
    Records on lines without any marker are reported and attributed to the enclosing idiom.
+9. **Site status (v2).** Records with `site_status: not_site` are removed from both sides
+   before matching. `undetermined` records are matched by anchor like sites; detection
+   figures are reported three ways: (a) `site` against `site` only (undetermined records of
+   either side removed), (b) `undetermined` counted as `site` on both sides (upper bound), and
+   (c) a 3×3 status table over the union of anchors (`site`, `undetermined`, absent), with
+   `not_site` and absent pooled. Field agreement is computed over pairs that are `site` on
+   both sides, and separately over pairs where either side is `undetermined`.
+10. **Files (v2).** A reference record in a file the test level did not analyse (its `file`
+    record says `analysed: false`, or the file is outside the build at F) is a coverage miss,
+    reported apart from detection misses.
 
 ## 3. Record fields (record_type = `site`)
 
@@ -146,13 +183,18 @@ codebook lets an analyzer *infer* has an entry in `resolution` (§6).
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema_version`† | `"1"` (v1 records); `"0"` is accepted for v0 records | |
+| `schema_version`† | `"2"` (v2 records); `"1"` and `"0"` are accepted for older records | |
+| `site_status` (v2) | `site` `not_site` `undetermined` | codebook §0.1 (R-STATUS); absent = `site` |
+| `status_basis` (v2) | `external_type` `external_value` `generic_unconstrained` `tuple_homogeneity` `external_macro` `declaration_not_read` | required iff `site_status` is `undetermined` (R-STATUS-3) |
+| `status_checked` (v2) | array of `declaration` `repository` `uses` `tables` | the R-STATUS-3 checklist steps done; labeller records with `undetermined` carry all four |
 | `confidence` | `high` `medium` `low` (optional; labellers; v1 addition replacing the `conf=` header in `notes`) | |
+| `low_confidence_fields` (v2) | array of field paths (`sources.structure.class`, `required.order`, `early_exit`, …) | labellers: the fields the labeller is unsure of; replaces the `low=` convention in `notes` |
 | `record_type`† | `"site"` | |
 | `anchor`† | object (§2.1) | |
 | `repo`† | string | repository identifier (URL or frame id) |
 | `commit`† | string | pinned commit (40 hex digits for git) |
-| `language`† | `cpp` `rust` `swift` `julia` `other` | language of the file the anchor is in |
+| `language`† | `cpp` `rust` `swift` `julia` `c` `objc` `objcpp` `other` | language of the file the anchor is in, by codebook R-LANG (per file, from the extension table; `.h` by R-LANG-2). **(v2)** `c`, `objc`, `objcpp` and `other` are outside the population: a `site` record with one of them is an error (they are allowed in `file` records) |
+| `language_basis` (v2) | `extension` `header_rule` | how R-LANG decided (optional) |
 | `analyzer`† | object `{name, version, level}` | `level` ∈ `P0 P1 P2 P3 F L` (`L` = human or agent labeller) |
 | `function` | string | enclosing function or method as spelled (qualified if the tool knows it), or `"<toplevel>"` |
 | `kind`† | §5.1 | construct that drives the traversal |
@@ -169,6 +211,10 @@ codebook lets an analyzer *infer* has an entry in `resolution` (§6).
 | `nest_depth` | integer ≥ 1 | number of loops in a loop-nest site (`R-UNIT-3`); 1 otherwise |
 | `joint` | object | multi-source joint conditions, currently `{ "finiteness": "any" }` when at least one (unspecified) input must be finite (`R-ZIP-FIN`) |
 | `retraversal_group` | string or null | id shared by all sites in one function that traverse the same source value (`R-PASS-2`) |
+| `retraversal_with` (v2) | array of anchor-shaped objects | the other traversal sites of the same function matched by R-PASS-2 P2 (P3), `[]` if none; present on every traversal site of a v2 labeller record (the trace of the explicit step) |
+| `rerun` (v2) | boolean | the site is re-run for every iteration of an enclosing loop or per-element body over a source defined outside it (R-PASS-2 P4) |
+| `continues` (v2) | anchor-shaped object | the earlier site whose cursor this site continues (R-PASS-3a) |
+| `access_class` (v2) | `const_index` `computed_index` `slice` `size_query` `raw_view` `structural` | required iff `kind_family` is `access` (codebook R-ACCESS) |
 | `uses` | array of stage objects | for a lazy pipeline bound to a local and consumed more than once (`consumption.mode = multi_use`): one terminal stage per use, in source order (`R-UNIT-2`) |
 | `context`† | object (§3.3) | |
 | `resolution`† | object (§6) | how each field was determined |
@@ -191,7 +237,7 @@ a property of the definition.
 | `native` | spelled name(s), e.g. `"std::ranges::sort"`, `"iter().rev()"`, `"sorted"` |
 | `inputs` | source ids or `"stage:<n>"` (output of stage n) feeding this stage |
 | `syntax` | `call` `method` `operator` `pipe` `comprehension` `broadcast` `macro` `subscript` `loop` |
-| `args` | object; operation parameters that matter to the rules: `k` (`literal`, `constant`, `variable`, `absent`) for take/drop/step/window/chunk/nth; `stable` (bool) for sort/partition; `key` (bool, a key or comparator function is given); `commutative` (bool) for fold (`R-ORDER-2`); `dims` (bool) for Julia reductions over dims |
+| `args` | object; operation parameters that matter to the rules: `k` (`literal`, `constant`, `variable`, `absent`) for take/drop/step/window/chunk/nth, **(v2)** and for every index stage (`index_read`, `index_write`, `front`, `back`, `swap_elements`, `insert`, `erase`: the index kind, codebook R-ACCESS; required on these in v2); **(v2)** `from_end` (bool: the index is counted from the end); **(v2)** `lo`, `hi` (`literal`, `constant`, `variable`, `absent`: the bounds of a standalone slice or a copy destination, R-UNIT-9, R-CANON-23); **(v2)** `ends` (`both`, `start`, `end`) for `trim`; **(v2)** `unordered` (bool: output order unspecified by contract, O6); `stable` (bool) for sort/partition; `key` (bool, a key or comparator function is given); `commutative` (bool) for fold (`R-ORDER-2`); `dims` (bool) for Julia reductions over dims; `hashed` (bool) for dedup |
 | `evaluation` | lazy stages only: `recompute` or `memoize` (§4.2) |
 | `anchor` | anchor-shaped object for this stage's name token (helps diagnose partial detections) |
 
@@ -210,7 +256,7 @@ target, `push!` target) is a source with `role: sink`.
 | `role`† | `input` (read only), `inout` (read and modified; **every structural operation** — `insert`, `erase`, `pop`, `retain`, `dedup` in place — makes its source `inout`, also when no element value is read, because positions and length are), `sink` (only written: elements assigned without being read (`fill`, `out[i] = …`, `v[k] = x`), or appended to (`push`, `back_inserter`, `extend` target)) |
 | `expr` | expression as spelled (`v`, `self.items`, `m[i]`) |
 | `native_type` | the type as the analyzer knows it, spelled in the language, or `unknown` |
-| `structure`† | object `{class, over, element_unit, std}`: `class` from §5.3; `over` (nested structure object) for `lazy_adaptor`, `slice_view` and nested containers; `element_unit` for strings (`code_unit` `byte` `scalar` `grapheme`); `std` (bool: standard library type) |
+| `structure`† | object `{class, over, element_unit, std, extent}`: `class` from §5.3; `over` (nested structure object) for `lazy_adaptor`, `slice_view` and nested containers; `element_unit` for strings (`code_unit` `byte` `scalar` `grapheme`); `std` (bool: standard library type); **(v2)** `extent` (integer ≥ 0: the element count when it is a compile-time constant or fixed by a literal construction in the function: tuples, `std::array`, `[T; N]`, `size(x)` results, `SVector{3}`, a 2×2 matrix literal; lets analyses set aside record-like fixed containers, D-020) |
 | `provided`† | capability vector (§4): what the source guarantees at this site. For a generic parameter, what the declared constraint guarantees |
 | `provided_basis` | object axis → `type` (encoded in a type, trait, protocol or concept the analyzer resolved), `doc` (stated only in documentation; taken from the §7 tables), `assumption` (neither: an axiom the language cannot state, e.g. multipass for a Julia iterable or a Rust `Clone` iterator; value taken from the §7 per-type tables), `unknown`. See §4.3 |
 | `provided_traits` | object (§4.2): complexity departures and caches, size hint, splittability, segmentation, const-iterability, distinctness (provided side only) |
@@ -234,7 +280,8 @@ target, `push!` target) is a source with `role: sink`.
 | `vendored` | bool | `R-CTX-VENDOR` |
 | `generated` | bool | `R-CTX-GEN` |
 | `header` | bool (C/C++: anchor in a file that is `#include`d) | `R-CTX-HEADER` |
-| `text_op` | bool: a string operation (search, split, trim, …) on a `string` source | `R-SCOPE-TEXT` |
+| `text_op` | bool: a string operation (search, split, trim, …) on a `string` source | `R-SCOPE-TEXT` (v2: closed list) |
+| `conditional` (v2) | bool: the site is inside a branch of conditional compilation | `R-CTX-COND` |
 
 ### 3.4 Observed access pattern (per source)
 
@@ -262,6 +309,15 @@ Library calls set `access_pattern` from the operation (`inc_unit` for linear
 traversals, `dec_unit` for reverse, `halving` for binary search, `whole` otherwise).
 Every Åkerblom–Castegren category maps to one of these values, so their shares can be
 recomputed from our records (restricted to arrays and index loops).
+
+### 3.5 File records (v2)
+
+`record_type: "file"` carries `schema_version`, `repo`, `commit`, `analyzer`, `path`
+(as in §2.1), `language` (R-LANG, any value of the enumeration), `language_basis`,
+`analysed` (bool) and, when not analysed, `reason` (`outside_population`, `size_cap`,
+`time_limit`, `parse_failure`, `not_in_build`, `generated_excluded`). Analyzers emit one per
+file examined, so that per-file language attribution and coverage can be audited; labellers
+do not.
 
 ## 4. Capability axes
 
@@ -513,7 +569,7 @@ reporting only.
 
 | Family | Ids |
 |---|---|
-| Traversal terminals | `for_each`, `fold` (reduce, sum, product, accumulate, join-to-string), `count` (with or without predicate), `find` (first match: element or position), `find_last`, `contains` (value membership, linear), `any_all` (any/all/none predicates), `min_max` (min, max, minmax, argmin/argmax, extrema), `compare` (equal, lexicographic compare, mismatch, starts_with, ends_with), `search_subseq` (find a subsequence/substring), `is_sorted`, `nth` (element at an offset reached by iteration) |
+| Traversal terminals | `for_each`, `fold` (reduce, sum, product, accumulate; **(v2)** not joins, which are `flatten`, codebook R-CANON-15), `count` (with or without predicate), `find` (first match: element or position), `find_last`, `contains` (value membership, linear), `any_all` (any/all/none predicates), `min_max` (min, max, minmax, argmin/argmax, extrema), `compare` (equal, lexicographic compare, mismatch, starts_with, ends_with), `search_subseq` (find a subsequence/substring), `is_sorted`, `nth` (element at an offset reached by iteration) |
 | Element-wise adaptors | `map` (transform, projection such as keys/values/elements), `filter`, `filter_map` (compactMap, filter_map), `flat_map`, `flatten` (join, joined), `scan` (inclusive/exclusive scan, partial_sum, Julia `accumulate`), `inspect` (tap/peek with side effect), `view` (identity adaptors: `iter`, `cloned`, `copied`, `lazy`, `views::all`, `as_const`, `fuse`, `by_ref`, `common`) |
 | Shape adaptors | `zip`, `enumerate`, `take`, `take_while`, `drop`, `drop_while`, `drop_last` (drop k from the back), `step` (stride), `chunk`, `window`, `split` (by delimiter), `group` (adjacent grouping: chunk_by/group_by), `dedup` (adjacent or hash-based duplicates removal; `args.hashed`), `concat` (chain), `cycle`, `product` (cartesian), `intersperse` (join_with) |
 | Reordering | `sort`, `select` (nth_element, partial sort, top-k), `reverse`, `rotate`, `partition`, `shuffle`, `heap` (make/push/pop heap) |
@@ -521,7 +577,8 @@ reporting only.
 | Writing | `fill`, `copy` (into existing storage), `replace`, `swap_elements`, `index_write` |
 | Materialising | `collect` (to_vec, collect, `Array(x)`, `vector(first,last)`, `ranges::to`, Julia `collect`, `[x;]`) |
 | Positional access | `index_read`, `front`, `back`, `slice`, `size`, `is_empty`, `raw_view` (data(), as_ptr, pointer, withUnsafeBufferPointer) |
-| Structural | `append` (push/extend/append(contentsOf)/insert at end), `insert`, `erase` (erase/remove(at:)/deleteat!/pop/truncate/clear), `retain` (erase by predicate: remove-erase, retain, removeAll(where:), filter!) |
+| Structural | `append` (push/extend/append(contentsOf)/insert at end), `insert`, `erase` (erase/remove(at:)/deleteat!/pop/truncate/clear), `retain` (erase by predicate: remove-erase, retain, removeAll(where:), filter!), **(v2)** `resize` (resize/resize!/truncate-or-extend) |
+| Text (v2) | `trim` (strip, trim, trimmingCharacters; codebook R-CANON-22) |
 
 `op: unknown` is allowed when a stage is clearly a sequence operation that the analyzer
 cannot name.
@@ -542,6 +599,9 @@ cannot name.
 | `insertion_ordered_map`, `insertion_ordered_set` | `indexmap`, swift-collections `OrderedDictionary/OrderedSet`, `OrderedDict/OrderedSet` |
 | `heap` | `std::priority_queue`, `BinaryHeap`, swift-collections `Heap`, DataStructures `BinaryHeap` |
 | `integer_range` | `views::iota`, `a..b`, `a..`, `stride(from:to:by:)`, `Range<Int>`, `1:n`, `Base.OneTo`, `StepRange`, `eachindex` result |
+| `float_range` (v2) | arithmetic progressions of non-integer values: Julia `0:0.1:1`, `range(a, b; length=n)`, `LinRange`, `StepRangeLen`; Swift `stride(from: 0.0, to: 1.0, by: 0.1)` |
+| `sparse_array` (v2) | Julia `SparseMatrixCSC`/`SparseVector` (stdlib SparseArrays), Eigen `SparseMatrix`, sprs `CsMat` |
+| `raw_buffer` (v2) | a raw pointer to non-character elements used as an array base: `T*`, `UnsafePointer<T>`, `UnsafeMutablePointer<T>`, Rust `*const T`/`*mut T`, Julia `Ptr{T}` (no length; codebook R-PROV-6d) |
 | `multidim_array` | Julia `Matrix`/`Array{T,N}`, `std::mdspan`, `ndarray::Array` |
 | `generator` | coroutine generators, `std::generator`, `iter::from_fn`, `successors`, Swift `sequence(first:next:)`, `AnyIterator`, `AsyncStream`, Julia `Channel`, `Iterators.Stateful` |
 | `io` | `istream_iterator`, `getline` loops, `BufRead::lines`, `readLine()` loops, Julia `eachline`, `readeach` |
@@ -556,13 +616,14 @@ cannot name.
 
 | `mode` | Meaning |
 |---|---|
-| `materialize` | result stored into a container created for this result (`into` = its class), including an empty local filled through an output iterator or `back_inserter` in the same function (C++ I74 `set_intersection(…, back_inserter(out))`) |
+| `materialize` | result stored into a container created for this result (`into` = its class), including an empty local filled through an output iterator or `back_inserter` in the same function (C++ I74 `set_intersection(…, back_inserter(out))`); **(v2)** also a new container created by the site and passed on directly as an argument (`trace!("{}", ps.join(", "))`, `f(map(g, v))`) |
 | `scalar` | a single value: aggregate, boolean, element, count, or an integer used only as a number (`R-RESULT`) |
 | `position` | a position into a source that is later used as a position (access, erase, insert, slice) or returned/stored (`R-RESULT`) |
-| `loop` | the site is a loop; its body consumes the elements |
+| `loop` | the site is a loop; its body consumes the elements (**(v2)** also when the loop escapes: codebook R-SCOPE) |
 | `side_effect` | `for_each` with a closure |
 | `in_place` | the site modifies an existing source (input or pre-existing sink storage) and produces nothing else used |
-| `lazy_escape` | a lazy pipeline that is returned, stored or passed on unevaluated (`escapes` is true) |
+| `lazy_escape` | a lazy pipeline, **(v2)** slice or other view that is returned, stored or passed on unevaluated (`escapes` is true) |
+| `view` (v2) | the site produces a slice, substring or trimmed view that is bound to a local or handed to a known library operation in the function; its later uses are separate sites (codebook R-UNIT-9, R-UNIT-2) |
 | `multi_use` | a lazy pipeline bound to a local and consumed several times in the function (`uses` lists the terminals) |
 | `discarded` | result unused |
 | `unknown` | |
@@ -596,7 +657,7 @@ analyzers never use `L`. A source may override site-level resolution
 
 **Keys.** The recognised keys are `kind`, `op` (the stage list), `structure`, `provided`,
 `required`, `required_min`, `used`, `consumption`, `early_exit`, `mutation`, `execution`,
-`escapes`, `idiom`, `context`, and dotted forms naming one part of a field
+`escapes`, `idiom`, `context`, **(v2)** `site_status`, `access_class`, `retraversal`, and dotted forms naming one part of a field
 (`required.access`, `context.code_role`). A missing key for a known value is allowed.
 
 **Unknown.** A field whose value is `unknown` must have resolution `unknown`, and vice
@@ -780,6 +841,32 @@ parent's indices and caches nothing: `position: ordered` from the parent's `keys
 | `eachline`, `Channel`, `Iterators.Stateful` | single | forward (eachline: reverse_only on seekable streams, S) | sequential | none | none | none | [] | value | sequenced |
 | `skipmissing(v::Vector)` | multi | reverse_step (shares parent indices) | sequential | finite | ordered (parent indices) | none | [] | value | sequenced |
 
+### 7.4b Classes added in v2, and the tables' third-party and non-sequence rows
+
+Status U for every row in this subsection (values from the classes' definitions; the tables
+will carry the per-library rows, `CHANGELOG.md` v2 §8 "Tables"):
+
+| Class / type | passes | direction | access | size | position | stability | mutation | element | order |
+|---|---|---|---|---|---|---|---|---|---|
+| `raw_buffer` (`T*`, `UnsafeMutablePointer<T>`, `*mut T`, `Ptr{T}`) | multi | reverse_step | contiguous | none | ordered | none | swap, assign (none for pointer-to-const) | reference | sequenced |
+| `float_range` (Julia `StepRangeLen`, `LinRange`) | multi | reverse_step | random | exact | ordered | none | [] | value | sorted (distinct) if step > 0 |
+| `float_range` (Swift `StrideTo<Double>`) | restartable | forward | sequential | none | none | none | [] | value | sorted (distinct) if step > 0 |
+| `sparse_array` (Julia `SparseMatrixCSC`) | multi | reverse_step | sequential (indexed lookup is a search, not O(1)) | exact | ordered | none | assign (structural when a zero entry is set) | value | sequenced |
+
+Rust strings (v2 clarification of the §7.2 `str` rows): `len()`, byte-range slicing
+`&s[a..b]`, `as_bytes()` and `is_char_boundary` select the **byte** view (size `exact`,
+`element_unit: byte`); `chars()` and methods that select neither view keep the `chars()` row.
+
+**Third-party rows.** `spec/tables/` carries rows for the third-party libraries named in
+codebook R-PROV-6; a type absent from both the standard rows and the third-party rows is
+`unknown`, and a candidate whose receiver has it is `undetermined` (codebook R-STATUS-3).
+**Non-sequence rows.** The tables also list types that are **not** sequences although they
+have members named like sequence operations (`std::function`/`boost::function` `empty`,
+`clear`, `contains`; smart pointers' `data`-like members; `std::error_code::clear`; Eigen
+transforms' `rotate`; Qt model classes' `sort`, `data`; `Cell::get`, `PathBuf::push`, bitflags
+`contains`, parser-combinator `map`); a receiver of such a type is shown not to be a sequence
+(R-STATUS-1.1).
+
 ### 7.5 What a language cannot express (summary of `R-PROV`)
 
 - Rust iterators, Julia `iterate` and Swift `Sequence` have no position concept:
@@ -833,8 +920,15 @@ on `SITE` marker lines match the expected records on:
 4. `consumption.mode` and `into`, `early_exit`, `mutation`, `execution`, `escapes`,
    `escape_kinds`, `idiom`, `nest_depth`, `joint`, presence of `retraversal_group`, and the
    `context` flags given.
-Records anchored on lines marked `HELPER-SITE` are ignored; lines marked `NOSITE` must
-produce no record. Per-language differences that are semantic, not analyzer errors, are
+Records anchored on lines marked `HELPER-SITE` are ignored, **(v2)** and so are instantiation
+records whose `site_anchor` lies on a `HELPER-SITE` line (the settlement of the engine
+builder's view on I44: such a record is correct, R-CTX-GENERIC 4, but belongs to the helper);
+lines marked `NOSITE` must produce no record (a `not_site` record there is not a record).
+**(v2) Fields added to the comparison:** `site_status` (absent = `site`), `access_class`
+(access sites), and the index kind `args.k` and `args.from_end` of every index stage (paired
+by position in the stage list). These are written in `expected.jsonl` from v2 on; a
+comparator that does not yet compare them still passes the idioms (the changelog lists the
+comparator change). Per-language differences that are semantic, not analyzer errors, are
 the `lang_overrides` (codebook §8 explains each); an override replaces a top-level key of
 the expected record wholesale.
 
@@ -847,4 +941,8 @@ defaults: `idiom` null, `nest_depth` 1, `escape_kinds` [], `uses` [], `joint` no
 and the required fields of §3 have no default (absent = disagreement). An expected record
 with `kind_family: null` does not compare `kind_family`, but compares `kind` when present
 (Julia I79). Labeller confidence goes in the optional `confidence` field (v1); v0 labels
-used a `conf=` header at the start of `notes`.
+used a `conf=` header at the start of `notes`. **(v2)** Expected records may carry
+`site_status` (default `site`), `access_class`, a stage-level `args` object, a
+`context.generic` object with `in_generic_definition: false` (asserting a non-generic site)
+and `context.conditional`; defaults for absent v2 fields: `site_status` `site`,
+`access_class` not applicable, `args` not compared, `conditional` false.

@@ -1,0 +1,6596 @@
+{
+ "cpp": {
+  "code_lines": 2421188,
+  "code_lines_by_kind": {
+   "block": 938682,
+   "function": 1353182,
+   "function-part": 129557
+  },
+  "code_lines_by_stratum": {
+   "A": 241683,
+   "N": 1668320,
+   "R": 120776,
+   "T": 390642
+  },
+  "covered_code_lines": 2421421,
+  "kinds": {
+   "block": 26233,
+   "function": 127217,
+   "function-part": 871
+  },
+  "per_repo": {
+   "https://github.com/acm-vit/reverse-coding-2022-solutions": {
+    "b50_n": 72,
+    "b50_strata": {
+     "A": 2,
+     "N": 29,
+     "R": 10,
+     "T": 31
+    },
+    "code_lines": 1491,
+    "code_lines_by_kind": {
+     "block": 91,
+     "function": 1400
+    },
+    "code_lines_by_stratum": {
+     "A": 22,
+     "N": 541,
+     "R": 202,
+     "T": 726
+    },
+    "covered_code_lines": 1491,
+    "files": 41,
+    "kinds": {
+     "block": 38,
+     "function": 89
+    },
+    "nonblank": 2279,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 22,
+     "T": 60
+    },
+    "rec_stats": {
+     "function_record_in_function": 189,
+     "records": 189
+    },
+    "regions": 127,
+    "strata": {
+     "A": 1,
+     "N": 74,
+     "R": 10,
+     "T": 42
+    }
+   },
+   "https://github.com/adafruit/adafruit_dps310": {
+    "b50_n": 15,
+    "b50_strata": {
+     "A": 4,
+     "N": 10,
+     "T": 1
+    },
+    "code_lines": 369,
+    "code_lines_by_kind": {
+     "block": 104,
+     "function": 265
+    },
+    "code_lines_by_stratum": {
+     "A": 73,
+     "N": 267,
+     "T": 29
+    },
+    "covered_code_lines": 369,
+    "files": 2,
+    "kinds": {
+     "block": 3,
+     "function": 25
+    },
+    "nonblank": 589,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 1
+    },
+    "rec_stats": {
+     "function_record_in_function": 25,
+     "records": 25
+    },
+    "regions": 28,
+    "strata": {
+     "A": 4,
+     "N": 23,
+     "T": 1
+    }
+   },
+   "https://github.com/alex1701c/timerrunnner": {
+    "b50_n": 15,
+    "b50_strata": {
+     "A": 3,
+     "N": 9,
+     "T": 3
+    },
+    "code_lines": 428,
+    "code_lines_by_kind": {
+     "block": 103,
+     "function": 326
+    },
+    "code_lines_by_stratum": {
+     "A": 55,
+     "N": 269,
+     "T": 105
+    },
+    "covered_code_lines": 429,
+    "files": 8,
+    "kinds": {
+     "block": 8,
+     "function": 24
+    },
+    "nonblank": 447,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 5
+    },
+    "rec_stats": {
+     "function_record_in_function": 25,
+     "records": 25
+    },
+    "regions": 32,
+    "strata": {
+     "A": 3,
+     "N": 26,
+     "T": 3
+    }
+   },
+   "https://github.com/artem-ogre/cdt": {
+    "b50_n": 275,
+    "b50_strata": {
+     "A": 43,
+     "N": 143,
+     "R": 14,
+     "T": 75
+    },
+    "code_lines": 10310,
+    "code_lines_by_kind": {
+     "block": 1967,
+     "function": 7909,
+     "function-part": 434
+    },
+    "code_lines_by_stratum": {
+     "A": 1585,
+     "N": 5672,
+     "R": 1063,
+     "T": 1990
+    },
+    "covered_code_lines": 10310,
+    "files": 17,
+    "kinds": {
+     "block": 49,
+     "function": 393,
+     "function-part": 4
+    },
+    "nonblank": 12215,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 73,
+     "T": 148
+    },
+    "rec_stats": {
+     "function_record_in_block": 283,
+     "function_record_in_function": 1011,
+     "records": 1294
+    },
+    "regions": 446,
+    "strata": {
+     "A": 75,
+     "N": 290,
+     "R": 13,
+     "T": 68
+    }
+   },
+   "https://github.com/boostorg/filesystem": {
+    "b50_n": 728,
+    "b50_strata": {
+     "A": 191,
+     "N": 474,
+     "R": 11,
+     "T": 52
+    },
+    "code_lines": 21855,
+    "code_lines_by_kind": {
+     "block": 4821,
+     "function": 11295,
+     "function-part": 5739
+    },
+    "code_lines_by_stratum": {
+     "A": 6456,
+     "N": 11992,
+     "R": 539,
+     "T": 2868
+    },
+    "covered_code_lines": 21855,
+    "files": 123,
+    "kinds": {
+     "block": 181,
+     "function": 875,
+     "function-part": 32
+    },
+    "nonblank": 28467,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 40,
+     "T": 79
+    },
+    "rec_stats": {
+     "function_record_in_block": 25,
+     "function_record_in_function": 1001,
+     "records": 1026
+    },
+    "regions": 1088,
+    "strata": {
+     "A": 185,
+     "N": 837,
+     "R": 12,
+     "T": 54
+    }
+   },
+   "https://github.com/boostorg/function": {
+    "b50_n": 138,
+    "b50_strata": {
+     "A": 34,
+     "N": 96,
+     "R": 1,
+     "T": 7
+    },
+    "code_lines": 3724,
+    "code_lines_by_kind": {
+     "block": 990,
+     "function": 1651,
+     "function-part": 1085
+    },
+    "code_lines_by_stratum": {
+     "A": 1025,
+     "N": 2569,
+     "R": 14,
+     "T": 118
+    },
+    "covered_code_lines": 3726,
+    "files": 58,
+    "kinds": {
+     "block": 66,
+     "function": 249,
+     "function-part": 7
+    },
+    "nonblank": 4423,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 4,
+     "T": 20
+    },
+    "rec_stats": {
+     "function_record_in_block": 4,
+     "function_record_in_function": 171,
+     "records": 175
+    },
+    "regions": 322,
+    "strata": {
+     "A": 16,
+     "N": 299,
+     "R": 1,
+     "T": 6
+    }
+   },
+   "https://github.com/canonical/snapcraft": {
+    "b50_n": 56,
+    "b50_strata": {
+     "A": 6,
+     "N": 50
+    },
+    "code_lines": 706,
+    "code_lines_by_kind": {
+     "block": 146,
+     "function": 560
+    },
+    "code_lines_by_stratum": {
+     "A": 48,
+     "N": 658
+    },
+    "covered_code_lines": 706,
+    "files": 44,
+    "kinds": {
+     "block": 38,
+     "function": 65
+    },
+    "nonblank": 1092,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 0
+    },
+    "rec_stats": {
+     "function_record_in_function": 6,
+     "records": 6
+    },
+    "regions": 103,
+    "strata": {
+     "A": 6,
+     "N": 97
+    }
+   },
+   "https://github.com/daniele77/cli": {
+    "b50_n": 226,
+    "b50_strata": {
+     "A": 24,
+     "N": 149,
+     "R": 20,
+     "T": 33
+    },
+    "code_lines": 5935,
+    "code_lines_by_kind": {
+     "block": 1562,
+     "function": 4373
+    },
+    "code_lines_by_stratum": {
+     "A": 728,
+     "N": 3787,
+     "R": 643,
+     "T": 777
+    },
+    "covered_code_lines": 5935,
+    "files": 75,
+    "kinds": {
+     "block": 80,
+     "function": 426
+    },
+    "nonblank": 8496,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 76,
+     "T": 88
+    },
+    "rec_stats": {
+     "function_record_in_block": 4,
+     "function_record_in_function": 421,
+     "records": 425
+    },
+    "regions": 506,
+    "strata": {
+     "A": 49,
+     "N": 393,
+     "R": 19,
+     "T": 45
+    }
+   },
+   "https://github.com/danielknobe/blobbyvolley2": {
+    "b50_n": 833,
+    "b50_strata": {
+     "A": 216,
+     "N": 471,
+     "R": 21,
+     "T": 125
+    },
+    "code_lines": 22448,
+    "code_lines_by_kind": {
+     "block": 5164,
+     "function": 15965,
+     "function-part": 1320
+    },
+    "code_lines_by_stratum": {
+     "A": 5702,
+     "N": 11330,
+     "R": 474,
+     "T": 4943
+    },
+    "covered_code_lines": 22449,
+    "files": 164,
+    "kinds": {
+     "block": 203,
+     "function": 1206,
+     "function-part": 9
+    },
+    "nonblank": 31353,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 42,
+     "T": 200
+    },
+    "rec_stats": {
+     "function_record_in_block": 66,
+     "function_record_in_function": 1460,
+     "records": 1526
+    },
+    "regions": 1418,
+    "strata": {
+     "A": 268,
+     "N": 1009,
+     "R": 17,
+     "T": 124
+    }
+   },
+   "https://github.com/drtimothyaldendavis/suitesparse": {
+    "b50_n": 8446,
+    "b50_strata": {
+     "A": 309,
+     "N": 7531,
+     "R": 185,
+     "T": 421
+    },
+    "code_lines": 307096,
+    "code_lines_by_kind": {
+     "block": 253500,
+     "function": 38833,
+     "function-part": 14774
+    },
+    "code_lines_by_stratum": {
+     "A": 6030,
+     "N": 273547,
+     "R": 11573,
+     "T": 15957
+    },
+    "covered_code_lines": 307107,
+    "files": 786,
+    "kinds": {
+     "block": 5544,
+     "function": 1955,
+     "function-part": 99
+    },
+    "nonblank": 359350,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 649,
+     "T": 571
+    },
+    "rec_stats": {
+     "function_record_in_block": 54,
+     "function_record_in_function": 3898,
+     "records": 3952
+    },
+    "regions": 7598,
+    "strata": {
+     "A": 223,
+     "N": 6988,
+     "R": 117,
+     "T": 270
+    }
+   },
+   "https://github.com/endless-sky/endless-sky": {
+    "b50_n": 2951,
+    "b50_strata": {
+     "A": 350,
+     "N": 1419,
+     "R": 182,
+     "T": 1000
+    },
+    "code_lines": 89691,
+    "code_lines_by_kind": {
+     "block": 17032,
+     "function": 62966,
+     "function-part": 9693
+    },
+    "code_lines_by_stratum": {
+     "A": 7507,
+     "N": 40614,
+     "R": 9649,
+     "T": 31921
+    },
+    "covered_code_lines": 89691,
+    "files": 534,
+    "kinds": {
+     "block": 673,
+     "function": 4523,
+     "function-part": 61
+    },
+    "nonblank": 109229,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 660,
+     "T": 2133
+    },
+    "rec_stats": {
+     "function_record_in_block": 12,
+     "function_record_in_function": 6897,
+     "records": 6909
+    },
+    "regions": 5257,
+    "strata": {
+     "A": 557,
+     "N": 3537,
+     "R": 140,
+     "T": 1023
+    }
+   },
+   "https://github.com/google/filament": {
+    "b50_n": 10143,
+    "b50_strata": {
+     "A": 1322,
+     "N": 6739,
+     "R": 418,
+     "T": 1664
+    },
+    "code_lines": 335443,
+    "code_lines_by_kind": {
+     "block": 125650,
+     "function": 193158,
+     "function-part": 16642
+    },
+    "code_lines_by_stratum": {
+     "A": 34801,
+     "N": 226724,
+     "R": 17005,
+     "T": 56920
+    },
+    "covered_code_lines": 335450,
+    "files": 1522,
+    "kinds": {
+     "block": 3392,
+     "function": 17983,
+     "function-part": 116
+    },
+    "nonblank": 405280,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 1810,
+     "T": 3319
+    },
+    "rec_stats": {
+     "function_record_in_block": 452,
+     "function_record_in_function": 17444,
+     "records": 17896
+    },
+    "regions": 21491,
+    "strata": {
+     "A": 2178,
+     "N": 17020,
+     "R": 364,
+     "T": 1929
+    }
+   },
+   "https://github.com/google/snappy": {
+    "b50_n": 169,
+    "b50_strata": {
+     "A": 28,
+     "N": 89,
+     "R": 14,
+     "T": 38
+    },
+    "code_lines": 4946,
+    "code_lines_by_kind": {
+     "block": 1064,
+     "function": 3882
+    },
+    "code_lines_by_stratum": {
+     "A": 726,
+     "N": 2312,
+     "R": 515,
+     "T": 1393
+    },
+    "covered_code_lines": 4946,
+    "files": 18,
+    "kinds": {
+     "block": 32,
+     "function": 315
+    },
+    "nonblank": 7014,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 43,
+     "T": 64
+    },
+    "rec_stats": {
+     "function_record_in_block": 12,
+     "function_record_in_function": 449,
+     "records": 461
+    },
+    "regions": 347,
+    "strata": {
+     "A": 45,
+     "N": 246,
+     "R": 12,
+     "T": 44
+    }
+   },
+   "https://github.com/hdfgroup/hdf5": {
+    "b50_n": 3525,
+    "b50_strata": {
+     "A": 186,
+     "N": 3229,
+     "R": 31,
+     "T": 79
+    },
+    "code_lines": 55886,
+    "code_lines_by_kind": {
+     "block": 36545,
+     "function": 19358
+    },
+    "code_lines_by_stratum": {
+     "A": 3756,
+     "N": 48284,
+     "R": 1624,
+     "T": 2239
+    },
+    "covered_code_lines": 55903,
+    "files": 471,
+    "kinds": {
+     "block": 1021,
+     "function": 1381
+    },
+    "nonblank": 150830,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 119,
+     "T": 103
+    },
+    "rec_stats": {
+     "function_record_in_block": 61,
+     "function_record_in_function": 899,
+     "records": 960
+    },
+    "regions": 2402,
+    "strata": {
+     "A": 178,
+     "N": 2146,
+     "R": 18,
+     "T": 60
+    }
+   },
+   "https://github.com/howardjp/phonics": {
+    "b50_n": 13,
+    "b50_strata": {
+     "A": 2,
+     "N": 2,
+     "R": 7,
+     "T": 2
+    },
+    "code_lines": 439,
+    "code_lines_by_kind": {
+     "block": 32,
+     "function": 407
+    },
+    "code_lines_by_stratum": {
+     "A": 24,
+     "N": 87,
+     "R": 279,
+     "T": 49
+    },
+    "covered_code_lines": 439,
+    "files": 3,
+    "kinds": {
+     "block": 3,
+     "function": 22
+    },
+    "nonblank": 516,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 21,
+     "T": 4
+    },
+    "rec_stats": {
+     "function_record_in_function": 44,
+     "records": 44
+    },
+    "regions": 25,
+    "strata": {
+     "A": 3,
+     "N": 13,
+     "R": 5,
+     "T": 4
+    }
+   },
+   "https://github.com/johannes-graeter/limo": {
+    "b50_n": 249,
+    "b50_strata": {
+     "A": 35,
+     "N": 97,
+     "R": 31,
+     "T": 86
+    },
+    "code_lines": 6207,
+    "code_lines_by_kind": {
+     "block": 1406,
+     "function": 4581,
+     "function-part": 220
+    },
+    "code_lines_by_stratum": {
+     "A": 772,
+     "N": 2159,
+     "R": 1119,
+     "T": 2157
+    },
+    "covered_code_lines": 6207,
+    "files": 72,
+    "kinds": {
+     "block": 78,
+     "function": 318,
+     "function-part": 2
+    },
+    "nonblank": 8837,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 153,
+     "T": 179
+    },
+    "rec_stats": {
+     "function_record_in_function": 1234,
+     "records": 1234
+    },
+    "regions": 398,
+    "strata": {
+     "A": 64,
+     "N": 223,
+     "R": 23,
+     "T": 88
+    }
+   },
+   "https://github.com/kibae/defer.io": {
+    "b50_n": 104,
+    "b50_strata": {
+     "A": 30,
+     "N": 55,
+     "R": 3,
+     "T": 16
+    },
+    "code_lines": 3302,
+    "code_lines_by_kind": {
+     "block": 731,
+     "function": 2571
+    },
+    "code_lines_by_stratum": {
+     "A": 990,
+     "N": 1836,
+     "R": 53,
+     "T": 423
+    },
+    "covered_code_lines": 3302,
+    "files": 31,
+    "kinds": {
+     "block": 35,
+     "function": 250
+    },
+    "nonblank": 3717,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 5,
+     "T": 24
+    },
+    "rec_stats": {
+     "function_record_in_function": 244,
+     "records": 244
+    },
+    "regions": 285,
+    "strata": {
+     "A": 69,
+     "N": 193,
+     "R": 3,
+     "T": 20
+    }
+   },
+   "https://github.com/l603/spaceclones": {
+    "b50_n": 39,
+    "b50_strata": {
+     "A": 1,
+     "N": 30,
+     "T": 8
+    },
+    "code_lines": 940,
+    "code_lines_by_kind": {
+     "block": 361,
+     "function": 579
+    },
+    "code_lines_by_stratum": {
+     "A": 28,
+     "N": 691,
+     "T": 221
+    },
+    "covered_code_lines": 940,
+    "files": 24,
+    "kinds": {
+     "block": 21,
+     "function": 74
+    },
+    "nonblank": 1075,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 20
+    },
+    "rec_stats": {
+     "function_record_in_function": 31,
+     "records": 31
+    },
+    "regions": 95,
+    "strata": {
+     "A": 1,
+     "N": 85,
+     "T": 9
+    }
+   },
+   "https://github.com/libjpeg-turbo/libjpeg-turbo": {
+    "b50_n": 568,
+    "b50_strata": {
+     "A": 5,
+     "N": 539,
+     "T": 24
+    },
+    "code_lines": 17886,
+    "code_lines_by_kind": {
+     "block": 16947,
+     "function": 939
+    },
+    "code_lines_by_stratum": {
+     "A": 94,
+     "N": 16799,
+     "T": 993
+    },
+    "covered_code_lines": 17886,
+    "files": 63,
+    "kinds": {
+     "block": 370,
+     "function": 48
+    },
+    "nonblank": 24516,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 28
+    },
+    "rec_stats": {
+     "function_record_in_block": 86,
+     "function_record_in_function": 24,
+     "records": 110
+    },
+    "regions": 418,
+    "strata": {
+     "A": 3,
+     "N": 392,
+     "T": 23
+    }
+   },
+   "https://github.com/maruncz/pentax-wifi-tether": {
+    "b50_n": 25,
+    "b50_strata": {
+     "A": 3,
+     "N": 15,
+     "R": 5,
+     "T": 2
+    },
+    "code_lines": 896,
+    "code_lines_by_kind": {
+     "block": 225,
+     "function": 671
+    },
+    "code_lines_by_stratum": {
+     "A": 56,
+     "N": 642,
+     "R": 177,
+     "T": 21
+    },
+    "covered_code_lines": 896,
+    "files": 11,
+    "kinds": {
+     "block": 11,
+     "function": 63
+    },
+    "nonblank": 898,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 10,
+     "T": 3
+    },
+    "rec_stats": {
+     "function_record_in_function": 21,
+     "records": 21
+    },
+    "regions": 74,
+    "strata": {
+     "A": 5,
+     "N": 60,
+     "R": 6,
+     "T": 3
+    }
+   },
+   "https://github.com/mbu-team/openmbu": {
+    "b50_n": 29855,
+    "b50_strata": {
+     "A": 4130,
+     "N": 19777,
+     "R": 981,
+     "T": 4967
+    },
+    "code_lines": 892414,
+    "code_lines_by_kind": {
+     "block": 326609,
+     "function": 529036,
+     "function-part": 36826
+    },
+    "code_lines_by_stratum": {
+     "A": 99728,
+     "N": 584646,
+     "R": 44701,
+     "T": 163396
+    },
+    "covered_code_lines": 892471,
+    "files": 4043,
+    "kinds": {
+     "block": 8978,
+     "function": 56045,
+     "function-part": 253
+    },
+    "nonblank": 1180865,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 3496,
+     "T": 11444
+    },
+    "rec_stats": {
+     "function_record_in_block": 1022,
+     "function_record_in_function": 57015,
+     "records": 58037
+    },
+    "regions": 65276,
+    "strata": {
+     "A": 6053,
+     "N": 53353,
+     "R": 728,
+     "T": 5142
+    }
+   },
+   "https://github.com/mongodb/mongo-snippets": {
+    "b50_n": 32,
+    "b50_strata": {
+     "A": 7,
+     "N": 18,
+     "R": 2,
+     "T": 5
+    },
+    "code_lines": 1175,
+    "code_lines_by_kind": {
+     "block": 128,
+     "function": 701,
+     "function-part": 346
+    },
+    "code_lines_by_stratum": {
+     "A": 157,
+     "N": 827,
+     "R": 51,
+     "T": 140
+    },
+    "covered_code_lines": 1175,
+    "files": 7,
+    "kinds": {
+     "block": 8,
+     "function": 44,
+     "function-part": 2
+    },
+    "nonblank": 1299,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 4,
+     "T": 6
+    },
+    "rec_stats": {
+     "function_record_in_function": 29,
+     "records": 29
+    },
+    "regions": 54,
+    "strata": {
+     "A": 6,
+     "N": 40,
+     "R": 2,
+     "T": 6
+    }
+   },
+   "https://github.com/mrrwa/ncecabbus": {
+    "b50_n": 32,
+    "b50_strata": {
+     "A": 14,
+     "N": 13,
+     "T": 5
+    },
+    "code_lines": 1241,
+    "code_lines_by_kind": {
+     "block": 308,
+     "function": 383,
+     "function-part": 550
+    },
+    "code_lines_by_stratum": {
+     "A": 472,
+     "N": 486,
+     "T": 283
+    },
+    "covered_code_lines": 1241,
+    "files": 3,
+    "kinds": {
+     "block": 8,
+     "function": 30,
+     "function-part": 4
+    },
+    "nonblank": 1285,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 5
+    },
+    "rec_stats": {
+     "function_record_in_function": 251,
+     "outside_any_region": 26,
+     "records": 277
+    },
+    "regions": 42,
+    "strata": {
+     "A": 5,
+     "N": 34,
+     "T": 3
+    }
+   },
+   "https://github.com/ornladios/adios": {
+    "b50_n": 2843,
+    "b50_strata": {
+     "A": 40,
+     "N": 2718,
+     "R": 21,
+     "T": 64
+    },
+    "code_lines": 93182,
+    "code_lines_by_kind": {
+     "block": 20480,
+     "function": 56369,
+     "function-part": 16334
+    },
+    "code_lines_by_stratum": {
+     "A": 989,
+     "N": 89208,
+     "R": 566,
+     "T": 2420
+    },
+    "covered_code_lines": 93183,
+    "files": 202,
+    "kinds": {
+     "block": 533,
+     "function": 2392,
+     "function-part": 108
+    },
+    "nonblank": 126535,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 66,
+     "T": 128
+    },
+    "rec_stats": {
+     "function_record_in_block": 1,
+     "function_record_in_function": 462,
+     "records": 463
+    },
+    "regions": 3033,
+    "strata": {
+     "A": 88,
+     "N": 2857,
+     "R": 21,
+     "T": 67
+    }
+   },
+   "https://github.com/pacificbiosciences/angel": {
+    "b50_n": 244,
+    "b50_strata": {
+     "A": 30,
+     "N": 201,
+     "R": 1,
+     "T": 12
+    },
+    "code_lines": 10496,
+    "code_lines_by_kind": {
+     "block": 4465,
+     "function": 3920,
+     "function-part": 2111
+    },
+    "code_lines_by_stratum": {
+     "A": 1192,
+     "N": 8396,
+     "R": 100,
+     "T": 808
+    },
+    "covered_code_lines": 10496,
+    "files": 1,
+    "kinds": {
+     "block": 90,
+     "function": 154,
+     "function-part": 11
+    },
+    "nonblank": 11811,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 6,
+     "T": 13
+    },
+    "rec_stats": {
+     "function_record_in_block": 95,
+     "function_record_in_function": 188,
+     "records": 283
+    },
+    "regions": 255,
+    "strata": {
+     "A": 21,
+     "N": 220,
+     "R": 1,
+     "T": 13
+    }
+   },
+   "https://github.com/realm/realm-cpp": {
+    "b50_n": 677,
+    "b50_strata": {
+     "A": 71,
+     "N": 519,
+     "R": 15,
+     "T": 72
+    },
+    "code_lines": 24094,
+    "code_lines_by_kind": {
+     "block": 7038,
+     "function": 12661,
+     "function-part": 4401
+    },
+    "code_lines_by_stratum": {
+     "A": 1632,
+     "N": 20124,
+     "R": 185,
+     "T": 2159
+    },
+    "covered_code_lines": 24100,
+    "files": 159,
+    "kinds": {
+     "block": 238,
+     "function": 1732,
+     "function-part": 29
+    },
+    "nonblank": 26279,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 57,
+     "T": 120
+    },
+    "rec_stats": {
+     "function_record_in_block": 40,
+     "function_record_in_function": 467,
+     "records": 507
+    },
+    "regions": 1999,
+    "strata": {
+     "A": 147,
+     "N": 1719,
+     "R": 37,
+     "T": 96
+    }
+   },
+   "https://github.com/ripper37/glul": {
+    "b50_n": 523,
+    "b50_strata": {
+     "A": 77,
+     "N": 365,
+     "R": 4,
+     "T": 77
+    },
+    "code_lines": 14677,
+    "code_lines_by_kind": {
+     "block": 4834,
+     "function": 9617,
+     "function-part": 226
+    },
+    "code_lines_by_stratum": {
+     "A": 1666,
+     "N": 11249,
+     "R": 240,
+     "T": 1522
+    },
+    "covered_code_lines": 14677,
+    "files": 234,
+    "kinds": {
+     "block": 254,
+     "function": 1454,
+     "function-part": 2
+    },
+    "nonblank": 15110,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 15,
+     "T": 153
+    },
+    "rec_stats": {
+     "function_record_in_block": 1,
+     "function_record_in_function": 879,
+     "records": 880
+    },
+    "regions": 1710,
+    "strata": {
+     "A": 128,
+     "N": 1455,
+     "R": 4,
+     "T": 123
+    }
+   },
+   "https://github.com/robotis-git/turtlebot3_simulations": {
+    "b50_n": 33,
+    "b50_strata": {
+     "A": 9,
+     "N": 19,
+     "T": 5
+    },
+    "code_lines": 782,
+    "code_lines_by_kind": {
+     "block": 308,
+     "function": 474
+    },
+    "code_lines_by_stratum": {
+     "A": 196,
+     "N": 461,
+     "T": 125
+    },
+    "covered_code_lines": 782,
+    "files": 14,
+    "kinds": {
+     "block": 14,
+     "function": 30
+    },
+    "nonblank": 1069,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 8
+    },
+    "rec_stats": {
+     "function_record_in_function": 87,
+     "records": 87
+    },
+    "regions": 44,
+    "strata": {
+     "A": 8,
+     "N": 30,
+     "T": 6
+    }
+   },
+   "https://github.com/sfttech/openage": {
+    "b50_n": 2017,
+    "b50_strata": {
+     "A": 289,
+     "N": 1351,
+     "R": 81,
+     "T": 296
+    },
+    "code_lines": 45154,
+    "code_lines_by_kind": {
+     "block": 17116,
+     "function": 26792,
+     "function-part": 1251
+    },
+    "code_lines_by_stratum": {
+     "A": 6475,
+     "N": 27318,
+     "R": 3152,
+     "T": 8214
+    },
+    "covered_code_lines": 45159,
+    "files": 794,
+    "kinds": {
+     "block": 879,
+     "function": 2808,
+     "function-part": 10
+    },
+    "nonblank": 64394,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 327,
+     "T": 522
+    },
+    "rec_stats": {
+     "function_record_in_block": 156,
+     "function_record_in_function": 3166,
+     "records": 3322
+    },
+    "regions": 3697,
+    "strata": {
+     "A": 454,
+     "N": 2837,
+     "R": 63,
+     "T": 343
+    }
+   },
+   "https://github.com/skystrife/cpptoml": {
+    "b50_n": 82,
+    "b50_strata": {
+     "A": 15,
+     "N": 34,
+     "R": 6,
+     "T": 27
+    },
+    "code_lines": 2993,
+    "code_lines_by_kind": {
+     "block": 484,
+     "function": 2509
+    },
+    "code_lines_by_stratum": {
+     "A": 433,
+     "N": 1654,
+     "R": 178,
+     "T": 728
+    },
+    "covered_code_lines": 2993,
+    "files": 5,
+    "kinds": {
+     "block": 14,
+     "function": 203
+    },
+    "nonblank": 3425,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 13,
+     "T": 41
+    },
+    "rec_stats": {
+     "function_record_in_function": 194,
+     "records": 194
+    },
+    "regions": 217,
+    "strata": {
+     "A": 24,
+     "N": 148,
+     "R": 7,
+     "T": 38
+    }
+   },
+   "https://github.com/solvespace/solvespace": {
+    "b50_n": 1472,
+    "b50_strata": {
+     "A": 315,
+     "N": 624,
+     "R": 95,
+     "T": 438
+    },
+    "code_lines": 53988,
+    "code_lines_by_kind": {
+     "block": 7240,
+     "function": 40980,
+     "function-part": 5768
+    },
+    "code_lines_by_stratum": {
+     "A": 8659,
+     "N": 24385,
+     "R": 5262,
+     "T": 15682
+    },
+    "covered_code_lines": 53988,
+    "files": 166,
+    "kinds": {
+     "block": 232,
+     "function": 2995,
+     "function-part": 39
+    },
+    "nonblank": 60177,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 320,
+     "T": 895
+    },
+    "rec_stats": {
+     "function_record_in_block": 20,
+     "function_record_in_function": 4190,
+     "records": 4210
+    },
+    "regions": 3266,
+    "strata": {
+     "A": 428,
+     "N": 2290,
+     "R": 79,
+     "T": 469
+    }
+   },
+   "https://github.com/stbrumme/hash-library": {
+    "b50_n": 74,
+    "b50_strata": {
+     "A": 13,
+     "N": 27,
+     "R": 9,
+     "T": 25
+    },
+    "code_lines": 2187,
+    "code_lines_by_kind": {
+     "block": 653,
+     "function": 1534
+    },
+    "code_lines_by_stratum": {
+     "A": 257,
+     "N": 860,
+     "R": 320,
+     "T": 750
+    },
+    "covered_code_lines": 2187,
+    "files": 18,
+    "kinds": {
+     "block": 25,
+     "function": 81
+    },
+    "nonblank": 2786,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 144,
+     "T": 62
+    },
+    "rec_stats": {
+     "function_record_in_function": 543,
+     "records": 543
+    },
+    "regions": 106,
+    "strata": {
+     "A": 18,
+     "N": 57,
+     "R": 6,
+     "T": 25
+    }
+   },
+   "https://github.com/venkamikaze/bitriot": {
+    "b50_n": 446,
+    "b50_strata": {
+     "A": 88,
+     "N": 275,
+     "R": 17,
+     "T": 66
+    },
+    "code_lines": 12530,
+    "code_lines_by_kind": {
+     "block": 2800,
+     "function": 8903,
+     "function-part": 827
+    },
+    "code_lines_by_stratum": {
+     "A": 2272,
+     "N": 7151,
+     "R": 780,
+     "T": 2327
+    },
+    "covered_code_lines": 12530,
+    "files": 159,
+    "kinds": {
+     "block": 149,
+     "function": 548,
+     "function-part": 6
+    },
+    "nonblank": 15426,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 34,
+     "T": 129
+    },
+    "rec_stats": {
+     "function_record_in_block": 3,
+     "function_record_in_function": 1158,
+     "records": 1161
+    },
+    "regions": 703,
+    "strata": {
+     "A": 86,
+     "N": 534,
+     "R": 13,
+     "T": 70
+    }
+   },
+   "https://github.com/voidrealms/qt6-core-intermediate": {
+    "b50_n": 183,
+    "b50_strata": {
+     "A": 37,
+     "N": 123,
+     "R": 11,
+     "T": 12
+    },
+    "code_lines": 3480,
+    "code_lines_by_kind": {
+     "block": 712,
+     "function": 2768
+    },
+    "code_lines_by_stratum": {
+     "A": 660,
+     "N": 2465,
+     "R": 181,
+     "T": 174
+    },
+    "covered_code_lines": 3480,
+    "files": 147,
+    "kinds": {
+     "block": 109,
+     "function": 255
+    },
+    "nonblank": 4291,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 27,
+     "T": 12
+    },
+    "rec_stats": {
+     "function_record_in_block": 1,
+     "function_record_in_function": 150,
+     "records": 151
+    },
+    "regions": 364,
+    "strata": {
+     "A": 44,
+     "N": 299,
+     "R": 9,
+     "T": 12
+    }
+   },
+   "https://github.com/vooon/ntpd_driver": {
+    "b50_n": 10,
+    "b50_strata": {
+     "A": 2,
+     "N": 8
+    },
+    "code_lines": 185,
+    "code_lines_by_kind": {
+     "block": 59,
+     "function": 126
+    },
+    "code_lines_by_stratum": {
+     "A": 64,
+     "N": 121
+    },
+    "covered_code_lines": 185,
+    "files": 3,
+    "kinds": {
+     "block": 3,
+     "function": 7
+    },
+    "nonblank": 338,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 0
+    },
+    "rec_stats": {
+     "function_record_in_function": 6,
+     "records": 6
+    },
+    "regions": 10,
+    "strata": {
+     "A": 2,
+     "N": 8
+    }
+   },
+   "https://gitlab.com/libeigen/eigen": {
+    "b50_n": 11238,
+    "b50_strata": {
+     "A": 1715,
+     "N": 6919,
+     "R": 525,
+     "T": 2079
+    },
+    "code_lines": 370188,
+    "code_lines_by_kind": {
+     "block": 76378,
+     "function": 283140,
+     "function-part": 10795
+    },
+    "code_lines_by_stratum": {
+     "A": 46027,
+     "N": 236612,
+     "R": 20091,
+     "T": 67583
+    },
+    "covered_code_lines": 370313,
+    "files": 1869,
+    "kinds": {
+     "block": 2825,
+     "function": 27992,
+     "function-part": 75
+    },
+    "nonblank": 447336,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 1904,
+     "T": 4156
+    },
+    "rec_stats": {
+     "function_record_in_block": 221,
+     "function_record_in_function": 23409,
+     "records": 23630
+    },
+    "regions": 30892,
+    "strata": {
+     "A": 2334,
+     "N": 25477,
+     "R": 449,
+     "T": 2632
+    }
+   },
+   "https://invent.kde.org/education/kalgebra": {
+    "b50_n": 82,
+    "b50_strata": {
+     "A": 14,
+     "N": 49,
+     "R": 1,
+     "T": 18
+    },
+    "code_lines": 2424,
+    "code_lines_by_kind": {
+     "block": 629,
+     "function": 1580,
+     "function-part": 215
+    },
+    "code_lines_by_stratum": {
+     "A": 326,
+     "N": 1577,
+     "R": 40,
+     "T": 481
+    },
+    "covered_code_lines": 2424,
+    "files": 25,
+    "kinds": {
+     "block": 28,
+     "function": 163,
+     "function-part": 2
+    },
+    "nonblank": 2883,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 1,
+     "T": 24
+    },
+    "rec_stats": {
+     "function_record_in_function": 100,
+     "records": 100
+    },
+    "regions": 193,
+    "strata": {
+     "A": 22,
+     "N": 147,
+     "R": 1,
+     "T": 23
+    }
+   }
+  },
+  "rec_stats": {
+   "function_record_in_block": 2619,
+   "function_record_in_function": 127788,
+   "outside_any_region": 26,
+   "records": 130433
+  },
+  "regions": 154321,
+  "regions_per_repo": [
+   10,
+   25,
+   28,
+   32,
+   42,
+   44,
+   54,
+   74,
+   95,
+   103,
+   106,
+   127,
+   193,
+   217,
+   255,
+   285,
+   322,
+   347,
+   364,
+   398,
+   418,
+   446,
+   506,
+   703,
+   1088,
+   1418,
+   1710,
+   1999,
+   2402,
+   3033,
+   3266,
+   3697,
+   5257,
+   7598,
+   21491,
+   30892,
+   65276
+  ],
+  "repos": 37,
+  "size_mean": 15.690806824735454,
+  "size_quantiles": {
+   "0.1": 1,
+   "0.25": 3,
+   "0.5": 6,
+   "0.75": 19,
+   "0.9": 50,
+   "0.99": 113
+  },
+  "strata": {
+   "A": 13801,
+   "N": 125456,
+   "R": 2180,
+   "T": 12884
+  }
+ },
+ "julia": {
+  "code_lines": 271442,
+  "code_lines_by_kind": {
+   "block": 139922,
+   "function": 126852,
+   "function-part": 4805
+  },
+  "code_lines_by_stratum": {
+   "A": 33624,
+   "N": 87205,
+   "R": 49884,
+   "T": 100866
+  },
+  "covered_code_lines": 271579,
+  "kinds": {
+   "block": 3540,
+   "function": 16831,
+   "function-part": 35
+  },
+  "per_repo": {
+   "https://github.com/0x0f0f0f/metatheory.jl": {
+    "b50_n": 152,
+    "b50_strata": {
+     "A": 21,
+     "N": 61,
+     "R": 15,
+     "T": 55
+    },
+    "code_lines": 4733,
+    "code_lines_by_kind": {
+     "block": 2486,
+     "function": 2247
+    },
+    "code_lines_by_stratum": {
+     "A": 464,
+     "N": 2637,
+     "R": 336,
+     "T": 1296
+    },
+    "covered_code_lines": 4733,
+    "files": 48,
+    "kinds": {
+     "block": 75,
+     "function": 429
+    },
+    "nonblank": 5170,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 37,
+     "T": 161
+    },
+    "rec_stats": {
+     "function_record_in_block": 9,
+     "function_record_in_function": 315,
+     "lambda_record_in_function": 25,
+     "records": 449,
+     "toplevel_record_in_block": 99,
+     "toplevel_record_in_function": 1
+    },
+    "regions": 504,
+    "strata": {
+     "A": 66,
+     "N": 330,
+     "R": 14,
+     "T": 94
+    }
+   },
+   "https://github.com/baggepinnen/ltvmodels.jl": {
+    "b50_n": 50,
+    "b50_strata": {
+     "A": 3,
+     "N": 13,
+     "R": 17,
+     "T": 17
+    },
+    "code_lines": 1261,
+    "code_lines_by_kind": {
+     "block": 383,
+     "function": 878
+    },
+    "code_lines_by_stratum": {
+     "A": 81,
+     "N": 201,
+     "R": 473,
+     "T": 506
+    },
+    "covered_code_lines": 1261,
+    "files": 13,
+    "kinds": {
+     "block": 13,
+     "function": 77
+    },
+    "nonblank": 1944,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 115,
+     "T": 88
+    },
+    "rec_stats": {
+     "function_record_in_function": 276,
+     "lambda_record_in_block": 2,
+     "lambda_record_in_function": 10,
+     "records": 406,
+     "toplevel_record_in_block": 118
+    },
+    "regions": 90,
+    "strata": {
+     "A": 12,
+     "N": 30,
+     "R": 16,
+     "T": 32
+    }
+   },
+   "https://github.com/benlauwens/resumablefunctions.jl": {
+    "b50_n": 64,
+    "b50_strata": {
+     "A": 2,
+     "N": 10,
+     "R": 12,
+     "T": 40
+    },
+    "code_lines": 2157,
+    "code_lines_by_kind": {
+     "block": 666,
+     "function": 1491
+    },
+    "code_lines_by_stratum": {
+     "A": 136,
+     "N": 818,
+     "R": 401,
+     "T": 802
+    },
+    "covered_code_lines": 2157,
+    "files": 24,
+    "kinds": {
+     "block": 29,
+     "function": 179
+    },
+    "nonblank": 2357,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 51,
+     "T": 151
+    },
+    "rec_stats": {
+     "function_record_in_function": 363,
+     "lambda_record_in_block": 2,
+     "lambda_record_in_function": 29,
+     "records": 493,
+     "toplevel_record_in_block": 97,
+     "toplevel_record_in_function": 2
+    },
+    "regions": 208,
+    "strata": {
+     "A": 13,
+     "N": 122,
+     "R": 7,
+     "T": 66
+    }
+   },
+   "https://github.com/biaslab/rxinfer.jl": {
+    "b50_n": 658,
+    "b50_strata": {
+     "A": 79,
+     "N": 142,
+     "R": 123,
+     "T": 314
+    },
+    "code_lines": 24693,
+    "code_lines_by_kind": {
+     "block": 14570,
+     "function": 9581,
+     "function-part": 542
+    },
+    "code_lines_by_stratum": {
+     "A": 2742,
+     "N": 8230,
+     "R": 4217,
+     "T": 9504
+    },
+    "covered_code_lines": 24693,
+    "files": 118,
+    "kinds": {
+     "block": 350,
+     "function": 1728,
+     "function-part": 4
+    },
+    "nonblank": 26201,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 836,
+     "T": 989
+    },
+    "rec_stats": {
+     "function_record_in_block": 22,
+     "function_record_in_function": 1356,
+     "lambda_record_in_block": 328,
+     "lambda_record_in_function": 116,
+     "records": 4385,
+     "toplevel_record_in_block": 2556,
+     "toplevel_record_in_function": 7
+    },
+    "regions": 2082,
+    "strata": {
+     "A": 156,
+     "N": 1284,
+     "R": 112,
+     "T": 530
+    }
+   },
+   "https://github.com/deepdip-project/attentionlayer.jl": {
+    "b50_n": 49,
+    "b50_strata": {
+     "A": 5,
+     "N": 9,
+     "R": 5,
+     "T": 30
+    },
+    "code_lines": 1608,
+    "code_lines_by_kind": {
+     "block": 1056,
+     "function": 552
+    },
+    "code_lines_by_stratum": {
+     "A": 83,
+     "N": 258,
+     "R": 98,
+     "T": 1169
+    },
+    "covered_code_lines": 1608,
+    "files": 15,
+    "kinds": {
+     "block": 31,
+     "function": 31
+    },
+    "nonblank": 1748,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 12,
+     "T": 93
+    },
+    "rec_stats": {
+     "function_record_in_function": 53,
+     "lambda_record_in_block": 24,
+     "lambda_record_in_function": 12,
+     "records": 231,
+     "toplevel_record_in_block": 142
+    },
+    "regions": 62,
+    "strata": {
+     "A": 3,
+     "N": 20,
+     "R": 5,
+     "T": 34
+    }
+   },
+   "https://github.com/drchainsaw/onnxnaivenasflux.jl": {
+    "b50_n": 146,
+    "b50_strata": {
+     "A": 32,
+     "N": 11,
+     "R": 15,
+     "T": 88
+    },
+    "code_lines": 5169,
+    "code_lines_by_kind": {
+     "block": 2364,
+     "function": 2805
+    },
+    "code_lines_by_stratum": {
+     "A": 1181,
+     "N": 1431,
+     "R": 270,
+     "T": 2287
+    },
+    "covered_code_lines": 5169,
+    "files": 27,
+    "kinds": {
+     "block": 62,
+     "function": 777
+    },
+    "nonblank": 5441,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 84,
+     "T": 385
+    },
+    "rec_stats": {
+     "function_record_in_function": 641,
+     "lambda_record_in_block": 45,
+     "lambda_record_in_function": 98,
+     "records": 1146,
+     "toplevel_record_in_block": 332,
+     "toplevel_record_in_function": 30
+    },
+    "regions": 839,
+    "strata": {
+     "A": 127,
+     "N": 541,
+     "R": 16,
+     "T": 155
+    }
+   },
+   "https://github.com/ecojulia/simplesdmlayers.jl": {
+    "b50_n": 138,
+    "b50_strata": {
+     "A": 9,
+     "N": 31,
+     "R": 32,
+     "T": 66
+    },
+    "code_lines": 3729,
+    "code_lines_by_kind": {
+     "block": 2230,
+     "function": 1499
+    },
+    "code_lines_by_stratum": {
+     "A": 222,
+     "N": 1350,
+     "R": 743,
+     "T": 1414
+    },
+    "covered_code_lines": 3729,
+    "files": 71,
+    "kinds": {
+     "block": 78,
+     "function": 232
+    },
+    "nonblank": 4140,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 218,
+     "T": 180
+    },
+    "rec_stats": {
+     "function_record_in_function": 392,
+     "lambda_record_in_block": 31,
+     "lambda_record_in_function": 36,
+     "records": 764,
+     "toplevel_record_in_block": 279,
+     "toplevel_record_in_function": 26
+    },
+    "regions": 310,
+    "strata": {
+     "A": 24,
+     "N": 165,
+     "R": 31,
+     "T": 90
+    }
+   },
+   "https://github.com/felipenoris/xlsx.jl": {
+    "b50_n": 1702,
+    "b50_strata": {
+     "A": 230,
+     "N": 268,
+     "R": 400,
+     "T": 804
+    },
+    "code_lines": 66595,
+    "code_lines_by_kind": {
+     "block": 40941,
+     "function": 25791
+    },
+    "code_lines_by_stratum": {
+     "A": 8040,
+     "N": 19126,
+     "R": 13035,
+     "T": 26531
+    },
+    "covered_code_lines": 66732,
+    "files": 163,
+    "kinds": {
+     "block": 904,
+     "function": 3392
+    },
+    "nonblank": 70413,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 2216,
+     "T": 2895
+    },
+    "rec_stats": {
+     "function_record_in_block": 12,
+     "function_record_in_function": 5829,
+     "lambda_record_in_block": 611,
+     "lambda_record_in_function": 328,
+     "records": 14798,
+     "toplevel_record_in_block": 7995,
+     "toplevel_record_in_function": 23
+    },
+    "regions": 4296,
+    "strata": {
+     "A": 502,
+     "N": 2072,
+     "R": 398,
+     "T": 1324
+    }
+   },
+   "https://github.com/gregdmeyer/iqpwn": {
+    "b50_n": 29,
+    "b50_strata": {
+     "A": 2,
+     "N": 5,
+     "R": 6,
+     "T": 16
+    },
+    "code_lines": 931,
+    "code_lines_by_kind": {
+     "block": 387,
+     "function": 544
+    },
+    "code_lines_by_stratum": {
+     "A": 83,
+     "N": 283,
+     "R": 146,
+     "T": 419
+    },
+    "covered_code_lines": 931,
+    "files": 9,
+    "kinds": {
+     "block": 14,
+     "function": 52
+    },
+    "nonblank": 965,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 36,
+     "T": 63
+    },
+    "rec_stats": {
+     "function_record_in_function": 122,
+     "lambda_record_in_function": 5,
+     "records": 180,
+     "toplevel_record_in_block": 49,
+     "toplevel_record_in_function": 4
+    },
+    "regions": 66,
+    "strata": {
+     "A": 12,
+     "N": 22,
+     "R": 6,
+     "T": 26
+    }
+   },
+   "https://github.com/julia-vscode/debugadapter.jl": {
+    "b50_n": 107,
+    "b50_strata": {
+     "A": 15,
+     "N": 38,
+     "R": 7,
+     "T": 47
+    },
+    "code_lines": 3690,
+    "code_lines_by_kind": {
+     "block": 1556,
+     "function": 2134
+    },
+    "code_lines_by_stratum": {
+     "A": 431,
+     "N": 1346,
+     "R": 295,
+     "T": 1618
+    },
+    "covered_code_lines": 3690,
+    "files": 25,
+    "kinds": {
+     "block": 47,
+     "function": 177
+    },
+    "nonblank": 3957,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 33,
+     "T": 111
+    },
+    "rec_stats": {
+     "function_record_in_block": 1,
+     "function_record_in_function": 292,
+     "lambda_record_in_block": 1,
+     "lambda_record_in_function": 18,
+     "records": 442,
+     "toplevel_record_in_block": 129,
+     "toplevel_record_in_function": 1
+    },
+    "regions": 224,
+    "strata": {
+     "A": 25,
+     "N": 139,
+     "R": 9,
+     "T": 51
+    }
+   },
+   "https://github.com/juliaaplavin/unioncollections.jl": {
+    "b50_n": 12,
+    "b50_strata": {
+     "A": 2,
+     "N": 1,
+     "R": 5,
+     "T": 4
+    },
+    "code_lines": 341,
+    "code_lines_by_kind": {
+     "block": 139,
+     "function": 202
+    },
+    "code_lines_by_stratum": {
+     "A": 26,
+     "N": 41,
+     "R": 157,
+     "T": 117
+    },
+    "covered_code_lines": 341,
+    "files": 5,
+    "kinds": {
+     "block": 6,
+     "function": 51
+    },
+    "nonblank": 359,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 33,
+     "T": 15
+    },
+    "rec_stats": {
+     "function_record_in_block": 2,
+     "function_record_in_function": 77,
+     "lambda_record_in_block": 3,
+     "lambda_record_in_function": 15,
+     "records": 132,
+     "toplevel_record_in_block": 29,
+     "toplevel_record_in_function": 6
+    },
+    "regions": 57,
+    "strata": {
+     "A": 9,
+     "N": 29,
+     "R": 7,
+     "T": 12
+    }
+   },
+   "https://github.com/juliaci/coveragetools.jl": {
+    "b50_n": 39,
+    "b50_strata": {
+     "A": 3,
+     "N": 11,
+     "R": 7,
+     "T": 18
+    },
+    "code_lines": 1149,
+    "code_lines_by_kind": {
+     "block": 602,
+     "function": 547
+    },
+    "code_lines_by_stratum": {
+     "A": 65,
+     "N": 429,
+     "R": 242,
+     "T": 413
+    },
+    "covered_code_lines": 1149,
+    "files": 14,
+    "kinds": {
+     "block": 19,
+     "function": 80
+    },
+    "nonblank": 1317,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 37,
+     "T": 34
+    },
+    "rec_stats": {
+     "function_record_in_function": 118,
+     "lambda_record_in_block": 50,
+     "lambda_record_in_function": 7,
+     "records": 177,
+     "toplevel_record_in_block": 2
+    },
+    "regions": 99,
+    "strata": {
+     "A": 4,
+     "N": 63,
+     "R": 8,
+     "T": 24
+    }
+   },
+   "https://github.com/juliadata/csv.jl": {
+    "b50_n": 434,
+    "b50_strata": {
+     "A": 35,
+     "N": 27,
+     "R": 134,
+     "T": 238
+    },
+    "code_lines": 16930,
+    "code_lines_by_kind": {
+     "block": 8082,
+     "function": 8639,
+     "function-part": 209
+    },
+    "code_lines_by_stratum": {
+     "A": 1373,
+     "N": 2378,
+     "R": 4729,
+     "T": 8450
+    },
+    "covered_code_lines": 16930,
+    "files": 34,
+    "kinds": {
+     "block": 183,
+     "function": 909,
+     "function-part": 2
+    },
+    "nonblank": 19685,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 1076,
+     "T": 1120
+    },
+    "rec_stats": {
+     "function_record_in_function": 1842,
+     "lambda_record_in_block": 155,
+     "lambda_record_in_function": 155,
+     "records": 4570,
+     "toplevel_record_in_block": 2403,
+     "toplevel_record_in_function": 15
+    },
+    "regions": 1094,
+    "strata": {
+     "A": 167,
+     "N": 472,
+     "R": 118,
+     "T": 337
+    }
+   },
+   "https://github.com/juliagpu/gputoolbox.jl": {
+    "b50_n": 102,
+    "b50_strata": {
+     "A": 16,
+     "N": 30,
+     "R": 16,
+     "T": 40
+    },
+    "code_lines": 3715,
+    "code_lines_by_kind": {
+     "block": 2059,
+     "function": 1656
+    },
+    "code_lines_by_stratum": {
+     "A": 325,
+     "N": 1488,
+     "R": 637,
+     "T": 1265
+    },
+    "covered_code_lines": 3715,
+    "files": 21,
+    "kinds": {
+     "block": 51,
+     "function": 244
+    },
+    "nonblank": 3997,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 101,
+     "T": 103
+    },
+    "rec_stats": {
+     "function_record_in_block": 2,
+     "function_record_in_function": 211,
+     "lambda_record_in_block": 22,
+     "lambda_record_in_function": 17,
+     "records": 443,
+     "toplevel_record_in_block": 190,
+     "toplevel_record_in_function": 1
+    },
+    "regions": 295,
+    "strata": {
+     "A": 32,
+     "N": 201,
+     "R": 16,
+     "T": 46
+    }
+   },
+   "https://github.com/juliagraphics/colortypes.jl": {
+    "b50_n": 114,
+    "b50_strata": {
+     "A": 4,
+     "N": 68,
+     "R": 13,
+     "T": 29
+    },
+    "code_lines": 4467,
+    "code_lines_by_kind": {
+     "block": 3376,
+     "function": 1091
+    },
+    "code_lines_by_stratum": {
+     "A": 136,
+     "N": 2850,
+     "R": 452,
+     "T": 1029
+    },
+    "covered_code_lines": 4467,
+    "files": 17,
+    "kinds": {
+     "block": 77,
+     "function": 438
+    },
+    "nonblank": 4536,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 71,
+     "T": 98
+    },
+    "rec_stats": {
+     "function_record_in_function": 70,
+     "lambda_record_in_block": 1,
+     "lambda_record_in_function": 3,
+     "records": 210,
+     "toplevel_record_in_block": 135,
+     "toplevel_record_in_function": 1
+    },
+    "regions": 515,
+    "strata": {
+     "A": 10,
+     "N": 449,
+     "R": 10,
+     "T": 46
+    }
+   },
+   "https://github.com/juliaio/argtools.jl": {
+    "b50_n": 14,
+    "b50_strata": {
+     "A": 4,
+     "N": 4,
+     "T": 6
+    },
+    "code_lines": 548,
+    "code_lines_by_kind": {
+     "block": 379,
+     "function": 169
+    },
+    "code_lines_by_stratum": {
+     "A": 145,
+     "N": 230,
+     "T": 173
+    },
+    "covered_code_lines": 548,
+    "files": 3,
+    "kinds": {
+     "block": 9,
+     "function": 27
+    },
+    "nonblank": 546,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 9
+    },
+    "rec_stats": {
+     "function_record_in_function": 6,
+     "lambda_record_in_function": 1,
+     "records": 25,
+     "toplevel_record_in_block": 18
+    },
+    "regions": 36,
+    "strata": {
+     "A": 5,
+     "N": 24,
+     "T": 7
+    }
+   },
+   "https://github.com/juliamath/accuratearithmetic.jl": {
+    "b50_n": 42,
+    "b50_strata": {
+     "A": 1,
+     "N": 20,
+     "R": 6,
+     "T": 15
+    },
+    "code_lines": 1423,
+    "code_lines_by_kind": {
+     "block": 560,
+     "function": 863
+    },
+    "code_lines_by_stratum": {
+     "A": 117,
+     "N": 643,
+     "R": 217,
+     "T": 446
+    },
+    "covered_code_lines": 1423,
+    "files": 16,
+    "kinds": {
+     "block": 23,
+     "function": 124
+    },
+    "nonblank": 1452,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 41,
+     "T": 55
+    },
+    "rec_stats": {
+     "function_record_in_block": 4,
+     "function_record_in_function": 100,
+     "lambda_record_in_function": 21,
+     "records": 167,
+     "toplevel_record_in_block": 37,
+     "toplevel_record_in_function": 5
+    },
+    "regions": 147,
+    "strata": {
+     "A": 15,
+     "N": 108,
+     "R": 6,
+     "T": 18
+    }
+   },
+   "https://github.com/juliamath/hypergeometricfunctions.jl": {
+    "b50_n": 74,
+    "b50_strata": {
+     "A": 9,
+     "N": 22,
+     "R": 16,
+     "T": 27
+    },
+    "code_lines": 3146,
+    "code_lines_by_kind": {
+     "block": 904,
+     "function": 2242
+    },
+    "code_lines_by_stratum": {
+     "A": 399,
+     "N": 1209,
+     "R": 617,
+     "T": 921
+    },
+    "covered_code_lines": 3146,
+    "files": 10,
+    "kinds": {
+     "block": 25,
+     "function": 176
+    },
+    "nonblank": 3203,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 155,
+     "T": 276
+    },
+    "rec_stats": {
+     "function_record_in_function": 305,
+     "lambda_record_in_function": 4,
+     "records": 563,
+     "toplevel_record_in_block": 254
+    },
+    "regions": 201,
+    "strata": {
+     "A": 13,
+     "N": 138,
+     "R": 18,
+     "T": 32
+    }
+   },
+   "https://github.com/juliapackaging/requires.jl": {
+    "b50_n": 11,
+    "b50_strata": {
+     "A": 1,
+     "N": 3,
+     "R": 2,
+     "T": 5
+    },
+    "code_lines": 343,
+    "code_lines_by_kind": {
+     "block": 169,
+     "function": 174
+    },
+    "code_lines_by_stratum": {
+     "A": 36,
+     "N": 154,
+     "R": 72,
+     "T": 81
+    },
+    "covered_code_lines": 343,
+    "files": 5,
+    "kinds": {
+     "block": 7,
+     "function": 22
+    },
+    "nonblank": 345,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 7,
+     "T": 11
+    },
+    "rec_stats": {
+     "function_record_in_function": 17,
+     "records": 39,
+     "toplevel_record_in_block": 22
+    },
+    "regions": 29,
+    "strata": {
+     "A": 4,
+     "N": 15,
+     "R": 2,
+     "T": 8
+    }
+   },
+   "https://github.com/juliaplots/algebraofgraphics.jl": {
+    "b50_n": 299,
+    "b50_strata": {
+     "A": 15,
+     "N": 60,
+     "R": 62,
+     "T": 162
+    },
+    "code_lines": 11299,
+    "code_lines_by_kind": {
+     "block": 5959,
+     "function": 5340
+    },
+    "code_lines_by_stratum": {
+     "A": 897,
+     "N": 3603,
+     "R": 1808,
+     "T": 4991
+    },
+    "covered_code_lines": 11299,
+    "files": 52,
+    "kinds": {
+     "block": 147,
+     "function": 719
+    },
+    "nonblank": 11749,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 473,
+     "T": 758
+    },
+    "rec_stats": {
+     "function_record_in_block": 47,
+     "function_record_in_function": 913,
+     "lambda_record_in_block": 329,
+     "lambda_record_in_function": 246,
+     "records": 3026,
+     "toplevel_record_in_block": 1488,
+     "toplevel_record_in_function": 3
+    },
+    "regions": 866,
+    "strata": {
+     "A": 70,
+     "N": 492,
+     "R": 55,
+     "T": 249
+    }
+   },
+   "https://github.com/juliaplots/makie.jl": {
+    "b50_n": 2335,
+    "b50_strata": {
+     "A": 360,
+     "N": 381,
+     "R": 531,
+     "T": 1063
+    },
+    "code_lines": 87344,
+    "code_lines_by_kind": {
+     "block": 35881,
+     "function": 48750,
+     "function-part": 2713
+    },
+    "code_lines_by_stratum": {
+     "A": 12401,
+     "N": 25651,
+     "R": 18198,
+     "T": 31094
+    },
+    "covered_code_lines": 87344,
+    "files": 387,
+    "kinds": {
+     "block": 922,
+     "function": 5832,
+     "function-part": 19
+    },
+    "nonblank": 93242,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 3233,
+     "T": 3630
+    },
+    "rec_stats": {
+     "function_record_in_block": 14,
+     "function_record_in_function": 10267,
+     "lambda_record_in_block": 453,
+     "lambda_record_in_function": 3370,
+     "records": 21434,
+     "toplevel_record_in_block": 7209,
+     "toplevel_record_in_function": 121
+    },
+    "regions": 6773,
+    "strata": {
+     "A": 1084,
+     "N": 3487,
+     "R": 486,
+     "T": 1716
+    }
+   },
+   "https://github.com/juliaplots/makierecipes.jl": {
+    "b50_n": 21,
+    "b50_strata": {
+     "A": 2,
+     "N": 3,
+     "R": 2,
+     "T": 14
+    },
+    "code_lines": 548,
+    "code_lines_by_kind": {
+     "block": 206,
+     "function": 342
+    },
+    "code_lines_by_stratum": {
+     "A": 144,
+     "N": 100,
+     "R": 20,
+     "T": 284
+    },
+    "covered_code_lines": 548,
+    "files": 9,
+    "kinds": {
+     "block": 9,
+     "function": 44
+    },
+    "nonblank": 653,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 12,
+     "T": 36
+    },
+    "rec_stats": {
+     "function_record_in_function": 195,
+     "lambda_record_in_block": 3,
+     "lambda_record_in_function": 9,
+     "records": 216,
+     "toplevel_record_in_block": 9
+    },
+    "regions": 53,
+    "strata": {
+     "A": 12,
+     "N": 22,
+     "R": 2,
+     "T": 17
+    }
+   },
+   "https://github.com/juliaservices/structutils.jl": {
+    "b50_n": 134,
+    "b50_strata": {
+     "A": 26,
+     "N": 49,
+     "R": 9,
+     "T": 50
+    },
+    "code_lines": 4900,
+    "code_lines_by_kind": {
+     "block": 2894,
+     "function": 2006
+    },
+    "code_lines_by_stratum": {
+     "A": 564,
+     "N": 2750,
+     "R": 280,
+     "T": 1306
+    },
+    "covered_code_lines": 4900,
+    "files": 26,
+    "kinds": {
+     "block": 74,
+     "function": 422
+    },
+    "nonblank": 5305,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 62,
+     "T": 123
+    },
+    "rec_stats": {
+     "function_record_in_function": 189,
+     "lambda_record_in_block": 19,
+     "lambda_record_in_function": 30,
+     "records": 383,
+     "toplevel_record_in_block": 145
+    },
+    "regions": 496,
+    "strata": {
+     "A": 46,
+     "N": 367,
+     "R": 9,
+     "T": 74
+    }
+   },
+   "https://github.com/juliastring/stricu.jl": {
+    "b50_n": 40,
+    "b50_strata": {
+     "A": 24,
+     "N": 7,
+     "T": 9
+    },
+    "code_lines": 1530,
+    "code_lines_by_kind": {
+     "block": 932,
+     "function": 598
+    },
+    "code_lines_by_stratum": {
+     "A": 491,
+     "N": 847,
+     "T": 192
+    },
+    "covered_code_lines": 1530,
+    "files": 11,
+    "kinds": {
+     "block": 24,
+     "function": 134
+    },
+    "nonblank": 1466,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 12
+    },
+    "rec_stats": {
+     "function_record_in_function": 119,
+     "lambda_record_in_function": 11,
+     "records": 139,
+     "toplevel_record_in_block": 9
+    },
+    "regions": 158,
+    "strata": {
+     "A": 63,
+     "N": 85,
+     "T": 10
+    }
+   },
+   "https://github.com/kabume/topo_1d_phc": {
+    "b50_n": 38,
+    "b50_strata": {
+     "A": 7,
+     "N": 4,
+     "R": 16,
+     "T": 11
+    },
+    "code_lines": 1363,
+    "code_lines_by_kind": {
+     "block": 302,
+     "function": 1061
+    },
+    "code_lines_by_stratum": {
+     "A": 54,
+     "N": 107,
+     "R": 754,
+     "T": 448
+    },
+    "covered_code_lines": 1363,
+    "files": 11,
+    "kinds": {
+     "block": 13,
+     "function": 13
+    },
+    "nonblank": 1574,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 681,
+     "T": 12
+    },
+    "rec_stats": {
+     "function_record_in_function": 1747,
+     "records": 1884,
+     "toplevel_record_in_block": 137
+    },
+    "regions": 26,
+    "strata": {
+     "A": 2,
+     "N": 6,
+     "R": 8,
+     "T": 10
+    }
+   },
+   "https://github.com/nluetts/noisysignalintegration.jl": {
+    "b50_n": 61,
+    "b50_strata": {
+     "A": 7,
+     "N": 15,
+     "R": 5,
+     "T": 34
+    },
+    "code_lines": 2106,
+    "code_lines_by_kind": {
+     "block": 1335,
+     "function": 771
+    },
+    "code_lines_by_stratum": {
+     "A": 193,
+     "N": 875,
+     "R": 62,
+     "T": 976
+    },
+    "covered_code_lines": 2106,
+    "files": 23,
+    "kinds": {
+     "block": 40,
+     "function": 111
+    },
+    "nonblank": 2108,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 16,
+     "T": 120
+    },
+    "rec_stats": {
+     "function_record_in_block": 9,
+     "function_record_in_function": 151,
+     "lambda_record_in_block": 8,
+     "lambda_record_in_function": 8,
+     "records": 264,
+     "toplevel_record_in_block": 87,
+     "toplevel_record_in_function": 1
+    },
+    "regions": 151,
+    "strata": {
+     "A": 19,
+     "N": 76,
+     "R": 5,
+     "T": 51
+    }
+   },
+   "https://github.com/petrkryslucsd/symrcm.jl": {
+    "b50_n": 19,
+    "b50_strata": {
+     "A": 4,
+     "N": 6,
+     "R": 3,
+     "T": 6
+    },
+    "code_lines": 694,
+    "code_lines_by_kind": {
+     "block": 148,
+     "function": 546
+    },
+    "code_lines_by_stratum": {
+     "A": 83,
+     "N": 246,
+     "R": 49,
+     "T": 316
+    },
+    "covered_code_lines": 694,
+    "files": 2,
+    "kinds": {
+     "block": 4,
+     "function": 26
+    },
+    "nonblank": 784,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 15,
+     "T": 24
+    },
+    "rec_stats": {
+     "function_record_in_function": 150,
+     "lambda_record_in_function": 1,
+     "records": 151
+    },
+    "regions": 30,
+    "strata": {
+     "A": 7,
+     "N": 12,
+     "R": 3,
+     "T": 8
+    }
+   },
+   "https://github.com/ptfem/numericalmethodsforengineers.jl": {
+    "b50_n": 191,
+    "b50_strata": {
+     "A": 23,
+     "N": 59,
+     "R": 40,
+     "T": 69
+    },
+    "code_lines": 4015,
+    "code_lines_by_kind": {
+     "block": 2669,
+     "function": 1346
+    },
+    "code_lines_by_stratum": {
+     "A": 578,
+     "N": 869,
+     "R": 957,
+     "T": 1611
+    },
+    "covered_code_lines": 4015,
+    "files": 128,
+    "kinds": {
+     "block": 126,
+     "function": 244
+    },
+    "nonblank": 5195,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 168,
+     "T": 154
+    },
+    "rec_stats": {
+     "function_record_in_function": 394,
+     "lambda_record_in_block": 93,
+     "lambda_record_in_function": 1,
+     "records": 829,
+     "toplevel_record_in_block": 341
+    },
+    "regions": 370,
+    "strata": {
+     "A": 44,
+     "N": 200,
+     "R": 42,
+     "T": 84
+    }
+   },
+   "https://github.com/qaintum/qaintmodels.jl": {
+    "b50_n": 13,
+    "b50_strata": {
+     "A": 4,
+     "N": 2,
+     "R": 3,
+     "T": 4
+    },
+    "code_lines": 424,
+    "code_lines_by_kind": {
+     "block": 158,
+     "function": 266
+    },
+    "code_lines_by_stratum": {
+     "A": 103,
+     "N": 93,
+     "R": 133,
+     "T": 95
+    },
+    "covered_code_lines": 424,
+    "files": 4,
+    "kinds": {
+     "block": 6,
+     "function": 12
+    },
+    "nonblank": 429,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 20,
+     "T": 9
+    },
+    "rec_stats": {
+     "function_record_in_function": 74,
+     "records": 81,
+     "toplevel_record_in_block": 7
+    },
+    "regions": 18,
+    "strata": {
+     "A": 8,
+     "N": 5,
+     "R": 2,
+     "T": 3
+    }
+   },
+   "https://github.com/quadraturerules/tabulatedquadraturerules.jl": {
+    "b50_n": 25,
+    "b50_strata": {
+     "N": 24,
+     "T": 1
+    },
+    "code_lines": 836,
+    "code_lines_by_kind": {
+     "block": 198,
+     "function": 638
+    },
+    "code_lines_by_stratum": {
+     "N": 826,
+     "T": 10
+    },
+    "covered_code_lines": 836,
+    "files": 15,
+    "kinds": {
+     "block": 17,
+     "function": 13
+    },
+    "nonblank": 836,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 1
+    },
+    "rec_stats": {
+     "records": 1,
+     "toplevel_record_in_block": 1
+    },
+    "regions": 30,
+    "strata": {
+     "N": 29,
+     "T": 1
+    }
+   },
+   "https://github.com/railtoolkit/trainruns.jl": {
+    "b50_n": 97,
+    "b50_strata": {
+     "A": 52,
+     "N": 29,
+     "R": 8,
+     "T": 8
+    },
+    "code_lines": 3482,
+    "code_lines_by_kind": {
+     "block": 930,
+     "function": 1211,
+     "function-part": 1341
+    },
+    "code_lines_by_stratum": {
+     "A": 1844,
+     "N": 1035,
+     "R": 354,
+     "T": 249
+    },
+    "covered_code_lines": 3482,
+    "files": 20,
+    "kinds": {
+     "block": 30,
+     "function": 45,
+     "function-part": 10
+    },
+    "nonblank": 3639,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 44,
+     "T": 19
+    },
+    "rec_stats": {
+     "function_record_in_function": 1314,
+     "lambda_record_in_function": 2,
+     "records": 1360,
+     "toplevel_record_in_block": 44
+    },
+    "regions": 85,
+    "strata": {
+     "A": 21,
+     "N": 49,
+     "R": 6,
+     "T": 9
+    }
+   },
+   "https://github.com/rikhuijzer/juliatutorialstemplate": {
+    "b50_n": 79,
+    "b50_strata": {
+     "A": 2,
+     "N": 71,
+     "R": 3,
+     "T": 3
+    },
+    "code_lines": 3603,
+    "code_lines_by_kind": {
+     "block": 3473,
+     "function": 130
+    },
+    "code_lines_by_stratum": {
+     "A": 95,
+     "N": 3393,
+     "R": 43,
+     "T": 72
+    },
+    "covered_code_lines": 3603,
+    "files": 6,
+    "kinds": {
+     "block": 73,
+     "function": 14
+    },
+    "nonblank": 3126,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 8,
+     "T": 5
+    },
+    "rec_stats": {
+     "function_record_in_function": 21,
+     "records": 28,
+     "toplevel_record_in_block": 7
+    },
+    "regions": 87,
+    "strata": {
+     "A": 7,
+     "N": 74,
+     "R": 3,
+     "T": 3
+    }
+   },
+   "https://github.com/texty/manipulative_news_methodology": {
+    "b50_n": 20,
+    "b50_strata": {
+     "N": 20
+    },
+    "code_lines": 999,
+    "code_lines_by_kind": {
+     "block": 999
+    },
+    "code_lines_by_stratum": {
+     "N": 999
+    },
+    "covered_code_lines": 999,
+    "files": 2,
+    "kinds": {
+     "block": 20
+    },
+    "nonblank": 999,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 0
+    },
+    "rec_stats": {},
+    "regions": 20,
+    "strata": {
+     "N": 20
+    }
+   },
+   "https://github.com/vishwas1984/laplaceinterpolation.jl": {
+    "b50_n": 51,
+    "b50_strata": {
+     "A": 4,
+     "N": 7,
+     "R": 3,
+     "T": 37
+    },
+    "code_lines": 1671,
+    "code_lines_by_kind": {
+     "block": 929,
+     "function": 742
+    },
+    "code_lines_by_stratum": {
+     "A": 92,
+     "N": 709,
+     "R": 89,
+     "T": 781
+    },
+    "covered_code_lines": 1671,
+    "files": 22,
+    "kinds": {
+     "block": 32,
+     "function": 57
+    },
+    "nonblank": 1622,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 42,
+     "T": 97
+    },
+    "rec_stats": {
+     "function_record_in_function": 299,
+     "lambda_record_in_function": 23,
+     "records": 403,
+     "toplevel_record_in_block": 81
+    },
+    "regions": 89,
+    "strata": {
+     "A": 5,
+     "N": 29,
+     "R": 3,
+     "T": 52
+    }
+   }
+  },
+  "rec_stats": {
+   "function_record_in_block": 122,
+   "function_record_in_function": 28218,
+   "lambda_record_in_block": 2180,
+   "lambda_record_in_function": 4601,
+   "records": 59819,
+   "toplevel_record_in_block": 24451,
+   "toplevel_record_in_function": 247
+  },
+  "regions": 20406,
+  "regions_per_repo": [
+   18,
+   20,
+   26,
+   29,
+   30,
+   30,
+   36,
+   53,
+   57,
+   62,
+   66,
+   85,
+   87,
+   89,
+   90,
+   99,
+   147,
+   151,
+   158,
+   201,
+   208,
+   224,
+   295,
+   310,
+   370,
+   496,
+   504,
+   515,
+   839,
+   866,
+   1094,
+   2082,
+   4296,
+   6773
+  ],
+  "repos": 34,
+  "size_mean": 13.30878173086347,
+  "size_quantiles": {
+   "0.1": 1,
+   "0.25": 1,
+   "0.5": 5,
+   "0.75": 16,
+   "0.9": 50,
+   "0.99": 64
+  },
+  "strata": {
+   "A": 2587,
+   "N": 11177,
+   "R": 1423,
+   "T": 5219
+  }
+ },
+ "rust": {
+  "code_lines": 594885,
+  "code_lines_by_kind": {
+   "block": 136064,
+   "function": 431014,
+   "function-part": 27807
+  },
+  "code_lines_by_stratum": {
+   "A": 69548,
+   "N": 304226,
+   "R": 58320,
+   "T": 162791
+  },
+  "covered_code_lines": 594885,
+  "kinds": {
+   "block": 4344,
+   "function": 26169,
+   "function-part": 186
+  },
+  "per_repo": {
+   "crate:datex-crypto-facade": {
+    "b50_n": 9,
+    "b50_strata": {
+     "N": 7,
+     "T": 2
+    },
+    "code_lines": 298,
+    "code_lines_by_kind": {
+     "block": 220,
+     "function": 78
+    },
+    "code_lines_by_stratum": {
+     "A": 14,
+     "N": 224,
+     "T": 60
+    },
+    "covered_code_lines": 298,
+    "files": 3,
+    "kinds": {
+     "block": 6,
+     "function": 12
+    },
+    "nonblank": 336,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 2
+    },
+    "rec_stats": {
+     "function_record_in_block": 3,
+     "function_record_in_function": 3,
+     "records": 6
+    },
+    "regions": 18,
+    "strata": {
+     "A": 2,
+     "N": 14,
+     "T": 2
+    }
+   },
+   "https://github.com/appflowy-io/appflowy": {
+    "b50_n": 2528,
+    "b50_strata": {
+     "A": 355,
+     "N": 1364,
+     "R": 123,
+     "T": 686
+    },
+    "code_lines": 88869,
+    "code_lines_by_kind": {
+     "block": 20145,
+     "function": 67999,
+     "function-part": 725
+    },
+    "code_lines_by_stratum": {
+     "A": 9716,
+     "N": 53359,
+     "R": 5159,
+     "T": 20635
+    },
+    "covered_code_lines": 88869,
+    "files": 742,
+    "kinds": {
+     "block": 900,
+     "function": 4667,
+     "function-part": 6
+    },
+    "nonblank": 93338,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 447,
+     "T": 1212
+    },
+    "rec_stats": {
+     "function_record_in_block": 5,
+     "function_record_in_function": 3814,
+     "records": 3819
+    },
+    "regions": 5573,
+    "strata": {
+     "A": 513,
+     "N": 4132,
+     "R": 107,
+     "T": 821
+    }
+   },
+   "https://github.com/arapat/sparrow": {
+    "b50_n": 150,
+    "b50_strata": {
+     "A": 13,
+     "N": 77,
+     "R": 11,
+     "T": 49
+    },
+    "code_lines": 4716,
+    "code_lines_by_kind": {
+     "block": 1061,
+     "function": 3655
+    },
+    "code_lines_by_stratum": {
+     "A": 350,
+     "N": 2632,
+     "R": 366,
+     "T": 1368
+    },
+    "covered_code_lines": 4716,
+    "files": 38,
+    "kinds": {
+     "block": 42,
+     "function": 260
+    },
+    "nonblank": 5766,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 39,
+     "T": 84
+    },
+    "rec_stats": {
+     "function_record_in_block": 34,
+     "function_record_in_function": 274,
+     "records": 308
+    },
+    "regions": 302,
+    "strata": {
+     "A": 29,
+     "N": 211,
+     "R": 10,
+     "T": 52
+    }
+   },
+   "https://github.com/basro/stylance-rs": {
+    "b50_n": 57,
+    "b50_strata": {
+     "A": 4,
+     "N": 18,
+     "R": 15,
+     "T": 20
+    },
+    "code_lines": 1856,
+    "code_lines_by_kind": {
+     "block": 345,
+     "function": 1511
+    },
+    "code_lines_by_stratum": {
+     "A": 157,
+     "N": 770,
+     "R": 400,
+     "T": 529
+    },
+    "covered_code_lines": 1856,
+    "files": 14,
+    "kinds": {
+     "block": 16,
+     "function": 94
+    },
+    "nonblank": 2109,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 58,
+     "T": 57
+    },
+    "rec_stats": {
+     "function_record_in_function": 147,
+     "records": 147
+    },
+    "regions": 110,
+    "strata": {
+     "A": 7,
+     "N": 58,
+     "R": 12,
+     "T": 33
+    }
+   },
+   "https://github.com/bassrehab/red-queen": {
+    "b50_n": 107,
+    "b50_strata": {
+     "A": 13,
+     "N": 39,
+     "R": 20,
+     "T": 35
+    },
+    "code_lines": 3888,
+    "code_lines_by_kind": {
+     "block": 696,
+     "function": 2939,
+     "function-part": 253
+    },
+    "code_lines_by_stratum": {
+     "A": 424,
+     "N": 2032,
+     "R": 598,
+     "T": 834
+    },
+    "covered_code_lines": 3888,
+    "files": 18,
+    "kinds": {
+     "block": 24,
+     "function": 277,
+     "function-part": 2
+    },
+    "nonblank": 4431,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 62,
+     "T": 69
+    },
+    "rec_stats": {
+     "function_record_in_function": 222,
+     "records": 222
+    },
+    "regions": 303,
+    "strata": {
+     "A": 38,
+     "N": 194,
+     "R": 21,
+     "T": 50
+    }
+   },
+   "https://github.com/curlpipe/ox": {
+    "b50_n": 281,
+    "b50_strata": {
+     "A": 50,
+     "N": 98,
+     "R": 34,
+     "T": 99
+    },
+    "code_lines": 11021,
+    "code_lines_by_kind": {
+     "block": 1155,
+     "function": 8635,
+     "function-part": 1231
+    },
+    "code_lines_by_stratum": {
+     "A": 2017,
+     "N": 4237,
+     "R": 1073,
+     "T": 3694
+    },
+    "covered_code_lines": 11021,
+    "files": 38,
+    "kinds": {
+     "block": 48,
+     "function": 473,
+     "function-part": 8
+    },
+    "nonblank": 12429,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 127,
+     "T": 200
+    },
+    "rec_stats": {
+     "function_record_in_block": 1,
+     "function_record_in_function": 759,
+     "records": 760
+    },
+    "regions": 529,
+    "strata": {
+     "A": 101,
+     "N": 266,
+     "R": 30,
+     "T": 132
+    }
+   },
+   "https://github.com/datahighway-dhx/node": {
+    "b50_n": 549,
+    "b50_strata": {
+     "A": 15,
+     "N": 470,
+     "R": 6,
+     "T": 58
+    },
+    "code_lines": 18388,
+    "code_lines_by_kind": {
+     "block": 7999,
+     "function": 9627,
+     "function-part": 762
+    },
+    "code_lines_by_stratum": {
+     "A": 710,
+     "N": 15916,
+     "R": 236,
+     "T": 1526
+    },
+    "covered_code_lines": 18388,
+    "files": 108,
+    "kinds": {
+     "block": 215,
+     "function": 578,
+     "function-part": 6
+    },
+    "nonblank": 21939,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 15,
+     "T": 64
+    },
+    "rec_stats": {
+     "function_record_in_function": 138,
+     "records": 138
+    },
+    "regions": 799,
+    "strata": {
+     "A": 9,
+     "N": 723,
+     "R": 4,
+     "T": 63
+    }
+   },
+   "https://github.com/dsprenkels/sss-cli": {
+    "b50_n": 14,
+    "b50_strata": {
+     "A": 2,
+     "N": 5,
+     "T": 7
+    },
+    "code_lines": 553,
+    "code_lines_by_kind": {
+     "block": 90,
+     "function": 463
+    },
+    "code_lines_by_stratum": {
+     "A": 62,
+     "N": 204,
+     "T": 287
+    },
+    "covered_code_lines": 553,
+    "files": 3,
+    "kinds": {
+     "block": 3,
+     "function": 20
+    },
+    "nonblank": 572,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 17
+    },
+    "rec_stats": {
+     "function_record_in_function": 49,
+     "records": 49
+    },
+    "regions": 23,
+    "strata": {
+     "A": 6,
+     "N": 9,
+     "T": 8
+    }
+   },
+   "https://github.com/dtolnay/linkme": {
+    "b50_n": 54,
+    "b50_strata": {
+     "A": 9,
+     "N": 32,
+     "R": 1,
+     "T": 12
+    },
+    "code_lines": 1287,
+    "code_lines_by_kind": {
+     "block": 328,
+     "function": 657,
+     "function-part": 302
+    },
+    "code_lines_by_stratum": {
+     "A": 77,
+     "N": 843,
+     "R": 7,
+     "T": 360
+    },
+    "covered_code_lines": 1287,
+    "files": 33,
+    "kinds": {
+     "block": 32,
+     "function": 70,
+     "function-part": 2
+    },
+    "nonblank": 1625,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 2,
+     "T": 14
+    },
+    "rec_stats": {
+     "function_record_in_function": 46,
+     "records": 46
+    },
+    "regions": 104,
+    "strata": {
+     "A": 11,
+     "N": 80,
+     "R": 1,
+     "T": 12
+    }
+   },
+   "https://github.com/dzamlo/rust-bitfield": {
+    "b50_n": 68,
+    "b50_strata": {
+     "A": 2,
+     "N": 56,
+     "R": 1,
+     "T": 9
+    },
+    "code_lines": 2487,
+    "code_lines_by_kind": {
+     "block": 785,
+     "function": 1702
+    },
+    "code_lines_by_stratum": {
+     "A": 27,
+     "N": 2057,
+     "R": 38,
+     "T": 365
+    },
+    "covered_code_lines": 2487,
+    "files": 6,
+    "kinds": {
+     "block": 19,
+     "function": 125
+    },
+    "nonblank": 2880,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 2,
+     "T": 12
+    },
+    "rec_stats": {
+     "function_record_in_function": 19,
+     "records": 19
+    },
+    "regions": 144,
+    "strata": {
+     "A": 2,
+     "N": 131,
+     "R": 1,
+     "T": 10
+    }
+   },
+   "https://github.com/ecmwf/qubed": {
+    "b50_n": 385,
+    "b50_strata": {
+     "A": 65,
+     "N": 86,
+     "R": 93,
+     "T": 141
+    },
+    "code_lines": 12625,
+    "code_lines_by_kind": {
+     "block": 709,
+     "function": 11705,
+     "function-part": 211
+    },
+    "code_lines_by_stratum": {
+     "A": 2613,
+     "N": 2988,
+     "R": 2892,
+     "T": 4132
+    },
+    "covered_code_lines": 12625,
+    "files": 56,
+    "kinds": {
+     "block": 53,
+     "function": 691,
+     "function-part": 2
+    },
+    "nonblank": 15655,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 425,
+     "T": 396
+    },
+    "rec_stats": {
+     "function_record_in_block": 5,
+     "function_record_in_function": 1864,
+     "records": 1869
+    },
+    "regions": 746,
+    "strata": {
+     "A": 180,
+     "N": 266,
+     "R": 86,
+     "T": 214
+    }
+   },
+   "https://github.com/fanjia1024/bpm-engine": {
+    "b50_n": 1733,
+    "b50_strata": {
+     "A": 367,
+     "N": 578,
+     "R": 202,
+     "T": 586
+    },
+    "code_lines": 61951,
+    "code_lines_by_kind": {
+     "block": 8230,
+     "function": 52754,
+     "function-part": 967
+    },
+    "code_lines_by_stratum": {
+     "A": 11198,
+     "N": 21765,
+     "R": 7908,
+     "T": 21080
+    },
+    "covered_code_lines": 61951,
+    "files": 215,
+    "kinds": {
+     "block": 299,
+     "function": 2456,
+     "function-part": 7
+    },
+    "nonblank": 75161,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 675,
+     "T": 1012
+    },
+    "rec_stats": {
+     "function_record_in_block": 6,
+     "function_record_in_function": 4612,
+     "records": 4618
+    },
+    "regions": 2762,
+    "strata": {
+     "A": 502,
+     "N": 1400,
+     "R": 176,
+     "T": 684
+    }
+   },
+   "https://github.com/fky2015/multithread-cgi-server": {
+    "b50_n": 17,
+    "b50_strata": {
+     "A": 5,
+     "N": 4,
+     "R": 3,
+     "T": 5
+    },
+    "code_lines": 598,
+    "code_lines_by_kind": {
+     "block": 81,
+     "function": 517
+    },
+    "code_lines_by_stratum": {
+     "A": 86,
+     "N": 227,
+     "R": 160,
+     "T": 125
+    },
+    "covered_code_lines": 598,
+    "files": 5,
+    "kinds": {
+     "block": 5,
+     "function": 24
+    },
+    "nonblank": 623,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 13,
+     "T": 4
+    },
+    "rec_stats": {
+     "function_record_in_function": 30,
+     "records": 30
+    },
+    "regions": 29,
+    "strata": {
+     "A": 6,
+     "N": 17,
+     "R": 3,
+     "T": 3
+    }
+   },
+   "https://github.com/glennib/hemli": {
+    "b50_n": 35,
+    "b50_strata": {
+     "N": 23,
+     "R": 2,
+     "T": 10
+    },
+    "code_lines": 1242,
+    "code_lines_by_kind": {
+     "block": 170,
+     "function": 1072
+    },
+    "code_lines_by_stratum": {
+     "A": 43,
+     "N": 1012,
+     "R": 15,
+     "T": 172
+    },
+    "covered_code_lines": 1242,
+    "files": 8,
+    "kinds": {
+     "block": 9,
+     "function": 89
+    },
+    "nonblank": 1372,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 6,
+     "T": 15
+    },
+    "rec_stats": {
+     "function_record_in_function": 38,
+     "records": 38
+    },
+    "regions": 98,
+    "strata": {
+     "A": 5,
+     "N": 76,
+     "R": 2,
+     "T": 15
+    }
+   },
+   "https://github.com/gtk-rs/gir": {
+    "b50_n": 669,
+    "b50_strata": {
+     "A": 78,
+     "N": 219,
+     "R": 153,
+     "T": 219
+    },
+    "code_lines": 27114,
+    "code_lines_by_kind": {
+     "block": 3305,
+     "function": 19689,
+     "function-part": 4120
+    },
+    "code_lines_by_stratum": {
+     "A": 1972,
+     "N": 9422,
+     "R": 7778,
+     "T": 7942
+    },
+    "covered_code_lines": 27114,
+    "files": 126,
+    "kinds": {
+     "block": 150,
+     "function": 988,
+     "function-part": 29
+    },
+    "nonblank": 27758,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 539,
+     "T": 421
+    },
+    "rec_stats": {
+     "function_record_in_function": 1704,
+     "lambda_record_in_function": 2,
+     "records": 1706
+    },
+    "regions": 1167,
+    "strata": {
+     "A": 108,
+     "N": 692,
+     "R": 105,
+     "T": 262
+    }
+   },
+   "https://github.com/martinhath/content-aware-resize": {
+    "b50_n": 7,
+    "b50_strata": {
+     "A": 1,
+     "N": 1,
+     "T": 5
+    },
+    "code_lines": 259,
+    "code_lines_by_kind": {
+     "block": 35,
+     "function": 224
+    },
+    "code_lines_by_stratum": {
+     "A": 72,
+     "N": 68,
+     "T": 119
+    },
+    "covered_code_lines": 259,
+    "files": 2,
+    "kinds": {
+     "block": 2,
+     "function": 17
+    },
+    "nonblank": 271,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 11
+    },
+    "rec_stats": {
+     "function_record_in_function": 41,
+     "records": 41
+    },
+    "regions": 19,
+    "strata": {
+     "A": 4,
+     "N": 8,
+     "T": 7
+    }
+   },
+   "https://github.com/meshtrade/protochain": {
+    "b50_n": 374,
+    "b50_strata": {
+     "A": 39,
+     "N": 274,
+     "R": 8,
+     "T": 53
+    },
+    "code_lines": 12404,
+    "code_lines_by_kind": {
+     "block": 2704,
+     "function": 7896,
+     "function-part": 1804
+    },
+    "code_lines_by_stratum": {
+     "A": 1234,
+     "N": 8616,
+     "R": 138,
+     "T": 2416
+    },
+    "covered_code_lines": 12404,
+    "files": 92,
+    "kinds": {
+     "block": 118,
+     "function": 384,
+     "function-part": 11
+    },
+    "nonblank": 14662,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 28,
+     "T": 77
+    },
+    "rec_stats": {
+     "function_record_in_function": 279,
+     "records": 279
+    },
+    "regions": 513,
+    "strata": {
+     "A": 32,
+     "N": 420,
+     "R": 9,
+     "T": 52
+    }
+   },
+   "https://github.com/moonproxyhq/moonproxy-desktop": {
+    "b50_n": 58,
+    "b50_strata": {
+     "A": 6,
+     "N": 21,
+     "R": 2,
+     "T": 29
+    },
+    "code_lines": 1899,
+    "code_lines_by_kind": {
+     "block": 275,
+     "function": 1624
+    },
+    "code_lines_by_stratum": {
+     "A": 147,
+     "N": 787,
+     "R": 174,
+     "T": 791
+    },
+    "covered_code_lines": 1899,
+    "files": 15,
+    "kinds": {
+     "block": 13,
+     "function": 94
+    },
+    "nonblank": 2325,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 6,
+     "T": 41
+    },
+    "rec_stats": {
+     "function_record_in_function": 82,
+     "records": 82
+    },
+    "regions": 107,
+    "strata": {
+     "A": 8,
+     "N": 65,
+     "R": 2,
+     "T": 32
+    }
+   },
+   "https://github.com/ms-jpq/sad": {
+    "b50_n": 29,
+    "b50_strata": {
+     "A": 2,
+     "N": 6,
+     "R": 1,
+     "T": 20
+    },
+    "code_lines": 1162,
+    "code_lines_by_kind": {
+     "block": 273,
+     "function": 889
+    },
+    "code_lines_by_stratum": {
+     "A": 78,
+     "N": 419,
+     "R": 15,
+     "T": 650
+    },
+    "covered_code_lines": 1162,
+    "files": 11,
+    "kinds": {
+     "block": 11,
+     "function": 42
+    },
+    "nonblank": 1193,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 1,
+     "T": 51
+    },
+    "rec_stats": {
+     "function_record_in_function": 101,
+     "records": 101
+    },
+    "regions": 53,
+    "strata": {
+     "A": 3,
+     "N": 25,
+     "R": 1,
+     "T": 24
+    }
+   },
+   "https://github.com/mufeedvh/moonwalk": {
+    "b50_n": 18,
+    "b50_strata": {
+     "A": 2,
+     "N": 10,
+     "T": 6
+    },
+    "code_lines": 458,
+    "code_lines_by_kind": {
+     "block": 103,
+     "function": 355
+    },
+    "code_lines_by_stratum": {
+     "A": 60,
+     "N": 177,
+     "T": 221
+    },
+    "covered_code_lines": 458,
+    "files": 10,
+    "kinds": {
+     "block": 10,
+     "function": 17
+    },
+    "nonblank": 503,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 16
+    },
+    "rec_stats": {
+     "function_record_in_function": 30,
+     "records": 30
+    },
+    "regions": 27,
+    "strata": {
+     "A": 1,
+     "N": 20,
+     "T": 6
+    }
+   },
+   "https://github.com/nirlotan/glidedeck": {
+    "b50_n": 597,
+    "b50_strata": {
+     "A": 34,
+     "N": 128,
+     "R": 146,
+     "T": 289
+    },
+    "code_lines": 25093,
+    "code_lines_by_kind": {
+     "block": 4298,
+     "function": 18287,
+     "function-part": 2508
+    },
+    "code_lines_by_stratum": {
+     "A": 1430,
+     "N": 7348,
+     "R": 5840,
+     "T": 10475
+    },
+    "covered_code_lines": 25093,
+    "files": 59,
+    "kinds": {
+     "block": 117,
+     "function": 997,
+     "function-part": 19
+    },
+    "nonblank": 26888,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 745,
+     "T": 855
+    },
+    "rec_stats": {
+     "function_record_in_block": 48,
+     "function_record_in_function": 3216,
+     "records": 3264
+    },
+    "regions": 1133,
+    "strata": {
+     "A": 95,
+     "N": 516,
+     "R": 129,
+     "T": 393
+    }
+   },
+   "https://github.com/orsetii/walnut": {
+    "b50_n": 92,
+    "b50_strata": {
+     "A": 3,
+     "N": 71,
+     "T": 18
+    },
+    "code_lines": 2654,
+    "code_lines_by_kind": {
+     "block": 912,
+     "function": 1742
+    },
+    "code_lines_by_stratum": {
+     "A": 96,
+     "N": 2184,
+     "T": 374
+    },
+    "covered_code_lines": 2654,
+    "files": 29,
+    "kinds": {
+     "block": 37,
+     "function": 202
+    },
+    "nonblank": 3327,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 32
+    },
+    "rec_stats": {
+     "function_record_in_function": 46,
+     "records": 46
+    },
+    "regions": 239,
+    "strata": {
+     "A": 3,
+     "N": 213,
+     "T": 23
+    }
+   },
+   "https://github.com/panbanda/higgs": {
+    "b50_n": 2639,
+    "b50_strata": {
+     "A": 368,
+     "N": 782,
+     "R": 369,
+     "T": 1120
+    },
+    "code_lines": 107188,
+    "code_lines_by_kind": {
+     "block": 12995,
+     "function": 88458,
+     "function-part": 5735
+    },
+    "code_lines_by_stratum": {
+     "A": 13550,
+     "N": 42154,
+     "R": 12100,
+     "T": 39384
+    },
+    "covered_code_lines": 107188,
+    "files": 243,
+    "kinds": {
+     "block": 403,
+     "function": 5333,
+     "function-part": 37
+    },
+    "nonblank": 114855,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 1252,
+     "T": 2444
+    },
+    "rec_stats": {
+     "function_record_in_block": 15,
+     "function_record_in_function": 7990,
+     "records": 8009,
+     "toplevel_record_in_block": 4
+    },
+    "regions": 5773,
+    "strata": {
+     "A": 709,
+     "N": 3154,
+     "R": 354,
+     "T": 1556
+    }
+   },
+   "https://github.com/rustcrypto/jose": {
+    "b50_n": 102,
+    "b50_strata": {
+     "A": 9,
+     "N": 79,
+     "T": 14
+    },
+    "code_lines": 3242,
+    "code_lines_by_kind": {
+     "block": 1279,
+     "function": 1963
+    },
+    "code_lines_by_stratum": {
+     "A": 323,
+     "N": 2720,
+     "T": 199
+    },
+    "covered_code_lines": 3242,
+    "files": 36,
+    "kinds": {
+     "block": 46,
+     "function": 233
+    },
+    "nonblank": 3646,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 21
+    },
+    "rec_stats": {
+     "function_record_in_function": 54,
+     "records": 54
+    },
+    "regions": 279,
+    "strata": {
+     "A": 9,
+     "N": 253,
+     "T": 17
+    }
+   },
+   "https://github.com/rustdesk/rustdesk": {
+    "b50_n": 4030,
+    "b50_strata": {
+     "A": 577,
+     "N": 2119,
+     "R": 276,
+     "T": 1058
+    },
+    "code_lines": 172788,
+    "code_lines_by_kind": {
+     "block": 61450,
+     "function": 102149,
+     "function-part": 9189
+    },
+    "code_lines_by_stratum": {
+     "A": 19729,
+     "N": 104303,
+     "R": 11480,
+     "T": 37276
+    },
+    "covered_code_lines": 172788,
+    "files": 347,
+    "kinds": {
+     "block": 1415,
+     "function": 6110,
+     "function-part": 57
+    },
+    "nonblank": 182944,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 968,
+     "T": 1897
+    },
+    "rec_stats": {
+     "function_record_in_block": 53,
+     "function_record_in_function": 6341,
+     "records": 6394
+    },
+    "regions": 7582,
+    "strata": {
+     "A": 772,
+     "N": 5281,
+     "R": 254,
+     "T": 1275
+    }
+   },
+   "https://github.com/sile/erl_parse": {
+    "b50_n": 251,
+    "b50_strata": {
+     "A": 47,
+     "N": 90,
+     "R": 19,
+     "T": 95
+    },
+    "code_lines": 8419,
+    "code_lines_by_kind": {
+     "block": 695,
+     "function": 7724
+    },
+    "code_lines_by_stratum": {
+     "A": 1806,
+     "N": 3438,
+     "R": 672,
+     "T": 2503
+    },
+    "covered_code_lines": 8419,
+    "files": 39,
+    "kinds": {
+     "block": 39,
+     "function": 608
+    },
+    "nonblank": 10626,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 76,
+     "T": 173
+    },
+    "rec_stats": {
+     "function_record_in_function": 780,
+     "records": 780
+    },
+    "regions": 647,
+    "strata": {
+     "A": 178,
+     "N": 304,
+     "R": 17,
+     "T": 148
+    }
+   },
+   "https://github.com/timvisee/prs": {
+    "b50_n": 479,
+    "b50_strata": {
+     "A": 30,
+     "N": 249,
+     "R": 28,
+     "T": 172
+    },
+    "code_lines": 13629,
+    "code_lines_by_kind": {
+     "block": 3495,
+     "function": 10134
+    },
+    "code_lines_by_stratum": {
+     "A": 732,
+     "N": 8504,
+     "R": 869,
+     "T": 3524
+    },
+    "covered_code_lines": 13629,
+    "files": 215,
+    "kinds": {
+     "block": 217,
+     "function": 855
+    },
+    "nonblank": 16225,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 92,
+     "T": 279
+    },
+    "rec_stats": {
+     "function_record_in_function": 597,
+     "records": 597
+    },
+    "regions": 1072,
+    "strata": {
+     "A": 40,
+     "N": 786,
+     "R": 29,
+     "T": 217
+    }
+   },
+   "https://github.com/trussed-dev/trussed-auth": {
+    "b50_n": 64,
+    "b50_strata": {
+     "A": 2,
+     "N": 52,
+     "R": 1,
+     "T": 9
+    },
+    "code_lines": 2329,
+    "code_lines_by_kind": {
+     "block": 585,
+     "function": 1744
+    },
+    "code_lines_by_stratum": {
+     "A": 96,
+     "N": 1912,
+     "R": 7,
+     "T": 314
+    },
+    "covered_code_lines": 2329,
+    "files": 7,
+    "kinds": {
+     "block": 14,
+     "function": 129
+    },
+    "nonblank": 2622,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 2,
+     "T": 15
+    },
+    "rec_stats": {
+     "function_record_in_block": 2,
+     "function_record_in_function": 23,
+     "records": 25
+    },
+    "regions": 143,
+    "strata": {
+     "A": 6,
+     "N": 126,
+     "R": 1,
+     "T": 10
+    }
+   },
+   "https://github.com/vigna/card-est-array-rs": {
+    "b50_n": 79,
+    "b50_strata": {
+     "A": 7,
+     "N": 44,
+     "R": 3,
+     "T": 25
+    },
+    "code_lines": 2351,
+    "code_lines_by_kind": {
+     "block": 562,
+     "function": 1789
+    },
+    "code_lines_by_stratum": {
+     "A": 123,
+     "N": 1322,
+     "R": 77,
+     "T": 829
+    },
+    "covered_code_lines": 2351,
+    "files": 13,
+    "kinds": {
+     "block": 20,
+     "function": 128
+    },
+    "nonblank": 3182,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 8,
+     "T": 47
+    },
+    "rec_stats": {
+     "function_record_in_function": 96,
+     "records": 96
+    },
+    "regions": 148,
+    "strata": {
+     "A": 10,
+     "N": 106,
+     "R": 2,
+     "T": 30
+    }
+   },
+   "https://github.com/zakarumych/gpu-descriptor": {
+    "b50_n": 27,
+    "b50_strata": {
+     "A": 5,
+     "N": 9,
+     "R": 4,
+     "T": 9
+    },
+    "code_lines": 919,
+    "code_lines_by_kind": {
+     "block": 204,
+     "function": 715
+    },
+    "code_lines_by_stratum": {
+     "A": 22,
+     "N": 302,
+     "R": 318,
+     "T": 277
+    },
+    "covered_code_lines": 919,
+    "files": 7,
+    "kinds": {
+     "block": 8,
+     "function": 30
+    },
+    "nonblank": 1039,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 11,
+     "T": 41
+    },
+    "rec_stats": {
+     "function_record_in_function": 112,
+     "records": 112
+    },
+    "regions": 38,
+    "strata": {
+     "A": 1,
+     "N": 22,
+     "R": 4,
+     "T": 11
+    }
+   },
+   "https://github.com/zrzka/anes-rs": {
+    "b50_n": 99,
+    "b50_strata": {
+     "A": 15,
+     "N": 75,
+     "T": 9
+    },
+    "code_lines": 2488,
+    "code_lines_by_kind": {
+     "block": 767,
+     "function": 1721
+    },
+    "code_lines_by_stratum": {
+     "A": 403,
+     "N": 1887,
+     "T": 198
+    },
+    "covered_code_lines": 2488,
+    "files": 35,
+    "kinds": {
+     "block": 44,
+     "function": 140
+    },
+    "nonblank": 3429,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 11
+    },
+    "rec_stats": {
+     "function_record_in_function": 81,
+     "records": 81
+    },
+    "regions": 184,
+    "strata": {
+     "A": 27,
+     "N": 148,
+     "T": 9
+    }
+   },
+   "https://github.com/zu1k/copy-translator": {
+    "b50_n": 22,
+    "b50_strata": {
+     "A": 2,
+     "N": 17,
+     "T": 3
+    },
+    "code_lines": 710,
+    "code_lines_by_kind": {
+     "block": 113,
+     "function": 597
+    },
+    "code_lines_by_stratum": {
+     "A": 181,
+     "N": 397,
+     "T": 132
+    },
+    "covered_code_lines": 710,
+    "files": 9,
+    "kinds": {
+     "block": 9,
+     "function": 26
+    },
+    "nonblank": 732,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 5
+    },
+    "rec_stats": {
+     "function_record_in_function": 9,
+     "records": 9
+    },
+    "regions": 35,
+    "strata": {
+     "A": 2,
+     "N": 30,
+     "T": 3
+    }
+   }
+  },
+  "rec_stats": {
+   "function_record_in_block": 172,
+   "function_record_in_function": 33597,
+   "lambda_record_in_function": 2,
+   "records": 33775,
+   "toplevel_record_in_block": 4
+  },
+  "regions": 30699,
+  "regions_per_repo": [
+   18,
+   19,
+   23,
+   27,
+   29,
+   35,
+   38,
+   53,
+   98,
+   104,
+   107,
+   110,
+   143,
+   144,
+   148,
+   184,
+   239,
+   279,
+   302,
+   303,
+   513,
+   529,
+   647,
+   746,
+   799,
+   1072,
+   1133,
+   1167,
+   2762,
+   5573,
+   5773,
+   7582
+  ],
+  "repos": 32,
+  "size_mean": 19.37799276849409,
+  "size_quantiles": {
+   "0.1": 3,
+   "0.25": 6,
+   "0.5": 11,
+   "0.75": 24,
+   "0.9": 50,
+   "0.99": 117
+  },
+  "strata": {
+   "A": 3419,
+   "N": 19746,
+   "R": 1360,
+   "T": 6174
+  }
+ },
+ "swift": {
+  "code_lines": 520853,
+  "code_lines_by_kind": {
+   "block": 56276,
+   "function": 453927,
+   "function-part": 10650
+  },
+  "code_lines_by_stratum": {
+   "A": 58296,
+   "N": 280025,
+   "R": 41056,
+   "T": 141476
+  },
+  "covered_code_lines": 520853,
+  "kinds": {
+   "block": 3520,
+   "function": 38032,
+   "function-part": 74
+  },
+  "per_repo": {
+   "https://github.com/aguilarpgc/timelapse": {
+    "b50_n": 14,
+    "b50_strata": {
+     "A": 2,
+     "N": 11,
+     "T": 1
+    },
+    "code_lines": 290,
+    "code_lines_by_kind": {
+     "block": 79,
+     "function": 211
+    },
+    "code_lines_by_stratum": {
+     "A": 14,
+     "N": 262,
+     "T": 14
+    },
+    "covered_code_lines": 290,
+    "files": 9,
+    "kinds": {
+     "block": 9,
+     "function": 37
+    },
+    "nonblank": 347,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 1
+    },
+    "rec_stats": {
+     "function_record_in_function": 4,
+     "records": 4
+    },
+    "regions": 46,
+    "strata": {
+     "A": 2,
+     "N": 43,
+     "T": 1
+    }
+   },
+   "https://github.com/allaboutapps/fetch": {
+    "b50_n": 153,
+    "b50_strata": {
+     "A": 26,
+     "N": 100,
+     "R": 3,
+     "T": 24
+    },
+    "code_lines": 3963,
+    "code_lines_by_kind": {
+     "block": 635,
+     "function": 3328
+    },
+    "code_lines_by_stratum": {
+     "A": 401,
+     "N": 3176,
+     "R": 32,
+     "T": 354
+    },
+    "covered_code_lines": 3963,
+    "files": 75,
+    "kinds": {
+     "block": 75,
+     "function": 314
+    },
+    "nonblank": 4747,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 3,
+     "T": 40
+    },
+    "rec_stats": {
+     "function_record_in_function": 109,
+     "records": 109
+    },
+    "regions": 389,
+    "strata": {
+     "A": 41,
+     "N": 318,
+     "R": 2,
+     "T": 28
+    }
+   },
+   "https://github.com/brightdigit/sublimation": {
+    "b50_n": 20,
+    "b50_strata": {
+     "A": 1,
+     "N": 18,
+     "T": 1
+    },
+    "code_lines": 327,
+    "code_lines_by_kind": {
+     "block": 171,
+     "function": 156
+    },
+    "code_lines_by_stratum": {
+     "A": 8,
+     "N": 288,
+     "T": 31
+    },
+    "covered_code_lines": 327,
+    "files": 16,
+    "kinds": {
+     "block": 16,
+     "function": 27
+    },
+    "nonblank": 573,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 1
+    },
+    "rec_stats": {
+     "function_record_in_function": 3,
+     "records": 3
+    },
+    "regions": 43,
+    "strata": {
+     "A": 2,
+     "N": 40,
+     "T": 1
+    }
+   },
+   "https://github.com/chadkeck/natural-language-clock": {
+    "b50_n": 16,
+    "b50_strata": {
+     "N": 14,
+     "T": 2
+    },
+    "code_lines": 440,
+    "code_lines_by_kind": {
+     "block": 59,
+     "function": 381
+    },
+    "code_lines_by_stratum": {
+     "N": 363,
+     "T": 77
+    },
+    "covered_code_lines": 440,
+    "files": 8,
+    "kinds": {
+     "block": 8,
+     "function": 79
+    },
+    "nonblank": 482,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 2
+    },
+    "rec_stats": {
+     "function_record_in_function": 2,
+     "records": 2
+    },
+    "regions": 87,
+    "strata": {
+     "N": 85,
+     "T": 2
+    }
+   },
+   "https://github.com/dreymonde/time": {
+    "b50_n": 35,
+    "b50_strata": {
+     "A": 2,
+     "N": 27,
+     "T": 6
+    },
+    "code_lines": 1057,
+    "code_lines_by_kind": {
+     "block": 189,
+     "function": 868
+    },
+    "code_lines_by_stratum": {
+     "A": 89,
+     "N": 880,
+     "T": 88
+    },
+    "covered_code_lines": 1057,
+    "files": 15,
+    "kinds": {
+     "block": 14,
+     "function": 152
+    },
+    "nonblank": 1107,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 13
+    },
+    "rec_stats": {
+     "function_record_in_function": 32,
+     "records": 32
+    },
+    "regions": 166,
+    "strata": {
+     "A": 15,
+     "N": 140,
+     "T": 11
+    }
+   },
+   "https://github.com/drmohundro/swxmlhash": {
+    "b50_n": 130,
+    "b50_strata": {
+     "A": 10,
+     "N": 68,
+     "R": 1,
+     "T": 51
+    },
+    "code_lines": 3001,
+    "code_lines_by_kind": {
+     "block": 395,
+     "function": 2606
+    },
+    "code_lines_by_stratum": {
+     "A": 170,
+     "N": 1600,
+     "R": 7,
+     "T": 1224
+    },
+    "covered_code_lines": 3001,
+    "files": 45,
+    "kinds": {
+     "block": 45,
+     "function": 312
+    },
+    "nonblank": 4606,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 2,
+     "T": 134
+    },
+    "rec_stats": {
+     "function_record_in_block": 1,
+     "function_record_in_function": 177,
+     "records": 182,
+     "toplevel_record_in_block": 2,
+     "toplevel_record_in_function": 2
+    },
+    "regions": 357,
+    "strata": {
+     "A": 17,
+     "N": 225,
+     "R": 1,
+     "T": 114
+    }
+   },
+   "https://github.com/elegantchaos/coercion": {
+    "b50_n": 28,
+    "b50_strata": {
+     "A": 3,
+     "N": 24,
+     "T": 1
+    },
+    "code_lines": 642,
+    "code_lines_by_kind": {
+     "block": 229,
+     "function": 413
+    },
+    "code_lines_by_stratum": {
+     "A": 67,
+     "N": 573,
+     "T": 2
+    },
+    "covered_code_lines": 642,
+    "files": 22,
+    "kinds": {
+     "block": 22,
+     "function": 103
+    },
+    "nonblank": 734,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 2
+    },
+    "rec_stats": {
+     "function_record_in_function": 32,
+     "records": 32
+    },
+    "regions": 125,
+    "strata": {
+     "A": 11,
+     "N": 112,
+     "T": 2
+    }
+   },
+   "https://github.com/exelban/stats": {
+    "b50_n": 1038,
+    "b50_strata": {
+     "A": 166,
+     "N": 423,
+     "R": 103,
+     "T": 346
+    },
+    "code_lines": 40568,
+    "code_lines_by_kind": {
+     "block": 4287,
+     "function": 36060,
+     "function-part": 221
+    },
+    "code_lines_by_stratum": {
+     "A": 5300,
+     "N": 22020,
+     "R": 3601,
+     "T": 9647
+    },
+    "covered_code_lines": 40568,
+    "files": 123,
+    "kinds": {
+     "block": 164,
+     "function": 2834,
+     "function-part": 2
+    },
+    "nonblank": 41964,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 525,
+     "T": 719
+    },
+    "rec_stats": {
+     "function_record_in_block": 14,
+     "function_record_in_function": 2875,
+     "records": 2890,
+     "toplevel_record_in_block": 1
+    },
+    "regions": 3000,
+    "strata": {
+     "A": 315,
+     "N": 2162,
+     "R": 84,
+     "T": 439
+    }
+   },
+   "https://github.com/frazer-rbsn/log.swift": {
+    "b50_n": 14,
+    "b50_strata": {
+     "A": 3,
+     "N": 10,
+     "T": 1
+    },
+    "code_lines": 334,
+    "code_lines_by_kind": {
+     "block": 57,
+     "function": 277
+    },
+    "code_lines_by_stratum": {
+     "A": 73,
+     "N": 253,
+     "T": 8
+    },
+    "covered_code_lines": 334,
+    "files": 5,
+    "kinds": {
+     "block": 5,
+     "function": 40
+    },
+    "nonblank": 420,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 1
+    },
+    "rec_stats": {
+     "function_record_in_function": 9,
+     "records": 9
+    },
+    "regions": 45,
+    "strata": {
+     "A": 6,
+     "N": 38,
+     "T": 1
+    }
+   },
+   "https://github.com/httpswift/swifter": {
+    "b50_n": 113,
+    "b50_strata": {
+     "A": 29,
+     "N": 46,
+     "R": 2,
+     "T": 36
+    },
+    "code_lines": 3774,
+    "code_lines_by_kind": {
+     "block": 464,
+     "function": 2787,
+     "function-part": 523
+    },
+    "code_lines_by_stratum": {
+     "A": 546,
+     "N": 1766,
+     "R": 114,
+     "T": 1348
+    },
+    "covered_code_lines": 3774,
+    "files": 37,
+    "kinds": {
+     "block": 37,
+     "function": 335,
+     "function-part": 3
+    },
+    "nonblank": 4134,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 5,
+     "T": 65
+    },
+    "rec_stats": {
+     "function_record_in_block": 1,
+     "function_record_in_function": 392,
+     "records": 396,
+     "toplevel_record_in_block": 3
+    },
+    "regions": 375,
+    "strata": {
+     "A": 27,
+     "N": 303,
+     "R": 2,
+     "T": 43
+    }
+   },
+   "https://github.com/iina/iina": {
+    "b50_n": 1329,
+    "b50_strata": {
+     "A": 169,
+     "N": 646,
+     "R": 93,
+     "T": 421
+    },
+    "code_lines": 45566,
+    "code_lines_by_kind": {
+     "block": 6922,
+     "function": 37057,
+     "function-part": 1587
+    },
+    "code_lines_by_stratum": {
+     "A": 4612,
+     "N": 26054,
+     "R": 2777,
+     "T": 12123
+    },
+    "covered_code_lines": 45566,
+    "files": 207,
+    "kinds": {
+     "block": 283,
+     "function": 3303,
+     "function-part": 12
+    },
+    "nonblank": 54018,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 319,
+     "T": 799
+    },
+    "rec_stats": {
+     "function_record_in_block": 46,
+     "function_record_in_function": 2346,
+     "records": 2409,
+     "toplevel_record_in_block": 16,
+     "toplevel_record_in_function": 1
+    },
+    "regions": 3598,
+    "strata": {
+     "A": 296,
+     "N": 2675,
+     "R": 83,
+     "T": 544
+    }
+   },
+   "https://github.com/instant-solutions/istimeline": {
+    "b50_n": 10,
+    "b50_strata": {
+     "A": 1,
+     "N": 6,
+     "T": 3
+    },
+    "code_lines": 287,
+    "code_lines_by_kind": {
+     "block": 25,
+     "function": 262
+    },
+    "code_lines_by_stratum": {
+     "A": 22,
+     "N": 176,
+     "T": 89
+    },
+    "covered_code_lines": 287,
+    "files": 5,
+    "kinds": {
+     "block": 5,
+     "function": 32
+    },
+    "nonblank": 336,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 6
+    },
+    "rec_stats": {
+     "function_record_in_function": 13,
+     "records": 13
+    },
+    "regions": 37,
+    "strata": {
+     "A": 2,
+     "N": 31,
+     "T": 4
+    }
+   },
+   "https://github.com/ipavlidakis/code-measure-kit": {
+    "b50_n": 11,
+    "b50_strata": {
+     "A": 2,
+     "N": 7,
+     "R": 1,
+     "T": 1
+    },
+    "code_lines": 231,
+    "code_lines_by_kind": {
+     "block": 32,
+     "function": 199
+    },
+    "code_lines_by_stratum": {
+     "A": 62,
+     "N": 148,
+     "R": 15,
+     "T": 6
+    },
+    "covered_code_lines": 231,
+    "files": 3,
+    "kinds": {
+     "block": 3,
+     "function": 17
+    },
+    "nonblank": 397,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 3,
+     "T": 2
+    },
+    "rec_stats": {
+     "function_record_in_function": 12,
+     "records": 12
+    },
+    "regions": 20,
+    "strata": {
+     "A": 4,
+     "N": 14,
+     "R": 1,
+     "T": 1
+    }
+   },
+   "https://github.com/jimismith/swiftelasticsearch": {
+    "b50_n": 161,
+    "b50_strata": {
+     "A": 3,
+     "N": 147,
+     "T": 11
+    },
+    "code_lines": 2412,
+    "code_lines_by_kind": {
+     "block": 354,
+     "function": 2058
+    },
+    "code_lines_by_stratum": {
+     "A": 75,
+     "N": 2131,
+     "T": 206
+    },
+    "covered_code_lines": 2412,
+    "files": 126,
+    "kinds": {
+     "block": 126,
+     "function": 327
+    },
+    "nonblank": 3989,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 61
+    },
+    "rec_stats": {
+     "function_record_in_function": 79,
+     "records": 79
+    },
+    "regions": 453,
+    "strata": {
+     "A": 4,
+     "N": 436,
+     "T": 13
+    }
+   },
+   "https://github.com/josephduffy/persist": {
+    "b50_n": 236,
+    "b50_strata": {
+     "A": 18,
+     "N": 186,
+     "R": 3,
+     "T": 29
+    },
+    "code_lines": 6913,
+    "code_lines_by_kind": {
+     "block": 486,
+     "function": 6427
+    },
+    "code_lines_by_stratum": {
+     "A": 423,
+     "N": 6108,
+     "R": 27,
+     "T": 355
+    },
+    "covered_code_lines": 6913,
+    "files": 68,
+    "kinds": {
+     "block": 67,
+     "function": 461
+    },
+    "nonblank": 8416,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 6,
+     "T": 39
+    },
+    "rec_stats": {
+     "function_record_in_function": 87,
+     "records": 87
+    },
+    "regions": 528,
+    "strata": {
+     "A": 26,
+     "N": 464,
+     "R": 3,
+     "T": 35
+    }
+   },
+   "https://github.com/jpurnell/businessmath": {
+    "b50_n": 9585,
+    "b50_strata": {
+     "A": 1086,
+     "N": 4782,
+     "R": 792,
+     "T": 2925
+    },
+    "code_lines": 249151,
+    "code_lines_by_kind": {
+     "block": 19037,
+     "function": 228892,
+     "function-part": 1222
+    },
+    "code_lines_by_stratum": {
+     "A": 27964,
+     "N": 125822,
+     "R": 22599,
+     "T": 72766
+    },
+    "covered_code_lines": 249151,
+    "files": 1543,
+    "kinds": {
+     "block": 1464,
+     "function": 16653,
+     "function-part": 10
+    },
+    "nonblank": 386257,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 3114,
+     "T": 6833
+    },
+    "rec_stats": {
+     "function_record_in_block": 235,
+     "function_record_in_function": 20386,
+     "records": 20769,
+     "toplevel_record_in_block": 143,
+     "toplevel_record_in_function": 5
+    },
+    "regions": 18127,
+    "strata": {
+     "A": 1624,
+     "N": 11609,
+     "R": 703,
+     "T": 4191
+    }
+   },
+   "https://github.com/kasei/kineo": {
+    "b50_n": 518,
+    "b50_strata": {
+     "A": 85,
+     "N": 116,
+     "R": 73,
+     "T": 244
+    },
+    "code_lines": 20583,
+    "code_lines_by_kind": {
+     "block": 1746,
+     "function": 17848,
+     "function-part": 989
+    },
+    "code_lines_by_stratum": {
+     "A": 2721,
+     "N": 6858,
+     "R": 2649,
+     "T": 8355
+    },
+    "covered_code_lines": 20583,
+    "files": 65,
+    "kinds": {
+     "block": 78,
+     "function": 1324,
+     "function-part": 7
+    },
+    "nonblank": 22188,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 346,
+     "T": 669
+    },
+    "rec_stats": {
+     "function_record_in_block": 30,
+     "function_record_in_function": 2463,
+     "records": 2509,
+     "toplevel_record_in_block": 16
+    },
+    "regions": 1409,
+    "strata": {
+     "A": 167,
+     "N": 832,
+     "R": 68,
+     "T": 342
+    }
+   },
+   "https://github.com/keithpitsui/paversparsec": {
+    "b50_n": 79,
+    "b50_strata": {
+     "A": 3,
+     "N": 55,
+     "R": 2,
+     "T": 19
+    },
+    "code_lines": 1991,
+    "code_lines_by_kind": {
+     "block": 280,
+     "function": 1298,
+     "function-part": 413
+    },
+    "code_lines_by_stratum": {
+     "A": 16,
+     "N": 1330,
+     "R": 187,
+     "T": 458
+    },
+    "covered_code_lines": 1991,
+    "files": 35,
+    "kinds": {
+     "block": 16,
+     "function": 207,
+     "function-part": 3
+    },
+    "nonblank": 2571,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 12,
+     "T": 36
+    },
+    "rec_stats": {
+     "function_record_in_block": 1,
+     "function_record_in_function": 60,
+     "records": 61
+    },
+    "regions": 226,
+    "strata": {
+     "A": 2,
+     "N": 208,
+     "R": 2,
+     "T": 14
+    }
+   },
+   "https://github.com/layoutbox/pinlayout": {
+    "b50_n": 425,
+    "b50_strata": {
+     "A": 18,
+     "N": 393,
+     "R": 4,
+     "T": 10
+    },
+    "code_lines": 12825,
+    "code_lines_by_kind": {
+     "block": 828,
+     "function": 7043,
+     "function-part": 4954
+    },
+    "code_lines_by_stratum": {
+     "A": 289,
+     "N": 12265,
+     "R": 96,
+     "T": 175
+    },
+    "covered_code_lines": 12825,
+    "files": 114,
+    "kinds": {
+     "block": 113,
+     "function": 1003,
+     "function-part": 31
+    },
+    "nonblank": 15762,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 26,
+     "T": 15
+    },
+    "rec_stats": {
+     "function_record_in_function": 113,
+     "records": 113
+    },
+    "regions": 1147,
+    "strata": {
+     "A": 31,
+     "N": 1096,
+     "R": 5,
+     "T": 15
+    }
+   },
+   "https://github.com/marcosgriselli/easytransitions": {
+    "b50_n": 69,
+    "b50_strata": {
+     "A": 3,
+     "N": 57,
+     "T": 9
+    },
+    "code_lines": 1367,
+    "code_lines_by_kind": {
+     "block": 298,
+     "function": 1069
+    },
+    "code_lines_by_stratum": {
+     "A": 58,
+     "N": 1210,
+     "T": 99
+    },
+    "covered_code_lines": 1367,
+    "files": 51,
+    "kinds": {
+     "block": 51,
+     "function": 154
+    },
+    "nonblank": 1769,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 11
+    },
+    "rec_stats": {
+     "function_record_in_function": 21,
+     "records": 21
+    },
+    "regions": 205,
+    "strata": {
+     "A": 10,
+     "N": 187,
+     "T": 8
+    }
+   },
+   "https://github.com/maustinstar/swiftui-drawer": {
+    "b50_n": 14,
+    "b50_strata": {
+     "A": 2,
+     "N": 9,
+     "T": 3
+    },
+    "code_lines": 277,
+    "code_lines_by_kind": {
+     "block": 76,
+     "function": 201
+    },
+    "code_lines_by_stratum": {
+     "A": 10,
+     "N": 226,
+     "T": 41
+    },
+    "covered_code_lines": 277,
+    "files": 9,
+    "kinds": {
+     "block": 9,
+     "function": 21
+    },
+    "nonblank": 357,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 6
+    },
+    "rec_stats": {
+     "function_record_in_function": 9,
+     "records": 9
+    },
+    "regions": 30,
+    "strata": {
+     "A": 1,
+     "N": 24,
+     "T": 5
+    }
+   },
+   "https://github.com/mongodb/swift-bson": {
+    "b50_n": 256,
+    "b50_strata": {
+     "A": 53,
+     "N": 114,
+     "R": 11,
+     "T": 78
+    },
+    "code_lines": 8116,
+    "code_lines_by_kind": {
+     "block": 837,
+     "function": 7279
+    },
+    "code_lines_by_stratum": {
+     "A": 1369,
+     "N": 4668,
+     "R": 310,
+     "T": 1769
+    },
+    "covered_code_lines": 8116,
+    "files": 46,
+    "kinds": {
+     "block": 50,
+     "function": 758
+    },
+    "nonblank": 10171,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 78,
+     "T": 142
+    },
+    "rec_stats": {
+     "function_record_in_block": 9,
+     "function_record_in_function": 605,
+     "records": 616,
+     "toplevel_record_in_block": 2
+    },
+    "regions": 808,
+    "strata": {
+     "A": 104,
+     "N": 599,
+     "R": 10,
+     "T": 95
+    }
+   },
+   "https://github.com/nathantannar4/parse-dashboard-for-ios": {
+    "b50_n": 270,
+    "b50_strata": {
+     "A": 68,
+     "N": 163,
+     "R": 4,
+     "T": 35
+    },
+    "code_lines": 7467,
+    "code_lines_by_kind": {
+     "block": 938,
+     "function": 6529
+    },
+    "code_lines_by_stratum": {
+     "A": 1858,
+     "N": 4784,
+     "R": 109,
+     "T": 716
+    },
+    "covered_code_lines": 7467,
+    "files": 79,
+    "kinds": {
+     "block": 77,
+     "function": 703
+    },
+    "nonblank": 9584,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 8,
+     "T": 60
+    },
+    "rec_stats": {
+     "function_record_in_block": 14,
+     "function_record_in_function": 318,
+     "records": 332
+    },
+    "regions": 780,
+    "strata": {
+     "A": 82,
+     "N": 655,
+     "R": 4,
+     "T": 39
+    }
+   },
+   "https://github.com/nerdishbynature/requestkit": {
+    "b50_n": 39,
+    "b50_strata": {
+     "A": 18,
+     "N": 17,
+     "R": 1,
+     "T": 3
+    },
+    "code_lines": 1527,
+    "code_lines_by_kind": {
+     "block": 176,
+     "function": 1351
+    },
+    "code_lines_by_stratum": {
+     "A": 548,
+     "N": 883,
+     "R": 26,
+     "T": 70
+    },
+    "covered_code_lines": 1527,
+    "files": 12,
+    "kinds": {
+     "block": 12,
+     "function": 128
+    },
+    "nonblank": 1533,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 4,
+     "T": 7
+    },
+    "rec_stats": {
+     "function_record_in_function": 67,
+     "records": 67
+    },
+    "regions": 140,
+    "strata": {
+     "A": 31,
+     "N": 104,
+     "R": 1,
+     "T": 4
+    }
+   },
+   "https://github.com/oblador/hush": {
+    "b50_n": 14,
+    "b50_strata": {
+     "A": 2,
+     "N": 11,
+     "T": 1
+    },
+    "code_lines": 369,
+    "code_lines_by_kind": {
+     "block": 165,
+     "function": 204
+    },
+    "code_lines_by_stratum": {
+     "A": 34,
+     "N": 329,
+     "T": 6
+    },
+    "covered_code_lines": 369,
+    "files": 9,
+    "kinds": {
+     "block": 11,
+     "function": 21
+    },
+    "nonblank": 377,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 1
+    },
+    "rec_stats": {
+     "function_record_in_function": 5,
+     "records": 5
+    },
+    "regions": 32,
+    "strata": {
+     "A": 3,
+     "N": 28,
+     "T": 1
+    }
+   },
+   "https://github.com/pujiaxin33/jxbottomsheetview": {
+    "b50_n": 8,
+    "b50_strata": {
+     "A": 3,
+     "N": 4,
+     "T": 1
+    },
+    "code_lines": 281,
+    "code_lines_by_kind": {
+     "block": 35,
+     "function": 246
+    },
+    "code_lines_by_stratum": {
+     "A": 48,
+     "N": 230,
+     "T": 3
+    },
+    "covered_code_lines": 281,
+    "files": 3,
+    "kinds": {
+     "block": 3,
+     "function": 27
+    },
+    "nonblank": 321,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 1
+    },
+    "rec_stats": {
+     "function_record_in_function": 12,
+     "records": 12
+    },
+    "regions": 30,
+    "strata": {
+     "A": 5,
+     "N": 24,
+     "T": 1
+    }
+   },
+   "https://github.com/qh-work/rayn": {
+    "b50_n": 219,
+    "b50_strata": {
+     "A": 29,
+     "N": 109,
+     "R": 17,
+     "T": 64
+    },
+    "code_lines": 9067,
+    "code_lines_by_kind": {
+     "block": 1064,
+     "function": 8003
+    },
+    "code_lines_by_stratum": {
+     "A": 1003,
+     "N": 5510,
+     "R": 670,
+     "T": 1884
+    },
+    "covered_code_lines": 9067,
+    "files": 33,
+    "kinds": {
+     "block": 44,
+     "function": 459
+    },
+    "nonblank": 9303,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 42,
+     "T": 130
+    },
+    "rec_stats": {
+     "function_record_in_block": 6,
+     "function_record_in_function": 392,
+     "records": 399,
+     "toplevel_record_in_function": 1
+    },
+    "regions": 503,
+    "strata": {
+     "A": 42,
+     "N": 372,
+     "R": 14,
+     "T": 75
+    }
+   },
+   "https://github.com/rougeware/swift-range-tools": {
+    "b50_n": 9,
+    "b50_strata": {
+     "N": 9
+    },
+    "code_lines": 164,
+    "code_lines_by_kind": {
+     "block": 85,
+     "function": 79
+    },
+    "code_lines_by_stratum": {
+     "N": 164
+    },
+    "covered_code_lines": 164,
+    "files": 6,
+    "kinds": {
+     "block": 6,
+     "function": 25
+    },
+    "nonblank": 216,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 0
+    },
+    "rec_stats": {},
+    "regions": 31,
+    "strata": {
+     "N": 31
+    }
+   },
+   "https://github.com/shagedorn/staterestorationdemo": {
+    "b50_n": 9,
+    "b50_strata": {
+     "A": 4,
+     "N": 5
+    },
+    "code_lines": 186,
+    "code_lines_by_kind": {
+     "block": 15,
+     "function": 171
+    },
+    "code_lines_by_stratum": {
+     "A": 47,
+     "N": 139
+    },
+    "covered_code_lines": 186,
+    "files": 4,
+    "kinds": {
+     "block": 4,
+     "function": 24
+    },
+    "nonblank": 281,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 0
+    },
+    "rec_stats": {
+     "function_record_in_function": 6,
+     "records": 6
+    },
+    "regions": 28,
+    "strata": {
+     "A": 5,
+     "N": 23
+    }
+   },
+   "https://github.com/superhighfives/pika": {
+    "b50_n": 498,
+    "b50_strata": {
+     "A": 69,
+     "N": 269,
+     "R": 38,
+     "T": 122
+    },
+    "code_lines": 16683,
+    "code_lines_by_kind": {
+     "block": 3230,
+     "function": 13453
+    },
+    "code_lines_by_stratum": {
+     "A": 2066,
+     "N": 10598,
+     "R": 591,
+     "T": 3428
+    },
+    "covered_code_lines": 16683,
+    "files": 122,
+    "kinds": {
+     "block": 155,
+     "function": 1287
+    },
+    "nonblank": 19557,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 137,
+     "T": 274
+    },
+    "rec_stats": {
+     "function_record_in_block": 55,
+     "function_record_in_function": 920,
+     "records": 975
+    },
+    "regions": 1442,
+    "strata": {
+     "A": 141,
+     "N": 1079,
+     "R": 43,
+     "T": 179
+    }
+   },
+   "https://github.com/tokopedia/ios-superplayer": {
+    "b50_n": 77,
+    "b50_strata": {
+     "A": 6,
+     "N": 53,
+     "R": 1,
+     "T": 17
+    },
+    "code_lines": 2352,
+    "code_lines_by_kind": {
+     "block": 865,
+     "function": 1487
+    },
+    "code_lines_by_stratum": {
+     "A": 117,
+     "N": 1582,
+     "R": 12,
+     "T": 641
+    },
+    "covered_code_lines": 2352,
+    "files": 27,
+    "kinds": {
+     "block": 35,
+     "function": 114
+    },
+    "nonblank": 2750,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 2,
+     "T": 43
+    },
+    "rec_stats": {
+     "function_record_in_function": 63,
+     "records": 71,
+     "toplevel_record_in_block": 8
+    },
+    "regions": 149,
+    "strata": {
+     "A": 6,
+     "N": 128,
+     "R": 1,
+     "T": 14
+    }
+   },
+   "https://github.com/tumingke0/layoutkeeper": {
+    "b50_n": 626,
+    "b50_strata": {
+     "A": 57,
+     "N": 94,
+     "R": 145,
+     "T": 330
+    },
+    "code_lines": 23640,
+    "code_lines_by_kind": {
+     "block": 3033,
+     "function": 20607
+    },
+    "code_lines_by_stratum": {
+     "A": 3174,
+     "N": 8887,
+     "R": 3024,
+     "T": 8555
+    },
+    "covered_code_lines": 23640,
+    "files": 166,
+    "kinds": {
+     "block": 184,
+     "function": 2450
+    },
+    "nonblank": 26350,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 887,
+     "T": 1308
+    },
+    "rec_stats": {
+     "function_record_in_block": 93,
+     "function_record_in_function": 4802,
+     "records": 4984,
+     "toplevel_record_in_block": 89
+    },
+    "regions": 2634,
+    "strata": {
+     "A": 347,
+     "N": 1415,
+     "R": 160,
+     "T": 712
+    }
+   },
+   "https://github.com/vapor/http": {
+    "b50_n": 137,
+    "b50_strata": {
+     "A": 14,
+     "N": 79,
+     "R": 4,
+     "T": 40
+    },
+    "code_lines": 3667,
+    "code_lines_by_kind": {
+     "block": 1195,
+     "function": 2472
+    },
+    "code_lines_by_stratum": {
+     "A": 359,
+     "N": 2401,
+     "R": 155,
+     "T": 752
+    },
+    "covered_code_lines": 3667,
+    "files": 48,
+    "kinds": {
+     "block": 61,
+     "function": 244
+    },
+    "nonblank": 4930,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 12,
+     "T": 81
+    },
+    "rec_stats": {
+     "function_record_in_function": 225,
+     "records": 225
+    },
+    "regions": 305,
+    "strata": {
+     "A": 22,
+     "N": 231,
+     "R": 4,
+     "T": 48
+    }
+   },
+   "https://github.com/william-weng/wwswiftui_charts": {
+    "b50_n": 41,
+    "b50_strata": {
+     "A": 3,
+     "N": 36,
+     "T": 2
+    },
+    "code_lines": 912,
+    "code_lines_by_kind": {
+     "block": 278,
+     "function": 634
+    },
+    "code_lines_by_stratum": {
+     "A": 58,
+     "N": 842,
+     "T": 12
+    },
+    "covered_code_lines": 912,
+    "files": 19,
+    "kinds": {
+     "block": 19,
+     "function": 103
+    },
+    "nonblank": 1252,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 4
+    },
+    "rec_stats": {
+     "function_record_in_function": 7,
+     "records": 7
+    },
+    "regions": 122,
+    "strata": {
+     "A": 3,
+     "N": 116,
+     "T": 3
+    }
+   },
+   "https://github.com/writronic/macursor": {
+    "b50_n": 1158,
+    "b50_strata": {
+     "A": 113,
+     "N": 376,
+     "R": 153,
+     "T": 516
+    },
+    "code_lines": 48808,
+    "code_lines_by_kind": {
+     "block": 7539,
+     "function": 40528,
+     "function-part": 741
+    },
+    "code_lines_by_stratum": {
+     "A": 4124,
+     "N": 24641,
+     "R": 4055,
+     "T": 15988
+    },
+    "covered_code_lines": 48808,
+    "files": 129,
+    "kinds": {
+     "block": 224,
+     "function": 3822,
+     "function-part": 6
+    },
+    "nonblank": 48807,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 640,
+     "T": 1484
+    },
+    "rec_stats": {
+     "function_record_in_block": 174,
+     "function_record_in_function": 4056,
+     "records": 4230
+    },
+    "regions": 4052,
+    "strata": {
+     "A": 331,
+     "N": 2625,
+     "R": 160,
+     "T": 936
+    }
+   },
+   "https://github.com/yaroslav-zhurakovskiy/combinerealm": {
+    "b50_n": 49,
+    "b50_strata": {
+     "A": 16,
+     "N": 21,
+     "T": 12
+    },
+    "code_lines": 1478,
+    "code_lines_by_kind": {
+     "block": 156,
+     "function": 1322
+    },
+    "code_lines_by_stratum": {
+     "A": 566,
+     "N": 726,
+     "T": 186
+    },
+    "covered_code_lines": 1478,
+    "files": 21,
+    "kinds": {
+     "block": 20,
+     "function": 118
+    },
+    "nonblank": 1603,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 17
+    },
+    "rec_stats": {
+     "function_record_in_function": 103,
+     "records": 103
+    },
+    "regions": 138,
+    "strata": {
+     "A": 23,
+     "N": 100,
+     "T": 15
+    }
+   },
+   "https://github.com/zi0p4tch0/collectionviewlayouttolayouttransitions": {
+    "b50_n": 10,
+    "b50_strata": {
+     "A": 1,
+     "N": 9
+    },
+    "code_lines": 137,
+    "code_lines_by_kind": {
+     "block": 16,
+     "function": 121
+    },
+    "code_lines_by_stratum": {
+     "A": 5,
+     "N": 132
+    },
+    "covered_code_lines": 137,
+    "files": 6,
+    "kinds": {
+     "block": 5,
+     "function": 14
+    },
+    "nonblank": 292,
+    "p_trav_by_stratum": {
+     "A": 0,
+     "N": 0,
+     "R": 0,
+     "T": 0
+    },
+    "rec_stats": {
+     "function_record_in_function": 1,
+     "records": 1
+    },
+    "regions": 19,
+    "strata": {
+     "A": 1,
+     "N": 18
+    }
+   }
+  },
+  "rec_stats": {
+   "function_record_in_block": 679,
+   "function_record_in_function": 40806,
+   "records": 41774,
+   "toplevel_record_in_block": 280,
+   "toplevel_record_in_function": 9
+  },
+  "regions": 41626,
+  "regions_per_repo": [
+   19,
+   20,
+   28,
+   30,
+   30,
+   31,
+   32,
+   37,
+   43,
+   45,
+   46,
+   87,
+   122,
+   125,
+   138,
+   140,
+   149,
+   166,
+   205,
+   226,
+   305,
+   357,
+   375,
+   389,
+   453,
+   503,
+   528,
+   780,
+   808,
+   1147,
+   1409,
+   1442,
+   2634,
+   3000,
+   3598,
+   4052,
+   18127
+  ],
+  "repos": 37,
+  "size_mean": 12.512684379954836,
+  "size_quantiles": {
+   "0.1": 3,
+   "0.25": 4,
+   "0.5": 8,
+   "0.75": 15,
+   "0.9": 26,
+   "0.99": 70
+  },
+  "strata": {
+   "A": 3749,
+   "N": 28590,
+   "R": 1351,
+   "T": 7936
+  }
+ }
+}
