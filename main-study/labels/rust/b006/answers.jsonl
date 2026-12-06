@@ -7,4 +7,7 @@
 {"task_id":"T262d96512f68","status":"nosite","rules":["R-EXCL-7","R-EXCL-3","R-EXCL-2"],"minutes":2,"notes":"test calls repository fn cut_of with literal slices; unwrap on Option; operator() repository method"}
 {"task_id":"T7cdd7b1065ee","status":"labelled","minutes":5,"notes":"PathBuf::join, fs::write, repository parse/accessor methods are not sites","sites":1,"undetermined":0}
 {"task_id":"Tc36135bef529","status":"labelled","minutes":25,"notes":"for _ in 0..100_000 is a counting loop (R-EXCL-8); engine.decode is a repository trait method; #[apply(all_engines)] attribute treated as macro none","sites":7,"undetermined":0}
+{"task_id":"T04e937047aef","status":"nosite","rules":["R-EXCL-11","R-EXCL-3","R-EXCL-5","R-EXCL-2"],"minutes":3,"notes":"aws-sdk builder calls (external, not sequence operations); to_string on &str copies, on integer formats; map_err on Result"}
+{"task_id":"T38c189af5a22","status":"nosite","rules":["R-EXCL-7"],"minutes":4,"notes":"users.filter(..).count().first(conn) are diesel QueryDsl/RunQueryDsl methods defined in this repository (diesel/src/query_dsl); users is a table struct, not a sequence"}
+{"task_id":"Te2ef6d6b1c27","status":"labelled","minutes":20,"notes":"outer pagination loop {} traverses no sequence (R-EXCL-8)","sites":5,"undetermined":0}
 {"task_id":"T6ca860a87040","status":"nosite","rules":[],"minutes":2,"notes":"field assignment and return of self only; no candidate"}

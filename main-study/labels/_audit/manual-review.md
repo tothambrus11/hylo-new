@@ -14,3 +14,5 @@ cleared; any other occurrence fails the batch, which is then relabelled.
 | rust | b002 | `_manifests` 1, `records.jsonl` 2 above baseline | 3 occurrences in reads of allowed files; the rest in the output of a `sed` on `analyzers/common/validate.py` (allowed) | cleared |
 | julia | b001 | `records.jsonl` 1 above baseline | the occurrence is in the help text of `analyzers/common/validate.py` (allowed), printed by the labeller's `--help` call | cleared |
 | swift | b004 | `_manifests` 1, `records.jsonl` 1 above baseline | all 3 occurrences are in reads of allowed files (brief, guide, schema) | cleared |
+| julia | b003 | `records.jsonl` 2 above baseline | occurrences in reads of allowed files and in the `--help` text of `validate.py`; the same command listed `analyzers/common/` (engine source, not analyzer output) | cleared |
+| julia | b002 | `records.jsonl` 1 above baseline | all 3 occurrences are in reads of allowed files | cleared |

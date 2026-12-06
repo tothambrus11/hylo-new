@@ -37,7 +37,6 @@
 {"task_id": "T4877b7cc211a", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
 {"task_id": "T72aaebd4a7b0", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 1, "notes": "field assignments only; storing a String is not a site (R-EXCL-3)"}
 {"task_id": "T288f2c47cd7b", "status": "labelled", "sites": 3, "undetermined": 0, "rules": ["R-EXCL-3", "R-EXCL-11", "R-EXCL-7"], "minutes": 18, "notes": "array literals are constructions (R-EXCL-3); buf.writeBytes(array) passes whole containers to an unlisted external method (R-EXCL-11); decoder.append/nextFrame are repository methods (R-EXCL-7a)"}
-{"task_id": "Tf1147ce46527", "status": "labelled", "sites": 8, "undetermined": 2, "minutes": 25}
 {"task_id": "T0421da2f4a8e", "status": "nosite", "minutes": 2, "notes": "image drawing calls; no candidate"}
 {"task_id": "T862b82fb330d", "status": "nosite", "rules": ["R-EXCL-2", "R-EXCL-1"], "minutes": 3, "notes": "map applied to the Optional returned by the dictionary subscript [\"name\"] (R-EXCL-2); the subscript is keyed (R-EXCL-1); the array literal is a construction"}
 {"task_id": "T47dc7e02e342", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
@@ -47,4 +46,5 @@
 {"task_id": "Tbb2e0d30f40f", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 7, "notes": "Package(...) manifest literal: array literals passed as arguments, no candidate"}
 {"task_id": "T13aa03f4b722", "status": "labelled", "sites": 11, "undetermined": 0, "rules": ["R-EXCL-5", "R-EXCL-7"], "minutes": 25, "notes": "interpolations (removePath, messages) R-EXCL-5; getRehashFilename/dumpToFile are repository functions"}
 {"task_id": "T2cc913236d14", "status": "nosite", "minutes": 2, "notes": "declarations only in the line ranges (enum cases, stored properties, #if/#endif); no candidate"}
+{"task_id": "Tf1147ce46527", "status": "labelled", "sites": 8, "undetermined": 2, "minutes": 25}
 {"task_id": "T74da51dc8223", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 6}

@@ -4,3 +4,4 @@
 {"task_id": "T13e735bacf40", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
 {"task_id": "T3093da62297f", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 8}
 {"task_id": "T4fcbcd55fd5b", "status": "nosite", "rules": ["R-SCOPE-TEXT", "R-CANON-20", "R-EXCL-11"], "minutes": 4, "notes": "only concatenation of string literals (constant operands, no source) and RxSwift calls (unlisted third-party)"}
+{"task_id": "Tae4e0b80ab7c", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 9}
