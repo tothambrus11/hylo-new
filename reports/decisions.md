@@ -336,3 +336,34 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
   label error rate, which enters the reported uncertainty.
 - **Limit.** Labellers remain automated and of one model family; a human check of a
   sample is still owed (D-002).
+
+## D-025 Main-study sample size and allocation
+
+- **Decision.** Labelled eligible repositories: C++ 227, Rust 196, Swift 214, Julia
+  163, including take-all strata of 25 to 33 units ranked by dependents. Allocation
+  over strata proportional to the stratum size to the power 0.75, at least 5 per
+  stratum. Three regions per repository, one from each proxy-defined region stratum:
+  2,400 regions, a random quarter labelled twice, 3,000 labelling tasks. The full
+  level runs on a random half of each stratum (`main-study/sampling-plan.md`).
+- **Precision this buys.** For the sizing outcome (per language, the share of
+  traversal sites needing more than a single forward pass, per-repository
+  weighting) a 95% half-width of 0.073 under the conservative planning variance and
+  0.04 to 0.07 under the pilot's observed variances. The target of 0.05 would need
+  about 5,900 tasks; 0.03 about 15,700 tasks and 850 to 1,200 labelled repositories
+  per language. Per-line and per-dependents estimates will be wide (half-widths 0.16
+  to 0.42) and are reported as such.
+- **Evidence.** `main-study/variance.md`: the pilot's design effects were 4 to 28,
+  with unequal weights alone contributing 2.4 to 6.8; the adopted allocation brings
+  the weighting effect to 1.18 to 1.36. Three regions per repository beat two and
+  four in every language. The provisional 50/25/25 split over frame domains would
+  have tripled the variance of the primary estimand in C++ and Swift, where
+  host-level repositories are 92% and 83% of the frame.
+- **Rejected.** A larger proxy-only first phase: across repositories the proxy's
+  share correlates only 0.13 to 0.48 with the labelled share, so it would narrow the
+  interval by at most 6%. The proxy is used inside repositories instead, where its
+  strata cut within-repository variance by 40% to 80%.
+- **Accepted limit.** The 0.05 target is not met under the conservative planning
+  value. Doubling the labelling to reach it was judged not worth it before the
+  first main-study estimates show which planning value is right; the pre-registered
+  stopping rule allows one extension of the labelled sample if the realised
+  half-width exceeds 0.07.

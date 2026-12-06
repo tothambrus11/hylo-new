@@ -1,5 +1,5 @@
 """Expand idioms.py into ../expected.jsonl and ../catalogue.md, and check the expected
-records against mechanical consequences of the codebook (self-check).
+records against mechanical consequences of the codebook (self-check). Spec version 2.
 
 Run from anywhere:  python3 -I spec/conformance/tools/gen_expected.py
 Exit status 1 if a check fails.
@@ -52,10 +52,10 @@ POSITIONAL_TERMINALS = {"index_read", "index_write", "nth", "back", "front", "si
 
 
 def req_min(req, stages, write_behind, exhaustive, semantic_exact):
-    """codebook v1 R-REQ-MIN (steps M1-M6)."""
+    """codebook R-REQ-MIN (steps M1-M6; unchanged in v2)."""
     m = copy.deepcopy(req)
     ops = [s[0] for s in stages or []]
-    rearr = any(o in REARRANGE and f == "in_place" for o, f in stages or [])
+    rearr = any(st[0] in REARRANGE and st[1] == "in_place" for st in stages or [])
     raw = "raw_view" in ops
     # M1 access
     if not (m["access"] == "contiguous" and raw):
@@ -107,7 +107,7 @@ def expand_sources(srcs, stages, lang=None, iid=None, site=None):
         if s["required"] is not None:
             e["required"] = delta(s["required"])
             ops = [st[0] for st in stages or []]
-            exhaustive = (site.get("early") == "none" and site.get("fam") != "access"
+            exhaustive = (site.get("early") == "none" and site.get("fam") != "access" and not s.get("inf", False)
                           and site.get("mode") != "lazy_escape" and s["role"] != "sink"
                           and not (ops and ops[-1] in POSITIONAL_TERMINALS))
             semantic = s.get("sem_exact", False) or (ops and ops[-1] in ("size", "raw_view"))
@@ -142,13 +142,21 @@ def build(idm, r, lang=None):
     ctx = {"code_role": "src", "macro": "none", "vendored": False, "generated": False}
     for k, v in r["ctx"].items():
         if k == "generic":
-            ctx["generic"] = {"in_generic_definition": True}
+            ctx["generic"] = {"in_generic_definition": bool(v)}
         else:
             ctx[k] = v
+    for k, v in ov.items():
+        if k.startswith("ctx.") and k != "ctx.macro":
+            ctx[k[4:]] = v
     if "ctx.macro" in ov:
         ctx["macro"] = ov["ctx.macro"]
     e = {"idiom": idm["id"], "record": r["sub"], "record_type": "site",
-         "kind_family": r["fam"], "stages": [{"op": o, "form": f} for o, f in stages]}
+         "kind_family": r["fam"], "stages": [stage_obj(st) for st in stages]}
+    status = ov.get("status", r.get("status"))
+    if status:
+        e["site_status"] = status
+        if status == "undetermined":
+            e["status_basis"] = ov.get("basis", r.get("basis"))
     kind = ov.get("kind", r["kind"])
     if kind is None and r["fam"] == "library":
         kind = "call" if len(stages) + len(r["uses"] or []) == 1 else "pipeline"
@@ -175,9 +183,43 @@ def build(idm, r, lang=None):
     if r["retrav"]:
         e["retraversal_group"] = r["retrav"]
     e["context"] = ctx
+    if r["fam"] == "access":
+        e["access_class"] = access_class(e["stages"])
     if r.get("body"):
         e["_body"] = r["body"]
     return e
+
+
+def stage_obj(st):
+    """(op, form) or (op, form, args) -> stage object (v2: stage args for index kinds)."""
+    d = {"op": st[0], "form": st[1]}
+    if len(st) > 2 and st[2]:
+        d["args"] = dict(st[2])
+    return d
+
+
+INDEX_OPS = {"index_read", "index_write", "front", "back", "swap_elements", "insert", "erase", "nth"}
+
+
+def access_class(stages):
+    """codebook v2 R-ACCESS: access class from the canonical op and the index kind."""
+    op = stages[-1]["op"]
+    k = stages[-1].get("args", {}).get("k")
+    if op in ("size", "is_empty"):
+        return "size_query"
+    if op == "raw_view":
+        return "raw_view"
+    if op in ("append", "insert", "erase", "resize"):
+        return "structural"
+    if op == "slice":
+        return "slice"
+    if op in ("front", "back"):
+        return "const_index"
+    if op in ("index_read", "index_write", "swap_elements", "nth"):
+        if k is None:
+            raise ValueError(f"index stage {op} without args.k")
+        return "const_index" if k in ("literal", "constant") else "computed_index"
+    raise ValueError(f"no access class for op {op}")
 
 
 def diff_override(base, other):
@@ -207,13 +249,17 @@ def check(idm, e, lang):
         positional = e["stages"][-1]["op"] in ("index_read", "nth", "back", "front", "size", "is_empty")
         exhaustive = (e["early_exit"] == "none" and e["consumption"]["mode"] not in ("lazy_escape",)
                       and fam != "access" and s["role"] != "sink" and "joint" not in e and not positional)
-        infinite_ok = s["structure"]["class"] == "integer_range"  # provided infinite in this corpus
+        infinite_ok = s["structure"]["class"] == "integer_range" or src_flag(idm, e, s, "inf")  # provided infinite
         if exhaustive and not infinite_ok and not ge("size", q["size"], "finite"):
             errs.append(f"{tag}: R-SIZE-1 exhaustive but size {q['size']}")
         if q["direction"] in ("reverse_only", "double_ended") and not ge("size", q["size"], "finite"):
             errs.append(f"{tag}: R-SIZE-2 reverse direction needs finite")
-        if e["consumption"]["mode"] == "position" and not (q["passes"] == "multi" and q["position"] != "none"):
+        raw = e["stages"][-1]["op"] == "raw_view"
+        if e["consumption"]["mode"] == "position" and not raw and not src_flag(idm, e, s, "pattern") \
+                and not (q["passes"] == "multi" and q["position"] != "none"):
             errs.append(f"{tag}: R-RESULT position result needs multi+equality")
+        if fam == "access" and s["role"] != "sink" and q["order"] != "none":
+            errs.append(f"{tag}: R-ORDER O3 access site with order {q['order']}")
         if e.get("retraversal_group") and q["passes"] == "single":
             errs.append(f"{tag}: R-PASS-2 retraversal needs restartable")
         if e["consumption"]["mode"] == "multi_use" and q["passes"] == "single":
@@ -223,7 +269,8 @@ def check(idm, e, lang):
             errs.append(f"{tag}: R-ORDER-4 sorted")
         if fam == "loop" and q["order"] == "none" and s["role"] != "sink":
             if e.get("idiom_field") not in ORDER_FREE_IDIOMS and "structural" not in q["mutation"] \
-                    and q["passes"] == "single" and e.get("_body") != "order_free_inner_loop":
+                    and q["passes"] == "single" and e.get("_body") != "order_free_inner_loop" \
+                    and not src_flag(idm, e, s, "positional"):
                 errs.append(f"{tag}: R-ORDER-3 loop with order none but idiom {e.get('idiom_field')}")
         if "swap" in q["mutation"] and s["required_min"]["passes"] != "multi":
             errs.append(f"{tag}: R-REQ-MIN swap needs multi")
@@ -235,8 +282,22 @@ def check(idm, e, lang):
             errs.append(f"{tag}: R-PAR")
     if e["escapes"] != bool(e.get("escape_kinds")):
         errs.append(f"{idm['id']}.{e['record']}: escapes vs escape_kinds")
-    if e["escapes"] and e["consumption"]["mode"] not in ("lazy_escape", "position"):
+    if e["escapes"] and e["consumption"]["mode"] not in ("lazy_escape", "position", "multi_use") \
+            and fam not in ("loop", "recursion"):
         errs.append(f"{idm['id']}.{e['record']}: R-SCOPE escaping mode")
+    if e["stages"][-1]["op"] == "raw_view" and e["consumption"]["mode"] != "position":
+        errs.append(f"{idm['id']}.{e['record']}: R-RESULT (v2) raw_view consumption must be position")
+    if fam == "access":
+        if e["early_exit"] != "none":
+            errs.append(f"{idm['id']}.{e['record']}: R-EXIT access site early_exit {e['early_exit']}")
+        if len(e["stages"]) != 1:
+            errs.append(f"{idm['id']}.{e['record']}: R-ACCESS access site with {len(e['stages'])} stages")
+    for st in e["stages"]:
+        if st["op"] in INDEX_OPS - {"nth"} and fam == "access" and st["op"] not in ("insert", "erase") \
+                and "k" not in st.get("args", {}) and st["op"] not in ("front", "back"):
+            errs.append(f"{idm['id']}.{e['record']}: R-ACCESS index stage {st['op']} without args.k")
+    if e.get("site_status") == "undetermined" and not e.get("status_basis"):
+        errs.append(f"{idm['id']}.{e['record']}: R-STATUS-3 undetermined without status_basis")
     if fam == "loop" and e["consumption"]["mode"] != "loop":
         errs.append(f"{idm['id']}.{e['record']}: loop consumption")
     if any(s["form"] == "in_place" for s in e["stages"]) and e["mutation"] == "none":
@@ -248,16 +309,29 @@ def check(idm, e, lang):
     return errs
 
 
+def src_flag(idm, e, s, flag):
+    """flags of the compact source spec (inf, pattern, positional) looked up by source id."""
+    for r in idm["records"]:
+        if r["sub"] == e["record"]:
+            i = int(s["id"][1:])
+            srcs = r["sources"]
+            ov = r["overrides"].get(e.get("_lang"), {}) if e.get("_lang") else {}
+            if "sources+" in ov or "sources-" in ov:
+                return False
+            return i < len(srcs) and bool(srcs[i].get(flag))
+    return False
+
+
 def full_record(e, lang):
     """Wrap an expected record into a complete record and validate it against the schema."""
     unk = {ax: (["unknown"] if ax == "mutation" else "unknown") for ax in AXES}
     if e["record_type"] == "instantiation":
-        return {"schema_version": "0", "record_type": "instantiation",
+        return {"schema_version": "2", "record_type": "instantiation",
                 "site_anchor": {"path": "x", "line": 1, "col": 1}, "repo": "r", "commit": "0" * 40,
                 "language": lang, "analyzer": {"name": "expected", "version": "0", "level": "L"},
                 "type_args": ["T"], "sources": [dict(e["sources"][0], provided=unk)], "resolution": {}}
-    rec = {k: v for k, v in e.items() if k not in ("idiom", "record", "idiom_field", "_body")}
-    rec.update({"schema_version": "0", "anchor": {"path": "x", "line": 1, "col": 1}, "repo": "r",
+    rec = {k: v for k, v in e.items() if k not in ("idiom", "record", "idiom_field", "_body", "_lang")}
+    rec.update({"schema_version": "2", "anchor": {"path": "x", "line": 1, "col": 1}, "repo": "r",
                 "commit": "0" * 40, "language": lang,
                 "analyzer": {"name": "expected", "version": "0", "level": "L"},
                 "kind": e.get("kind", "unknown"), "kind_family": e["kind_family"] or "unknown",
@@ -275,16 +349,18 @@ def main():
     for idm in IDIOMS:
         for r in idm["records"]:
             base = build(idm, r, None)
-            out = {k: v for k, v in base.items() if k != "_body"}
+            out = {k: v for k, v in base.items() if k not in ("_body", "_lang")}
             ovs = {}
             for lang in L4:
                 if idm["natural"][lang].startswith("n:"):
                     continue
                 e = build(idm, r, lang)
+                e["_lang"] = lang
                 errs += check(idm, e, lang)
+                del e["_lang"]
                 for err in validator.iter_errors(full_record(copy.deepcopy(e), lang)):
                     errs.append(f"{idm['id']}.{r['sub']}[{lang}] schema: {err.message[:200]}")
-                d = {k: v for k, v in diff_override(base, e).items() if k != "_body"}
+                d = {k: v for k, v in diff_override(base, e).items() if k not in ("_body", "_lang")}
                 if d:
                     ovs[lang] = d
             errs += check(idm, base, None)
@@ -330,7 +406,7 @@ def write_catalogue():
             if r["record_type"] == "instantiation":
                 recs.append(f"{r['sub']}: instantiation record (F only)")
                 continue
-            ops = ",".join(f"{o}({f})" for o, f in r["stages"])
+            ops = ",".join(f"{st[0]}({st[1]})" for st in r["stages"])
             reqs = "; ".join(f"{s['role']} {s['class']} {fmt_delta(s['required'])}" for s in r["sources"])
             ov = f" [overrides: {', '.join(r['overrides'])}]" if r["overrides"] else ""
             recs.append(f"{r['sub']}: {ops} → {reqs}{ov}")
