@@ -25,10 +25,10 @@ Steps
    (the plan's cap formula, sampling_plan.py line 342). Written whole.
 4. Tiers within frame domain by common.assign_tiers (R: D_i, stars tie-break; A, H1:
    2022 stars); D by catalogue.
-5. Allocation of n_free = 227 - K: power allocation q = 0.75, at least 5, n_h <= N_h.
-   H's total is split H1/H2 in proportion to N_H1 : Nhat_H2 (at least 5 in H2 when
-   H2 has at least 5 eligible units, else H2 is a coverage gap); H1's share is
-   re-allocated over H1 tiers by the same power rule.
+5. Allocation of n_free = 227 - K: the plan's table 4.1 (power q = 0.75, at least 5);
+   H goes to H1 in full (D-027). H2 is a supplementary stratum (frame domain H2,
+   supplementary = 1): every eligible unit of the H2 measurement sample, written to
+   cpp-H2.csv. C-labelled check stratum CHK (20 units) in cpp-CHK.csv.
 6. Each stratum: units in PRN order (common.prn with SEED), first 3*n_h written
    (whole stratum if smaller), pi = n_h / N_h before the walk (the walk corrects N_h).
    U: 20 units (plan 4.1), weighted, kept if eligible.
@@ -56,6 +56,9 @@ E11 = {"https://github.com/llvm/llvm-project", "https://github.com/gcc-mirror/gc
 N_LABELLED = 227
 CAP_K = int(0.15 * (194 + 30))
 N_U = 20
+N_CHK = 20
+PLAN_ALLOC = {"R|T1": 5, "R|T2": 5, "R|T3": 5, "R|T4": 5, "D|arduino": 8, "D|ros2-jazzy": 5, "D|spack": 5,
+              "A|T1": 5, "A|T2": 5, "A|T3": 5, "A|T4": 5, "H1|T1": 5, "H1|T2": 17, "H1|T3": 56, "H1|T4": 58}
 CONFLICTS = Counter()
 EXTRA = ["x_lang_class", "x_gh_language_2022", "x_pkg_types", "x_in_awesome_cpp", "x_D_i", "x_stars_2022",
          "x_pi_note", "x_h2_period", "x_apple_only_imports"]
@@ -136,7 +139,7 @@ def main():
                              D=0, awesome=False, desc=f[9], topics=f[8])
     # ---- pre-rules
     excl = Counter()
-    elig, unknown = [], []
+    elig, unknown, clab = [], [], []
     for u in units.values():
         d = u["domain"]
         if u["unit_key"] in pilot:
@@ -157,8 +160,15 @@ def main():
         if e6_name(u["unit_key"].rsplit("/", 1)[-1], *u["names"]):
             excl[(d, "E6-v2-names")] += 1
             continue
-        if u["cls"] in ("other-gh", "c-gh", "c-declared"):
-            excl[(d, "screen:" + u["cls"])] += 1
+        if u["cls"] in ("other-gh", "c-gh", "c-declared", "unknown") and u.get("pilot_overlap"):
+            excl[(d, "PILOT")] += 1
+            continue
+        if u["cls"] == "other-gh":
+            excl[(d, "screen:other-gh")] += 1
+            continue
+        if u["cls"] in ("c-gh", "c-declared"):
+            excl[(d, "screen:" + u["cls"] + "->CHK")] += 1
+            clab.append(u)
             continue
         if u["cls"] == "unknown":
             excl[(d, "screen:unknown->U")] += 1
@@ -232,17 +242,14 @@ def main():
         Nhat_H2 = sum(p["U"] * p["e"] / p["n"] for p in per.values())
         h2_meta = dict(per=per, Nhat=Nhat_H2, e=len(h2_units))
     # ---- allocation
+    # D-027: primary frame R, D, A, H1 with the plan's table 4.1 allocation (H to H1 in
+    # full); H2 is a supplementary stratum (all eligible units found, supplementary = 1).
     n_free = N_LABELLED - K
-    alloc0 = power_allocation(dict(N), n_free)
-    nH = sum(v for k, v in alloc0.items() if k.startswith("H1|"))
-    NH1 = sum(v for k, v in N.items() if k.startswith("H1|"))
-    alloc = dict(alloc0)
+    alloc = {k: min(v, N.get(k, 0)) for k, v in PLAN_ALLOC.items()}
+    assert sum(PLAN_ALLOC.values()) == n_free, (sum(PLAN_ALLOC.values()), n_free)
     h2_n = 0
-    if h2_meta and h2_meta["e"] >= 5:
-        h2_n = max(5, round(nH * h2_meta["Nhat"] / (NH1 + h2_meta["Nhat"])))
-        h2_n = min(h2_n, h2_meta["e"])
-        sub = power_allocation({k: v for k, v in N.items() if k.startswith("H1|")}, nH - h2_n)
-        alloc.update(sub)
+    if h2_meta and h2_meta["e"] > 0:
+        h2_n = h2_meta["e"]
         alloc["H2|all"] = h2_n
         N["H2|all"] = round(h2_meta["Nhat"])
     print("# C/C++ declaration conflicts resolved by GitHub label:", dict(CONFLICTS), file=sys.stderr)
@@ -280,12 +287,15 @@ def main():
         n_h = alloc.get(st, 0)
         if st == "H2|all":
             us = [prep(u, "none") for u in h2_units]
-            rows = write_stratum_rows(us, LANG, "H", st, N[st], n_h, fsha + ";" + sha256_file(h2_p), EXTRA, whole=True)
+            for u in us:
+                u["supplementary"] = 1
+            rows = write_stratum_rows(us, LANG, "H2", st, N[st], n_h, fsha + ";" + sha256_file(h2_p), EXTRA, whole=True)
             for r, u in zip(rows, sorted(us, key=lambda x: x["_prn"])):
                 pi = u["pi_name"] * n_h / h2_meta["e"]
                 r.update(pi_i=f"{pi:.6g}", w_i=f"{1 / pi:.6g}", x_h2_period=u["period"],
-                         x_pi_note="two-phase: (n_p/U_p) x (n_H2 / eligible H2 units found); N_h is the estimated eligible H2 size")
-            out["H"] += rows
+                         x_pi_note=("supplementary (D-027); two-phase: (n_p/U_p) x (n_H2 / eligible H2 units found); "
+                                    "N_h = sum over periods of U_p x eligible_p / n_p"))
+            out["H2"] += rows
             continue
         us = [prep(u, "D_i" if st.startswith("R|") else "stars_2022") for u in elig if u["stratum"] == st]
         dom = st.split("|")[0]
@@ -301,6 +311,18 @@ def main():
     out["U"] = write_stratum_rows(unknown, LANG, "U", "U|unknown", len(unknown), N_U, fsha, EXTRA)
     for r in out["U"]:
         r["x_pi_note"] = "check stratum: classified after drawing, kept and weighted if eligible (INEL-E12 otherwise)"
+    # C-labelled check stratum (D-010, coordinator ruling 2026-12-06): 20 units
+    pool_c = [dict(s=u["stars"] or 0) for u in clab]
+    assign_tiers(pool_c, "s")
+    for u, t in zip(clab, pool_c):
+        u["stratum"], u["tier"] = "CHK|c-labelled", t["tier"]
+        prep(u, "stars_2022")
+    rows = write_stratum_rows(clab, LANG, "CHK", "CHK|c-labelled", len(clab), N_CHK, fsha, EXTRA)
+    for r, u in zip(rows, sorted(clab, key=lambda x: x["_prn"])):
+        r["frame_domain"] = u["domain"]
+        r["x_pi_note"] = ("C-labelled check stratum: frame_domain = owning domain; classified after drawing, "
+                          "kept and weighted if C++ >= L_min (INEL-E12 otherwise)")
+    out["CHK"] = rows
     for part, rows in out.items():
         write_csv(os.path.join(outdir, f"cpp-{part}.csv"), rows, EXTRA)
         print(f"# wrote cpp-{part}.csv: {len(rows)} rows", file=sys.stderr)

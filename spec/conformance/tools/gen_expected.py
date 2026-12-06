@@ -459,8 +459,14 @@ def write_catalogue():
           "(I74 Rust `BTreeSet`, I89), order `none` (I87, I88), `stable` (I61 `std::list`). Not covered: "
           "provided `transient` (no idiom uses a lending iterator) and `restartable` provided sources "
           "(Swift `StrideTo` appears only in I50 as an index range).",
-          "Version 2 adds I111-I180 (I152 was withdrawn before freezing: computed-index reads are covered by I67, I95 "
-          "and I159). New structure classes are exercised by I112 (`raw_buffer`), I154 (`float_range`) and I155 "
+          "Version 2 adds 88 idioms numbered I111-I207 (the numbers I152, I190, I193, I194, I199 and I203-I206 are "
+          "unused: they were drafted and withdrawn before freezing because another idiom covers the rule or the form "
+          "needs a third-party library). Rules changed or added in v2 without an idiom, and why: R-STATUS-3 bases "
+          "`external_type`/`external_value`/`external_macro` and the third-party table rows (the corpus is "
+          "standard-library only); R-LANG-1 `.ino` (the comparator does not scan `.ino` files yet, change K-3); "
+          "R-UNIT-3g re-sliced cursors and R-CANON-18 `findall` (rule text and the gaps table only); "
+          "R-ANCHOR-7's implicit-constructor extension; R-PAR `@distributed` (needs worker processes); R-EXCL-2 "
+          "publishers (Apple-only frameworks). New structure classes are exercised by I112 (`raw_buffer`), I154 (`float_range`) and I155 "
           "(`sparse_array`); a provided-infinite loop source by I144; `site_status: undetermined` by I157 and I158; "
           "every access site carries `access_class` and its index stages `args.k` (codebook R-ACCESS). Counts of "
           "access classes over (record, language) pairs: " + ", ".join(f"{k} {n}" for k, n in sorted(acc_counts().items())) + ".", ""]
@@ -478,7 +484,8 @@ def write_catalogue():
           "- Rust: `rustc --edition 2021 --crate-type lib --emit=metadata` on every `.rs`, and "
           "`rustc --test` on `idioms.rs` (rustc 1.97.0).",
           "- Swift: `swiftc -typecheck -swift-version 6` on every `.swift` (Swift 6.3.2, Linux, standard library only).",
-          "- Julia: `julia --startup-file=no julia/check.jl` loads all files and calls every idiom once (Julia 1.13.4).",
+          "- Julia: `julia --startup-file=no julia/check.jl` loads all files and calls every idiom once (Julia 1.13.4), "
+          "except I144, which loops forever by design.",
           ""]
     L += ["", "## No natural form, per language", ""]
     for l in L4:

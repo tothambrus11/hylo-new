@@ -100,7 +100,7 @@ No mapping table relies on a refuted survey claim (verification.md §0, R1–R4)
 
 ## 3. What the conformance corpus could not settle (v2)
 
-- The v2 idioms (I111–I180) were written and checked by one author; no blind labeller has
+- The v2 idioms (I111–I207) were written and checked by one author; no blind labeller has
   labelled them yet. The double-labelled quarter of the main study (D-024) and a blind labelling
   of the v2 idioms before the analyzers are re-run would give the independent check that v1's
   corpus had.

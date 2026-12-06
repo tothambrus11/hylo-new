@@ -607,7 +607,7 @@ pub fn idiom_I110_is_empty_check(v: &Vec<i32>) -> i32 {
 }
 
 // ======================================================================== spec v2 idioms
-// (I111-I180; each covers a codebook v2 rule, see ../catalogue.md)
+// (I111-I207; each covers a codebook v2 rule, see ../catalogue.md)
 
 pub fn idiom_I111_bound_equals_creation_length(n: usize) -> i64 {
     let a = vec![1i64; n];
@@ -974,6 +974,58 @@ pub fn idiom_I176_conditional_compilation(v: &Vec<i32>) -> i32 {
         s += x;
     }
     s
+}
+
+pub fn idiom_I182_substring_copy(s: &str, a: usize, b: usize) -> String {
+    s[a..b].to_string() // SITE I182.a
+}
+
+pub fn idiom_I183_destructure_pair(v: &Vec<i32>) -> i32 {
+    match v.as_slice() { // SITE I183.a
+        [a, b] => a + b,
+        _ => 0,
+    }
+}
+
+pub fn idiom_I185_shift_left_in_place(a: &mut Vec<i32>) {
+    for i in 0..a.len() - 1 { // SITE I185.a
+        a[i] = a[i + 1];
+    }
+}
+
+pub fn idiom_I186_split_collect_pieces(s: &str) -> Vec<&str> {
+    s.split(',').collect() // SITE I186.a
+}
+
+pub fn idiom_I187_text_case_map(s: &str) -> String {
+    s.to_uppercase() // SITE I187.a
+}
+
+pub fn idiom_I189_sorted_difference(a: &BTreeSet<i32>, b: &BTreeSet<i32>) -> Vec<i32> {
+    a.difference(b).copied().collect() // SITE I189.a
+}
+
+fn consume_vec(v: Vec<i32>) -> usize {
+    v.len()
+}
+
+pub fn idiom_I191_materialize_passed_on(v: &Vec<i32>) -> usize {
+    consume_vec(v.iter().map(|x| x + 1).collect()) // SITE I191.a
+}
+
+pub fn idiom_I197_size_local_two_reads(v: &Vec<i32>) -> i32 {
+    let n = v.len();
+    v[n - 1] - v[n - 2] // SITE I197.a I197.b
+}
+
+pub fn idiom_I198_last_element_test_in_loop(a: &Vec<i32>, out: &mut Vec<i32>) {
+    for i in 0..a.len() { // SITE I198.a
+        out.push(if i + 1 < a.len() { a[i] } else { -a[i] });
+    }
+}
+
+pub fn idiom_I201_parse_trap(s: &str) -> i32 {
+    s.parse::<i32>().unwrap_or(0) // NOSITE I201
 }
 
 #[cfg(test)]

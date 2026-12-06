@@ -122,6 +122,6 @@ is a function) and the pinned commit.
 ## 10. Training material
 
 - Use the v2 worked examples (codebook §5 W21–W30) and the v2 idioms of the conformance
-  catalogue (I111–I180) as the training set; each cites the pilot task it comes from.
+  catalogue (I111–I207) as the training set; each cites the pilot task it comes from.
 - Before the first batch, each labeller labels the v2 idioms blind and the result is compared
   with `expected.jsonl` (the v2 idioms have not had an independent check yet; open questions §3).

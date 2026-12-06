@@ -63,7 +63,10 @@ first, then fall back to uses; the first step that applies decides.
    standard-library function or of a function listed in the tables. Then the type decides:
    a type the tables list as a sequence class, a repository type that defines the
    language's iteration protocol (`begin`/`end`, `Iterator`/`IntoIterator`, `Sequence`,
-   `iterate`) or a positional subscript by an integer, or an alias of either → **sequence**.
+   `iterate`) or a positional subscript by an integer, a generic parameter whose declared
+   constraint is a sequence concept, trait, protocol or abstract type (`std::ranges::range`,
+   `IntoIterator`, `Collection`, `AbstractVector`; schema §7), or an alias of either →
+   **sequence**.
    A type the tables list as a non-sequence (schema §7 "not a sequence" rows), an
    associative container used by key, or a repository type with neither iteration protocol
    nor positional subscript → **not a sequence**. A type from a third-party library that
@@ -1121,10 +1124,10 @@ the named implementations use on a vector/array input.
 | `search_subseq` | haystack and pattern `Δ{multi, sequenced}` | `Δ{sequenced}` (buffer) | C++ `std::search`: forward; Rust `str::find`: two-way (random on bytes) | judgement J8 |
 | `is_sorted` | `Δ{sequenced}` | same | sequential | EoP adjacent compare copies the previous value: `Iterator` |
 | `nth`, `index_read`, `index_write` (variable k) | `random` iff provided random (R-ACC), else `Δ{}`; write adds `assign`; an absorbed size (`c[c.size()/2]`) adds `exact` | `Δ{}`; absorbed size: `Δ{finite}` (semantic `exact`, M3) | random | order `none` (O3) |
-| `index_read`, `front` (constant k) | `Δ{}` | same | random | |
+| `index_read`, `front` (constant k) | `Δ{}`; **(v2)** a constant offset from the end (`args.from_end`, `v[n-2]` with `n` the size, `v[end-1]`) as `back`: `Δ{reverse_only, finite}` | same (from the end: `Δ{finite}`) | random | |
 | `back` | `Δ{reverse_only, finite}` (R-DISJ over `exact`+`random`); **(v2)** `Δ{finite}` when the source provides only `forward` (R-DIR-5) | `Δ{finite}` | random | order: O3 as an access site, O5 as a pipeline stage |
 | `slice` (variable bounds), as a **stage** | `random` iff provided random (R-ACC), else `Δ{}`; `sequenced` (O5); followed by the consumer's needs; `early_exit: count` when the upper bound is variable | `Δ{sequenced}` | random | |
-| `slice`, **standalone** (R-UNIT-9, access) | `random` iff the lower bound is `variable` and provided random (R-ACC), else `Δ{}`; `+reverse_only, finite` for a variable offset from the end; order `none` (O3); `early_exit: none` | per M1–M6 | random | consumption `view` (used locally), `lazy_escape` (escapes) |
+| `slice`, **standalone** (R-UNIT-9, access) | `random` iff the lower bound is `variable` and provided random (R-ACC), else `Δ{}`; `+reverse_only, finite` for a variable offset from the end; order `none` (O3); `early_exit: none` | per M1–M6 | random | consumption `view` (used locally), `lazy_escape` (escapes), `materialize` for an eager copy (`substr`, R-CANON-16) |
 | `size` | `Δ{exact}` | `Δ{finite}` | exact | |
 | `is_empty` | `Δ{}` | same | | |
 | `raw_view` | `Δ{contiguous, exact, reference}` (+ `assign` when the callee or the code writes through the pointer) | same | contiguous | **(v2)** `consumption: position` always; no R-RESULT addition; escape by R-SCOPE (ISO C known). Implicit conversions (Swift `&array` to an `Unsafe*Pointer` parameter, an array argument converted by Julia `ccall`) are raw views anchored on the converted argument's first token (R-ANCHOR-8) |
@@ -1543,7 +1546,9 @@ with `msg` of a ROS message type the tables do not list (Tdb6d404f38a4) → `und
 `s.addingPercentEncoding(withAllowedCharacters: ..)` (T86f07e206c83) → `flat_map` (eager),
 `text_op: true`.
 
-## 6. Labelling without a compiler
+## 6. Labelling without a compiler, and what each analyzer level reports
+
+### 6.1 Labellers
 
 A labeller reads the file and **must** open other files of the same repository when a
 rule needs a declaration that is there (R-STATUS-3 lists the searches that come before an

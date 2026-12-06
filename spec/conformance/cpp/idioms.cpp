@@ -16,6 +16,7 @@
 #include <istream>
 #include <list>
 #include <map>
+#include <regex>
 #include <numeric>
 #include <optional>
 #include <ranges>
@@ -612,7 +613,7 @@ int idiom_I110_is_empty_check(const std::vector<int>& v) {
 }
 
 // ======================================================================== spec v2 idioms
-// (I111-I180; each covers a codebook v2 rule, see ../catalogue.md)
+// (I111-I207; each covers a codebook v2 rule, see ../catalogue.md)
 
 long idiom_I111_bound_equals_creation_length(int n) {
   std::vector<int> a(n, 1);
@@ -920,6 +921,47 @@ int idiom_I176_conditional_compilation(const std::vector<int>& v) {
   for (int x : v) s += x;  // SITE I176.b
 #endif
   return s;
+}
+
+void idiom_I181_key_range_erase_trap(std::multimap<int, int>& m, int k) {
+  auto r = m.equal_range(k);
+  m.erase(r.first, r.second);  // NOSITE I181
+}
+
+std::string idiom_I182_substring_copy(const std::string& s, std::size_t pos, std::size_t n) {
+  return s.substr(pos, n);  // SITE I182.a
+}
+
+int idiom_I183_destructure_pair(const std::array<int, 2>& arr) {
+  auto [a, b] = arr;  // SITE I183.a
+  return a + b;
+}
+
+void idiom_I185_shift_left_in_place(std::vector<int>& a) {
+  for (std::size_t i = 0; i + 1 < a.size(); ++i) a[i] = a[i + 1];  // SITE I185.a
+}
+
+std::vector<int> idiom_I189_sorted_difference(const std::vector<int>& a, const std::vector<int>& b) {
+  std::vector<int> out;
+  std::set_difference(a.begin(), a.end(), b.begin(), b.end(), std::back_inserter(out));  // SITE I189.a
+  return out;
+}
+
+int idiom_I197_size_local_two_reads(const std::vector<int>& v) {
+  auto n = v.size();
+  return v[n - 1] - v[n - 2];  // SITE I197.a I197.b
+}
+
+void idiom_I198_last_element_test_in_loop(const std::vector<int>& a, std::vector<int>& out) {
+  for (std::size_t i = 0; i < a.size(); ++i) out.push_back(i + 1 < a.size() ? a[i] : -a[i]);  // SITE I198.a
+}
+
+bool idiom_I200_regex_search(const std::string& s) {
+  return std::regex_search(s, std::regex("[0-9]+"));  // SITE I200.a
+}
+
+int idiom_I201_parse_trap(const std::string& s) {
+  return std::stoi(s);  // NOSITE I201
 }
 
 }  // namespace conf

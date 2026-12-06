@@ -7,13 +7,13 @@ Inputs (decision D-023): the sixteen labellers' gaps files (`pilot/labels/pilot-
 ### 0. Summary
 
 - **Input items processed: 137 distinct gaps-file items** (75 reported by two or more of the sixteen labeller sessions), **167 adjudicated disagreements**, **31 codebook-class root-cause codes** of the error analyses (110 cases including P3/F repeats), **8 engine-builder views** and the **22 validation ambiguities** of `validation.md` §7.
-- **Resolution of the gaps-file items:** rule changed 68, rule added 55, kept with reason 10, deferred with reason 4 (all four deferrals are procedure items for the labelling guide and task generation, not spec rules). Every rule change or addition also added a worked example (§5 W21-W30) or a conformance idiom.
+- **Resolution of the gaps-file items:** rule changed 68, rule added 55, kept with reason 10, deferred with reason 4 (all four deferrals are procedure items for the labelling guide and task generation, not spec rules). Changed and added rules are illustrated by the worked examples W21-W30 and by conformance idioms (column "How"); the few without an idiom are listed in `catalogue.md` with the reason.
 - **Effect on the 167 pilot disagreements** (adjudication decisions, §3): **92 would have been removed** (every codebook gap 58, every contradiction 9, and 25 of the 28 judgement cases now have a mechanical rule); **42 labeller errors are addressed** by a v2 rule that states the case explicitly or by a new validator check (18 of them are skipped retraversal steps that the RETRAV check catches); 33 are unchanged (24 labeller errors on rules v1 already stated, 6 anchor or format slips, 3 judgement cases that stay on the judgement list: J1, J4/J6, J20).
 - **Error-analysis codebook causes:** all 31 codes now have a rule (§4); in 26 the rule agrees with the labellers (C-EXCL7 as `not_site` or `undetermined`), in 4 with the engine (C-PYAPI, C-EXCL8CURSOR, C-UNIT2SLICE, C-ASSERTEXIT), and one (CB-zero-arg-subscript) ends `undetermined`.
 - **Main rule changes:** site status with three values and one rule for all (R-STATUS, §0.1, §6.2; D-021); access classes and index kinds (R-ACCESS; D-020); per-file language (R-LANG); loop bounds by creation length (R-LOOP-4); standalone and local slices (R-UNIT-2, R-UNIT-9); raw views (`position`, ISO C known callees, implicit conversions); one order principle (positional vs enumerative); retraversal as a recorded procedure with a validator-checkable trace (R-PASS-2 P1-P5); continuation of cursors (R-PASS-3a); loop variables, substitution and secondary cursors (R-UNIT-3a-i); generic context by the sequence type (R-CTX-GENERIC); classes of types not in the tables (R-PROV-6, `raw_buffer`, `float_range`, `sparse_array`); repository and unlisted third-party callees (R-EXCL-7, R-EXCL-11); escapes of loops (R-SCOPE); strings (R-SCOPE-TEXT, R-CANON-20-22); exits (R-EXIT); element mutation (R-MUT); case-insensitive roles, conditional compilation, macros.
 - **Record format** (`schema.md`, `record.schema.json`): additive only. `schema_version` accepts `"2"` (and `"1"`, `"0"`); new optional site fields `site_status`, `status_basis`, `status_checked`, `low_confidence_fields`, `access_class`, `retraversal_with`, `rerun`, `continues`, `language_basis`; `language` gains `c`, `objc`, `objcpp`; `structure.extent`; `context.conditional`; consumption mode `view`; ops `trim`, `resize`; classes `raw_buffer`, `float_range`, `sparse_array`; stage `args` keys `from_end`, `lo`, `hi`, `ends`, `unordered`; a third record type `file`. Every v0 and v1 record stays schema-valid (checked on the sixteen pilot label files: 0 schema errors).
-- **Conformance corpus:** 69 new idioms (I111-I180; I152 withdrawn before freezing), 78 new expected lines (71 records and 7 traps), 236 new (record, language) pairs; 5 existing lines (11 (record, language) pairs) changed in value (I35, I69, I75 Julia, I80 Julia, I94 Rust); 12 existing access-site lines gained only the additive `access_class`/`args.k` fields (§7).
-- **Checks:** `tools/gen_expected.py` (schema validation and the codebook checks, extended for v2: 0 findings), `tools/check_markers.py` (0 errors), compile and load checks of every implementation (clang 18 C++23 and C11, rustc 1.97 lib and `--test`, swiftc 6.3.2 `-typecheck`, Julia 1.13.4 `check.jl`: 149 calls, 0 failures), `analyzers/common/validate.py` on the records synthesised from the expected file (0 errors in all four languages; warnings: the pre-existing `RES-PARTLY-UNKNOWN` and one `ESCAPE-MODE` for I175, which v2 makes correct: validator change V-3), and `analyzers/common/compare.py conformance` with those records: **C++ 158/158, Rust 148/148, Swift 130/130, Julia 150/150 idioms**. The validator and comparator were not edited; the v2 fields they do not yet check are listed in §8.
+- **Conformance corpus:** 88 new idioms (I111-I207; nine numbers unused), 101 new expected lines (91 records and 10 traps), 287 new (record, language) pairs, taken from pilot cases where possible (each idiom cites its task ids); 5 existing lines (11 (record, language) pairs) changed in value (I35, I69, I75 Julia, I80 Julia, I94 Rust); 12 existing access-site lines gained only the additive `access_class`/`args.k` fields (§6). The corpus now has 198 idioms and 210 expected records.
+- **Checks:** `tools/gen_expected.py` (schema validation and the codebook checks, extended for v2: 0 findings), `tools/check_markers.py` (0 errors), compile and load checks of every implementation (clang 18 C++23 and C11, rustc 1.97 lib and `--test`, swiftc 6.3.2 `-typecheck`, Julia 1.13.4 `check.jl`: 165 calls, 0 failures), `analyzers/common/validate.py` on the records synthesised from the expected file (0 errors in all four languages; warnings: the pre-existing `RES-PARTLY-UNKNOWN` and one `ESCAPE-MODE` per language for I175, which v2 makes correct: validator change V-3), and `analyzers/common/compare.py conformance` with those records: **C++ 167/167, Rust 158/158, Swift 139/139, Julia 166/166 idioms**. The validator and comparator were not edited; the v2 fields they do not yet check are listed in §8.
 
 ### 1. Changes (V01-V35) and the pilot disagreements each would have removed
 
@@ -83,7 +83,7 @@ Sources are labeller sessions `<language>-<L1|L2>p<part>`; *n* is the number of 
 | G09 | Modulo index `a[(i+1) % n]` | 2 | cpp-L1p1, cpp-L2p1 | rule added | V31 | R-LOOP-3a (wrap buffer, no exact); I172 |
 | G10 | R-CANON-1 vs R-SCOPE-TEXT for `s.find("lit") != npos` | 2 | cpp-L1p1, cpp-L2p1 | rule changed | V15 | R-CANON-1 never turns a substring search into contains |
 | G11 | Positional accesses through next/prior; length test by stepping; straight-line cursor | 2 | cpp-L1p1, cpp-L2p1 | rule added | V28 | R-UNIT-10, R-CANON-12 v2, R-ANCHOR-9; I160, I161 |
-| G12 | Erase of an `equal_range` of a multimap | 2 | cpp-L1p1, cpp-L2p1 | rule changed | V29 | R-EXCL-1 v2: key-range erase is keyed |
+| G12 | Erase of an `equal_range` of a multimap | 2 | cpp-L1p1, cpp-L2p1 | rule changed | V29 | R-EXCL-1 v2: key-range erase is keyed; I181 |
 | G13 | Constant index spelled with a macro or enumerator; literal writes to `v[0]`; `sizeof(a)-1` | 4 | cpp-L1p1, cpp-L1p2, cpp-L2p1, cpp-L2p2 | rule changed | V22 | R-CANON-12 v2 (writes, named constants stay index_*, `sizeof`); `args.k`; I151 |
 | G14 | Element-field mutation of nested rows (`dp[i][j]`) | 1 | cpp-L1p1 | kept | V20 | kept: assign on the row and, by the field rule, on the outer container (stated in R-MUT v2) |
 | G15 | Implicit constructor inside `emplace_back(b, e)` has no anchor token | 2 | cpp-L1p1, cpp-L2p1 | rule added | V35 | R-ANCHOR-7 extension |
@@ -101,7 +101,7 @@ Sources are labeller sessions `<language>-<L1|L2>p<part>`; *n* is the number of 
 | G27 | Kind of an append of a whole sequence (`s.append(t)`): access or call | 3 | cpp-L2p2, swift-L1p1, swift-L2p1 | rule added | V02 | R-ACCESS: a site with an input sequence is library; I121 |
 | G28 | Index received from a parameter: R-OP index_read vs R-POS-1 | 1 | cpp-L2p2 | rule changed | V09 | R-POS-0 / R-UNIT-6 v2: offsets are not positions |
 | G29 | Order of sources read at computed positions in loops | 1 | cpp-L2p2 | rule changed | V07 | O3 v2: positionally addressed sources are `none`; I132 |
-| G30 | `std::string::compare(pos, len, str)` | 1 | cpp-L1p2 | rule added | V26 | R-CANON-16 |
+| G30 | `std::string::compare(pos, len, str)` | 1 | cpp-L1p2 | rule added | V26 | R-CANON-16; I182 |
 | G31 | Member of a class template whose type ignores the parameter | 1 | cpp-L1p2 | rule changed | V11 | sequence-type condition of R-CTX-GENERIC |
 | G32 | Dimension queries on matrices (`rows()`, `cols()`) | 1 | cpp-L2p1 | rule changed | V23 | R-CANON-14 v2 list |
 | G33 | A map subscript and vector subscripts on one line: which bracket is the task anchor | 1 | cpp-L2p1 | kept | guide | anchor rule unchanged (each subscript its own token); guide |
@@ -126,20 +126,20 @@ Sources are labeller sessions `<language>-<L1|L2>p<part>`; *n* is the number of 
 | G52 | `declared` for `S: AsRef<[T]>` | 1 | rust-L1p1 | rule changed | V11 | as_ref() yields a concrete slice; I140; I94 Rust rewritten |
 | G53 | Whole-range slices `&v[..]` | 1 | rust-L1p2 | rule changed | V21 | R-CANON-7/R-CANON-0 identity, R-EXCL-12; I115 |
 | G54 | Slices with two constant bounds / a const range | 2 | rust-L1p2, rust-L2p2 | rule changed | V21 | R-CANON-7 v2 drop+take; I116 |
-| G55 | Slice patterns `match v[..] { [a, b] => .. }` | 2 | rust-L1p2, rust-L2p2 | rule added | V28 | R-UNIT-11 |
+| G55 | Slice patterns `match v[..] { [a, b] => .. }` | 2 | rust-L1p2, rust-L2p2 | rule added | V28 | R-UNIT-11; I183 |
 | G56 | Slice local with several uses one of which escapes (multi_use + escape) | 2 | rust-L1p2, rust-L2p2 | rule changed | V05 | R-UNIT-2 v2: the slice site records the escape |
 | G57 | Third-party stream state returned (tokio `try_unfold`) | 1 | rust-L1p2 | rule added | V13 | R-EXCL-11 / table rows |
 | G58 | Loops over sources that never end (`listener.incoming()`) | 2 | rust-L1p2, rust-L2p2 | rule changed | V31 | R-SIZE-1 v2: provided infinite gets none; I144 |
 | G59 | Channel `recv` loops | 2 | rust-L1p2, rust-L2p2 | rule added | V10 | R-UNIT-3i draining loops; channel row; I145 |
 | G60 | R-OP pop row vs R-SIZE-2 (`finite`); its `required_min` | 3 | rust-L1p2, swift-L1p1, julia-L1p2 | rule changed | V25 | erase row: +reverse_only, finite; required_min by M1-M6 |
 | G61 | Eager `str::replace` / Julia `replace` has no row | 4 | rust-L1p2, rust-L2p2, julia-L1p1, julia-L2p1 | rule added | V25 | R-OP replace (eager); I125 |
-| G62 | `BTreeSet::difference` | 2 | rust-L1p2, rust-L2p2 | rule added | V25 | merge row: difference, symmetric difference, includes |
+| G62 | `BTreeSet::difference` | 2 | rust-L1p2, rust-L2p2 | rule added | V25 | merge row: difference, symmetric difference, includes; I189 |
 | G63 | R-CANON-5 when the local is a mapped collect | 2 | rust-L1p2, rust-L2p2 | rule changed | V26 | R-CANON-5 v2 (before R-CANON-4) |
 | G64 | `str::len()` is a byte length (exact) while the String row says finite | 1 | rust-L1p2 | rule changed | V12 | schema 7.4b: len and byte slicing select the byte view |
 | G65 | `len() > 0` as an emptiness test | 1 | rust-L1p2 | rule added | V23 | R-CANON-14 v2: is_empty; I165 |
 | G66 | `acc.extend(zip.map)` into a cleared accumulator: O2 or O4 | 2 | rust-L1p2, rust-L2p2 | rule changed | V07 | order principle: appending is enumerative (O4) |
 | G67 | Hash map collected into a Vec recorded sequenced (J11) | 1 | rust-L1p2 | kept | - | kept (J11): the result's order is observable |
-| G68 | Collected `&str` pieces: element reference? | 1 | rust-L1p2 | rule changed | V33 | R-ELEM v2: sub-slices are value |
+| G68 | Collected `&str` pieces: element reference? | 1 | rust-L1p2 | rule changed | V33 | R-ELEM v2: sub-slices are value; I186 |
 | G69 | `chars().nth(0)` not in R-CANON-12 | 1 | rust-L2p2 | rule changed | V22 | nth(0) is front; I150 |
 | G70 | `[String]::join`: inner order and text_op | 1 | rust-L2p2 | rule changed | V24 | flatten inner_required +sequenced (I35 changed); text_op false for joins |
 | G71 | Idiom of `push_str(f(x))` in a loop: fold or map | 1 | rust-L2p2 | rule changed | V30 | R-IDIOM v2: map; fold only for scalar accumulators |
@@ -164,8 +164,8 @@ Sources are labeller sessions `<language>-<L1|L2>p<part>`; *n* is the number of 
 | G90 | String `+` as concat | 2 | swift-L1p2, swift-L2p2 | rule added | V15 | R-CANON-20; I119, I120 |
 | G91 | `CharacterSet.remove(charactersIn:)` | 1 | swift-L1p2 | rule added | V25 | set_algebra bulk row |
 | G92 | `Array(s.utf8CString)`, `String(cString:)`, `String(data:)`, `String(x)`: conversion or collect | 3 | swift-L1p2, swift-L2p2, swift-L2p1 | rule changed | V16 | R-EXCL-3 v2 boundary; I122, I123, J33 |
-| G93 | No op for percent-encoding | 2 | swift-L1p2, swift-L2p2 | rule added | V15 | R-CANON-21 (flat_map, text_op) |
-| G94 | Size query guarding a subscript or compared with the index in a loop body | 2 | swift-L1p2, swift-L2p2 | rule changed | V27 | R-UNIT-5 v2; I135 |
+| G93 | No op for percent-encoding | 2 | swift-L1p2, swift-L2p2 | rule added | V15 | R-CANON-21 (flat_map, text_op); I187 |
+| G94 | Size query guarding a subscript or compared with the index in a loop body | 2 | swift-L1p2, swift-L2p2 | rule changed | V27 | R-UNIT-5 v2; I135, I197, I198 |
 | G95 | Cursor loop over a re-sliced Substring | 2 | swift-L1p2, swift-L2p2 | rule added | V10 | R-UNIT-3g |
 | G96 | Receiver test vs library return types (two halves of section 6) | 1 | swift-L1p2 | rule changed | V01 | R-STATUS-1 one ordered test |
 | G97 | R-PASS-2 "same value" (conditional mutation, keyed subscript re-evaluated) | 1 | swift-L1p2 | rule changed | V08 | R-PASS-2 P2 |
@@ -176,25 +176,25 @@ Sources are labeller sessions `<language>-<L1|L2>p<part>`; *n* is the number of 
 | G102 | XCTest subscripts, Combine `store(in:)` treated as keyed | 1 | swift-L2p2 | kept | - | kept (R-EXCL-1, R-EXCL-11) |
 | G103 | Homogeneous tuples, `size(x)[k]` and 2x2 matrices used as records dominate site counts | 1 | julia-L1p1 | rule changed | V02 | D-020: access family reported apart; `structure.extent`; I156 |
 | G104 | Retraversal in test blocks and across exclusive branches (J13) | 1 | julia-L1p1 | kept | V08 | kept as a convention (J13); recorded by the trace |
-| G105 | Julia macro-function code that runs at expansion | 2 | julia-L1p1, julia-L2p1 | rule added | V18 | R-CTX-MACRO v2 expansion-time code is `macro: none` |
-| G106 | Ops without id: strip, findall, axes, gather `A[p, p]`, regex `occursin`, implicit ccall pointer | 2 | julia-L1p1, julia-L2p1 | rule added | V26 | trim op, R-CANON-17/18, R-CANON-14, regex rule, R-ANCHOR-8 |
+| G105 | Julia macro-function code that runs at expansion | 2 | julia-L1p1, julia-L2p1 | rule added | V18 | R-CTX-MACRO v2 expansion-time code is `macro: none`; I196 |
+| G106 | Ops without id: strip, findall, axes, gather `A[p, p]`, regex `occursin`, implicit ccall pointer | 2 | julia-L1p1, julia-L2p1 | rule added | V26 | trim op, R-CANON-17/18, R-CANON-14, regex rule, R-ANCHOR-8; I124, I162, I166, I200, I207 |
 | G107 | O2 (broadcast) vs O5 (window) for `b[1:end-1] .+ b[2:end]` | 1 | julia-L1p1 | rule changed | V07 | O2 v2 same-index condition; I127 |
 | G108 | Float ranges have no class | 4 | julia-L1p1, julia-L2p1, julia-L1p2, julia-L2p2 | rule added | V12 | class `float_range`; I154 |
 | G109 | Splats and destructuring (`f(xs...)`, `[xs..., y]`, `a, b = v`) | 2 | julia-L1p1, julia-L1p2 | rule added | V26 | R-CANON-19, R-UNIT-11; I167 |
 | G110 | Order of an eager `map` vs a broadcast of the same function | 2 | julia-L1p2, julia-L2p1 | rule changed | V07 | order principle (positional vs enumerative); J23b; I80 Julia changed |
 | G111 | Heterogeneous vs homogeneous tuples cannot be told apart | 1 | julia-L1p2 | rule changed | V29 | R-EXCL-4 v2; undetermined `tuple_homogeneity`; I157 |
 | G112 | Zero-argument subscript `v[]`, `A[:, end] = ..`, `v[3:4] = x`, scatter, `resize!`, `lastindex`, `prod(size(A))`, `merge!`, splats into Dict | 1 | julia-L1p2 | rule added | V26 | R-EXCL-2 v2, R-CANON-12/14/17/19/23, resize, set_algebra; I163-I168 |
-| G113 | Data flow through a conditional into one terminal | 1 | julia-L1p2 | rule added | V28 | R-UNIT-12 |
+| G113 | Data flow through a conditional into one terminal | 1 | julia-L1p2 | rule added | V28 | R-UNIT-12; I184 |
 | G114 | `@distributed` loops | 1 | julia-L1p2 | rule changed | V31 | R-PAR list |
 | G115 | Accesses through components of a CartesianIndex induction variable | 2 | julia-L1p2, julia-L2p2 | rule added | V10 | R-UNIT-3a destructured loop variables |
 | G116 | Code inside DSL macros (`@sym`) | 2 | julia-L1p2, julia-L2p2 | rule added | V18 | R-CTX-MACRO v2 + table list of non-evaluating macros |
 | G117 | Sparse matrices have no class | 1 | julia-L1p2 | rule added | V12 | class `sparse_array`; I155 |
 | G118 | Library O(1) specialisation (`range .+ x`) | 1 | julia-L1p2 | kept | - | kept, J36 |
-| G119 | Comprehension body indexed through the comprehension variable | 1 | julia-L2p1 | rule added | V10 | R-UNIT-3e |
-| G120 | `size(A)[k]`: one site or two, anchor | 1 | julia-L2p1 | rule changed | V23 | R-CANON-14 v2: one size site on the `[` |
-| G121 | Eager stage followed by a short-circuiting terminal | 1 | julia-L2p1 | rule changed | V19 | R-EXIT v2: none |
+| G119 | Comprehension body indexed through the comprehension variable | 1 | julia-L2p1 | rule added | V10 | R-UNIT-3e; I195 |
+| G120 | `size(A)[k]`: one site or two, anchor | 1 | julia-L2p1 | rule changed | V23 | R-CANON-14 v2: one size site on the `[`; I188 |
+| G121 | Eager stage followed by a short-circuiting terminal | 1 | julia-L2p1 | rule changed | V19 | R-EXIT v2: none; I192 |
 | G122 | SIMD lane reduction | 1 | julia-L2p1 | rule changed | V29 | R-EXCL-9 v2 (lane arithmetic excluded, reductions are folds) |
-| G123 | String `*` concatenation and interpolation | 1 | julia-L2p1 | rule added | V15 | R-CANON-20, R-EXCL-5 v2 |
+| G123 | String `*` concatenation and interpolation | 1 | julia-L2p1 | rule added | V15 | R-CANON-20, R-EXCL-5 v2; I119, I120, I201 |
 | G124 | `merge!(d1, d2)` and `empty!(dict)` | 1 | julia-L2p2 | rule added | V25 | set_algebra bulk row; map clear is erase (R-EXCL-1 v2); I164 |
 | G125 | Fields of parametric struct arguments | 1 | julia-L2p2 | rule changed | V11 | concrete parametric field types are concrete |
 | G126 | Outer loop whose index appears only in inner loop headers (`conn[k, :]`) | 1 | julia-L2p2 | rule added | V10 | R-UNIT-3d; I134 |
@@ -464,7 +464,7 @@ Lines that gained only the additive v2 fields (`access_class` and, for index sta
 
 Reasons for the value changes: I35 (flatten's inner order is observable in an order-preserving result: R-OP `flatten` row v2); I69 (raw views have consumption `position`: V06); I75 Julia (the engine builder's view G3: a parallel loop `out[i] = f(a[i])` is idiom `map`: V30); I80 Julia (a broadcast is positional, O2 v2; the other languages' forms are maps: V07, codebook §8.8); I94 Rust (the implementation now uses an iterator constraint, since `S: AsRef<[i32]>` converts to a concrete slice under R-CTX-GENERIC v2 and became I140; `declared` follows the new constraint).
 
-New idioms (69): I111, I112, I113, I114, I115, I116, I117, I118, I119, I120, I121, I122, I123, I124, I125, I126, I127, I128, I129, I130, I131, I132, I133, I134, I135, I136, I137, I138, I139, I140, I141, I142, I143, I144, I145, I146, I147, I148, I149, I150, I151, I153, I154, I155, I156, I157, I158, I159, I160, I161, I162, I163, I164, I165, I166, I167, I168, I169, I170, I171, I172, I173, I174, I175, I176, I177, I178, I179, I180. Each idiom's `covers` entry in `catalogue.md` names the rule and the pilot task ids it comes from. New files: `cpp/Examples/example_sum.cpp`, `cpp/cython/cython_module.cpp`, `cpp/zfp-0.5.5/zfp_sum.cpp`, `cpp/csrc/util.h` and `cpp/csrc/util.c`, `rust/Examples/example_sum.rs`, `swift/Examples/ExampleSum.swift`, `julia/Examples/example_sum.jl`. `julia/check.jl` calls every new Julia idiom except I144 (an endless loop by design). Tool changes: `gen_expected.py` (stage `args`, `access_class`, `site_status`/`status_basis`, generic `false`, new flags and checks, schema version 2), `idioms.py` (records), `make_schema.py` (v2 schema).
+New idioms (88): I111, I112, I113, I114, I115, I116, I117, I118, I119, I120, I121, I122, I123, I124, I125, I126, I127, I128, I129, I130, I131, I132, I133, I134, I135, I136, I137, I138, I139, I140, I141, I142, I143, I144, I145, I146, I147, I148, I149, I150, I151, I153, I154, I155, I156, I157, I158, I159, I160, I161, I162, I163, I164, I165, I166, I167, I168, I169, I170, I171, I172, I173, I174, I175, I176, I177, I178, I179, I180, I181, I182, I183, I184, I185, I186, I187, I188, I189, I191, I192, I195, I196, I197, I198, I200, I201, I202, I207. Each idiom's `covers` entry in `catalogue.md` names the rule and the pilot task ids it comes from. New files: `cpp/Examples/example_sum.cpp`, `cpp/cython/cython_module.cpp`, `cpp/zfp-0.5.5/zfp_sum.cpp`, `cpp/csrc/util.h` and `cpp/csrc/util.c`, `rust/Examples/example_sum.rs`, `swift/Examples/ExampleSum.swift`, `julia/Examples/example_sum.jl`. `julia/check.jl` calls every new Julia idiom except I144 (an endless loop by design). Rules changed or added in v2 that have no idiom, with the reason, are listed at the end of the catalogue's coverage section (third-party-only forms, the `.ino` scan, re-sliced cursors, `findall`, implicit-constructor anchors, `@distributed`, Apple-only publishers). Tool changes: `gen_expected.py` (stage `args`, `access_class`, `site_status`/`status_basis`, generic `false`, new flags and checks, schema version 2), `idioms.py` (records), `make_schema.py` (v2 schema).
 
 
 ### 7. Implementation instructions (v2)
@@ -551,10 +551,12 @@ Rule ids refer to `codebook.md` v2, sections to `schema.md` v2. "Fact" names a f
 ### 8. Checks run for v2
 
 - `python3 -I spec/conformance/tools/make_schema.py spec/record.schema.json`; the v1 snapshot's records and all sixteen pilot label files validate against the v2 schema (0 schema errors; warnings unchanged).
-- `python3 -I spec/conformance/tools/gen_expected.py`: 179 idioms, 190 expected records, 0 check findings (schema validation of every expected record wrapped as a full v2 record, and the codebook checks listed in `catalogue.md`).
-- `python3 -I spec/conformance/tools/check_markers.py`: C++ 170 site and 9 NOSITE markers, Rust 161 and 7, Swift 139 and 7, Julia 160 and 8; 0 errors.
-- Compile and load: clang 18.1.3 `-std=c++23 -Wall -Wextra -fsyntax-only` on every `.cpp` and `-std=c11` on `cpp/csrc/util.c`; rustc 1.97 `--crate-type lib --emit=metadata` on every `.rs` and `--test` on `idioms.rs` (1 test passed); swiftc 6.3.2 `-typecheck -swift-version 6` on every `.swift`; Julia 1.13.4 `check.jl` (149 calls, 0 failures). No warnings.
-- `analyzers/common/compare.py synth-expected` then `validate.py`: 0 errors (C++ 170, Rust 161, Swift 139, Julia 160 records); then `compare.py conformance`: all idioms pass (158, 148, 130, 150).
+- `python3 -I spec/conformance/tools/gen_expected.py`: 198 idioms, 210 expected records, 0 check findings (schema validation of every expected record wrapped as a full v2 record, and the codebook checks listed in `catalogue.md`).
+- `python3 -I spec/conformance/tools/check_markers.py`: C++ 178 site and 11 NOSITE markers, Rust 171 and 8, Swift 148 and 8, Julia 178 and 10; 0 errors.
+- Compile and load: clang 18.1.3 `-std=c++23 -Wall -Wextra -fsyntax-only` on every `.cpp` and `-std=c11` on `cpp/csrc/util.c`; rustc 1.97 `--crate-type lib --emit=metadata` on every `.rs` and `--test` on `idioms.rs` (1 test passed); swiftc 6.3.2 `-typecheck -swift-version 6` on every `.swift`; Julia 1.13.4 `check.jl` (165 calls, 0 failures). No warnings.
+- `analyzers/common/compare.py synth-expected` then `validate.py`: 0 errors (C++ 178, Rust 171, Swift 148, Julia 178 records); then `compare.py conformance`: all idioms pass (C++ 167/167, Rust 158/158, Swift 139/139, Julia 166/166).
+- `python3 -I -m unittest discover -s analyzers/common/tests/validation`: the validator's 42 unit tests pass against the v2 schema.
+- The sixteen pilot label files validate against the v2 schema unchanged (0 errors), and also after the mechanical conversion of `relabel-map.md` §2 (0 errors).
 
 ## Version 1 (2026-12-06) — frozen for the pilot
 

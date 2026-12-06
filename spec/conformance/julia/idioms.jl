@@ -479,7 +479,7 @@ idiom_I110_is_empty_check(v::Vector{Int}) = isempty(v) ? 0 : 1  # SITE I110.a
 
 
 # ======================================================================== spec v2 idioms
-# (I111-I180; each covers a codebook v2 rule, see ../catalogue.md)
+# (I111-I207; each covers a codebook v2 rule, see ../catalogue.md)
 using SparseArrays
 
 function idiom_I111_bound_equals_creation_length(n::Int)
@@ -777,6 +777,66 @@ function idiom_I175_escaping_loop_position(v::Vector{Int})
     for i in eachindex(v)  # SITE I175.a
         use_at(v, i)
     end
+end
+
+
+function idiom_I183_destructure_pair(v::Vector{Int})
+    a, b = v  # SITE I183.a
+    return a + b
+end
+
+idiom_I184_conditional_dataflow(x::Int, a::Vector{Int}, b::Vector{Int}, c::Bool) = any(c ? a .== x : b .== x)  # SITE I184.a I184.b I184.c
+
+function idiom_I185_shift_left_in_place(a::Vector{Int})
+    for i in 1:length(a)-1  # SITE I185.a
+        a[i] = a[i+1]
+    end
+    return a
+end
+
+idiom_I186_split_collect_pieces(s::String) = split(s, ',')  # SITE I186.a
+
+idiom_I187_text_case_map(s::String) = uppercase(s)  # SITE I187.a
+
+idiom_I188_size_tuple_index(A::Matrix{Int}) = size(A)[2]  # SITE I188.a
+
+consume_vector(v::Vector{Int}) = length(v)
+idiom_I191_materialize_passed_on(v::Vector{Int}) = consume_vector(map(x -> x + 1, v))  # SITE I191.a
+
+idiom_I192_eager_then_short_circuit(a::Vector{Int}, b::Vector{Int}) = all(a .== b)  # SITE I192.a
+
+idiom_I195_comprehension_prefix_sums(v::Vector{Int}) = [sum(v[1:i]) for i in 1:length(v)]  # SITE I195.a I195.b
+
+macro count_args(ex)
+    n = 0
+    for a in ex.args  # SITE I196.a
+        n += 1
+    end
+    return n
+end
+idiom_I196_macro_expansion_code() = @count_args f(1, 2)
+
+function idiom_I197_size_local_two_reads(v::Vector{Int})
+    n = length(v)
+    return v[n] - v[n-1]  # SITE I197.a I197.b
+end
+
+function idiom_I198_last_element_test_in_loop(a::Vector{Int}, out::Vector{Int})
+    for i in eachindex(a)  # SITE I198.a
+        push!(out, i < length(a) ? a[i] : -a[i])
+    end
+    return out
+end
+
+idiom_I200_regex_search(s::String) = occursin(r"[0-9]+", s)  # SITE I200.a
+
+idiom_I201_parse_trap(s::String) = parse(Int, s)  # NOSITE I201
+
+idiom_I202_linear_algebra_trap(A::Matrix{Float64}, x::Vector{Float64}) = A * x  # NOSITE I202
+
+function idiom_I207_scatter_index_vector(v::Vector{Int}, idx::Vector{Int})
+    v[idx] .= 0  # SITE I207.a
+    return v
 end
 
 end # module

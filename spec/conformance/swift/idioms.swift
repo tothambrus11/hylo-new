@@ -523,7 +523,7 @@ public func idiom_I110_is_empty_check(_ a: [Int]) -> Int {
 }
 
 // ======================================================================== spec v2 idioms
-// (I111-I180; each covers a codebook v2 rule, see ../catalogue.md)
+// (I111-I207; each covers a codebook v2 rule, see ../catalogue.md)
 
 public func idiom_I111_bound_equals_creation_length(_ n: Int) -> Int {
     let a = [Int](repeating: 1, count: n)
@@ -814,4 +814,42 @@ public func idiom_I176_conditional_compilation(_ a: [Int]) -> Int {
     for x in a { s += x }  // SITE I176.b
     #endif
     return s
+}
+
+public func idiom_I185_shift_left_in_place(_ a: inout [Int]) {
+    for i in 0..<(a.count - 1) { a[i] = a[i + 1] }  // SITE I185.a
+}
+
+public func idiom_I186_split_collect_pieces(_ s: String) -> [Substring] {
+    s.split(separator: Character(","))  // SITE I186.a
+}
+
+public func idiom_I187_text_case_map(_ s: String) -> String {
+    s.uppercased()  // SITE I187.a
+}
+
+func consumeArray(_ a: [Int]) -> Int { a.count }
+public func idiom_I191_materialize_passed_on(_ a: [Int]) -> Int {
+    consumeArray(a.map { $0 + 1 })  // SITE I191.a
+}
+
+public func idiom_I192_eager_then_short_circuit(_ a: [Int], _ b: [Int]) -> Bool {
+    zip(a, b).map { $0 == $1 }.allSatisfy { $0 }  // SITE I192.a
+}
+
+public func idiom_I197_size_local_two_reads(_ a: [Int]) -> Int {
+    let n = a.count
+    return a[n - 1] - a[n - 2]  // SITE I197.a I197.b
+}
+
+public func idiom_I198_last_element_test_in_loop(_ a: [Int], _ out: inout [Int]) {
+    for i in 0..<a.count { out.append(i + 1 < a.count ? a[i] : -a[i]) }  // SITE I198.a
+}
+
+public func idiom_I200_regex_search(_ s: String) -> Bool {
+    s.contains(try! Regex("[0-9]+"))  // SITE I200.a
+}
+
+public func idiom_I201_parse_trap(_ s: String) -> Int {
+    Int(s) ?? 0  // NOSITE I201
 }

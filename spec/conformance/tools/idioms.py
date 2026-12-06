@@ -519,7 +519,7 @@ idiom("I109", "nested_pairs_loop", "Count pairs i<j with a[i]+a[j]==t via nested
 idiom("I110", "is_empty_check", "Branch on whether an array is empty.", nat(),
       [rec("a", "access", [("is_empty", T)], [src("input", CG, "")], "scalar", kind="access")], "is_empty")
 
-# ================================================================ version 2 idioms (I111-I180)
+# ================================================================ version 2 idioms (I111-I207)
 # Each covers a rule changed or added in codebook v2; the pilot task that motivated it is
 # cited in `covers` (pilot/labels/pilot-sites/<language>/tasks.jsonl).
 SV = "slice_view"
@@ -845,6 +845,95 @@ idiom("I179", "versioned_vendor_dir", "For-each sum in a bundled library directo
 idiom("I180", "c_header_trap", "A loop in a pure-C header of a repository that has C sources: outside the population.",
       nat(rust="n:C/C++ headers", swift="n:C/C++ headers", julia="n:C/C++ headers"), [],
       "R-LANG-2 (v2): .h decided per file; trap (LANGUAGE-EXTENSION warnings in the pilot facts check)")
+
+# ---- second v2 batch (rules without an idiom in the first batch)
+idiom("I181", "key_range_erase_trap", "Erase all entries of one key from a multimap through equal_range: not a site.",
+      nat(rust="n:no multimap in std", swift="n:no multimap in the standard library", julia="n:no multimap in Base"), [],
+      "R-EXCL-1 v2 key-range erase; trap (T4b14b7962717)")
+idiom("I182", "substring_copy", "Copy of the substring of length n starting at a runtime position.",
+      nat(swift="n:Swift substrings are built from indices (String.Index), not offsets", julia="n:Julia spells it s[i:j] (byte indices) like I103"),
+      [rec("a", "access", [("slice", "eager", {"lo": "variable", "hi": "variable"})], [src("input", STR, "random")],
+           "materialize", into=STR, kind="access")],
+      "R-CANON-16, R-UNIT-9 (T606c69901a23, T181a96a13c45)")
+idiom("I183", "destructure_pair", "Destructure the first two elements of an array into two variables.",
+      nat(swift="n:Swift arrays cannot be destructured"),
+      [rec("a", "access", [("index_read", T, LIT)], [src("input", CG, "")], "scalar", kind="access",
+           overrides={"cpp": {"sources.0.class": "fixed_array"}})],
+      "R-UNIT-11 destructuring and slice patterns (Tc7f85b2645df)")
+idiom("I184", "conditional_dataflow", "any() over one of two broadcasts chosen by a condition.",
+      nat(cpp="n:Julia form", rust="n:Julia form", swift="n:Julia form"),
+      [rec("a", "library", [("map", "eager")], [src("input", CG, "finite")], "materialize", into="bit_array", kind="broadcast"),
+       rec("b", "library", [("map", "eager")], [src("input", CG, "finite")], "materialize", into="bit_array", kind="broadcast"),
+       rec("c", "library", [("any_all", T)], [src("input", "bit_array", "")], "scalar", early="data")],
+      "R-UNIT-12 conditional data flow (Td301670b04ce)")
+idiom("I185", "shift_left_in_place", "Shift an array left by one in place: a[i] = a[i+1].", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("inout", CG, "multi finite assign sequenced", wb=True)], "loop",
+           kind="index_loop")],
+      "R-PASS-4a constant-offset write behind the read; R-LOOP-4.1 compensated bound (T1ccc9bb7ed3c)")
+idiom("I186", "split_collect_pieces", "Split a string at commas and collect the pieces.",
+      nat(cpp="n:views::split | ranges::to is not in libstdc++ 13"),
+      [rec("a", "library", [("split", "eager")], [src("input", STR, "finite sequenced")], "materialize", into=CG,
+           ctx={"text_op": True})],
+      "R-ELEM v2: collected pieces are value; O5 split (Td43da570c53f, Tc7f85b2645df)")
+idiom("I187", "text_case_map", "Upper-case copy of a string.", nat(cpp="n:std::toupper works per character (a loop)"),
+      [rec("a", "library", [("flat_map", "eager")], [src("input", STR, "finite sequenced")], "materialize", into=STR,
+           ctx={"text_op": True})],
+      "R-CANON-21 text transformations (Tee9667bdaac1, T86f07e206c83)")
+idiom("I188", "size_tuple_index", "Number of columns of a matrix through size(A)[2].",
+      nat(cpp="n:Julia form", rust="n:Julia form", swift="n:Julia form"),
+      [rec("a", "access", [("size", T)], [src("input", "multidim_array", "exact")], "scalar", kind="access")],
+      "R-CANON-14 v2: size()[k] is one size site anchored on the [ (Ta53e9191704b)")
+idiom("I189", "sorted_difference", "Elements of sorted a that are not in sorted b, into a new array.",
+      nat(swift="n:no sorted set algebra in the standard library", julia="n:Base setdiff is hash-based"),
+      [rec("a", "library", [("merge", T)], [src("input", CG, "finite sorted"), src("input", CG, "sorted"), src("sink", CG, "append")],
+           "materialize", into=CG, early="data",
+           overrides={"rust": {"sources.0.class": "sorted_set", "sources.1.class": "sorted_set", "sources-": [2],
+                               "stages": [("merge", "eager")]}})],
+      "R-OP merge v2: sorted difference (Tc388b84175b6)")
+idiom("I191", "materialize_passed_on", "Pass a newly mapped array directly to a project function.",
+      nat(cpp="n:ranges::to is not in libstdc++ 13"),
+      [rec("a", "library", [("map", "eager")], [src("input", CG, "finite sequenced")], "materialize", into=CG)],
+      "schema 5.4 v2: a new container passed on is materialize, not an escape (T4e6d6c8e31b3)")
+idiom("I192", "eager_then_short_circuit", "Are two arrays equal element by element, through an eager comparison array and all().",
+      nat(cpp="n:std::equal is the natural form (I-compare)", rust="n:iter().eq() is the natural form"),
+      [rec("a", "library", [("zip", "lazy"), ("map", "eager"), ("any_all", T)],
+           [src("input", CG, "finite"), src("input", CG, "finite")], "scalar",
+           overrides={"swift": {"sources.0.required": "finite sequenced", "sources.1.required": "finite sequenced"}})],
+      "R-EXIT v2: eager stage before a short-circuiting terminal; O2 broadcast vs O5 zip (Te9973ecad033)")
+idiom("I195", "comprehension_prefix_sums", "Prefix sums by a comprehension over 1:length(v) summing v[1:i].",
+      nat(cpp="n:Julia form", rust="n:Julia form", swift="n:Julia form"),
+      [rec("a", "library", [("map", "eager")], [src("input", "integer_range", "finite sequenced")], "materialize", into=CG,
+           kind="comprehension"),
+       rec("b", "library", [("slice", "eager"), ("fold", T)], [src("input", CG, "restartable sequenced")], "scalar",
+           early="count")],
+      "R-UNIT-3c/3e comprehension variables, range subscripts start body sites, R-PASS-2 P4 (T99cdcd1abf8b)")
+idiom("I196", "macro_expansion_code", "A macro that counts its expression's arguments with a loop run at expansion time.",
+      nat(cpp="n:C++ macros are textual", rust="n:proc macros need a separate crate", swift="n:macros need a compiler plug-in"),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop", idiom="count")],
+      "R-CTX-MACRO v2: expansion-time code is macro none (Td8aa50433a8c, T3c0ef90ea49b)")
+idiom("I197", "size_local_two_reads", "Difference of the last two elements, through a local holding the size.", nat(),
+      [rec("a", "access", [("back", T, LIT_END)], [src("input", CG, "reverse_only finite")], "scalar", kind="access"),
+       rec("b", "access", [("index_read", T, LIT_END)], [src("input", CG, "reverse_only finite")], "scalar", kind="access")],
+      "R-UNIT-5 v2 (size local absorbed into both reads), R-CANON-12 by substitution (T4a0d7216416e)")
+idiom("I198", "last_element_test_in_loop", "Copy an array, negating the last element, testing i against the size in the body.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite sequenced"), src("sink", CG, "append")], "loop",
+           kind="index_loop", idiom="map")],
+      "R-UNIT-5 v2: last-element test inside the loop is end detection, no exact (Td08544fcccfb)")
+idiom("I200", "regex_search", "Does a string contain a run of digits (regular expression)?",
+      nat(rust="n:regular expressions are a crate (regex)"),
+      [rec("a", "library", [("search_subseq", T)], [src("input", STR, "multi sequenced")], "scalar", early="data",
+           ctx={"text_op": True})],
+      "R-SCOPE-TEXT v2 regex: haystack only (Td0169151db69)")
+idiom("I201", "parse_trap", "Parse an integer from a string: not a site.", nat(), [],
+      "R-EXCL-5 v2 parsing; trap (Tee9667bdaac1 tryparse)")
+idiom("I202", "linear_algebra_trap", "Matrix-vector product without dots: not a site.",
+      nat(cpp="n:no linear algebra in std", rust="n:no linear algebra in std", swift="n:no linear algebra in std"), [],
+      "R-EXCL-9; trap")
+idiom("I207", "scatter_index_vector", "Set v[idx] to zero for an index vector idx with a dotted assignment.",
+      nat(cpp="n:Julia form", rust="n:Julia form", swift="n:Julia form"),
+      [rec("a", "library", [("fill", "in_place")], [src("input", CG, "finite"), src("sink", CG, "random assign")], "in_place",
+           kind="broadcast")],
+      "R-CANON-17 scatter (T5ba9284733c0)")
 
 ALL = ["passes", "direction", "access", "size", "position", "stability", "mutation", "element", "order"]
 UNCONSTRAINED = ("unconstrained", "", ALL)

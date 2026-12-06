@@ -109,6 +109,7 @@ def write_stratum_rows(units, lang, dom, stratum, N_h, n_h, fsha, extra_fields, 
         for k in extra_fields:
             r[k] = u.get(k, "")
         r["pilot_overlap"] = u.get("pilot_overlap", 0)
+        r["supplementary"] = u.get("supplementary", 0)
         rows.append(r)
     return rows
 
@@ -117,6 +118,6 @@ def write_csv(path, rows, extra_fields):
     for i, r in enumerate(rows, 1):
         r["draw_order"] = i
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=CORE + ["pilot_overlap"] + extra_fields, extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=CORE + ["pilot_overlap", "supplementary"] + extra_fields, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)

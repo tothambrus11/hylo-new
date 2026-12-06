@@ -74,6 +74,13 @@ calls = [
  () -> C.idiom_I170_worklist_loop([8, 3]), () -> C.idiom_I171_descending_interior_start(v(), 3, Int[]),
  () -> C.idiom_I172_modulo_wrap_neighbour(v()), () -> C.idiom_I173_reversed_lockstep(v(), v(), Int[]),
  () -> C.idiom_I175_escaping_loop_position(v()), () -> idiom_I177_example_dir_capitalised(v()),
+ () -> C.idiom_I183_destructure_pair([1, 2]), () -> C.idiom_I184_conditional_dataflow(4, v(), v(), true),
+ () -> C.idiom_I185_shift_left_in_place(v()), () -> C.idiom_I186_split_collect_pieces("a,b"), () -> C.idiom_I187_text_case_map("ab"),
+ () -> C.idiom_I188_size_tuple_index([1 2; 3 4]), () -> C.idiom_I191_materialize_passed_on(v()),
+ () -> C.idiom_I192_eager_then_short_circuit(v(), v()), () -> C.idiom_I195_comprehension_prefix_sums(v()),
+ () -> C.idiom_I196_macro_expansion_code(), () -> C.idiom_I197_size_local_two_reads(v()),
+ () -> C.idiom_I198_last_element_test_in_loop(v(), Int[]), () -> C.idiom_I200_regex_search("a1"), () -> C.idiom_I201_parse_trap("12"),
+ () -> C.idiom_I202_linear_algebra_trap([1.0 0.0; 0.0 1.0], [1.0, 2.0]), () -> C.idiom_I207_scatter_index_vector(v(), [1, 2]),
 ]
 nfail = 0
 for (k, c) in enumerate(calls)
