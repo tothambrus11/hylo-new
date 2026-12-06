@@ -1,7 +1,10 @@
-# Open questions for the measurement spec (v1)
+# Open questions for the measurement spec (v2)
 
-Updated for v1 (`CHANGELOG.md`). Q1–Q21 are from v0 (their v1 status follows the table);
-Q22–Q27 are new.
+Updated for v2 (`CHANGELOG.md` "Version 2", frozen for the main study). Q1–Q21 are from v0,
+Q22–Q27 from v1; their v2 status is in the paragraph after the table. Q28–Q40 are new in v2.
+Each question names the main-study evidence that settles it; because v2 is frozen (D-023),
+answers change the analysis (sensitivity variants, separate reporting), not the rules, until a
+later version.
 
 The design decisions I am least sure of, the alternatives considered, and the pilot
 evidence that would settle each. Ordered by how much I expect them to move the headline
@@ -39,6 +42,29 @@ spec-versus-survey table in `survey/verification.md`, whose resolution is in §2
 | Q25 | Inline generic lambdas take the stage's element class (J25) | apply R-CTX-GENERIC literally (class `unknown`, as both labellers did) | A labeller must know what the stage yields | Frequency of generic lambdas as stage arguments in C++ pilot repositories |
 | Q26 | Size-derived loop bounds that reach the end are end detection (R-LOOP-4, J27) | any bound other than the size makes a prefix (engine's v0 literal reading) | Requires reading arithmetic | Count of size-derived bounds in the pilot and agreement on `early_exit` for them |
 | Q27 | Language differences that come from the code, not the library (Julia I94 untyped accumulator; Rust/Julia `pop` returns the element) | normalise them away in the expected records | Cross-language comparisons will show them | Report them separately in cross-language tables |
+| Q28 | **Site status (R-STATUS, D-021)**: a candidate whose receiver cannot be shown to be a sequence from the repository, the standard libraries and the tables is `undetermined`, for labellers and analyzers alike | (a) let labellers use general knowledge of third-party libraries (v1 labellers' practice for Qt, ROS); (b) keep v1's asymmetry | Under (a) labeller agreement on classes falls (C++ adjudication: 7 Qt items split by labeller habit) and analyzers cannot match; the cost of v2 is a share of candidates outside the point estimate | Share of `undetermined` per language and basis in the main study's labels; if any language exceeds ~10% of candidates, extend the third-party tables before analysis and report the bound (D-021) |
+| Q29 | **Tables as the only source of third-party knowledge** (R-PROV-6) | per-repository manual type notes | The tables' coverage decides the `undetermined` share and the class `unknown` share | Counts of `external_type`/`external_value` by library name; add rows for the most frequent before the confirmatory analysis (a table change, not a rule change) |
+| Q30 | **Creation-length test is syntactic** (R-LOOP-4.2: same token sequence, integer literals folded, no algebra) | allow simple algebra (`n+1-1`, `2*k` vs `k*2`) or data-flow equality | Algebraic equality is undecidable in general; a syntactic test is the only one two readers apply identically | Share of `early_exit: count` loops whose bound equals the length by simple algebra but not by spelling, on a labelled subsample; if above ~5% of loops, report a sensitivity variant |
+| Q31 | **Access classes (R-ACCESS, D-020)** with record-like fixed containers (tuples, `size(x)` results, 2×2 matrices) kept in `const_index` and marked by `structure.extent` | exclude fixed containers of extent ≤ 4 used only at constant indices | The Julia pilot found ~7% of sites to be such records; whether they belong in the access report at all is a reporting choice | Distribution of `extent` among `const_index` sites; report the access family with and without extent ≤ 4 |
+| Q32 | **Order principle: positional vs enumerative** (J23b): Julia `f.(v)` is `none`, `map(f, v)` is `sequenced` | record both as `sequenced` when they produce a new container | Same values, different records; follows the library definitions | Agreement on `order` for Julia broadcasts and maps in the double-labelled quarter; share of Julia `order` decided by this split |
+| Q33 | **Assertion failures are not exits** (J31) | treat any element-dependent abort as `data` | Test-heavy repositories (Rust, Julia test blocks) change their `size` requirement with this choice | Share of loops whose only exit is an assertion; report `size` with and without them |
+| Q34 | **R-EXCL-3 boundary by class and element unit** (J33) | count every copy and conversion as `collect` | `to_vec()` excluded vs `iter().cloned().collect()` included | Count of excluded conversions found by a P1 query in the main sample; if large, report a variant that includes them |
+| Q35 | **Unlisted external macros**: `undetermined` in Julia, user code in C++, Rust and Swift (J35) | the same rule in all languages | Julia DSL macros reinterpret their arguments; Rust DSL macros not in the tables are mis-recorded | Share of Julia candidates with basis `external_macro`; list Rust macros seen in arguments of recorded sites and add DSL macros to the tables |
+| Q36 | **For-each element and pattern variables are loop variables** (R-UNIT-3a, J32) | only positional induction variables (v1 adjudication reading) | Moves gather subscripts from separate access sites into loop sites; site counts per family change | Number of subscripts attributed to loops through element variables; report access counts under both attributions |
+| Q37 | **Retraversal as a recorded step** (R-PASS-2 P3, `retraversal_with`) | v1's unrecorded rule | Labelling time per site rises; the pilot's most frequent labeller error was the skipped step | `RETRAV-MISSED` findings per batch and labelling minutes per traversal site in the main study |
+| Q38 | **R-DISJ order** access > size > axes > direction (J30) | record both alternatives | Affects `back`, variable `drop_last`, in-place partition | Count of sites whose requirement came from an R-DISJ row (they are reported separately if more than ~2%) |
+| Q39 | **ISO C functions are known callees** (R-SCOPE) | every C function is unknown (strict) | Raw views passed to `memcpy`/`strlen` would otherwise escape | Share of raw-view sites with ISO C callees; the escape rate with and without them |
+| Q40 | **All branches of conditional compilation are recorded** (R-CTX-COND, J34) | only the branch a default build compiles | Platform-specific code would otherwise vanish for labellers and P1 but not for P3/F | Share of sites with `context.conditional`; report the primary estimates with and without them |
+
+**v2 status of Q1–Q27.** Decided by v2: Q11 (D-020: access sites are recorded and reported
+separately by `access_class`; size queries are `size_query`; keyed lookups stay out), Q26
+(R-LOOP-4.2 settles bounds tied to the creation length; the residue is Q30). Narrowed: Q17 (the
+Julia clause of R-CTX-GENERIC v2 makes concretely typed parametric containers concrete; untyped
+arguments stay generic), Q22 (the order principle settles split/last, back in pipelines and
+broadcast windows; J24 and J23b remain), Q24 (the recursion idiom list is the full loop list),
+Q10 (escapes of loops are recorded without changing their mode; the lower-bound question stays).
+Unchanged and still open: Q1–Q9, Q12–Q16, Q18–Q21, Q23, Q25, Q27.
+
 
 **v1 status of Q1–Q21.** Unchanged and still open: Q1, Q3, Q4, Q5, Q6, Q7, Q8, Q10, Q11,
 Q13, Q14, Q15, Q16, Q17, Q18, Q20. Q2: `required_min` is now fully derived (Q23); `used`
@@ -72,7 +98,18 @@ now written into schema §8.
 
 No mapping table relies on a refuted survey claim (verification.md §0, R1–R4).
 
-## 3. What the conformance corpus could not settle
+## 3. What the conformance corpus could not settle (v2)
+
+- The v2 idioms (I111–I180) were written and checked by one author; no blind labeller has
+  labelled them yet. The double-labelled quarter of the main study (D-024) and a blind labelling
+  of the v2 idioms before the analyzers are re-run would give the independent check that v1's
+  corpus had.
+- The corpus is standard-library only, so `undetermined` with basis `external_type` cannot be
+  exercised (there is no third-party library in the corpus); I157 and I158 cover the
+  `tuple_homogeneity` and `generic_unconstrained` bases. An `.ino` idiom waits for the
+  comparator change K-3 (its scanner does not read `.ino` files yet).
+
+## 3a. v1 notes on the corpus
 
 - v1 expected records have been checked by the engine (C++ and Rust, ideal facts) and by two
   blind labellers (C++ and Julia). The Swift records have no independent check yet.

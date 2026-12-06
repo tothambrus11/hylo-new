@@ -98,7 +98,7 @@ def prn(seed, language, key, salt=""):
 # E6: tutorials, coursework, exercise solutions (design.md section 5).
 # Version E6-v2 (2026-12-06): union of the v1 list and the C++ additions, with word
 # boundaries so that e.g. "discourse" or "enterprise solutions" do not match.
-E6_VERSION = "E6-v2"
+E6_VERSION = "E6-v2-names"
 E6_PATTERN = re.compile(
     r"(advent[-_ ]?of[-_ ]?code|\baoc[-_ ]?20\d\d|\baoc\b|exercism|leetcode|"
     r"codewars|codeforces|competitive[-_ ]programming|project[-_ ]euler|"
@@ -107,6 +107,15 @@ E6_PATTERN = re.compile(
     r"hello[-_ ]?world|\bexercises?\b|\bcs\d{2,3}[a-z]?\b|\blab\d+\b|\bdotfiles\b|"
     r"(leetcode|exercise|homework|aoc|advent|kata|problem|euler|codewars|"
     r"hackerrank|interview)[-_ ]?solutions?|\bsolutions?[-_ ]to\b)", re.I)
+
+
+def e6_names(unit_key, names=()):
+    """E6 on names only (decision D-008, design v4): the repository name (last path
+    segment of the canonical URL, not the owner) and the registry package names."""
+    repo = unit_key.rstrip("/").split("/")[-1] if unit_key else ""
+    if repo.startswith("crate:") or repo.startswith("pkg:"):
+        repo = repo.split(":", 1)[1]
+    return e6_match(repo, *names)
 
 
 def e6_match(*texts):

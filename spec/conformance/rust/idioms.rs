@@ -536,16 +536,22 @@ pub fn idiom_I93_macro_body_loop(a: &Vec<i32>, b: &Vec<i32>) -> i32 {
     s
 }
 
-pub fn gsum<S: AsRef<[i32]>>(s: S) -> i32 {
+// v2: the generic form uses an iterator constraint; `S: AsRef<[i32]>` converts to a concrete
+// slice (codebook R-CTX-GENERIC v2) and is idiom I140.
+pub fn gsum<I>(xs: I) -> i32
+where
+    I: IntoIterator<Item = i32>,
+    I::IntoIter: ExactSizeIterator + DoubleEndedIterator,
+{
     let mut t = 0;
-    for &x in s.as_ref() { // SITE I94.a
+    for x in xs { // SITE I94.a
         t += x;
     }
     t
 }
 
 pub fn idiom_I94_generic_overconstrained(v: &Vec<i32>) -> i32 {
-    gsum(v) // SITE I94.i
+    gsum(v.iter().copied()) // SITE I94.i
 }
 
 pub fn idiom_I101_index_write_single(v: &mut Vec<i32>, k: usize, x: i32) {
@@ -598,6 +604,376 @@ pub fn idiom_I110_is_empty_check(v: &Vec<i32>) -> i32 {
     } else {
         1
     }
+}
+
+// ======================================================================== spec v2 idioms
+// (I111-I180; each covers a codebook v2 rule, see ../catalogue.md)
+
+pub fn idiom_I111_bound_equals_creation_length(n: usize) -> i64 {
+    let a = vec![1i64; n];
+    let mut s = 0;
+    for i in 0..n { // SITE I111.a
+        s += a[i];
+    }
+    s
+}
+
+pub fn idiom_I112_bound_unrelated_prefix(a: &[f64], n: usize) -> f64 {
+    let mut s = 0.0;
+    for i in 0..n { // SITE I112.a
+        s += a[i];
+    }
+    s
+}
+
+pub fn idiom_I113_slice_local_multi(v: &Vec<i32>, lo: usize, hi: usize) -> i32 {
+    let s = &v[lo..hi]; // SITE I113.a
+    let mut t = 0;
+    for x in s { // SITE I113.b
+        t += x;
+    }
+    t + s.len() as i32 // SITE I113.c
+}
+
+fn consume_view(s: &[i32]) -> i32 {
+    s.iter().sum() // HELPER-SITE (belongs to consume_view, not compared)
+}
+
+pub fn idiom_I114_slice_passed_unknown(v: &Vec<i32>, k: usize) -> i32 {
+    consume_view(&v[k..]) // SITE I114.a
+}
+
+pub fn idiom_I115_whole_range_view_trap(v: &Vec<i32>) -> i32 {
+    consume_view(&v[..]) // NOSITE I115
+}
+
+pub fn idiom_I116_const_bounds_slice_sum(v: &Vec<i32>) -> i32 {
+    v[2..5].iter().sum() // SITE I116.a
+}
+
+pub fn idiom_I119_string_concat_two(a: &String, b: &str) -> String {
+    a.clone() + b // SITE I119.a
+}
+
+pub fn idiom_I120_string_concat_literal(s: &str) -> String {
+    s.to_owned() + ".txt" // SITE I120.a
+}
+
+pub fn idiom_I121_string_append_seq(s: &mut String, t: &str) {
+    s.push_str(t); // SITE I121.a
+}
+
+pub fn idiom_I122_string_decode_ctor(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned() // SITE I122.a
+}
+
+pub fn idiom_I123_string_conversion_trap(s: &str) -> String {
+    s.to_string() // NOSITE I123
+}
+
+pub fn idiom_I124_string_trim_owned(s: &str) -> String {
+    s.trim().to_string() // SITE I124.a
+}
+
+pub fn idiom_I125_string_replace_eager(s: &str) -> String {
+    s.replace("ab", "x") // SITE I125.a
+}
+
+pub fn idiom_I126_split_last(s: &str) -> Option<String> {
+    s.split(',').last().map(|p| p.to_string()) // SITE I126.a
+}
+
+pub fn idiom_I128_retraversal_branches(a: &Vec<i32>, c: bool, x: i32) -> bool {
+    if c {
+        a.contains(&x) // SITE I128.a
+    } else {
+        a.iter().any(|&y| y > x) // SITE I128.b
+    }
+}
+
+pub fn idiom_I129_nested_rerun_other_source(a: &Vec<i32>, b: &Vec<i32>) -> i64 {
+    let mut n = 0;
+    for x in a { // SITE I129.a
+        for y in b { // SITE I129.b
+            if x == y {
+                n += 1;
+            }
+        }
+    }
+    n
+}
+
+pub fn idiom_I130_continued_cursor(v: &Vec<i32>) -> i32 {
+    let mut it = v.iter();
+    let mut s = 0;
+    while let Some(&x) = it.next() { // SITE I130.a
+        if x != 0 {
+            s += x;
+            break;
+        }
+    }
+    for &x in it { // SITE I130.b
+        s += x;
+    }
+    s
+}
+
+pub fn idiom_I131_secondary_cursor_compaction(a: &Vec<i32>, out: &mut Vec<i32>) -> usize {
+    let mut k = 0;
+    for i in 0..a.len() { // SITE I131.a
+        if a[i] > 0 {
+            out[k] = a[i];
+            k += 1;
+        }
+    }
+    k
+}
+
+pub fn idiom_I132_foreach_var_index(a: &Vec<i32>, idxs: &Vec<usize>) -> i32 {
+    let mut s = 0;
+    for &idx in idxs { // SITE I132.a
+        s += a[idx];
+    }
+    s
+}
+
+pub fn idiom_I133_derived_local_index(a: &Vec<i32>, cols: usize) -> i32 {
+    let rows = a.len() / cols;
+    let mut s = 0;
+    for r in 0..rows { // SITE I133.a
+        for c in 0..cols {
+            let k = r * cols + c;
+            s += a[k];
+        }
+    }
+    s
+}
+
+pub fn idiom_I134_header_subscript_outer(m: &Vec<Vec<i32>>) -> i32 {
+    let mut s = 0;
+    for i in 0..m.len() { // SITE I134.a
+        for x in &m[i] { // SITE I134.b
+            s += x;
+        }
+    }
+    s
+}
+
+pub fn idiom_I135_bounds_check_guard(a: &Vec<i32>, i: usize) -> i32 {
+    if i < a.len() { a[i] } else { 0 } // SITE I135.a
+}
+
+pub fn idiom_I137_resize_vec(v: &mut Vec<i32>, n: usize) {
+    v.resize(n, 0); // SITE I137.a
+}
+
+pub fn idiom_I138_find_first_of_set(s: &str) -> Option<usize> {
+    s.find(&[' ', '\t'][..]) // SITE I138.a
+}
+
+pub fn idiom_I139_generic_element_only<T>(v: &Vec<T>) -> usize {
+    let mut n = 0;
+    for _x in v { // SITE I139.a
+        n += 1;
+    }
+    n
+}
+
+pub fn idiom_I140_as_ref_concrete_slice<S: AsRef<[i32]>>(xs: S) -> i32 {
+    xs.as_ref().iter().sum() // SITE I140.a
+}
+
+pub fn idiom_I141_reference_element_field_write(ws: &Vec<std::rc::Rc<std::cell::Cell<f64>>>) {
+    for w in ws { // SITE I141.a
+        w.set(0.0);
+    }
+}
+
+pub fn idiom_I142_assert_in_loop(v: &Vec<i32>) -> i32 {
+    let mut s = 0;
+    for &x in v { // SITE I142.a
+        assert!(x >= 0);
+        s += x;
+    }
+    s
+}
+
+fn checked(x: i32) -> Result<i32, String> {
+    if x < 0 { Err("negative element".to_string()) } else { Ok(x) }
+}
+
+pub fn idiom_I143_throwing_check_in_loop(v: &Vec<i32>) -> Result<i32, String> {
+    let mut s = 0;
+    for &x in v { // SITE I143.a
+        s += checked(x)?;
+    }
+    Ok(s)
+}
+
+pub fn idiom_I144_infinite_source_loop(log: &mut Vec<u64>) -> ! {
+    for n in 0u64.. { // SITE I144.a
+        log.push(n);
+    }
+    unreachable!()
+}
+
+pub fn idiom_I145_channel_drain(rx: std::sync::mpsc::Receiver<i32>) -> i32 {
+    let mut s = 0;
+    while let Ok(x) = rx.recv() { // SITE I145.a
+        s += x;
+    }
+    s
+}
+
+fn sink_call() {}
+pub fn idiom_I146_counting_foreach_trap() {
+    (0..3).for_each(|_| sink_call()); // NOSITE I146
+}
+
+fn contains(v: &[i32], x: i32) -> bool {
+    v.iter().any(|&y| y == x) // HELPER-SITE (belongs to contains, not compared)
+}
+
+pub fn idiom_I147_repo_wrapper_call_trap(v: &Vec<i32>, x: i32) -> bool {
+    contains(v, x) // NOSITE I147
+}
+
+pub struct Counter {
+    n: usize,
+}
+impl Counter {
+    pub fn len(&self) -> usize {
+        self.n
+    }
+}
+
+pub fn idiom_I148_user_method_trap(c: &Counter) -> usize {
+    c.len() // NOSITE I148
+}
+
+pub fn idiom_I149_flat_map_option(v: &Vec<i32>) -> i32 {
+    v.iter().flat_map(|&x| x.checked_sub(1)).sum() // SITE I149.a
+}
+
+pub fn idiom_I150_first_element(s: &str) -> Option<char> {
+    s.chars().nth(0) // SITE I150.a
+}
+
+const CENTER: usize = 2;
+pub fn idiom_I151_const_index_named(v: &Vec<i32>) -> i32 {
+    v[CENTER] // SITE I151.a
+}
+
+pub fn idiom_I153_last_of_forward_iterator(v: &Vec<i32>) -> Option<i32> {
+    v.iter().scan(0, |acc, &x| { *acc += x; Some(*acc) }).last() // SITE I153.a
+}
+
+pub fn idiom_I156_fixed_pair_record(lo: usize, len: usize) -> usize {
+    let sp: [usize; 2] = [lo, len];
+    let a = sp[0]; // SITE I156.a
+    let b = sp[1]; // SITE I156.b
+    a + b
+}
+
+pub struct Ring {
+    d: Vec<i32>,
+}
+impl std::ops::Index<usize> for Ring {
+    type Output = i32;
+    fn index(&self, i: usize) -> &i32 {
+        &self.d[i % self.d.len()] // HELPER-SITE (belongs to Ring, not compared)
+    }
+}
+
+pub fn idiom_I159_repo_type_positional_subscript(r: &Ring, k: usize) -> i32 {
+    r[k] // SITE I159.a
+}
+
+pub fn idiom_I161_back_via_prev_end(v: &Vec<i32>) -> i32 {
+    *v.iter().next_back().unwrap() // SITE I161.a
+}
+
+pub fn idiom_I163_slice_assign_dest(v: &mut Vec<i32>, x: &Vec<i32>) {
+    v[2..4].copy_from_slice(&x[..2]); // SITE I163.a
+}
+
+pub fn idiom_I164_merge_maps(m1: &mut HashMap<i32, i32>, m2: HashMap<i32, i32>) {
+    m1.extend(m2); // SITE I164.a
+}
+
+pub fn idiom_I165_size_compare_zero(v: &Vec<i32>) -> bool {
+    v.len() > 0 // SITE I165.a
+}
+
+fn is_prefix(p: &[i32], s: &[i32]) -> bool {
+    if p.is_empty() {
+        return true;
+    }
+    if s.is_empty() || p[0] != s[0] {
+        return false;
+    }
+    is_prefix(&p[1..], &s[1..]) // SITE I169.a
+}
+
+pub fn idiom_I169_recursion_mismatch_exit(p: &Vec<i32>, s: &Vec<i32>) -> bool {
+    is_prefix(p, s)
+}
+
+pub fn idiom_I170_worklist_loop(st: &mut Vec<i32>) -> i32 {
+    let mut n = 0;
+    while let Some(x) = st.pop() { // SITE I170.a
+        if x > 1 {
+            st.push(x / 2);
+        }
+        n += 1;
+    }
+    n
+}
+
+pub fn idiom_I171_descending_interior_start(a: &Vec<i32>, s: usize, out: &mut Vec<i32>) {
+    for i in (0..=s).rev() { // SITE I171.a
+        out.push(a[i]);
+    }
+}
+
+pub fn idiom_I172_modulo_wrap_neighbour(a: &Vec<i64>) -> i64 {
+    let n = a.len();
+    let mut s = 0;
+    for i in 0..n { // SITE I172.a
+        s += a[i] * a[(i + 1) % n];
+    }
+    s
+}
+
+pub fn idiom_I173_reversed_lockstep(a: &Vec<i32>, b: &Vec<i32>, out: &mut Vec<i32>) {
+    for i in (0..a.len()).rev() { // SITE I173.a
+        out.push(a[i] + b[i]);
+    }
+}
+
+fn use_at(_v: &Vec<i32>, _i: usize) {}
+pub fn idiom_I175_escaping_loop_position(v: &Vec<i32>) {
+    for i in 0..v.len() { // SITE I175.a
+        use_at(v, i);
+    }
+}
+
+#[cfg(feature = "conf_fast_path")]
+pub fn idiom_I176_conditional_compilation(v: &Vec<i32>) -> i32 {
+    let mut s = 0;
+    for &x in v { // SITE I176.a
+        s += x;
+    }
+    s
+}
+
+#[cfg(not(feature = "conf_fast_path"))]
+pub fn idiom_I176_conditional_compilation(v: &Vec<i32>) -> i32 {
+    let mut s = 0;
+    for &x in v { // SITE I176.b
+        s += x;
+    }
+    s
 }
 
 #[cfg(test)]

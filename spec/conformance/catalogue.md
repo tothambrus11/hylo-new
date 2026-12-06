@@ -116,6 +116,75 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I108 | `matrix_column_sums` | – | – | – | y | a: fold(terminal) → input multidim_array Δ{finite} | Julia sum(A; dims=1) |
 | I109 | `nested_pairs_loop` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{restartable, finite}<br>b: for_each(terminal) → input contiguous_growable Δ{restartable, finite} | R-RW-11 restart, nested retraversal |
 | I110 | `is_empty_check` | y | y | y | y | a: is_empty(terminal) → input contiguous_growable Δ{} | is_empty |
+| I111 | `bound_equals_creation_length` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-LOOP-4.2 creation length: end reached (T31f2ca6dfd74, Ta2a519506254, T05c744e67931) |
+| I112 | `bound_unrelated_prefix` | y | y | y | y | a: for_each(terminal) → input raw_buffer Δ{sequenced} [overrides: rust, julia] | R-LOOP-4 prefix; raw_buffer class (T91bc4f289ad7, T9828d57c4069, Te9d623ee0e89); codebook 8.11 |
+| I113 | `slice_local_multi` | y | y | y | y | a: slice(lazy) → input contiguous_growable Δ{random}<br>b: for_each(terminal) → input slice_view Δ{finite}<br>c: size(terminal) → input slice_view Δ{exact} | R-UNIT-2 v2 (slices not merged), R-UNIT-9 standalone slice (T335e1be70d1f, Tb1c2b587f839, T7b48ee1135a2) |
+| I114 | `slice_passed_unknown` | y | y | y | y | a: slice(lazy) → input contiguous_growable Δ{random} | R-UNIT-9: standalone slice is an access site, early_exit none, escapes (Tfec7b724381e, Te04566118f25) |
+| I115 | `whole_range_view_trap` | y | y | y | y | no record (trap) | R-CANON-7 v2 / R-EXCL-12 whole-range identity view; trap (Tacfb5abb0595, T83df15b3dbd8, Tfa2b606a139c) |
+| I116 | `const_bounds_slice_sum` | y | y | y | y | a: drop(lazy),take(lazy),fold(terminal) → input contiguous_growable Δ{sequenced} | R-CANON-7 v2 two constant bounds -> drop, take (Tc7ffc33cb6f7) |
+| I117 | `raw_view_iso_c` | y | – | – | y | a: raw_view(terminal) → input string Δ{contiguous, exact, reference} | R-OP raw_view v2: consumption position, ISO C callee known, no escape (T4b9678e606de, T160785734e9c) |
+| I118 | `implicit_pointer_bridge` | – | – | y | y | a: raw_view(terminal) → input contiguous_growable Δ{contiguous, exact, reference} [overrides: julia] | R-ACC-3 v2 implicit conversion, R-ANCHOR-8 (Tf1393240ee3b, T4c27253dae4b, Tdf6080f998e6) |
+| I119 | `string_concat_two` | y | y | y | y | a: concat(eager) → input string Δ{finite, sequenced}; input string Δ{finite, sequenced} | R-CANON-20 string concatenation (Ted5b622ef1cc, T38614d3423ab, Tee9667bdaac1) |
+| I120 | `string_concat_literal` | y | y | y | y | a: concat(eager) → input string Δ{finite, sequenced} | R-CANON-20, R-SCOPE-TEXT v2: literal operand is a constant, not a source (Tee9667bdaac1, CB-string-star-concat) |
+| I121 | `string_append_seq` | y | y | y | – | a: append(in_place) → sink string Δ{append}; input string Δ{finite, sequenced} | R-CANON-20, R-ACCESS: append of a sequence is a library site (T5784e7c3ba42, T03d1c7d96679) |
+| I122 | `string_decode_ctor` | y | y | y | – | a: collect(eager) → input contiguous_growable Δ{finite, sequenced} [overrides: rust] | R-EXCL-3 v2 boundary: decoding (change of element unit) is collect (Td5ccf374190a, T64b772aa3972, Tadfc693886b1) |
+| I123 | `string_conversion_trap` | y | y | y | y | no record (trap) | R-EXCL-3 v2: same class and unit, named value; trap (T6a4f77ca862a, T890d946fc7f5) |
+| I124 | `string_trim_owned` | – | y | – | y | a: trim(eager) → input string Δ{finite, sequenced} | R-CANON-22 trim, R-OP trim (Tee9667bdaac1) |
+| I125 | `string_replace_eager` | – | y | y | y | a: replace(eager) → input string Δ{multi, finite, sequenced}; input string Δ{multi, sequenced} | R-OP replace (eager) (Td43da570c53f, T7717c3eaa74d) |
+| I126 | `split_last` | – | y | y | y | a: split(eager),back(terminal) → input string Δ{finite, sequenced} [overrides: rust] | R-ORDER O5 v2: split and back in a pipeline; codebook 8.9 (T588ab9bd671f, Te4b3efba614f, T844e651b2628) |
+| I127 | `broadcast_window` | – | – | – | y | a: window(lazy),map(eager) → input contiguous_growable Δ{finite, sequenced} | R-ORDER O2 v2: offsets differ, so window and O5 (Taf732d1d9172) |
+| I128 | `retraversal_branches` | y | y | y | y | a: contains(terminal) → input contiguous_growable Δ{restartable}<br>b: any_all(terminal) → input contiguous_growable Δ{restartable} | R-PASS-2 P2/P3 across branches (J13) (Td04eb21b210b, T7d2194e46fa2) |
+| I129 | `nested_rerun_other_source` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite}<br>b: for_each(terminal) → input contiguous_growable Δ{restartable, finite} | R-PASS-2 P4: inner loop re-run per outer element (T16782b4a9bae, T69b146b1b046, T8f814e37ed17) |
+| I130 | `continued_cursor` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{sequenced}<br>b: for_each(terminal) → input contiguous_growable Δ{finite} | R-PASS-3a continuation: no multi, no equality, no group (T89646a234b99, Te9d623ee0e89) |
+| I131 | `secondary_cursor_compaction` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite, sequenced}; sink contiguous_growable Δ{assign} | R-UNIT-3a secondary cursor (T9959d4910ff7, Td037a2729063) |
+| I132 | `foreach_var_index` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite}; input contiguous_growable Δ{random} | R-UNIT-3a element variables are loop variables; O3 v2 positional source (Tb0f42eabb029, T44124a6c839b) |
+| I133 | `derived_local_index` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-UNIT-3b substitution (T67e9bbb59f05, Tc2a76b2136f0) |
+| I134 | `header_subscript_outer` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite}<br>b: for_each(terminal) → input contiguous_growable Δ{finite} | R-UNIT-3d header subscript by an outer variable (T0514d75df858) |
+| I135 | `bounds_check_guard` | y | y | y | y | a: index_read(terminal) → input contiguous_growable Δ{random, exact} | R-UNIT-5 v2: guarding size query absorbed (T8f62bb29e895, Td08544fcccfb) |
+| I136 | `erase_remove_two_statements` | y | – | – | – | a: retain(in_place) → inout contiguous_growable Δ{finite, structural} | R-CANON-2 v2 two-statement form (Ta88cccc1aefb) |
+| I137 | `resize_vec` | y | y | – | y | a: resize(in_place) → inout contiguous_growable Δ{structural} | resize op (v2) (T03d1c7d96679, T67e9bbb59f05, T4e400666bf92) |
+| I138 | `find_first_of_set` | y | y | – | – | a: find(terminal) → input string Δ{multi, equality, sequenced}; input string Δ{restartable} [overrides: rust] | R-OP find with a set argument (v2) (T606c69901a23) |
+| I139 | `generic_element_only` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-GENERIC v2: element-only generic is concrete (T84c300569097, T9be34736e7e5, T0fe6adef88b3) |
+| I140 | `as_ref_concrete_slice` | – | y | – | – | a: fold(terminal) → input slice_view Δ{finite} | R-CTX-GENERIC v2: a converting stage starts a concrete source (T893100fbb452, Taa52e2645b5c; engine C3) |
+| I141 | `reference_element_field_write` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite, sequenced} | R-MUT v2: writes through reference elements are not mutations; O6 closed list (T8f62bb29e895, T0e500335beda) |
+| I142 | `assert_in_loop` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite, sequenced} | R-EXIT v2: assertion failures are not exits (T38ada091fa09, Tea26ebfc1e9f) |
+| I143 | `throwing_check_in_loop` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{sequenced} | R-EXIT v2: element-dependent throw is a data exit (Ted8ffb353233) |
+| I144 | `infinite_source_loop` | y | y | y | y | a: for_each(terminal) → input integer_range Δ{sequenced}; sink contiguous_growable Δ{append} | R-SIZE-1 v2: provided infinite source needs no finite (T2c6f3acf698e) |
+| I145 | `channel_drain` | – | y | – | y | a: for_each(terminal) → input generator Δ{finite} [overrides: julia] | R-UNIT-3i draining loop (T09df50db0d70) |
+| I146 | `counting_foreach_trap` | y | y | y | y | no record (trap) | R-EXCL-8 v2: counting for_each call; trap (T1dd75ffe70d2) |
+| I147 | `repo_wrapper_call_trap` | y | y | y | y | no record (trap) | R-EXCL-7a v2: repository callee; trap (Tf679f9b75660, T24516721196b) |
+| I148 | `user_method_trap` | y | y | y | y | no record (trap) | R-EXCL-7 v2; trap (T23e0fe13df65, T2688e9272473) |
+| I149 | `flat_map_option` | – | y | – | – | a: filter_map(lazy),fold(terminal) → input contiguous_growable Δ{finite} | R-CANON-11 v2 (T75522bc73a45, T6d2b7444a9e4) |
+| I150 | `first_element` | y | y | y | y | a: front(terminal) → input contiguous_growable Δ{} [overrides: rust] | R-CANON-12 v2 nth(0), Julia v[1] on a Vector; access_class const_index (T06862bacbba9) |
+| I151 | `const_index_named` | y | y | y | y | a: index_read(terminal) → input contiguous_growable Δ{} | R-ACCESS args.k constant; R-CANON-12 v2 named constants are not front (Tb1ef24baa028, T11187de39a33) |
+| I153 | `last_of_forward_iterator` | – | y | – | – | a: scan(lazy),back(terminal) → input contiguous_growable Δ{finite, sequenced} | R-DIR-5 v2: back on a forward-only source needs no reverse (Taeefc90d60ec) |
+| I154 | `float_range_map` | – | – | y | y | a: map(eager) → input float_range Δ{finite, sequenced} [overrides: julia] | float_range class (v2) (T9dde10eef05c, Ta5b13716cb0f) |
+| I155 | `sparse_sum` | – | – | – | y | a: fold(terminal) → input sparse_array Δ{finite} | sparse_array class (v2) (Teaed53399fe8, Tbaf22b9d4f4e) |
+| I156 | `fixed_pair_record` | y | y | – | y | a: front(terminal) → input fixed_array Δ{}<br>b: index_read(terminal) → input fixed_array Δ{} | D-020 const_index access on a record-like fixed container; structure.extent (Te04566118f25) |
+| I157 | `vararg_tuple_undetermined` | – | – | – | y | a: back(terminal) → input unknown Δ{reverse_only, finite} | R-STATUS-3, R-EXCL-4 v2 (Td55f89daefc5, Tb8fb5a3523f8) |
+| I158 | `generic_method_undetermined` | y | – | – | y | a: append(in_place) → sink unknown Δ{append} | R-STATUS-3 generic_unconstrained; R-STATUS-1.2 (a method name is no evidence) |
+| I159 | `repo_type_positional_subscript` | y | y | y | y | a: index_read(terminal) → input user_defined Δ{random} | R-STATUS-1.1 repository type with a positional subscript is a sequence (julia adjudication 18, T60ebcb743f9c) |
+| I160 | `straight_line_cursor` | y | – | – | – | a: front(terminal) → input contiguous_growable Δ{}<br>b: index_read(terminal) → input contiguous_growable Δ{} | R-UNIT-10 straight-line cursor, R-ANCHOR-9 (T3521ae248f8d) |
+| I161 | `back_via_prev_end` | y | y | y | – | a: back(terminal) → input contiguous_growable Δ{reverse_only, finite} | R-CANON-12 v2 (T3521ae248f8d) |
+| I162 | `gather_index_vector` | – | – | – | y | a: map(eager) → input contiguous_growable Δ{finite, sequenced}; input contiguous_growable Δ{random} | R-CANON-17 gather (T4d9a9d9127f8, Tbaf22b9d4f4e) |
+| I163 | `slice_assign_dest` | y | y | – | y | a: copy(in_place) → sink contiguous_growable Δ{assign}; input contiguous_growable Δ{finite, sequenced} | R-CANON-23 destination slice (T931207fdf027, Tde1ec5c5e5c2) |
+| I164 | `merge_maps` | y | y | y | y | a: set_algebra(in_place) → sink hash_map Δ{structural}; input hash_map Δ{finite} | R-OP set_algebra bulk insertion (v2) (T357342ea01ff, T8f430309c5c0) |
+| I165 | `size_compare_zero` | y | y | y | y | a: is_empty(terminal) → input contiguous_growable Δ{} | R-CANON-14 v2 size compared with zero is is_empty |
+| I166 | `lastindex_size` | – | – | – | y | a: size(terminal) → input contiguous_growable Δ{exact} | R-CANON-14 v2 lastindex (T756e49c82150, T53989da3534a) |
+| I167 | `splat_constructor` | – | – | – | y | a: collect(eager) → input contiguous_growable Δ{finite} | R-CANON-19 splat into a constructor (T148ba7ac4e31, T9f7c0a9000b6) |
+| I168 | `ref_deref_trap` | – | – | – | y | no record (trap) | R-EXCL-2 v2: one-element box; trap (T17f625633391, T529d55ca0024) |
+| I169 | `recursion_mismatch_exit` | y | y | y | y | a: for_each(terminal) → input slice_view Δ{sequenced}; input slice_view Δ{sequenced} [overrides: julia] | R-REC v2: no finite with a data exit; R-IDIOM recursion compare (T2fb05528b98a) |
+| I170 | `worklist_loop` | y | y | y | y | a: for_each(terminal) → inout contiguous_growable Δ{reverse_only, finite, append, structural, sequenced} | R-UNIT-3f worklist loop (T060964e21bdf) |
+| I171 | `descending_interior_start` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{random, sequenced}; sink contiguous_growable Δ{append} | R-DIR-6 v2: descending from an interior start is a jump (T57fcf112b767) |
+| I172 | `modulo_wrap_neighbour` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-LOOP-3a v2 wrap-around neighbour, no exact (Tc70b7f2d5544) |
+| I173 | `reversed_lockstep` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{reverse_only, finite, sequenced}; input contiguous_growable Δ{reverse_only, exact, sequenced}; sink contiguous_growable Δ{append} | R-ZIP-REV v2 descending lockstep index loop (T7ea6150c2e3) |
+| I174 | `stream_sink_copy` | y | – | – | – | a: copy(in_place) → input contiguous_growable Δ{finite, sequenced}; sink io Δ{append} | R-OP copy v2: stream sink (T7bebf0fa4844) |
+| I175 | `escaping_loop_position` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite, sequenced} | R-SCOPE v2: loops keep consumption loop; R-EXCL-8 v2 index passed with the source (T0ddfcc25d5ac, T181a96a13c45) |
+| I176 | `conditional_compilation` | y | a | y | – | a: for_each(terminal) → input contiguous_growable Δ{finite}<br>b: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-COND (v2) (Tf4e375f2ac7e) |
+| I177 | `example_dir_capitalised` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-ROLE v2 case-insensitive (T7481db67c550, T398bd6eb7dcc) |
+| I178 | `cython_generated` | y | – | – | – | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-GEN v2 (T7a63c7d05e12, T84b135d4e656) |
+| I179 | `versioned_vendor_dir` | y | – | – | – | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-VENDOR v2 versioned directory (Tc2a76b2136f0, Tdf1f066c4cf9) |
+| I180 | `c_header_trap` | y | – | – | – | no record (trap) | R-LANG-2 (v2): .h decided per file; trap (LANGUAGE-EXTENSION warnings in the pilot facts check) |
 
 ## Descriptions and missing forms
 
@@ -229,25 +298,96 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 - **I108 matrix_column_sums.** Column sums of a 2-D integer array with a library reduction over a dimension. *Not natural / awkward:* cpp: no dimensional reduction in std; rust: no 2-D array in std; swift: no 2-D array in the standard library.
 - **I109 nested_pairs_loop.** Count pairs i<j with a[i]+a[j]==t via nested index loops over the same array.
 - **I110 is_empty_check.** Branch on whether an array is empty.
+- **I111 bound_equals_creation_length.** Create an array of n ones in the function, then sum it with an index loop bounded by n (not a size query).
+- **I112 bound_unrelated_prefix.** Sum the first n doubles of a buffer received with a separate length parameter (pointer and length where the language has raw pointers).
+- **I113 slice_local_multi.** Bind a slice v[lo..hi] to a local, sum it with a loop and add its length.
+- **I114 slice_passed_unknown.** Pass the slice v[k..] to a project-defined function.
+- **I115 whole_range_view_trap.** Pass a whole-range view of an array to a project-defined function: not a site.
+- **I116 const_bounds_slice_sum.** Sum of the elements at positions 2, 3, 4 (0-based) through a slice with two constant bounds.
+- **I117 raw_view_iso_c.** Length of a string through its C-string pointer passed to the ISO C strlen. *Not natural / awkward:* rust: no C-string pointer API in std without the libc crate; swift: strlen needs the platform C module (Glibc), outside the standard library.
+- **I118 implicit_pointer_bridge.** Hand an array to a C-style pointer parameter by implicit conversion (no spelled raw-view call). *Not natural / awkward:* cpp: C++ spells data() or &v[0] (I69); rust: Rust spells as_ptr (I69).
+- **I119 string_concat_two.** Concatenate two strings into a new string.
+- **I120 string_concat_literal.** Append the literal suffix ".txt" to a string, producing a new string.
+- **I121 string_append_seq.** Extend a string in place by another string. *Not natural / awkward:* julia: Julia strings are immutable (s * t is I119).
+- **I122 string_decode_ctor.** Decode a byte array into a new string. *Not natural / awkward:* julia: String(v::Vector{UInt8}) takes ownership of the bytes in O(1) without traversal.
+- **I123 string_conversion_trap.** Convert a string view or substring to an owned string: not a site.
+- **I124 string_trim_owned.** Trim whitespace from both ends and return an owned string. *Not natural / awkward:* cpp: no trim in the C++ standard library; swift: trimming needs Foundation.
+- **I125 string_replace_eager.** Replace every occurrence of "ab" by "x" in a new string. *Not natural / awkward:* cpp: no replace-all in the C++ standard library.
+- **I126 split_last.** The last comma-separated field of a string. *Not natural / awkward:* cpp: views::split yields a forward range without last.
+- **I127 broadcast_window.** Midpoints of adjacent elements with a dotted broadcast over two offset slices. *Not natural / awkward:* cpp: Julia broadcast form; rust: Julia broadcast form; swift: Julia broadcast form.
+- **I128 retraversal_branches.** Membership test in one branch and a predicate test in the other, on the same array.
+- **I129 nested_rerun_other_source.** Count equal pairs (x in a, y in b) with nested for-each loops.
+- **I130 continued_cursor.** Skip leading zeros with one loop, then sum the rest with a second loop that continues the same cursor.
+- **I131 secondary_cursor_compaction.** Copy the positive elements of a into out through a write counter advanced under a condition.
+- **I132 foreach_var_index.** Sum a[idx] over the indices idx held in another array (for-each over the indices).
+- **I133 derived_local_index.** Sum a flat row-major array with a rows/cols nest through a local k = r*cols + c.
+- **I134 header_subscript_outer.** Sum an array of arrays with an index loop whose inner for-each header subscripts the outer index.
+- **I135 bounds_check_guard.** Return a[i] if i is within bounds, else 0.
+- **I136 erase_remove_two_statements.** Remove the negative elements with remove_if and erase written as two statements. *Not natural / awkward:* rust: C++ idiom; swift: C++ idiom; julia: C++ idiom.
+- **I137 resize_vec.** Resize an array to n elements. *Not natural / awkward:* swift: no resize in the Swift standard library.
+- **I138 find_first_of_set.** Position of the first space or tab in a string, returned. *Not natural / awkward:* swift: set search is spelled with a closure (a separate site); julia: set search is spelled with a closure.
+- **I139 generic_element_only.** Count the elements of an array whose element type is a type parameter.
+- **I140 as_ref_concrete_slice.** Sum through as_ref() of a parameter constrained by AsRef<[i32]>. *Not natural / awkward:* cpp: Rust trait; swift: Rust trait; julia: Rust trait.
+- **I141 reference_element_field_write.** Set a field of every object referenced by the elements of an array.
+- **I142 assert_in_loop.** Sum the elements while asserting that each is non-negative.
+- **I143 throwing_check_in_loop.** Sum the elements, throwing an error on the first negative element.
+- **I144 infinite_source_loop.** Append every value of an unbounded counter to a log, forever.
+- **I145 channel_drain.** Sum the values received from a channel until it is closed. *Not natural / awkward:* cpp: no channel in the C++ standard library; swift: AsyncStream is I76.
+- **I146 counting_foreach_trap.** Call a function three times through for_each over an integer range: not a site.
+- **I147 repo_wrapper_call_trap.** Call a project-defined function named contains with an array argument: not a site.
+- **I148 user_method_trap.** Call a size-like method of a project type that is not a sequence: not a site.
+- **I149 flat_map_option.** Sum x-1 over the elements that do not underflow, with flat_map over an Option-returning closure. *Not natural / awkward:* cpp: Rust form; swift: Swift spells compactMap (R-CANON-11 v1); julia: no Option type.
+- **I150 first_element.** Read the first element (Rust: the first character through nth(0)).
+- **I151 const_index_named.** Read the element at a named compile-time constant index.
+- **I153 last_of_forward_iterator.** Last running total of a scan (an iterator that is not double-ended). *Not natural / awkward:* cpp: Rust form; swift: Rust form; julia: Rust form.
+- **I154 float_range_map.** Doubled values of the float range 0.0, 0.1, ..., 0.9. *Not natural / awkward:* cpp: no float range in std; rust: no float range in std.
+- **I155 sparse_sum.** Sum of a sparse matrix. *Not natural / awkward:* cpp: no sparse matrix in std; rust: no sparse matrix in std; swift: no sparse matrix in std.
+- **I156 fixed_pair_record.** Read both fields of a two-element fixed array used as a record. *Not natural / awkward:* swift: Swift tuples have no subscript; InlineArray is not a Sequence.
+- **I157 vararg_tuple_undetermined.** Last element of a vararg tuple whose element types are not visible. *Not natural / awkward:* cpp: variadic templates are heterogeneous tuples (R-EXCL-4); rust: no varargs; swift: variadic parameters are arrays.
+- **I158 generic_method_undetermined.** Append 1 to a parameter of unconstrained generic type by a method call. *Not natural / awkward:* rust: Rust generics are always constrained; swift: Swift generics are always constrained.
+- **I159 repo_type_positional_subscript.** Read element k of a project type that defines an integer subscript.
+- **I160 straight_line_cursor.** Difference of the first two elements read through one iterator advanced once. *Not natural / awkward:* rust: Rust reads through next() on an iterator (Option); swift: index-based; julia: no iterator variables.
+- **I161 back_via_prev_end.** Last element read through the position before the end. *Not natural / awkward:* julia: Julia spells v[end] (I104).
+- **I162 gather_index_vector.** Gather v[idx] for an index vector idx into a new array. *Not natural / awkward:* cpp: Julia form; rust: the closure body is its own site; swift: the closure body is its own site.
+- **I163 slice_assign_dest.** Copy two elements of x into v at positions 2 and 3 (0-based). *Not natural / awkward:* swift: range-subscript assignment can change the length (replaceSubrange: structural).
+- **I164 merge_maps.** Insert all entries of one hash map into another.
+- **I165 size_compare_zero.** Test whether an array is non-empty by comparing its size with 0.
+- **I166 lastindex_size.** Return lastindex(v) as a number. *Not natural / awkward:* cpp: Julia function; rust: Julia function; swift: Julia function.
+- **I167 splat_constructor.** Build a Dict from a vector of pairs by splatting. *Not natural / awkward:* cpp: Julia splat; rust: Julia splat; swift: Julia splat.
+- **I168 ref_deref_trap.** Read the value held in a Ref with r[]: not a site. *Not natural / awkward:* cpp: Julia Ref; rust: Julia Ref; swift: Julia Ref.
+- **I169 recursion_mismatch_exit.** Recursive prefix test: is p a prefix of s (stop at the first mismatch)?
+- **I170 worklist_loop.** Process a stack until empty: pop the top, push half of it while it is above 1, count the steps.
+- **I171 descending_interior_start.** Append a[s], a[s-1], ..., a[0] to an output, s a parameter.
+- **I172 modulo_wrap_neighbour.** Sum of a[i] * a[(i+1) mod n] around the array.
+- **I173 reversed_lockstep.** Append a[i] + b[i] from the last index of a down to 0.
+- **I174 stream_sink_copy.** Copy an array to an output stream through an ostream_iterator. *Not natural / awkward:* rust: C++ idiom; swift: C++ idiom; julia: C++ idiom.
+- **I175 escaping_loop_position.** Call a project-defined function with the array and each index.
+- **I176 conditional_compilation.** The same sum written in both branches of conditional compilation. *Not natural / awkward:* rust: cfg attributes on two functions; julia: @static if is rare in application code.
+- **I177 example_dir_capitalised.** For-each sum in a file under an Examples/ directory (capitalised).
+- **I178 cython_generated.** For-each sum in a file whose first line says Generated by Cython. *Not natural / awkward:* rust: Cython emits C/C++; swift: Cython emits C/C++; julia: Cython emits C/C++.
+- **I179 versioned_vendor_dir.** For-each sum in a bundled library directory named with a version (zfp-0.5.5). *Not natural / awkward:* rust: bundled copies are crates in vendor/ (I98); swift: bundled copies use vendor/ or Packages (I98); julia: bundled copies are packages.
+- **I180 c_header_trap.** A loop in a pure-C header of a repository that has C sources: outside the population. *Not natural / awkward:* rust: C/C++ headers; swift: C/C++ headers; julia: C/C++ headers.
 
 ## Coverage of required values (number of expected source vectors with each value)
 
-- **passes**: multi 22, restartable 8, single 105
-- **direction**: double_ended 2, forward 122, reverse_only 8, reverse_step 3
-- **access**: contiguous 1, random 14, sequential 120
-- **size**: exact 14, finite 85, none 36
-- **position**: equality 5, none 128, ordered 2
-- **stability**: none 134, stable 1
-- **mutation**: [] 105, append 6, assign 10, structural 8, swap 6
-- **element**: reference 2, value 133
-- **order**: none 75, sequenced 55, sorted 5
+- **passes**: multi 25, restartable 12, single 184
+- **direction**: double_ended 2, forward 203, reverse_only 13, reverse_step 3
+- **access**: contiguous 3, random 21, sequential 197
+- **size**: exact 20, finite 130, none 71
+- **position**: equality 6, none 213, ordered 2
+- **stability**: none 220, stable 1
+- **mutation**: [] 179, append 13, assign 12, structural 12, swap 6
+- **element**: reference 4, value 217
+- **order**: none 130, sequenced 86, sorted 5
 
-Expected site kinds, counted per (record, language): (not prescribed) 26, access 39, broadcast 2, call 141, comprehension 3, cursor_loop 6, foreach_loop 65, index_loop 76, pipeline 46, recursion 8.
+Expected site kinds, counted per (record, language): (not prescribed) 26, access 93, broadcast 3, call 184, comprehension 4, cursor_loop 19, foreach_loop 118, index_loop 112, pipeline 55, recursion 12.
 Provided-only values are exercised by the source types of the implementations: `infinite` (I27, I30), `proxy` (I71 `std::vector<bool>`, C++ `views::zip` in I27/I28), `sorted` + distinct (I74 Rust `BTreeSet`, I89), order `none` (I87, I88), `stable` (I61 `std::list`). Not covered: provided `transient` (no idiom uses a lending iterator) and `restartable` provided sources (Swift `StrideTo` appears only in I50 as an index range).
+Version 2 adds I111-I180 (I152 was withdrawn before freezing: computed-index reads are covered by I67, I95 and I159). New structure classes are exercised by I112 (`raw_buffer`), I154 (`float_range`) and I155 (`sparse_array`); a provided-infinite loop source by I144; `site_status: undetermined` by I157 and I158; every access site carries `access_class` and its index stages `args.k` (codebook R-ACCESS). Counts of access classes over (record, language) pairs: computed_index 19, const_index 24, raw_view 8, size_query 21, slice 8, structural 20.
 
 ## Checks
 
-- `python3 -I tools/gen_expected.py` regenerates this file and `expected.jsonl`, validates every expected record (wrapped into a full record) against `../record.schema.json`, and applies the mechanical consequences of the codebook (R-SIZE-1/2, R-RESULT, R-PASS-2, R-ORDER-3/4, R-REQ-MIN, R-SCOPE, R-ZIP-FIN, R-PAR).
+- `python3 -I tools/gen_expected.py` regenerates this file and `expected.jsonl`, validates every expected record (wrapped into a full record) against `../record.schema.json`, and applies the mechanical consequences of the codebook (R-SIZE-1/2, R-RESULT, R-PASS-2, R-ORDER-3/4, R-REQ-MIN, R-SCOPE, R-ZIP-FIN, R-PAR; v2 adds: raw_view consumption `position`, access sites with one stage, `early_exit: none`, order `none` and an `access_class`, index stages with `args.k`, `undetermined` with a `status_basis`, escaping loops keep `loop`, provided-infinite sources exempt from R-SIZE-1).
+- C: `clang -std=c11 -Wall -fsyntax-only cpp/csrc/util.c` (the C source that makes `cpp/csrc/util.h` a C header, I180).
 - `python3 -I tools/check_markers.py` checks that every expected record has exactly one `SITE` marker per natural language and every marker has an expected record.
 - C++: `clang++ -std=c++23 -Wall -Wextra -fsyntax-only` on every `.cpp` (clang 18.1.3, libstdc++ 13).
 - Rust: `rustc --edition 2021 --crate-type lib --emit=metadata` on every `.rs`, and `rustc --test` on `idioms.rs` (rustc 1.97.0).
@@ -257,7 +397,7 @@ Provided-only values are exercised by the source types of the implementations: `
 
 ## No natural form, per language
 
-- **cpp** (5): I37, I76, I82, I84, I108
-- **rust** (14): I20, I23, I40, I61, I65, I71, I75, I76, I82, I83, I95, I96, I100, I108
-- **swift** (25): I14, I15, I19, I21, I23, I24, I31, I32, I34, I36, I61, I65, I70, I71, I74, I75, I82, I83, I84, I89, I90, I93, I96, I100, I108
-- **julia** (15): I04, I20, I21, I34, I36, I40, I61, I65, I70, I74, I76, I85, I89, I90, I100
+- **cpp** (21): I37, I76, I82, I84, I108, I118, I124, I125, I126, I127, I140, I145, I149, I153, I154, I155, I157, I162, I166, I167, I168
+- **rust** (31): I20, I23, I40, I61, I65, I71, I75, I76, I82, I83, I95, I96, I100, I108, I117, I118, I127, I136, I154, I155, I157, I158, I160, I162, I166, I167, I168, I174, I178, I179, I180
+- **swift** (49): I14, I15, I19, I21, I23, I24, I31, I32, I34, I36, I61, I65, I70, I71, I74, I75, I82, I83, I84, I89, I90, I93, I96, I100, I108, I117, I124, I127, I136, I137, I138, I140, I145, I149, I153, I155, I156, I157, I158, I160, I162, I163, I166, I167, I168, I174, I178, I179, I180
+- **julia** (29): I04, I20, I21, I34, I36, I40, I61, I65, I70, I74, I76, I85, I89, I90, I100, I121, I122, I136, I138, I140, I149, I153, I160, I161, I174, I176, I178, I179, I180

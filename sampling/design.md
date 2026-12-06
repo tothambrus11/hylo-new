@@ -1,6 +1,6 @@
 # D3 Sampling design (all four languages)
 
-Status: **version 3, provisional** (2026-12-06). This document governs the
+Status: **version 4** (2026-12-06), governing the main-study draw. This document governs the
 frames for C++, Rust, Swift and Julia (`frames/*.md`) and every draw from them.
 Changes after the pilot are recorded in the change log at the end; nothing below may
 be changed after the main-study draw without a logged deviation.
@@ -357,7 +357,7 @@ to sampled units after cloning and lead to replacement (section 6.4).
 | E3 | Remove near-duplicate repositories | post | Jaccard similarity of the sets of normalised-content hashes of `X` files >= 0.8 with a unit earlier in draw order (or with a reference case) | whole-repository copies, templates and re-uploads would double-count (see 5.1 for file level) |
 | E4 | Minimum size | post (pre proxy for Rust: `crate_size` < 1 KB excluded as placeholder) | `L_i >= L_min = 300` | below this there are almost no traversal sites; removes placeholders and name squatting |
 | E5 | Minimum relevance in time | pre where dated, else post | last release or pinned-commit date on or after the language's stability date: Rust 2015-05-15 (1.0), Swift 2016-09-13 (Swift 3), Julia 2018-08-08 (1.0), C++ 2011-09-01 (C++11 published) | pre-stability code uses obsolete protocol designs; old but still-used code stays (no "recently active" rule, which would bias toward new code) |
-| E6 | Exclude tutorials, coursework, exercise solutions, book companion code | pre, **all frame domains** (name/description pattern `common.py:E6_PATTERN`, version E6-v2) + post (labeller confirms) | E6-v2 = v1 list (`advent-of-code`, `aoc`, `exercism`, `leetcode`, `homework`, `assignment`, `course`, `tutorial`, `learning-`, `-examples`, `kata`, `practice`) plus the C++ additions (`exercise`, `cs\d{2,3}`, `lab\d`, `dotfiles`, `koans`, `codeforces`, `competitive-programming`), with word boundaries; `solutions` only after an exercise word (`leetcode-solutions`) or as `solutions to`; false-positive rate measured in the pilot (R4) | not production code; counted, so their share is known; the host-level frame may keep them as a flagged sensitivity stratum |
+| E6 | Exclude tutorials, coursework, exercise solutions, book companion code | pre, all frame domains, **on names only** (v4, D-008: repository name, i.e. the last path segment of the canonical URL, and registry package names; not owner names, not descriptions; `common.py:e6_names`, pattern E6-v2) + post (labeller confirms) | E6-v2 pattern: v1 list plus the C++ additions with word boundaries; `solutions` only after an exercise word or as `solutions to`. Applied to descriptions it removed real libraries (description "Efficient Learning of ..."), hence names only | not production code; counted |
 | E7 | Generated or vendored code | post, file level | codebook detector (generated headers, `linguist-generated`, `vendor/`, `third_party/`, `*.pb.*`, bindgen output); if the rest is `< L_min`, ineligible | protocol usage of generators is not human usage |
 | E8 | Archived repositories are **kept** | — | flag recorded | archived code is still depended on; excluding it adds temporal bias |
 | E9 | Yanked / withdrawn packages | pre | all versions yanked (Rust); registry-deleted | not available for use |
@@ -366,8 +366,11 @@ to sampled units after cloning and lead to replacement (section 6.4).
 | E12 | Non-`X` repository | pre (only for units *positively* classified as another language, R4) + post | pre: a declared language (registry membership, catalogue language field) or, failing that, the GitHub label says another language; units of unknown language stay in the frame in their own stratum and are screened after drawing; post: `X` code below `L_min` | registry metadata and GitHub labels can be wrong; unknown-language units must not vanish silently |
 
 Language is attributed **per file**, never from the repository's language label
-(methods-lessons F11). The extension table, including the rule for C/C++ `.h`
-headers, lives in the `spec/` codebook and is tested on the pilot.
+(methods-lessons F11). v4 (D-023): the frozen extension table (including the rule for
+C/C++ `.h` headers), a file-size cap (files above 3 MB become blocks or are skipped as
+in `main-study/region-frame.md` §1), per-unit time limits and manifest search below the
+repository root are part of the frozen phase-1 procedure, documented with each
+language's `build-env.md`.
 
 ### 5.1 Deduplication and vendored code (three levels; methods-lessons F9)
 
@@ -422,8 +425,11 @@ this order is a simple random sample without replacement of size `n_h` from
 stratum `h`, so `pi_i = n_h / N_h`. Hash-based PRNs make the draw reproducible from
 the frame alone, independent of row order, and stable when the frame is refreshed
 (a unit keeps its number), which allows coordination between pilot and main sample.
-Seeds: pilot `D3-pilot-2026-12-06`; main study: a new seed published in the
-pre-registration before the main frame snapshot.
+Seeds: pilot `D3-pilot-2026-12-06`; main study `MAIN-2026-12-06` (v4; the
+coordinator's instruction, which differs from the pattern `D3-main-<freeze date>` in
+`main-study/sampling-plan.md` §9; see `main-study/sample/README.md`). All salted
+stages use `common.prn(seed, language, key, salt)` =
+`sha256(f"{seed}|{salt}|{language}|{key}")`.
 
 ### 6.3 Allocation
 - **Pilot**: equal allocation across popularity tiers within the registry frame
@@ -436,16 +442,27 @@ pre-registration before the main frame snapshot.
   draw is PRN-ordered, taking the first `k` rows per tier of these files is still a
   valid stratified random sample, so the coordinator can shrink the registry share
   (for example to 6 per tier, 24 units) without redrawing.
-- **Main study**: (a) take-all stratum: the top `K` units by `D_i` (`K` set from the
-  pilot so that the take-all stratum holds a fixed share, provisionally 50%, of total
-  `D` in the registry frame, capped at 15% of the sample); (b) the remaining sample
-  allocated across strata by power allocation `n_h proportional to N_h^q * S_h`
-  (Bankier 1988) with `q = 0.5` as the compromise between the per-repository
-  estimand (wants proportional, `q = 1`) and the per-dependents estimand (wants the
-  head oversampled); `S_h` from the pilot; minimum 5 per explicit stratum.
-- Across frame domains: allocation is decided per language once the colleague's
-  frames give `N_h`; provisionally registry (`R` + `D`) 50%, application 25%, host-level 25%
-  of each language's sample, with weights correcting the disproportion.
+- **Main study** (v4; `main-study/sampling-plan.md` §4 governs, decision D-025):
+  (a) **take-all stratum**: registry units ranked by owner-filtered `D_i` (1.3), ties
+  by PRN; `K` = the smallest number holding 50% of total `D`, capped at 15% of the
+  language's labelled sample: C++ 33 (to be recomputed on repository units), Rust 28,
+  Swift 31, Julia 25. Take-all units leave their tier strata; `pi_i = 1`; they are not
+  walked (an ineligible take-all unit is recorded and not replaced).
+  (b) **power allocation** over the remaining strata, `n_h` proportional to
+  `N_h^0.75` (q = 0.75, not the v1 provisional q = 0.5, and not the 50/25/25 split over
+  frame domains, which would triple the C++ and Swift variance of the per-repository
+  estimand), at least 5 per stratum, `n_h <= N_h`; strata smaller than their
+  allocation are taken whole. The allocation table per stratum and language is the
+  plan's §4.1 table (labelled eligible repositories): R T1-T4 Rust 5/14/42/50, Swift
+  5/5/13/15, Julia 5/9/29/34, C++ 5/5/5/5; D (C++) arduino 8, ros2 5, spack 5; A 5 per
+  tier; H C++ 5/17/56/58, Rust 5/5/15/12, Swift 5/16/52/52, Julia 5/5/17/14; totals
+  C++ 227, Rust 196, Swift 214, Julia 163. H is split between H1 and H2 in proportion
+  to estimated eligible size (at least 5 in H2 where H2 yields 5 eligible units).
+  (c) Within a stratum the order is the PRN order (simple random sampling). The plan's
+  "systematic draw over the implicit sort" (provisional domain, first-release year) is
+  **not** used: replacing an ineligible unit by "the next unit" breaks a systematic
+  interval, and the coordinator asked for PRN-ordered lists with reserves. Domain
+  balance is checked after the draw.
 
 ### 6.4 Walking the order: replacements and ineligibles
 For each stratum, units are processed in PRN order. Each processed unit receives one
@@ -458,6 +475,10 @@ outcome code, recorded in the sample file and never deleted:
 | `NR-clone` | eligible but clone failed (size limit, LFS, timeout) | no | yes, next in order |
 | `BUILD-FAIL` | phase-2 build failed | yes (it is an outcome) | **no** |
 | `PILOT` | unit was in the pilot (main study only) | no | yes |
+
+The sample files list, per stratum, the units in PRN order up to rank
+`4 n_h` (the `n_h` planned units plus a reserve of `3 n_h`, or the whole stratum if
+smaller), so the walk needs no new draw. The take-all stratum is not walked.
 
 Because ineligible units are replaced by the next unit in random order, the
 eligible sample is a simple random sample of the eligible units in the stratum and
@@ -500,113 +521,84 @@ these meanings; language-specific extras follow, prefixed `x_`:
 
 The pinned SHA and commit date at clone time are added when the unit is cloned.
 
+Main-study sample files (v4) use the same core columns with `provisional = no`,
+`outcome = PENDING` until the walk, `n_h` = planned size, `pi_i` and `w_i` empty until
+the walk (take-all: 1), and these extras after the core: `takeall` (0/1),
+`full_arm_provisional` (1 if the row's rank is a full-arm slot, see 7.1),
+`D_i`, `check_rank_limit` (URL checked up to this rank), then `x_` columns
+(`x_tarball_pin` = `name@version sha256=<.crate hash>` for registry-tarball units).
+
 ---
 
-## 7. Multi-phase structure and site-level sampling for labels
+## 7. Phases, labelling design and the full-level arm (v4)
 
-Revised after the prior-work scan (`PLAN.md` D5 revised; methods-lessons section 0.2,
-S1, S2, S5, S7). The v1 draft calibrated the proxies against the full analyzer and
-used labels only to test transport; that is dropped. **Double-labelled sites are the
-reference standard; the full analyzer is a second, better proxy whose accuracy is
-measured against the labels.** I agree with this change: the full analyzer can only
-run where the build succeeds, so it cannot be a reference for unbuildable
-repositories (positivity), whereas labelling reads source and reaches every
-repository.
+v4 follows decisions D-018 to D-024 and `main-study/sampling-plan.md` §5, §7, §8. **The
+headline estimates come from labels** (D-018); analyzer output is used only to
+stratify regions and as an auxiliary in a model-assisted estimator. The v3 site
+samples A and B are replaced by the region design below (D-019).
 
 ### 7.1 Repository phases
 
-- **Phase 1 (every sampled repository)**: clone, file-level language attribution,
-  deduplication (5.1), size count, the cheap proxy rungs, and a **build attempt**
-  with a fixed recipe, toolchain and time budget (Rust `cargo check`; Swift
-  `swift build` on Linux, and macOS CI for Apple-only packages; Julia
-  `Pkg.instantiate` + precompile; C++ CMake/Meson configure with compile-commands
-  export). **Swift build platform** (ruling R3): about 80% of Swift units need an
-  Apple platform (applications.md section 3: 73 of 80 host-level repositories import
-  Apple-only frameworks; SPI shows no Linux build for 52 of 78 packages, and for 21 of
-  37 pilot packages with collection data). The platform is chosen per unit by a fixed
-  rule: Linux if the unit has a `Package.swift`, SPI reports a Linux build or no
-  Apple-only framework import is found; otherwise the macOS runner of this
-  repository's CI (macOS 26.7, Swift 6.3.3, Xcode 26.6; verified by the coordinator,
-  **secondary** here) with `swift build` or `xcodebuild` against the macOS or iOS
-  Simulator destination, no code signing. The platform used is a recorded covariate;
-  Swift results are never restricted to Linux-buildable units, which would bias
-  toward server and algorithm packages (B10, B28). The full analyzer for Swift
-  (phase 2) runs on macOS for those units, so phase-2 cost for Swift is dominated by
-  macOS runner time, which the pilot must measure.
-  The build attempt is now mandatory for every unit, because build status
-  is a stratification variable for labelling (7.2) and the build-status comparison
-  needs it everywhere (methods-lessons S11). Outcome: `BUILD-OK` or `BUILD-FAIL`
-  with failure stage (dependency resolution, configure, compile, platform
-  unavailable, timeout), toolchain version and log. Build failures are never
-  replaced.
-- **Phase 2 (random subsample, full analyzer)**: within each phase-1 stratum, the
-  units with the smallest second PRN `v_i = sha256(f"{seed}|phase2|{language}|{url}")`,
-  `m_h` per stratum (pilot: at least 10 per language, `m_h` proportional to `n_h`, at
-  least 2 per stratum). Phase-2 inclusion probability `pi_i * m_h / n_h`. The draw
-  does **not** look at build status; units whose build failed get outcome
-  `FULL-NA-BUILD` (an outcome, not a replacement), so the phase-2 sample estimates
-  the full analyzer's reach as well as its accuracy. Cost-optimal sizing of phase 2
-  versus labelling for the main study follows Tenenbein's double-sampling
-  allocation using pilot costs (methods-lessons S2).
-- **Comparisons** between buildable and unbuildable units, using data that exist for
-  both: proxy-estimated site densities and capability shares, **label-based**
-  capability shares (7.2), size, age, era, domain, organisation type, dependency
-  count, platform-specificity. Every estimate is also reported by build status.
+- **Phase 1 (every sampled repository)**: clone at the pin, per-file language
+  attribution with the frozen extension table, a file-size cap, per-unit time limits,
+  manifest search below the repository root (D-023), deduplication (5.1), size count,
+  the frozen syntax-level proxy (needed for the region frame), and eligibility.
+- **Swift build platform** (D-009, replacing ruling R3's rule): a Swift unit is built
+  on macOS (this repository's CI runner, macOS 26.7, Swift 6.3.3, Xcode 26.6) whenever
+  an Apple-only framework import (UIKit, AppKit, SwiftUI, Combine, and the other
+  frameworks in the frozen list) is found in its in-scope sources, **whether or not it
+  has a `Package.swift`**. Conditional compilation is honoured: an import inside a
+  `#if canImport(X)`, `#if os(...)` or `#if targetEnvironment(...)` branch whose
+  condition is false on Linux does not count, so a package that guards its UIKit
+  import builds on Linux. Otherwise Linux. The platform used is a covariate. The
+  manifest-based v3 rule sent 14 of 28 Apple-dependent pilot units to Linux, where
+  they cannot build (`pilot/README.md`).
+- **Full-level comparison arm** (D-022): in every stratum a random half of the
+  labelled repositories (`ceil(n_h/2)`) runs the full level under the frozen generic
+  build procedure; build failures are outcomes, never replaced; no headline estimate
+  uses it. Because the labelled units of a stratum are known only after the walk, the
+  half is drawn now as **slots**: among slot numbers `1..n_h` the `ceil(n_h/2)` with the
+  smallest `prn(seed, language, f"{stratum}|slot{s}", salt="full")`; the unit that
+  fills slot `s` (the `s`-th eligible, cloned unit in walk order) is in the arm. For the
+  take-all stratum (fixed membership) the `ceil(K/2)` units with the smallest
+  `prn(seed, language, url, salt="full")`. Inclusion probability
+  `pi_i * ceil(n_h/2) / n_h`. Slot selection is independent of the units, so the arm
+  is a simple random sample of half of the labelled units; it differs from the plan's
+  unit-keyed PRN only in being fixable before any clone, as the coordinator required.
+- **Comparisons** by build status (of the arm) use labels, which exist for every
+  repository.
 
-### 7.2 Phase 3: site samples for double labelling
+### 7.2 Regions: the labelled units (D-019, sampling plan §5)
 
-Labels come from **all phase-1 repositories regardless of build status**. Two site
-samples are drawn per repository, because precision needs proxy-detected sites and
-recall needs code the proxy may have missed.
+- **Region frame** (`main-study/region-frame.md`): outermost function regions
+  (functions over 200 code lines split into parts) and 50-code-line blocks of the
+  remaining top-level code, built on the frozen proxy before any region is drawn.
+- **Proxy strata** per repository: R (a predicted traversal site of class multipass or
+  bidirectional), T (otherwise a predicted traversal site), Q = A u N (predicted access
+  sites only, or none).
+- **Three regions per repository**, one simple random draw per stratum by smallest
+  `prn(seed, language, f"{url}|{region_id}", salt="region")`; if R is empty its slot
+  goes to T (then Q); if T is empty, to Q (then R); a repository with fewer than three
+  regions is labelled whole. `pi_r|i = m_g / M_g` (`m_g` = 1, or 2 where a slot moved);
+  every site in a sampled region is labelled; `pi_j = pi_i pi_r|i`.
+- Totals: C++ 681, Rust 588, Swift 642, Julia 489 regions (2,400).
 
-**Sample A (proxy-detected sites; precision and the confusion matrix).**
-- Population: in-scope sites (primary scope of 5.1, non-test and test regions both
-  eligible, region recorded) detected by the **syntax-tree proxy rung**, which runs
-  on every repository. Each site carries the proxy-predicted needed-capability class
-  `c` in {single pass, multipass, bidirectional, random access, unknown}.
-- Strata: repository `i` x predicted class `c`; build status is a property of `i`, so
-  stratification by build status is implied, and with every phase-1 repository
-  included both build groups are covered in proportion to their numbers. If the
-  pilot shows one build group below 25% of repositories, the main study oversamples
-  that group's repositories at the labelling phase (third-phase PRN draw of
-  repositories within build status) and weights back.
-- Allocation: a fixed budget of `k = 10` sites per repository (all sites if fewer),
-  spread **equally across the predicted classes present** in that repository, with
-  any remainder going to the classes with most sites; this oversamples proxy-rare
-  classes (bidirectional, random access) as S7 recommends and spreads labels over
-  many repositories rather than many sites in few (S5).
-- Within each repository x class cell, `k_ic` sites are chosen by smallest PRN
-  `sha256(f"{seed}|siteA|{language}|{url}|{site_id}")`, where `site_id` is the
-  file path, byte offset and proxy version. Conditional inclusion probability
-  `pi_{j|i} = k_ic / M_ic` (`M_ic` = proxy-detected sites of class `c` in repo `i`);
-  overall `pi_j = pi_i * pi_{j|i}`; weight `1 / pi_j`.
-- Pilot size: up to 400 sites per language (40 repositories x 10).
+### 7.3 Labelling (D-024)
 
-**Sample B (random code regions; recall / missed sites).**
-- In each repository, `r = 3` in-scope source lines are drawn by PRN
-  (`sha256(f"{seed}|siteB|{language}|{url}|{path}:{line}")`, smallest three over all
-  in-scope non-blank lines); the enclosing function (or a 50-line window for
-  top-level code) is the labelling unit, and the labellers mark **every**
-  traversal site in it, whether the proxy found it or not.
-- Inclusion probability of function `f` with `len_f` lines in repo `i`:
-  `1 - C(L_i - len_f, 3) / C(L_i, 3)`, about `3 len_f / L_i`; stored per unit. Duplicate
-  draws of the same function count once.
-- Pilot size: 120 functions per language. These give detection recall of each proxy
-  rung and of the full analyzer, and an independent estimate of site density.
-
-**Labelling protocol.** Two independent labellers per site (automated agents in the
-preliminary phase per revised D5, with a human spot-check of a random 10% of sites,
-stratified by class, before the main study relies on the codebook). Labellers see
-source only, not proxy output or build status. Agreement is reported as
-Krippendorff's alpha, raw agreement and per-class agreement (S9). Disagreements are
-adjudicated and the adjudicated label is the reference.
-
-**Estimation.** Proxy and full-analyzer error (precision, recall, confusion matrix)
-are estimated with the site weights above, **separately by build status**, with
-repository-clustered intervals (S5). Prevalence correction uses confusion-matrix
-estimates stratified by the covariates that drive error (S3); regressions on
-covariates use design-based prediction-powered estimators with the known label
-inclusion probabilities (S4).
+- **Single labelling, with a double-labelled quarter**: every region is labelled once;
+  in each language the 25% of regions with the smallest
+  `prn(seed, language, f"{url}|{region_id}", salt="double")` are labelled by a second,
+  independent labeller and adjudicated; adjudicated labels replace the single label;
+  the pairs feed the label-error sensitivity analysis. 3,000 tasks in all.
+- Labellers see no strata or proxy output; batches are a seeded shuffle; isolated
+  directories and the independence audit (D-016) per batch. Agreement statistics as in
+  methods-lessons S9. Labellers are automated agents; a human check of a sample is
+  still owed (D-002).
+- **Estimation**: per-repository, per-line and per-dependents estimators of
+  `main-study/sampling-plan.md` §9 (ratio estimators over `phat_i = Yhat_i/Nhat_i` with
+  region expansion), model-assisted variant with the region proxy counts as
+  auxiliaries; undetermined candidates excluded and, as a bound, included (D-021);
+  repository-level linearisation with Rao-Wu bootstrap as a check.
 
 ---
 
@@ -741,6 +733,10 @@ Main sample size per language and estimand:
 `n = (sum_h W_h S_h)^2 / (e^2 / z^2 + sum_h W_h S_h^2 / N)`, inflated by the design
 effect for ratio estimands, divided by (eligibility rate x response rate), with
 `e` the target half-width fixed in the pre-registration.
+
+Pilot practice (D-012): pilot units were not replaced when ineligible, so the pilot
+estimates eligibility rates directly (registry: Rust 14 of 20, Swift 19 of 20, Julia 18
+of 20 eligible, all others E4 minimum size, `pilot/runs/<language>/units-status.csv`).
 
 **Keeping the pilot out of the confirmatory sample.** All pilot units (every unit
 processed in the pilot walk, including ineligibles) are listed by canonical URL and
@@ -897,3 +893,14 @@ Column order: core columns first in the 6.5 order.
   E6-v2, same-owner rule for `D_i`, pre-draw language screen only for positive
   classifications, unknown-language stratum `U`, one canonicalisation and PRN key,
   common pilot-sample schema (6.5); biases B33-B37.
+- v4 (2026-12-06): main-study version. Allocation from `main-study/sampling-plan.md`
+  §4 (take-all by owner-filtered `D_i`, K = 33/28/31/25; power allocation q = 0.75,
+  at least 5 per stratum; per-stratum table) replaces the v1-v3 provisional allocation
+  (6.3); PRN order within strata instead of a systematic draw over the implicit sort,
+  with reserve lists to rank 4 n_h (6.3, 6.4); main seed `MAIN-2026-12-06` (6.2); E6 on
+  names only (D-008); Swift platform by Apple-only imports honouring conditional
+  compilation (D-009); per-file language attribution, file-size cap, time limits and
+  manifest search frozen (D-023); section 7 replaced: labels are the estimates (D-018),
+  three regions per repository from proxy strata R, T, Q (D-019), single labelling
+  with a double-labelled quarter (D-024), full-level arm as a random half drawn by
+  slots (D-022); main-study columns of 6.5.

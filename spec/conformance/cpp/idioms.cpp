@@ -6,6 +6,9 @@
 // gen/generated_sum.cpp (I99), header_site.h + tu_a.cpp + tu_b.cpp (I100).
 #include <algorithm>
 #include <cassert>
+#include <cstring>
+#include <iterator>
+#include <ostream>
 #include <cstddef>
 #include <deque>
 #include <execution>
@@ -17,6 +20,9 @@
 #include <optional>
 #include <ranges>
 #include <span>
+#include <stdexcept>
+#include <string_view>
+#include <array>
 #include <string>
 #include <tuple>
 #include <unordered_map>
@@ -603,6 +609,317 @@ long idiom_I109_nested_pairs_loop(const std::vector<int>& a, int t) {
 int idiom_I110_is_empty_check(const std::vector<int>& v) {
   if (v.empty()) return 0;  // SITE I110.a
   return 1;
+}
+
+// ======================================================================== spec v2 idioms
+// (I111-I180; each covers a codebook v2 rule, see ../catalogue.md)
+
+long idiom_I111_bound_equals_creation_length(int n) {
+  std::vector<int> a(n, 1);
+  long s = 0;
+  for (int i = 0; i < n; ++i) s += a[i];  // SITE I111.a
+  return s;
+}
+
+double idiom_I112_bound_unrelated_prefix(const double* p, int n) {
+  double s = 0;
+  for (int i = 0; i < n; ++i) s += p[i];  // SITE I112.a
+  return s;
+}
+
+int idiom_I113_slice_local_multi(const std::vector<int>& v, std::size_t lo, std::size_t hi) {
+  std::span<const int> s = std::span<const int>(v).subspan(lo, hi - lo);  // SITE I113.a
+  int t = 0;
+  for (int x : s) t += x;  // SITE I113.b
+  return t + static_cast<int>(s.size());  // SITE I113.c
+}
+
+int consume_span(std::span<const int> s) {
+  int t = 0;
+  for (int x : s) t += x;  // HELPER-SITE (belongs to consume_span, not compared)
+  return t;
+}
+
+int idiom_I114_slice_passed_unknown(const std::vector<int>& v, std::size_t k) {
+  return consume_span(std::span<const int>(v).subspan(k));  // SITE I114.a
+}
+
+int idiom_I115_whole_range_view_trap(const std::vector<int>& v) {
+  return consume_span(std::span<const int>(v));  // NOSITE I115
+}
+
+int idiom_I116_const_bounds_slice_sum(const std::vector<int>& v) {
+  return std::accumulate(v.begin() + 2, v.begin() + 5, 0);  // SITE I116.a
+}
+
+std::size_t idiom_I117_raw_view_iso_c(const std::string& s) {
+  return std::strlen(s.c_str());  // SITE I117.a
+}
+
+std::string idiom_I119_string_concat_two(const std::string& a, const std::string& b) {
+  return a + b;  // SITE I119.a
+}
+
+std::string idiom_I120_string_concat_literal(const std::string& s) {
+  return s + ".txt";  // SITE I120.a
+}
+
+void idiom_I121_string_append_seq(std::string& s, const std::string& t) {
+  s += t;  // SITE I121.a
+}
+
+std::string idiom_I122_string_decode_ctor(const std::vector<char>& bytes) {
+  return std::string(bytes.begin(), bytes.end());  // SITE I122.a
+}
+
+std::string idiom_I123_string_conversion_trap(std::string_view sv) {
+  return std::string(sv);  // NOSITE I123
+}
+
+bool idiom_I128_retraversal_branches(const std::vector<int>& a, bool c, int x) {
+  if (c) return std::find(a.begin(), a.end(), x) != a.end();  // SITE I128.a
+  return std::any_of(a.begin(), a.end(), [x](int y) { return y > x; });  // SITE I128.b
+}
+
+long idiom_I129_nested_rerun_other_source(const std::vector<int>& a, const std::vector<int>& b) {
+  long n = 0;
+  for (int x : a)    // SITE I129.a
+    for (int y : b)  // SITE I129.b
+      if (x == y) ++n;
+  return n;
+}
+
+int idiom_I130_continued_cursor(const std::vector<int>& v) {
+  auto it = v.begin();
+  while (it != v.end() && *it == 0) ++it;  // SITE I130.a
+  int s = 0;
+  for (; it != v.end(); ++it) s += *it;  // SITE I130.b
+  return s;
+}
+
+std::size_t idiom_I131_secondary_cursor_compaction(const std::vector<int>& a, std::vector<int>& out) {
+  std::size_t k = 0;
+  for (std::size_t i = 0; i < a.size(); ++i) {  // SITE I131.a
+    if (a[i] > 0) {
+      out[k] = a[i];
+      ++k;
+    }
+  }
+  return k;
+}
+
+int idiom_I132_foreach_var_index(const std::vector<int>& a, const std::vector<std::size_t>& idxs) {
+  int s = 0;
+  for (std::size_t idx : idxs) s += a[idx];  // SITE I132.a
+  return s;
+}
+
+int idiom_I133_derived_local_index(const std::vector<int>& a, std::size_t cols) {
+  std::size_t rows = a.size() / cols;
+  int s = 0;
+  for (std::size_t r = 0; r < rows; ++r) {  // SITE I133.a
+    for (std::size_t c = 0; c < cols; ++c) {
+      std::size_t k = r * cols + c;
+      s += a[k];
+    }
+  }
+  return s;
+}
+
+int idiom_I134_header_subscript_outer(const std::vector<std::vector<int>>& m) {
+  int s = 0;
+  for (std::size_t i = 0; i < m.size(); ++i)  // SITE I134.a
+    for (int x : m[i]) s += x;                // SITE I134.b
+  return s;
+}
+
+int idiom_I135_bounds_check_guard(const std::vector<int>& a, std::size_t i) {
+  return i < a.size() ? a[i] : 0;  // SITE I135.a
+}
+
+void idiom_I136_erase_remove_two_statements(std::vector<int>& v) {
+  auto it = std::remove_if(v.begin(), v.end(), [](int x) { return x < 0; });
+  v.erase(it, v.end());  // SITE I136.a
+}
+
+void idiom_I137_resize_vec(std::vector<int>& v, std::size_t n) {
+  v.resize(n);  // SITE I137.a
+}
+
+std::size_t idiom_I138_find_first_of_set(const std::string& s) {
+  return s.find_first_of(" \t");  // SITE I138.a
+}
+
+template <class T>
+std::size_t idiom_I139_generic_element_only(const std::vector<T>& v) {
+  std::size_t n = 0;
+  for (const T& x : v) {  // SITE I139.a
+    (void)x;
+    ++n;
+  }
+  return n;
+}
+
+struct Obj {
+  int alpha;
+};
+
+void idiom_I141_reference_element_field_write(const std::vector<Obj*>& ws) {
+  for (Obj* w : ws) w->alpha = 0;  // SITE I141.a
+}
+
+int idiom_I142_assert_in_loop(const std::vector<int>& v) {
+  int s = 0;
+  for (int x : v) {  // SITE I142.a
+    assert(x >= 0);
+    s += x;
+  }
+  return s;
+}
+
+int idiom_I143_throwing_check_in_loop(const std::vector<int>& v) {
+  int s = 0;
+  for (int x : v) {  // SITE I143.a
+    if (x < 0) throw std::invalid_argument("negative element");
+    s += x;
+  }
+  return s;
+}
+
+[[noreturn]] void idiom_I144_infinite_source_loop(std::vector<long>& log) {
+  for (long n : std::views::iota(0L)) log.push_back(n);  // SITE I144.a
+  __builtin_unreachable();
+}
+
+void sink_call();
+void idiom_I146_counting_foreach_trap() {
+  std::ranges::for_each(std::views::iota(0, 3), [](int) { sink_call(); });  // NOSITE I146
+}
+
+bool contains(const std::vector<int>& v, int x) {
+  return std::find(v.begin(), v.end(), x) != v.end();  // HELPER-SITE (belongs to contains, not compared)
+}
+
+bool idiom_I147_repo_wrapper_call_trap(const std::vector<int>& v, int x) {
+  return contains(v, x);  // NOSITE I147
+}
+
+struct Counter {
+  int n;
+  int size() const { return n; }
+};
+
+int idiom_I148_user_method_trap(const Counter& c) {
+  return c.size();  // NOSITE I148
+}
+
+int idiom_I150_first_element(const std::vector<int>& v) {
+  return v[0];  // SITE I150.a
+}
+
+constexpr std::size_t CENTER = 2;
+int idiom_I151_const_index_named(const std::vector<int>& v) {
+  return v[CENTER];  // SITE I151.a
+}
+
+int idiom_I156_fixed_pair_record(int lo, int len) {
+  std::array<int, 2> sp{lo, len};
+  int a = sp[0];  // SITE I156.a
+  int b = sp[1];  // SITE I156.b
+  return a + b;
+}
+
+template <class T>
+void idiom_I158_generic_method_undetermined(T& t) {
+  t.push_back(1);  // SITE I158.a
+}
+
+struct Ring {
+  std::vector<int> d;
+  int operator[](std::size_t i) const { return d[i % d.size()]; }  // HELPER-SITE (belongs to Ring, not compared)
+};
+
+int idiom_I159_repo_type_positional_subscript(const Ring& r, std::size_t k) {
+  return r[k];  // SITE I159.a
+}
+
+int idiom_I160_straight_line_cursor(const std::vector<int>& v) {
+  auto it = v.begin();
+  int a = *it;  // SITE I160.a
+  ++it;
+  int b = *it;  // SITE I160.b
+  return a - b;
+}
+
+int idiom_I161_back_via_prev_end(const std::vector<int>& v) {
+  return *std::prev(v.end());  // SITE I161.a
+}
+
+void idiom_I163_slice_assign_dest(std::vector<int>& v, const std::vector<int>& x) {
+  std::copy(x.begin(), x.begin() + 2, v.begin() + 2);  // SITE I163.a
+}
+
+void idiom_I164_merge_maps(std::unordered_map<int, int>& m1, const std::unordered_map<int, int>& m2) {
+  m1.insert(m2.begin(), m2.end());  // SITE I164.a
+}
+
+bool idiom_I165_size_compare_zero(const std::vector<int>& v) {
+  return v.size() > 0;  // SITE I165.a
+}
+
+bool is_prefix(std::span<const int> p, std::span<const int> s) {
+  if (p.empty()) return true;
+  if (s.empty() || p[0] != s[0]) return false;
+  return is_prefix(p.subspan(1), s.subspan(1));  // SITE I169.a
+}
+
+int idiom_I169_recursion_mismatch_exit(const std::vector<int>& p, const std::vector<int>& s) {
+  return is_prefix(p, s) ? 1 : 0;
+}
+
+int idiom_I170_worklist_loop(std::vector<int>& st) {
+  int n = 0;
+  while (!st.empty()) {  // SITE I170.a
+    int x = st.back();
+    st.pop_back();
+    if (x > 1) st.push_back(x / 2);
+    ++n;
+  }
+  return n;
+}
+
+void idiom_I171_descending_interior_start(const std::vector<int>& a, long s, std::vector<int>& out) {
+  for (long i = s; i >= 0; --i) out.push_back(a[i]);  // SITE I171.a
+}
+
+long idiom_I172_modulo_wrap_neighbour(const std::vector<int>& a) {
+  std::size_t n = a.size();
+  long s = 0;
+  for (std::size_t i = 0; i < n; ++i) s += a[i] * a[(i + 1) % n];  // SITE I172.a
+  return s;
+}
+
+void idiom_I173_reversed_lockstep(const std::vector<int>& a, const std::vector<int>& b, std::vector<int>& out) {
+  for (std::size_t i = a.size(); i-- > 0;) out.push_back(a[i] + b[i]);  // SITE I173.a
+}
+
+void idiom_I174_stream_sink_copy(const std::vector<int>& v, std::ostream& os) {
+  std::copy(v.begin(), v.end(), std::ostream_iterator<int>(os, " "));  // SITE I174.a
+}
+
+void use_at(const std::vector<int>& v, std::size_t i);
+void idiom_I175_escaping_loop_position(const std::vector<int>& v) {
+  for (std::size_t i = 0; i < v.size(); ++i) use_at(v, i);  // SITE I175.a
+}
+
+int idiom_I176_conditional_compilation(const std::vector<int>& v) {
+  int s = 0;
+#if defined(CONF_FAST_PATH)
+  for (int x : v) s += x;  // SITE I176.a
+#else
+  for (int x : v) s += x;  // SITE I176.b
+#endif
+  return s;
 }
 
 }  // namespace conf

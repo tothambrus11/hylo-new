@@ -24,7 +24,7 @@ import tomllib
 from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import canonical_url, e6_match, assign_tiers  # noqa: E402
+from common import canonical_url, e6_names, assign_tiers  # noqa: E402
 from domain_rules import label, RULES_VERSION  # noqa: E402
 
 STABILITY_DATE = "2018-08-08"  # Julia 1.0, rule E5
@@ -244,7 +244,7 @@ def main():
             excl.append("E5")
         if any(p["fork"] is True for p in ps):
             excl.append("E1fork-flag")  # recorded; registry-declared forks are kept
-        if e6_match(key, *names) or e6_match(lead["description"]):
+        if e6_names(key, names):
             excl.append("E6")
         if key in LANG_IMPL:
             excl.append("E11")

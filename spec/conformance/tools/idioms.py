@@ -519,6 +519,332 @@ idiom("I109", "nested_pairs_loop", "Count pairs i<j with a[i]+a[j]==t via nested
 idiom("I110", "is_empty_check", "Branch on whether an array is empty.", nat(),
       [rec("a", "access", [("is_empty", T)], [src("input", CG, "")], "scalar", kind="access")], "is_empty")
 
+# ================================================================ version 2 idioms (I111-I180)
+# Each covers a rule changed or added in codebook v2; the pilot task that motivated it is
+# cited in `covers` (pilot/labels/pilot-sites/<language>/tasks.jsonl).
+SV = "slice_view"
+STR = "string"
+RB = "raw_buffer"
+# ---- R-LOOP-4 bounds
+idiom("I111", "bound_equals_creation_length",
+      "Create an array of n ones in the function, then sum it with an index loop bounded by n (not a size query).",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="index_loop", idiom="fold")],
+      "R-LOOP-4.2 creation length: end reached (T31f2ca6dfd74, Ta2a519506254, T05c744e67931)")
+idiom("I112", "bound_unrelated_prefix",
+      "Sum the first n doubles of a buffer received with a separate length parameter (pointer and length where the language has raw pointers).",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", RB, "sequenced")], "loop", kind="index_loop", idiom="fold",
+           early="count",
+           overrides={"rust": {"sources.0.class": SV}, "julia": {"sources.0.class": CG}})],
+      "R-LOOP-4 prefix; raw_buffer class (T91bc4f289ad7, T9828d57c4069, Te9d623ee0e89); codebook 8.11")
+# ---- slices
+idiom("I113", "slice_local_multi",
+      "Bind a slice v[lo..hi] to a local, sum it with a loop and add its length.", nat(),
+      [rec("a", "access", [("slice", "lazy", {"lo": "variable", "hi": "variable"})], [src("input", CG, "random")], "view",
+           kind="access"),
+       rec("b", "loop", [("for_each", T)], [src("input", SV, "finite")], "loop", kind="foreach_loop", idiom="fold"),
+       rec("c", "access", [("size", T)], [src("input", SV, "exact")], "scalar", kind="access")],
+      "R-UNIT-2 v2 (slices not merged), R-UNIT-9 standalone slice (T335e1be70d1f, Tb1c2b587f839, T7b48ee1135a2)")
+idiom("I114", "slice_passed_unknown", "Pass the slice v[k..] to a project-defined function.", nat(),
+      [rec("a", "access", [("slice", "lazy", {"lo": "variable", "hi": "absent"})], [src("input", CG, "random")],
+           "lazy_escape", kind="access", escapes=True, escape_kinds=["passed_unknown"])],
+      "R-UNIT-9: standalone slice is an access site, early_exit none, escapes (Tfec7b724381e, Te04566118f25)")
+idiom("I115", "whole_range_view_trap", "Pass a whole-range view of an array to a project-defined function: not a site.",
+      nat(), [], "R-CANON-7 v2 / R-EXCL-12 whole-range identity view; trap (Tacfb5abb0595, T83df15b3dbd8, Tfa2b606a139c)")
+idiom("I116", "const_bounds_slice_sum", "Sum of the elements at positions 2, 3, 4 (0-based) through a slice with two constant bounds.",
+      nat(),
+      [rec("a", "library", [("drop", "lazy", LIT), ("take", "lazy", LIT), ("fold", T)], [src("input", CG, "sequenced")],
+           "scalar", early="count")],
+      "R-CANON-7 v2 two constant bounds -> drop, take (Tc7ffc33cb6f7)")
+# ---- raw views
+idiom("I117", "raw_view_iso_c", "Length of a string through its C-string pointer passed to the ISO C strlen.",
+      nat(rust="n:no C-string pointer API in std without the libc crate",
+          swift="n:strlen needs the platform C module (Glibc), outside the standard library"),
+      [rec("a", "access", [("raw_view", T)], [src("input", STR, "contiguous exact reference")], "position",
+           kind="access")],
+      "R-OP raw_view v2: consumption position, ISO C callee known, no escape (T4b9678e606de, T160785734e9c)")
+idiom("I118", "implicit_pointer_bridge",
+      "Hand an array to a C-style pointer parameter by implicit conversion (no spelled raw-view call).",
+      nat(cpp="n:C++ spells data() or &v[0] (I69)", rust="n:Rust spells as_ptr (I69)"),
+      [rec("a", "access", [("raw_view", T)], [src("input", CG, "contiguous exact reference")], "position",
+           kind="access", escapes=True, escape_kinds=["passed_unknown"],
+           overrides={"julia": {"escapes": False, "escape_kinds": None,
+                                "sources.0.role": "sink", "sources.0.required": "contiguous exact assign reference"}})],
+      "R-ACC-3 v2 implicit conversion, R-ANCHOR-8 (Tf1393240ee3b, T4c27253dae4b, Tdf6080f998e6)")
+# ---- strings
+idiom("I119", "string_concat_two", "Concatenate two strings into a new string.", nat(),
+      [rec("a", "library", [("concat", "eager")], [src("input", STR, "finite sequenced"), src("input", STR, "finite sequenced")],
+           "materialize", into=STR)],
+      "R-CANON-20 string concatenation (Ted5b622ef1cc, T38614d3423ab, Tee9667bdaac1)")
+idiom("I120", "string_concat_literal", "Append the literal suffix \".txt\" to a string, producing a new string.", nat(),
+      [rec("a", "library", [("concat", "eager")], [src("input", STR, "finite sequenced")], "materialize", into=STR)],
+      "R-CANON-20, R-SCOPE-TEXT v2: literal operand is a constant, not a source (Tee9667bdaac1, CB-string-star-concat)")
+idiom("I121", "string_append_seq", "Extend a string in place by another string.",
+      nat(julia="n:Julia strings are immutable (s * t is I119)"),
+      [rec("a", "library", [("append", "in_place")], [src("sink", STR, "append"), src("input", STR, "finite sequenced")],
+           "in_place")],
+      "R-CANON-20, R-ACCESS: append of a sequence is a library site (T5784e7c3ba42, T03d1c7d96679)")
+idiom("I122", "string_decode_ctor", "Decode a byte array into a new string.",
+      nat(julia="n:String(v::Vector{UInt8}) takes ownership of the bytes in O(1) without traversal"),
+      [rec("a", "library", [("collect", "eager")], [src("input", CG, "finite sequenced")], "materialize", into=STR,
+           overrides={"rust": {"sources.0.class": SV}})],
+      "R-EXCL-3 v2 boundary: decoding (change of element unit) is collect (Td5ccf374190a, T64b772aa3972, Tadfc693886b1)")
+idiom("I123", "string_conversion_trap", "Convert a string view or substring to an owned string: not a site.", nat(), [],
+      "R-EXCL-3 v2: same class and unit, named value; trap (T6a4f77ca862a, T890d946fc7f5)")
+idiom("I124", "string_trim_owned", "Trim whitespace from both ends and return an owned string.",
+      nat(cpp="n:no trim in the C++ standard library", swift="n:trimming needs Foundation"),
+      [rec("a", "library", [("trim", "eager", {"ends": "both"})], [src("input", STR, "finite sequenced")], "materialize",
+           into=STR, ctx={"text_op": True})],
+      "R-CANON-22 trim, R-OP trim (Tee9667bdaac1)")
+idiom("I125", "string_replace_eager", "Replace every occurrence of \"ab\" by \"x\" in a new string.",
+      nat(cpp="n:no replace-all in the C++ standard library"),
+      [rec("a", "library", [("replace", "eager")],
+           [src("input", STR, "multi finite sequenced"), src("input", STR, "multi sequenced", pattern=True)],
+           "materialize", into=STR, ctx={"text_op": True})],
+      "R-OP replace (eager) (Td43da570c53f, T7717c3eaa74d)")
+idiom("I126", "split_last", "The last comma-separated field of a string.",
+      nat(cpp="n:views::split yields a forward range without last"),
+      [rec("a", "library", [("split", "eager"), ("back", T)], [src("input", STR, "finite sequenced")], "scalar",
+           ctx={"text_op": True},
+           overrides={"rust": {"stages": [("split", "lazy"), ("back", T)],
+                               "sources.0.required": "reverse_only finite sequenced"}})],
+      "R-ORDER O5 v2: split and back in a pipeline; codebook 8.9 (T588ab9bd671f, Te4b3efba614f, T844e651b2628)")
+idiom("I127", "broadcast_window", "Midpoints of adjacent elements with a dotted broadcast over two offset slices.",
+      nat(cpp="n:Julia broadcast form", rust="n:Julia broadcast form", swift="n:Julia broadcast form"),
+      [rec("a", "library", [("window", "lazy"), ("map", "eager")], [src("input", CG, "finite sequenced")], "materialize",
+           into=CG, kind="broadcast")],
+      "R-ORDER O2 v2: offsets differ, so window and O5 (Taf732d1d9172)")
+# ---- retraversal
+idiom("I128", "retraversal_branches", "Membership test in one branch and a predicate test in the other, on the same array.", nat(),
+      [rec("a", "library", [("contains", T)], [src("input", CG, "restartable")], "scalar", early="data", retrav="g1"),
+       rec("b", "library", [("any_all", T)], [src("input", CG, "restartable")], "scalar", early="data", retrav="g1")],
+      "R-PASS-2 P2/P3 across branches (J13) (Td04eb21b210b, T7d2194e46fa2)")
+idiom("I129", "nested_rerun_other_source", "Count equal pairs (x in a, y in b) with nested for-each loops.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop",
+           body="order_free_inner_loop"),
+       rec("b", "loop", [("for_each", T)], [src("input", CG, "restartable finite")], "loop", kind="foreach_loop",
+           idiom="count")],
+      "R-PASS-2 P4: inner loop re-run per outer element (T16782b4a9bae, T69b146b1b046, T8f814e37ed17)")
+idiom("I130", "continued_cursor", "Skip leading zeros with one loop, then sum the rest with a second loop that continues the same cursor.",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "sequenced")], "loop", kind="cursor_loop", early="data"),
+       rec("b", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="cursor_loop", idiom="fold")],
+      "R-PASS-3a continuation: no multi, no equality, no group (T89646a234b99, Te9d623ee0e89)")
+# ---- loop variables
+idiom("I131", "secondary_cursor_compaction", "Copy the positive elements of a into out through a write counter advanced under a condition.",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite sequenced"), src("sink", CG, "assign")], "loop",
+           kind="index_loop", idiom="filter")],
+      "R-UNIT-3a secondary cursor (T9959d4910ff7, Td037a2729063)")
+idiom("I132", "foreach_var_index", "Sum a[idx] over the indices idx held in another array (for-each over the indices).",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite"), src("input", CG, "random", positional=True)],
+           "loop", kind="foreach_loop", idiom="fold")],
+      "R-UNIT-3a element variables are loop variables; O3 v2 positional source (Tb0f42eabb029, T44124a6c839b)")
+idiom("I133", "derived_local_index", "Sum a flat row-major array with a rows/cols nest through a local k = r*cols + c.",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="index_loop", nest=2, idiom="fold")],
+      "R-UNIT-3b substitution (T67e9bbb59f05, Tc2a76b2136f0)")
+idiom("I134", "header_subscript_outer", "Sum an array of arrays with an index loop whose inner for-each header subscripts the outer index.",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="index_loop",
+           body="order_free_inner_loop"),
+       rec("b", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop", idiom="fold")],
+      "R-UNIT-3d header subscript by an outer variable (T0514d75df858)")
+idiom("I135", "bounds_check_guard", "Return a[i] if i is within bounds, else 0.", nat(),
+      [rec("a", "access", [("index_read", T, VAR)], [src("input", CG, "random exact", sem_exact=True)], "scalar",
+           kind="access")],
+      "R-UNIT-5 v2: guarding size query absorbed (T8f62bb29e895, Td08544fcccfb)")
+idiom("I136", "erase_remove_two_statements", "Remove the negative elements with remove_if and erase written as two statements.",
+      nat(rust="n:C++ idiom", swift="n:C++ idiom", julia="n:C++ idiom"),
+      [rec("a", "library", [("retain", "in_place")], [src("inout", CG, "finite structural")], "in_place")],
+      "R-CANON-2 v2 two-statement form (Ta88cccc1aefb)")
+idiom("I137", "resize_vec", "Resize an array to n elements.", nat(swift="n:no resize in the Swift standard library"),
+      [rec("a", "access", [("resize", "in_place")], [src("inout", CG, "structural")], "in_place", kind="access")],
+      "resize op (v2) (T03d1c7d96679, T67e9bbb59f05, T4e400666bf92)")
+idiom("I138", "find_first_of_set", "Position of the first space or tab in a string, returned.",
+      nat(swift="n:set search is spelled with a closure (a separate site)", julia="n:set search is spelled with a closure"),
+      [rec("a", "library", [("find", T)],
+           [src("input", STR, "multi equality sequenced"), src("input", STR, "restartable", pattern=True)],
+           "position", early="data", escapes=True, escape_kinds=["returned"], ctx={"text_op": True},
+           overrides={"rust": {"sources.1.class": "fixed_array"}})],
+      "R-OP find with a set argument (v2) (T606c69901a23)")
+# ---- generics
+idiom("I139", "generic_element_only", "Count the elements of an array whose element type is a type parameter.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop", idiom="count",
+           ctx={"generic": False})],
+      "R-CTX-GENERIC v2: element-only generic is concrete (T84c300569097, T9be34736e7e5, T0fe6adef88b3)")
+idiom("I140", "as_ref_concrete_slice", "Sum through as_ref() of a parameter constrained by AsRef<[i32]>.",
+      nat(cpp="n:Rust trait", swift="n:Rust trait", julia="n:Rust trait"),
+      [rec("a", "library", [("fold", T)], [src("input", SV, "finite")], "scalar", ctx={"generic": False})],
+      "R-CTX-GENERIC v2: a converting stage starts a concrete source (T893100fbb452, Taa52e2645b5c; engine C3)")
+# ---- mutation through reference elements
+idiom("I141", "reference_element_field_write", "Set a field of every object referenced by the elements of an array.",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite sequenced")], "loop", kind="foreach_loop")],
+      "R-MUT v2: writes through reference elements are not mutations; O6 closed list (T8f62bb29e895, T0e500335beda)")
+# ---- exits
+idiom("I142", "assert_in_loop", "Sum the elements while asserting that each is non-negative.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite sequenced")], "loop", kind="foreach_loop")],
+      "R-EXIT v2: assertion failures are not exits (T38ada091fa09, Tea26ebfc1e9f)")
+idiom("I143", "throwing_check_in_loop", "Sum the elements, throwing an error on the first negative element.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "sequenced")], "loop", kind="foreach_loop", early="data")],
+      "R-EXIT v2: element-dependent throw is a data exit (Ted8ffb353233)")
+idiom("I144", "infinite_source_loop", "Append every value of an unbounded counter to a log, forever.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", "integer_range", "sequenced", inf=True), src("sink", CG, "append")],
+           "loop", kind="foreach_loop", idiom="map")],
+      "R-SIZE-1 v2: provided infinite source needs no finite (T2c6f3acf698e)")
+idiom("I145", "channel_drain", "Sum the values received from a channel until it is closed.",
+      nat(cpp="n:no channel in the C++ standard library", swift="n:AsyncStream is I76"),
+      [rec("a", "loop", [("for_each", T)], [src("input", "generator", "finite")], "loop", kind="cursor_loop", idiom="fold",
+           overrides={"julia": {"kind": "foreach_loop"}})],
+      "R-UNIT-3i draining loop (T09df50db0d70)")
+# ---- exclusions and status
+idiom("I146", "counting_foreach_trap", "Call a function three times through for_each over an integer range: not a site.",
+      nat(), [], "R-EXCL-8 v2: counting for_each call; trap (T1dd75ffe70d2)")
+idiom("I147", "repo_wrapper_call_trap", "Call a project-defined function named contains with an array argument: not a site.",
+      nat(), [], "R-EXCL-7a v2: repository callee; trap (Tf679f9b75660, T24516721196b)")
+idiom("I148", "user_method_trap", "Call a size-like method of a project type that is not a sequence: not a site.", nat(), [],
+      "R-EXCL-7 v2; trap (T23e0fe13df65, T2688e9272473)")
+idiom("I149", "flat_map_option", "Sum x-1 over the elements that do not underflow, with flat_map over an Option-returning closure.",
+      nat(cpp="n:Rust form", swift="n:Swift spells compactMap (R-CANON-11 v1)", julia="n:no Option type"),
+      [rec("a", "library", [("filter_map", "lazy"), ("fold", T)], [src("input", CG, "finite")], "scalar")],
+      "R-CANON-11 v2 (T75522bc73a45, T6d2b7444a9e4)")
+idiom("I150", "first_element", "Read the first element (Rust: the first character through nth(0)).", nat(),
+      [rec("a", "access", [("front", T, LIT)], [src("input", CG, "")], "scalar", kind="access",
+           overrides={"rust": {"sources.0.class": STR}})],
+      "R-CANON-12 v2 nth(0), Julia v[1] on a Vector; access_class const_index (T06862bacbba9)")
+idiom("I151", "const_index_named", "Read the element at a named compile-time constant index.", nat(),
+      [rec("a", "access", [("index_read", T, CONST)], [src("input", CG, "")], "scalar", kind="access")],
+      "R-ACCESS args.k constant; R-CANON-12 v2 named constants are not front (Tb1ef24baa028, T11187de39a33)")
+idiom("I153", "last_of_forward_iterator", "Last running total of a scan (an iterator that is not double-ended).",
+      nat(cpp="n:Rust form", swift="n:Rust form", julia="n:Rust form"),
+      [rec("a", "library", [("scan", "lazy"), ("back", T)], [src("input", CG, "finite sequenced")], "scalar")],
+      "R-DIR-5 v2: back on a forward-only source needs no reverse (Taeefc90d60ec)")
+idiom("I154", "float_range_map", "Doubled values of the float range 0.0, 0.1, ..., 0.9.",
+      nat(cpp="n:no float range in std", rust="n:no float range in std"),
+      [rec("a", "library", [("map", "eager")], [src("input", "float_range", "finite sequenced")], "materialize", into=CG,
+           overrides={"julia": {"kind": "comprehension"}})],
+      "float_range class (v2) (T9dde10eef05c, Ta5b13716cb0f)")
+idiom("I155", "sparse_sum", "Sum of a sparse matrix.",
+      nat(cpp="n:no sparse matrix in std", rust="n:no sparse matrix in std", swift="n:no sparse matrix in std"),
+      [rec("a", "library", [("fold", T)], [src("input", "sparse_array", "finite")], "scalar")],
+      "sparse_array class (v2) (Teaed53399fe8, Tbaf22b9d4f4e)")
+idiom("I156", "fixed_pair_record", "Read both fields of a two-element fixed array used as a record.",
+      nat(swift="n:Swift tuples have no subscript; InlineArray is not a Sequence"),
+      [rec("a", "access", [("front", T, LIT)], [src("input", "fixed_array", "")], "scalar", kind="access"),
+       rec("b", "access", [("index_read", T, LIT)], [src("input", "fixed_array", "")], "scalar", kind="access")],
+      "D-020 const_index access on a record-like fixed container; structure.extent (Te04566118f25)")
+idiom("I157", "vararg_tuple_undetermined", "Last element of a vararg tuple whose element types are not visible.",
+      nat(cpp="n:variadic templates are heterogeneous tuples (R-EXCL-4)", rust="n:no varargs",
+          swift="n:variadic parameters are arrays"),
+      [rec("a", "access", [("back", T, LIT_END)], [src("input", "unknown", "reverse_only finite")], "scalar",
+           kind="access", status="undetermined", basis="tuple_homogeneity")],
+      "R-STATUS-3, R-EXCL-4 v2 (Td55f89daefc5, Tb8fb5a3523f8)")
+idiom("I158", "generic_method_undetermined", "Append 1 to a parameter of unconstrained generic type by a method call.",
+      nat(rust="n:Rust generics are always constrained", swift="n:Swift generics are always constrained"),
+      [rec("a", "access", [("append", "in_place")], [src("sink", "unknown", "append", declared="DECL")], "in_place",
+           kind="access", ctx={"generic": True}, status="undetermined", basis="generic_unconstrained")],
+      "R-STATUS-3 generic_unconstrained; R-STATUS-1.2 (a method name is no evidence)")
+idiom("I159", "repo_type_positional_subscript", "Read element k of a project type that defines an integer subscript.",
+      nat(),
+      [rec("a", "access", [("index_read", T, VAR)], [src("input", "user_defined", "random")], "scalar", kind="access")],
+      "R-STATUS-1.1 repository type with a positional subscript is a sequence (julia adjudication 18, T60ebcb743f9c)")
+idiom("I160", "straight_line_cursor", "Difference of the first two elements read through one iterator advanced once.",
+      nat(rust="n:Rust reads through next() on an iterator (Option)", swift="n:index-based", julia="n:no iterator variables"),
+      [rec("a", "access", [("front", T, LIT)], [src("input", CG, "")], "scalar", kind="access"),
+       rec("b", "access", [("index_read", T, LIT)], [src("input", CG, "")], "scalar", kind="access")],
+      "R-UNIT-10 straight-line cursor, R-ANCHOR-9 (T3521ae248f8d)")
+idiom("I161", "back_via_prev_end", "Last element read through the position before the end.",
+      nat(julia="n:Julia spells v[end] (I104)"),
+      [rec("a", "access", [("back", T, LIT_END)], [src("input", CG, "reverse_only finite")], "scalar", kind="access")],
+      "R-CANON-12 v2 (T3521ae248f8d)")
+idiom("I162", "gather_index_vector", "Gather v[idx] for an index vector idx into a new array.",
+      nat(cpp="n:Julia form", rust="n:the closure body is its own site", swift="n:the closure body is its own site"),
+      [rec("a", "library", [("map", "eager")], [src("input", CG, "finite sequenced"), src("input", CG, "random", positional=True)],
+           "materialize", into=CG)],
+      "R-CANON-17 gather (T4d9a9d9127f8, Tbaf22b9d4f4e)")
+idiom("I163", "slice_assign_dest", "Copy two elements of x into v at positions 2 and 3 (0-based).",
+      nat(swift="n:range-subscript assignment can change the length (replaceSubrange: structural)"),
+      [rec("a", "library", [("copy", "in_place")], [src("sink", CG, "assign"), src("input", CG, "finite sequenced")],
+           "in_place")],
+      "R-CANON-23 destination slice (T931207fdf027, Tde1ec5c5e5c2)")
+idiom("I164", "merge_maps", "Insert all entries of one hash map into another.", nat(),
+      [rec("a", "library", [("set_algebra", "in_place")], [src("sink", "hash_map", "structural"), src("input", "hash_map", "finite")],
+           "in_place")],
+      "R-OP set_algebra bulk insertion (v2) (T357342ea01ff, T8f430309c5c0)")
+idiom("I165", "size_compare_zero", "Test whether an array is non-empty by comparing its size with 0.", nat(),
+      [rec("a", "access", [("is_empty", T)], [src("input", CG, "")], "scalar", kind="access")],
+      "R-CANON-14 v2 size compared with zero is is_empty")
+idiom("I166", "lastindex_size", "Return lastindex(v) as a number.",
+      nat(cpp="n:Julia function", rust="n:Julia function", swift="n:Julia function"),
+      [rec("a", "access", [("size", T)], [src("input", CG, "exact")], "scalar", kind="access")],
+      "R-CANON-14 v2 lastindex (T756e49c82150, T53989da3534a)")
+idiom("I167", "splat_constructor", "Build a Dict from a vector of pairs by splatting.",
+      nat(cpp="n:Julia splat", rust="n:Julia splat", swift="n:Julia splat"),
+      [rec("a", "library", [("collect", "eager")], [src("input", CG, "finite")], "materialize", into="hash_map")],
+      "R-CANON-19 splat into a constructor (T148ba7ac4e31, T9f7c0a9000b6)")
+idiom("I168", "ref_deref_trap", "Read the value held in a Ref with r[]: not a site.",
+      nat(cpp="n:Julia Ref", rust="n:Julia Ref", swift="n:Julia Ref"), [],
+      "R-EXCL-2 v2: one-element box; trap (T17f625633391, T529d55ca0024)")
+idiom("I169", "recursion_mismatch_exit", "Recursive prefix test: is p a prefix of s (stop at the first mismatch)?", nat(),
+      [rec("a", "recursion", [("for_each", T)], [src("input", SV, "sequenced"), src("input", SV, "sequenced")], "scalar",
+           kind="recursion", idiom="compare", early="data",
+           overrides={"julia": {"sources.0.class": CG, "sources.1.class": CG}})],
+      "R-REC v2: no finite with a data exit; R-IDIOM recursion compare (T2fb05528b98a)")
+idiom("I170", "worklist_loop", "Process a stack until empty: pop the top, push half of it while it is above 1, count the steps.",
+      nat(),
+      [rec("a", "loop", [("for_each", T)], [src("inout", CG, "reverse_only finite append structural sequenced")], "loop",
+           kind="cursor_loop")],
+      "R-UNIT-3f worklist loop (T060964e21bdf)")
+idiom("I171", "descending_interior_start", "Append a[s], a[s-1], ..., a[0] to an output, s a parameter.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "random sequenced"), src("sink", CG, "append")], "loop",
+           kind="index_loop", idiom="map", early="count")],
+      "R-DIR-6 v2: descending from an interior start is a jump (T57fcf112b767)")
+idiom("I172", "modulo_wrap_neighbour", "Sum of a[i] * a[(i+1) mod n] around the array.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="index_loop", idiom="fold")],
+      "R-LOOP-3a v2 wrap-around neighbour, no exact (Tc70b7f2d5544)")
+idiom("I173", "reversed_lockstep", "Append a[i] + b[i] from the last index of a down to 0.", nat(),
+      [rec("a", "loop", [("for_each", T)],
+           [src("input", CG, "reverse_only finite sequenced"), src("input", CG, "reverse_only exact sequenced"),
+            src("sink", CG, "append")], "loop", kind="index_loop", idiom="map")],
+      "R-ZIP-REV v2 descending lockstep index loop (T7ea6150c2e3)")
+idiom("I174", "stream_sink_copy", "Copy an array to an output stream through an ostream_iterator.",
+      nat(rust="n:C++ idiom", swift="n:C++ idiom", julia="n:C++ idiom"),
+      [rec("a", "library", [("copy", "in_place")], [src("input", CG, "finite sequenced"), src("sink", "io", "append")],
+           "in_place")],
+      "R-OP copy v2: stream sink (T7bebf0fa4844)")
+idiom("I175", "escaping_loop_position", "Call a project-defined function with the array and each index.", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite sequenced")], "loop", kind="index_loop",
+           escapes=True, escape_kinds=["passed_unknown"])],
+      "R-SCOPE v2: loops keep consumption loop; R-EXCL-8 v2 index passed with the source (T0ddfcc25d5ac, T181a96a13c45)")
+idiom("I176", "conditional_compilation", "The same sum written in both branches of conditional compilation.",
+      nat(rust="a:cfg attributes on two functions", julia="n:@static if is rare in application code"),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop", idiom="fold",
+           ctx={"conditional": True}),
+       rec("b", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop", idiom="fold",
+           ctx={"conditional": True})],
+      "R-CTX-COND (v2) (Tf4e375f2ac7e)")
+idiom("I177", "example_dir_capitalised", "For-each sum in a file under an Examples/ directory (capitalised).", nat(),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop", idiom="fold",
+           ctx={"code_role": "example"})],
+      "R-CTX-ROLE v2 case-insensitive (T7481db67c550, T398bd6eb7dcc)")
+idiom("I178", "cython_generated", "For-each sum in a file whose first line says Generated by Cython.",
+      nat(rust="n:Cython emits C/C++", swift="n:Cython emits C/C++", julia="n:Cython emits C/C++"),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop", idiom="fold",
+           ctx={"generated": True})],
+      "R-CTX-GEN v2 (T7a63c7d05e12, T84b135d4e656)")
+idiom("I179", "versioned_vendor_dir", "For-each sum in a bundled library directory named with a version (zfp-0.5.5).",
+      nat(rust="n:bundled copies are crates in vendor/ (I98)", swift="n:bundled copies use vendor/ or Packages (I98)",
+          julia="n:bundled copies are packages"),
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "finite")], "loop", kind="foreach_loop", idiom="fold",
+           ctx={"vendored": True})],
+      "R-CTX-VENDOR v2 versioned directory (Tc2a76b2136f0, Tdf1f066c4cf9)")
+idiom("I180", "c_header_trap", "A loop in a pure-C header of a repository that has C sources: outside the population.",
+      nat(rust="n:C/C++ headers", swift="n:C/C++ headers", julia="n:C/C++ headers"), [],
+      "R-LANG-2 (v2): .h decided per file; trap (LANGUAGE-EXTENSION warnings in the pilot facts check)")
+
 ALL = ["passes", "direction", "access", "size", "position", "stability", "mutation", "element", "order"]
 UNCONSTRAINED = ("unconstrained", "", ALL)
 # Declared constraints per idiom and language (codebook R-CTX-GENERIC 1, schema 7).
@@ -527,10 +853,12 @@ DECLARED["I95"] = {"cpp": UNCONSTRAINED, "julia": UNCONSTRAINED,
                    "swift": ("C: RandomAccessCollection", "multi reverse_step random exact ordered",
                              ["stability", "mutation", "order"])}
 DECLARED["I96"] = {"cpp": UNCONSTRAINED, "julia": UNCONSTRAINED}
+DECLARED["I158"] = {"cpp": UNCONSTRAINED, "julia": UNCONSTRAINED}
 DECLARED["I94"] = {
     "cpp": ("std::ranges::random_access_range R",
             "multi reverse_step random exact ordered", ["stability", "mutation", "element", "order"]),
-    "rust": ("S: AsRef<[i32]>", "multi reverse_step contiguous exact ordered sequenced reference", ["stability"]),
+    "rust": ("I: IntoIterator<Item = i32>, I::IntoIter: ExactSizeIterator + DoubleEndedIterator",
+             "double_ended exact", ["stability", "order"]),
     "swift": ("C: RandomAccessCollection, C.Element == Int", "multi reverse_step random exact ordered",
               ["stability", "mutation", "order"]),
     "julia": ("xs::AbstractVector", "multi reverse_step random exact ordered sequenced", ["stability", "mutation"]),

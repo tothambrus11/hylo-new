@@ -19,7 +19,7 @@ import sys
 from collections import defaultdict, Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import canonical_url, is_code_host, e6_match, assign_tiers, E6_VERSION  # noqa: E402
+from common import canonical_url, is_code_host, e6_names, assign_tiers, E6_VERSION  # noqa: E402
 from domain_rules import label, RULES_VERSION  # noqa: E402
 
 csv.field_size_limit(1 << 31)
@@ -202,7 +202,7 @@ def main(dump, out):
         size_total = sum(p["crate_size"] or 0 for p in ps)
         has_bin = any(p["bin_names"] not in ("", "{}", "[]") for p in ps)
         has_lib = any(p["has_lib"] == "t" for p in ps)
-        e6 = e6_match(key, *names) or e6_match(lead["description"])
+        e6 = e6_names(key, names)
         excl = []
         if all_yanked:
             excl.append("E9")

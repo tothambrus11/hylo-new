@@ -4,7 +4,7 @@
 include(joinpath(@__DIR__, "idioms.jl"))
 using .ConformanceIdioms
 const C = ConformanceIdioms
-for f in ("test/test_idioms.jl", "vendor/vendored.jl", "gen/generated_sum.jl")
+for f in ("test/test_idioms.jl", "vendor/vendored.jl", "gen/generated_sum.jl", "Examples/example_sum.jl")
     include(joinpath(@__DIR__, f))
 end
 v() = [3, -1, 4, 1, -5, 9, 2, 6]
@@ -45,6 +45,35 @@ calls = [
  () -> C.idiom_I107_push_back(v(), 1), () -> C.idiom_I108_matrix_column_sums([1 2; 3 4]), () -> C.idiom_I109_nested_pairs_loop(v(), 3),
  () -> C.idiom_I110_is_empty_check(v()),
  () -> idiom_I97_test_code_site(v()), () -> idiom_I98_vendored_site(v()), () -> idiom_I99_generated_site(v()),
+ # spec v2 idioms (I144 loops forever by design and is not called)
+ () -> C.idiom_I111_bound_equals_creation_length(4), () -> C.idiom_I112_bound_unrelated_prefix([1.0, 2.0, 3.0], 2),
+ () -> C.idiom_I113_slice_local_multi(v(), 2, 4), () -> C.idiom_I114_slice_passed_unknown(v(), 3),
+ () -> C.idiom_I115_whole_range_view_trap(v()), () -> C.idiom_I116_const_bounds_slice_sum(v()),
+ () -> C.idiom_I117_raw_view_iso_c("abc"), () -> C.idiom_I118_implicit_pointer_bridge(Int32[1, 2]),
+ () -> C.idiom_I119_string_concat_two("a", "b"), () -> C.idiom_I120_string_concat_literal("a"),
+ () -> C.idiom_I123_string_conversion_trap(SubString("abc", 1, 2)), () -> C.idiom_I124_string_trim_owned(" a "),
+ () -> C.idiom_I125_string_replace_eager("xaby"), () -> C.idiom_I126_split_last("a,b"),
+ () -> C.idiom_I127_broadcast_window([1.0, 2.0, 4.0]), () -> C.idiom_I128_retraversal_branches(v(), true, 4),
+ () -> C.idiom_I128_retraversal_branches(v(), false, 4), () -> C.idiom_I129_nested_rerun_other_source(v(), v()),
+ () -> C.idiom_I130_continued_cursor([0, 0, 1, 2]), () -> C.idiom_I131_secondary_cursor_compaction(v(), zeros(Int, 8)),
+ () -> C.idiom_I132_foreach_var_index(v(), [1, 3]), () -> C.idiom_I133_derived_local_index(v(), 4),
+ () -> C.idiom_I134_header_subscript_outer([[1, 2], [3]]), () -> C.idiom_I135_bounds_check_guard(v(), 9),
+ () -> C.idiom_I137_resize_vec(v(), 3), () -> C.idiom_I139_generic_element_only(["a", "b"]),
+ () -> C.idiom_I141_reference_element_field_write([C.Win(1.0)]), () -> C.idiom_I142_assert_in_loop([1, 2]),
+ () -> C.idiom_I143_throwing_check_in_loop([1, 2]),
+ () -> (ch = Channel{Int}(3); put!(ch, 1); put!(ch, 2); close(ch); C.idiom_I145_channel_drain(ch)),
+ () -> C.idiom_I146_counting_foreach_trap(), () -> C.idiom_I147_repo_wrapper_call_trap(v(), 4),
+ () -> C.idiom_I148_user_method_trap(C.Counter(2)), () -> C.idiom_I150_first_element(v()), () -> C.idiom_I151_const_index_named(v()),
+ () -> C.idiom_I154_float_range_map(), () -> C.idiom_I155_sparse_sum(C.sparse([1 0; 0 2])),
+ () -> C.idiom_I156_fixed_pair_record(1, 2), () -> C.idiom_I157_vararg_tuple_undetermined(1, :a, "b"),
+ () -> C.idiom_I158_generic_method_undetermined(Int[]), () -> C.idiom_I159_repo_type_positional_subscript(C.Ring([1, 2]), 3),
+ () -> C.idiom_I162_gather_index_vector(v(), [2, 1]), () -> C.idiom_I163_slice_assign_dest(v(), [7, 8]),
+ () -> C.idiom_I164_merge_maps(Dict(1 => 2), Dict(3 => 4)), () -> C.idiom_I165_size_compare_zero(v()),
+ () -> C.idiom_I166_lastindex_size(v()), () -> C.idiom_I167_splat_constructor([1 => 2, 3 => 4]),
+ () -> C.idiom_I168_ref_deref_trap(Ref(3)), () -> C.idiom_I169_recursion_mismatch_exit([3, -1], v()),
+ () -> C.idiom_I170_worklist_loop([8, 3]), () -> C.idiom_I171_descending_interior_start(v(), 3, Int[]),
+ () -> C.idiom_I172_modulo_wrap_neighbour(v()), () -> C.idiom_I173_reversed_lockstep(v(), v(), Int[]),
+ () -> C.idiom_I175_escaping_loop_position(v()), () -> idiom_I177_example_dir_capitalised(v()),
 ]
 nfail = 0
 for (k, c) in enumerate(calls)

@@ -21,7 +21,7 @@ import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import canonical_url, e6_match, assign_tiers  # noqa: E402
+from common import canonical_url, e6_names, assign_tiers  # noqa: E402
 from domain_rules import label, RULES_VERSION  # noqa: E402
 
 STABILITY_DATE = "2016-09-13"  # Swift 3.0, rule E5
@@ -69,7 +69,7 @@ def main(plist, eco_path, out):
             excl.append("E9deny")
         if last and last < STABILITY_DATE:
             excl.append("E5")
-        if e6_match(c) or e6_match(desc):
+        if e6_names(c):
             excl.append("E6")
         if c in LANG_IMPL:
             excl.append("E11")

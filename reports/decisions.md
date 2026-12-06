@@ -367,3 +367,20 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
   first main-study estimates show which planning value is right; the pre-registered
   stopping rule allows one extension of the labelled sample if the realised
   half-width exceeds 0.07.
+
+## D-026 Which pilot units are excluded from the main draw
+
+- **Decision.** Only units the pilot processed (the rows of `pilot/units.csv`) are
+  excluded. Units that appear only in the provisional registry draws and were never
+  cloned are re-admitted. A processed pilot unit that belongs to a take-all stratum
+  stays in as a certainty unit, flagged, and a sensitivity analysis drops the
+  flagged units.
+- **Evidence.** The first exclusion list (244 keys) removed `serde`, which the pilot
+  never cloned or labelled; it is the largest Rust unit by dependents (6.9%), and
+  without it the Rust take-all stratum would hold 0.467 of dependents instead of
+  0.50. Units that were never processed cannot have influenced the codebook or the
+  analyzers.
+- **Also accepted.** Units are ordered by permanent random number instead of a
+  systematic draw, so that an ineligible unit can be replaced by the next one;
+  domain balance is checked after the draw. Swift dependents are not filtered by
+  owner (recorded in the bias register). The main seed is `MAIN-2026-12-06`.

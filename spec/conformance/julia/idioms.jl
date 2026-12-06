@@ -477,4 +477,306 @@ end
 
 idiom_I110_is_empty_check(v::Vector{Int}) = isempty(v) ? 0 : 1  # SITE I110.a
 
+
+# ======================================================================== spec v2 idioms
+# (I111-I180; each covers a codebook v2 rule, see ../catalogue.md)
+using SparseArrays
+
+function idiom_I111_bound_equals_creation_length(n::Int)
+    a = ones(Int, n)
+    s = 0
+    for i in 1:n  # SITE I111.a
+        s += a[i]
+    end
+    return s
+end
+
+function idiom_I112_bound_unrelated_prefix(a::Vector{Float64}, n::Int)
+    s = 0.0
+    for i in 1:n  # SITE I112.a
+        s += a[i]
+    end
+    return s
+end
+
+function idiom_I113_slice_local_multi(v::Vector{Int}, lo::Int, hi::Int)
+    s = @view v[lo:hi]  # SITE I113.a
+    t = 0
+    for x in s  # SITE I113.b
+        t += x
+    end
+    return t + length(s)  # SITE I113.c
+end
+
+function consume_view(s::AbstractVector{Int})
+    t = 0
+    for x in s  # HELPER-SITE (belongs to consume_view, not compared)
+        t += x
+    end
+    return t
+end
+
+idiom_I114_slice_passed_unknown(v::Vector{Int}, k::Int) = consume_view(@view v[k:end])  # SITE I114.a
+
+idiom_I115_whole_range_view_trap(v::Vector{Int}) = consume_view(view(v, :))  # NOSITE I115
+
+idiom_I116_const_bounds_slice_sum(v::Vector{Int}) = sum(@view v[3:5])  # SITE I116.a
+
+idiom_I117_raw_view_iso_c(s::String) = ccall(:strlen, Csize_t, (Cstring,), s)  # SITE I117.a
+
+function idiom_I118_implicit_pointer_bridge(v::Vector{Int32})
+    ccall(:memset, Ptr{Cvoid}, (Ptr{Cvoid}, Cint, Csize_t), v, 0, sizeof(v))  # SITE I118.a
+    return v
+end
+
+idiom_I119_string_concat_two(a::String, b::String) = a * b  # SITE I119.a
+
+idiom_I120_string_concat_literal(s::String) = s * ".txt"  # SITE I120.a
+
+idiom_I123_string_conversion_trap(sub::SubString{String}) = String(sub)  # NOSITE I123
+
+idiom_I124_string_trim_owned(s::String) = String(strip(s))  # SITE I124.a
+
+idiom_I125_string_replace_eager(s::String) = replace(s, "ab" => "x")  # SITE I125.a
+
+idiom_I126_split_last(s::String) = String(last(split(s, ',')))  # SITE I126.a
+
+idiom_I127_broadcast_window(b::Vector{Float64}) = (b[1:end-1] .+ b[2:end]) ./ 2  # SITE I127.a
+
+function idiom_I128_retraversal_branches(a::Vector{Int}, c::Bool, x::Int)
+    if c
+        return x in a  # SITE I128.a
+    end
+    return any(>(x), a)  # SITE I128.b
+end
+
+function idiom_I129_nested_rerun_other_source(a::Vector{Int}, b::Vector{Int})
+    n = 0
+    for x in a  # SITE I129.a
+        for y in b  # SITE I129.b
+            if x == y
+                n += 1
+            end
+        end
+    end
+    return n
+end
+
+function idiom_I130_continued_cursor(v::Vector{Int})
+    y = iterate(v)
+    while y !== nothing && y[1] == 0  # SITE I130.a
+        y = iterate(v, y[2])
+    end
+    s = 0
+    while y !== nothing  # SITE I130.b
+        s += y[1]
+        y = iterate(v, y[2])
+    end
+    return s
+end
+
+function idiom_I131_secondary_cursor_compaction(a::Vector{Int}, out::Vector{Int})
+    k = 1
+    for i in eachindex(a)  # SITE I131.a
+        if a[i] > 0
+            out[k] = a[i]
+            k += 1
+        end
+    end
+    return k - 1
+end
+
+function idiom_I132_foreach_var_index(a::Vector{Int}, idxs::Vector{Int})
+    s = 0
+    for idx in idxs  # SITE I132.a
+        s += a[idx]
+    end
+    return s
+end
+
+function idiom_I133_derived_local_index(a::Vector{Int}, cols::Int)
+    rows = length(a) ÷ cols
+    s = 0
+    for r in 1:rows  # SITE I133.a
+        for c in 1:cols
+            k = (r - 1) * cols + c
+            s += a[k]
+        end
+    end
+    return s
+end
+
+function idiom_I134_header_subscript_outer(m::Vector{Vector{Int}})
+    s = 0
+    for i in eachindex(m)  # SITE I134.a
+        for x in m[i]  # SITE I134.b
+            s += x
+        end
+    end
+    return s
+end
+
+idiom_I135_bounds_check_guard(a::Vector{Int}, i::Int) = i <= length(a) ? a[i] : 0  # SITE I135.a
+
+function idiom_I137_resize_vec(v::Vector{Int}, n::Int)
+    resize!(v, n)  # SITE I137.a
+    return v
+end
+
+function idiom_I139_generic_element_only(v::Vector{T}) where {T}
+    n = 0
+    for _ in v  # SITE I139.a
+        n += 1
+    end
+    return n
+end
+
+mutable struct Win
+    alpha::Float64
+end
+
+function idiom_I141_reference_element_field_write(ws::Vector{Win})
+    for w in ws  # SITE I141.a
+        w.alpha = 0.0
+    end
+    return ws
+end
+
+function idiom_I142_assert_in_loop(v::Vector{Int})
+    s = 0
+    for x in v  # SITE I142.a
+        @assert x >= 0
+        s += x
+    end
+    return s
+end
+
+function idiom_I143_throwing_check_in_loop(v::Vector{Int})
+    s = 0
+    for x in v  # SITE I143.a
+        x < 0 && throw(ArgumentError("negative element"))
+        s += x
+    end
+    return s
+end
+
+function idiom_I144_infinite_source_loop(log::Vector{Int})
+    for n in Iterators.countfrom(0)  # SITE I144.a
+        push!(log, n)
+    end
+end
+
+function idiom_I145_channel_drain(ch::Channel{Int})
+    s = 0
+    for x in ch  # SITE I145.a
+        s += x
+    end
+    return s
+end
+
+sink_call() = nothing
+idiom_I146_counting_foreach_trap() = foreach(_ -> sink_call(), 1:3)  # NOSITE I146
+
+contains_value(v::Vector{Int}, x::Int) = any(==(x), v)  # HELPER-SITE (belongs to contains_value, not compared)
+idiom_I147_repo_wrapper_call_trap(v::Vector{Int}, x::Int) = contains_value(v, x)  # NOSITE I147
+
+struct Counter
+    n::Int
+end
+Base.length(c::Counter) = c.n
+idiom_I148_user_method_trap(c::Counter) = length(c)  # NOSITE I148
+
+idiom_I150_first_element(v::Vector{Int}) = v[1]  # SITE I150.a
+
+const CENTER = 3
+idiom_I151_const_index_named(v::Vector{Int}) = v[CENTER]  # SITE I151.a
+
+idiom_I154_float_range_map() = [2x for x in 0.0:0.1:0.9]  # SITE I154.a
+
+idiom_I155_sparse_sum(A::SparseMatrixCSC{Int,Int}) = sum(A)  # SITE I155.a
+
+function idiom_I156_fixed_pair_record(lo::Int, len::Int)
+    sp = (lo, len)
+    a = sp[1]  # SITE I156.a
+    b = sp[2]  # SITE I156.b
+    return a + b
+end
+
+idiom_I157_vararg_tuple_undetermined(args...) = args[end]  # SITE I157.a
+
+idiom_I158_generic_method_undetermined(x) = push!(x, 1)  # SITE I158.a
+
+struct Ring
+    d::Vector{Int}
+end
+Base.getindex(r::Ring, i::Int) = r.d[mod1(i, length(r.d))]  # HELPER-SITE (belongs to Ring, not compared)
+idiom_I159_repo_type_positional_subscript(r::Ring, k::Int) = r[k]  # SITE I159.a
+
+idiom_I162_gather_index_vector(v::Vector{Int}, idx::Vector{Int}) = v[idx]  # SITE I162.a
+
+function idiom_I163_slice_assign_dest(v::Vector{Int}, x::Vector{Int})
+    v[3:4] = x  # SITE I163.a
+    return v
+end
+
+function idiom_I164_merge_maps(d1::Dict{Int,Int}, d2::Dict{Int,Int})
+    merge!(d1, d2)  # SITE I164.a
+    return d1
+end
+
+idiom_I165_size_compare_zero(v::Vector{Int}) = length(v) > 0  # SITE I165.a
+
+idiom_I166_lastindex_size(v::Vector{Int}) = lastindex(v)  # SITE I166.a
+
+idiom_I167_splat_constructor(ps::Vector{Pair{Int,Int}}) = Dict(ps...)  # SITE I167.a
+
+idiom_I168_ref_deref_trap(r::Base.RefValue{Int}) = r[]  # NOSITE I168
+
+function is_prefix(p::Vector{Int}, s::Vector{Int})
+    isempty(p) && return true
+    (isempty(s) || p[1] != s[1]) && return false
+    return is_prefix(p[2:end], s[2:end])  # SITE I169.a
+end
+idiom_I169_recursion_mismatch_exit(p::Vector{Int}, s::Vector{Int}) = is_prefix(p, s)
+
+function idiom_I170_worklist_loop(st::Vector{Int})
+    n = 0
+    while !isempty(st)  # SITE I170.a
+        x = pop!(st)
+        x > 1 && push!(st, x ÷ 2)
+        n += 1
+    end
+    return n
+end
+
+function idiom_I171_descending_interior_start(a::Vector{Int}, s::Int, out::Vector{Int})
+    for i in s:-1:1  # SITE I171.a
+        push!(out, a[i])
+    end
+    return out
+end
+
+function idiom_I172_modulo_wrap_neighbour(a::Vector{Int})
+    n = length(a)
+    s = 0
+    for i in 1:n  # SITE I172.a
+        s += a[i] * a[mod1(i + 1, n)]
+    end
+    return s
+end
+
+function idiom_I173_reversed_lockstep(a::Vector{Int}, b::Vector{Int}, out::Vector{Int})
+    for i in length(a):-1:1  # SITE I173.a
+        push!(out, a[i] + b[i])
+    end
+    return out
+end
+
+use_at(v::Vector{Int}, i::Int) = nothing
+function idiom_I175_escaping_loop_position(v::Vector{Int})
+    for i in eachindex(v)  # SITE I175.a
+        use_at(v, i)
+    end
+end
+
 end # module

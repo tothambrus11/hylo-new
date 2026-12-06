@@ -521,3 +521,297 @@ public func idiom_I110_is_empty_check(_ a: [Int]) -> Int {
     if a.isEmpty { return 0 }  // SITE I110.a
     return 1
 }
+
+// ======================================================================== spec v2 idioms
+// (I111-I180; each covers a codebook v2 rule, see ../catalogue.md)
+
+public func idiom_I111_bound_equals_creation_length(_ n: Int) -> Int {
+    let a = [Int](repeating: 1, count: n)
+    var s = 0
+    for i in 0..<n { s += a[i] }  // SITE I111.a
+    return s
+}
+
+public func idiom_I112_bound_unrelated_prefix(_ p: UnsafePointer<Double>, _ n: Int) -> Double {
+    var s = 0.0
+    for i in 0..<n { s += p[i] }  // SITE I112.a
+    return s
+}
+
+public func idiom_I113_slice_local_multi(_ a: [Int], _ lo: Int, _ hi: Int) -> Int {
+    let s = a[lo..<hi]  // SITE I113.a
+    var t = 0
+    for x in s { t += x }  // SITE I113.b
+    return t + s.count  // SITE I113.c
+}
+
+func consumeSlice(_ s: ArraySlice<Int>) -> Int {
+    s.reduce(0, +)  // HELPER-SITE (belongs to consumeSlice, not compared)
+}
+
+public func idiom_I114_slice_passed_unknown(_ a: [Int], _ k: Int) -> Int {
+    consumeSlice(a[k...])  // SITE I114.a
+}
+
+public func idiom_I115_whole_range_view_trap(_ a: [Int]) -> Int {
+    consumeSlice(a[...])  // NOSITE I115
+}
+
+public func idiom_I116_const_bounds_slice_sum(_ a: [Int]) -> Int {
+    a[2..<5].reduce(0, +)  // SITE I116.a
+}
+
+func cFill(_ p: UnsafeMutablePointer<Int32>, _ n: Int) {
+    for i in 0..<n { p[i] = 0 }  // HELPER-SITE (belongs to cFill, not compared)
+}
+
+public func idiom_I118_implicit_pointer_bridge(_ start: [Int32]) -> [Int32] {
+    var buf = start
+    cFill(&buf, buf.count)  // SITE I118.a
+    return buf
+}
+
+public func idiom_I119_string_concat_two(_ a: String, _ b: String) -> String {
+    a + b  // SITE I119.a
+}
+
+public func idiom_I120_string_concat_literal(_ s: String) -> String {
+    s + ".txt"  // SITE I120.a
+}
+
+public func idiom_I121_string_append_seq(_ s: inout String, _ t: String) {
+    s += t  // SITE I121.a
+}
+
+public func idiom_I122_string_decode_ctor(_ bytes: [UInt8]) -> String {
+    String(decoding: bytes, as: UTF8.self)  // SITE I122.a
+}
+
+public func idiom_I123_string_conversion_trap(_ sub: Substring) -> String {
+    String(sub)  // NOSITE I123
+}
+
+public func idiom_I125_string_replace_eager(_ s: String) -> String {
+    s.replacing("ab", with: "x")  // SITE I125.a
+}
+
+public func idiom_I126_split_last(_ s: String) -> String? {
+    s.split(separator: ",").last.map(String.init)  // SITE I126.a
+}
+
+public func idiom_I128_retraversal_branches(_ a: [Int], _ c: Bool, _ x: Int) -> Bool {
+    if c {
+        return a.contains(x)  // SITE I128.a
+    }
+    return a.contains(where: { $0 > x })  // SITE I128.b
+}
+
+public func idiom_I129_nested_rerun_other_source(_ a: [Int], _ b: [Int]) -> Int {
+    var n = 0
+    for x in a {  // SITE I129.a
+        for y in b {  // SITE I129.b
+            if x == y { n += 1 }
+        }
+    }
+    return n
+}
+
+public func idiom_I130_continued_cursor(_ a: [Int]) -> Int {
+    var it = a.makeIterator()
+    var s = 0
+    while let x = it.next() {  // SITE I130.a
+        if x != 0 {
+            s += x
+            break
+        }
+    }
+    while let x = it.next() { s += x }  // SITE I130.b
+    return s
+}
+
+public func idiom_I131_secondary_cursor_compaction(_ a: [Int], _ out: inout [Int]) -> Int {
+    var k = 0
+    for i in 0..<a.count {  // SITE I131.a
+        if a[i] > 0 {
+            out[k] = a[i]
+            k += 1
+        }
+    }
+    return k
+}
+
+public func idiom_I132_foreach_var_index(_ a: [Int], _ idxs: [Int]) -> Int {
+    var s = 0
+    for idx in idxs { s += a[idx] }  // SITE I132.a
+    return s
+}
+
+public func idiom_I133_derived_local_index(_ a: [Int], _ cols: Int) -> Int {
+    let rows = a.count / cols
+    var s = 0
+    for r in 0..<rows {  // SITE I133.a
+        for c in 0..<cols {
+            let k = r * cols + c
+            s += a[k]
+        }
+    }
+    return s
+}
+
+public func idiom_I134_header_subscript_outer(_ m: [[Int]]) -> Int {
+    var s = 0
+    for i in 0..<m.count {  // SITE I134.a
+        for x in m[i] { s += x }  // SITE I134.b
+    }
+    return s
+}
+
+public func idiom_I135_bounds_check_guard(_ a: [Int], _ i: Int) -> Int {
+    i < a.count ? a[i] : 0  // SITE I135.a
+}
+
+public func idiom_I139_generic_element_only<T>(_ a: [T]) -> Int {
+    var n = 0
+    for _ in a { n += 1 }  // SITE I139.a
+    return n
+}
+
+public final class Win {
+    public var alpha = 1.0
+}
+
+public func idiom_I141_reference_element_field_write(_ ws: [Win]) {
+    for w in ws { w.alpha = 0 }  // SITE I141.a
+}
+
+public func idiom_I142_assert_in_loop(_ a: [Int]) -> Int {
+    var s = 0
+    for x in a {  // SITE I142.a
+        precondition(x >= 0)
+        s += x
+    }
+    return s
+}
+
+struct NegativeElement: Error {}
+func check(_ x: Int) throws -> Int {
+    if x < 0 { throw NegativeElement() }
+    return x
+}
+
+public func idiom_I143_throwing_check_in_loop(_ a: [Int]) throws -> Int {
+    var s = 0
+    for x in a { s += try check(x) }  // SITE I143.a
+    return s
+}
+
+public func idiom_I144_infinite_source_loop(_ log: inout [Int]) -> Never {
+    for n in 0... { log.append(n) }  // SITE I144.a
+    fatalError("unreachable")
+}
+
+func sinkCall() {}
+public func idiom_I146_counting_foreach_trap() {
+    (1...3).forEach { _ in sinkCall() }  // NOSITE I146
+}
+
+func contains(_ a: [Int], _ x: Int) -> Bool {
+    a.contains(x)  // HELPER-SITE (belongs to contains, not compared)
+}
+
+public func idiom_I147_repo_wrapper_call_trap(_ a: [Int], _ x: Int) -> Bool {
+    contains(a, x)  // NOSITE I147
+}
+
+public struct Counter {
+    public var n: Int
+    public var count: Int { n }
+}
+
+public func idiom_I148_user_method_trap(_ c: Counter) -> Int {
+    c.count  // NOSITE I148
+}
+
+public func idiom_I150_first_element(_ a: [Int]) -> Int {
+    a[0]  // SITE I150.a
+}
+
+let center = 2
+public func idiom_I151_const_index_named(_ a: [Int]) -> Int {
+    a[center]  // SITE I151.a
+}
+
+public func idiom_I154_float_range_map() -> [Double] {
+    stride(from: 0.0, to: 1.0, by: 0.1).map { $0 * 2 }  // SITE I154.a
+}
+
+public struct Ring {
+    var d: [Int]
+    public subscript(i: Int) -> Int { d[i % d.count] }  // HELPER-SITE (belongs to Ring, not compared)
+}
+
+public func idiom_I159_repo_type_positional_subscript(_ r: Ring, _ k: Int) -> Int {
+    r[k]  // SITE I159.a
+}
+
+public func idiom_I161_back_via_prev_end(_ a: [Int]) -> Int {
+    a[a.index(before: a.endIndex)]  // SITE I161.a
+}
+
+public func idiom_I164_merge_maps(_ d1: inout [Int: Int], _ d2: [Int: Int]) {
+    d1.merge(d2) { old, _ in old }  // SITE I164.a
+}
+
+public func idiom_I165_size_compare_zero(_ a: [Int]) -> Bool {
+    a.count > 0  // SITE I165.a
+}
+
+func isPrefix(_ p: ArraySlice<Int>, _ s: ArraySlice<Int>) -> Bool {
+    if p.isEmpty { return true }
+    if s.isEmpty || p.first != s.first { return false }
+    return isPrefix(p.dropFirst(), s.dropFirst())  // SITE I169.a
+}
+
+public func idiom_I169_recursion_mismatch_exit(_ p: [Int], _ s: [Int]) -> Bool {
+    isPrefix(p[...], s[...])
+}
+
+public func idiom_I170_worklist_loop(_ start: [Int]) -> Int {
+    var st = start
+    var n = 0
+    while let x = st.popLast() {  // SITE I170.a
+        if x > 1 { st.append(x / 2) }
+        n += 1
+    }
+    return n
+}
+
+public func idiom_I171_descending_interior_start(_ a: [Int], _ s: Int, _ out: inout [Int]) {
+    for i in stride(from: s, through: 0, by: -1) { out.append(a[i]) }  // SITE I171.a
+}
+
+public func idiom_I172_modulo_wrap_neighbour(_ a: [Int]) -> Int {
+    let n = a.count
+    var s = 0
+    for i in 0..<n { s += a[i] * a[(i + 1) % n] }  // SITE I172.a
+    return s
+}
+
+public func idiom_I173_reversed_lockstep(_ a: [Int], _ b: [Int], _ out: inout [Int]) {
+    for i in (0..<a.count).reversed() { out.append(a[i] + b[i]) }  // SITE I173.a
+}
+
+func useAt(_ a: [Int], _ i: Int) {}
+public func idiom_I175_escaping_loop_position(_ a: [Int]) {
+    for i in 0..<a.count { useAt(a, i) }  // SITE I175.a
+}
+
+public func idiom_I176_conditional_compilation(_ a: [Int]) -> Int {
+    var s = 0
+    #if CONF_FAST_PATH
+    for x in a { s += x }  // SITE I176.a
+    #else
+    for x in a { s += x }  // SITE I176.b
+    #endif
+    return s
+}
