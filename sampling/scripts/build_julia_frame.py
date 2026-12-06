@@ -91,6 +91,9 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--requests")
     ap.add_argument("--ecosystems")
+    ap.add_argument("--versions-log", help="output of `git log --format='C %%cs' "
+                    "--name-only --diff-filter=AM -- '*/Versions.toml'` in a blob-less "
+                    "clone of General; gives registry-based first/last release dates")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     reg = tomllib.load(open(os.path.join(a.general, "Registry.toml"), "rb"))
@@ -149,6 +152,24 @@ def main():
                 req_window[0] = min(req_window[0], r["date_min"])
                 req_window[1] = max(req_window[1], r["date_max"])
 
+    # Registry dates: first and last commit adding/modifying each Versions.toml.
+    # ecosyste.ms dates for Julia are unreliable (1,847 units share the first
+    # release date 2022-10-21 and many fall on the 1st of a month), so registry
+    # dates take precedence when available.
+    reg_first, reg_last = {}, {}
+    if a.versions_log:
+        date = None
+        for line in open(a.versions_log):
+            line = line.strip()
+            if line.startswith("C "):
+                date = line[2:]
+            elif line.endswith("/Versions.toml") and date:
+                path = line[:-len("/Versions.toml")]
+                if path not in reg_first or date < reg_first[path]:
+                    reg_first[path] = date
+                if path not in reg_last or date > reg_last[path]:
+                    reg_last[path] = date
+
     eco = {}
     if a.ecosystems:
         for line in open(a.ecosystems):
@@ -177,8 +198,9 @@ def main():
             "req_user_addrs": req[uuid]["user"] if a.requests else "",
             "req_ci_addrs": req[uuid]["ci"] if a.requests else "",
             "eco_found": int(bool(e)),
-            "first_release": (e.get("first_release_published_at") or "")[:10],
-            "last_release": (e.get("latest_release_published_at") or "")[:10],
+            "first_release": reg_first.get(p["path"]) or ("" if a.versions_log else (e.get("first_release_published_at") or "")[:10]),
+            "last_release": reg_last.get(p["path"]) or ("" if a.versions_log else (e.get("latest_release_published_at") or "")[:10]),
+            "date_source": "registry-git" if p["path"] in reg_first else ("ecosystems" if not a.versions_log and e else ""),
             "stars": rm.get("stargazers_count", ""), "fork": rm.get("fork", ""),
             "archived": rm.get("archived", ""), "owner_kind": rm.get("owner_kind", ""),
             "owner": rm.get("owner", "") if rm.get("owner_kind") == "organization" else "",

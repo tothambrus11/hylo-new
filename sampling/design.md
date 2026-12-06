@@ -283,7 +283,11 @@ covariate, and its coverage (company-owned repositories only) must be stated.
 
 ### 4.4 Age and language-version era
 
-- *Age*: first registry release date or, without a registry, the first commit date
+- *Age*: first registry release date (Rust: dump `versions.created_at`; Julia:
+  first commit adding the package's `Versions.toml` in the General history, left-censored
+  at 2018-02-21 when General was populated; Swift: ecosyste.ms first release, 90%
+  complete. ecosyste.ms dates for Julia are unreliable and not used, see
+  `frames/julia.md`) or, without a registry, the first commit date
   (needs history; a shallow clone gives only the pinned commit's date, so first
   commit comes from Software Heritage visit data or a `--filter=blob:none` clone).
 - *Activity*: date of the pinned commit; last release date.
@@ -417,7 +421,13 @@ pre-registration before the main frame snapshot.
 - **Pilot**: equal allocation across popularity tiers within the registry frame
   domain (10 per tier for 40 units), because the pilot's job is to estimate
   within-stratum variances in every tier, including the head. Domain balance is
-  checked, not forced.
+  checked, not forced. The provisional draws in `pilot-sample/{rust,swift,julia}.csv`
+  are the **registry component** only (40 per language, `draw_sample.py draw ...
+  --check`, seed `D3-pilot-2026-12-06`). PLAN.md's 30-40 repositories per language in
+  total must also cover the host-level and application frame domains; because the
+  draw is PRN-ordered, taking the first `k` rows per tier of these files is still a
+  valid stratified random sample, so the coordinator can shrink the registry share
+  (for example to 6 per tier, 24 units) without redrawing.
 - **Main study**: (a) take-all stratum: the top `K` units by `D_i` (`K` set from the
   pilot so that the take-all stratum holds a fixed share, provisionally 50%, of total
   `D` in the registry frame, capped at 15% of the sample); (b) the remaining sample

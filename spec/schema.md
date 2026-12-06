@@ -1,0 +1,719 @@
+# Neutral traversal-site record, version 0
+
+Status: draft v0 (workstream D2). Companion files: `record.schema.json` (machine
+schema, JSON Schema 2020-12), `codebook.md` (decision rules; every rule id such as
+`R-LOOP-3` cited here is defined there), `conformance/` (idioms with expected
+records), `open-questions.md`.
+
+This document says **what** is recorded and what each value means. The codebook says
+**how** to decide each value. A reader should be able to build an analyzer, or label
+a site by hand, from these two files alone.
+
+Contents: 1 unit and record types · 2 anchor and matching · 3 record fields ·
+4 capability axes · 5 vocabularies (kinds, operations, structures, consumption) ·
+6 resolution levels · 7 native-protocol mapping tables · 8 conformance comparison.
+
+---
+
+## 1. Unit of observation and record types
+
+A **traversal site** is a place in source code where code traverses a sequence or
+collection, or accesses it by position: library algorithm and adaptor calls and
+pipelines of them, for-each loops, index loops, iterator/pointer/cursor loops,
+while loops that advance a position, comprehensions and generator expressions,
+Julia broadcasts, structural recursion over a sequence (`R-REC`), and single
+positional accesses (index read/write, front/back, slice, insert, erase, append,
+size query). What is *not* a site (keyed lookups, operations on optionals,
+whole-container copies, heterogeneous tuples, …) is listed in codebook §2.
+
+How many sites a piece of code contains is fixed by codebook §1 (`R-UNIT-*`). In
+short: one maximal pipeline is one site; a loop is one site (including the pipeline
+in its header and every access to the traversed sources through its induction
+variables); a loop nest whose induction variables jointly index one source is one
+site; every other positional access is its own site.
+
+There are two record types, distinguished by `record_type`:
+
+| `record_type` | Emitted | Counts as a site? |
+|---|---|---|
+| `site` | once per site, at its definition (for generic code: the generic definition; for macro bodies: the macro definition) | yes |
+| `instantiation` | once per (generic site, distinct concrete type arguments) seen by the analyzer | no; refers to a `site` by `site_anchor` |
+
+Every record is one JSON object; an analyzer writes one record per line
+(`records.jsonl`), as fixed in `analyzers/README.md`.
+
+## 2. Anchor and cross-level matching
+
+Proxy validation compares the outputs of P0, P1, P2, P3, F and the human labels on
+the same code. Every record therefore carries an **anchor**: a deterministic
+location that every level can compute from the source text alone.
+
+### 2.1 Anchor fields
+
+```
+"anchor": { "path": "src/foo/bar.cpp", "line": 42, "col": 17, "token": "sort", "ordinal": 0 }
+```
+
+- `path`: relative to the repository root, `/` separators, no `./`, case preserved,
+  symlinks not resolved (the path through which the file was found in the checkout;
+  if several, the lexicographically smallest).
+- `line`: 1-based line number. Lines end at LF; a CR before LF is part of the line
+  terminator.
+- `col`: 1-based **byte** column in UTF-8 of the first byte of the anchor token. A
+  tab counts as one byte. (Clang, tree-sitter and rustc spans can all produce byte
+  columns; Swift and Julia tools that report character columns must convert.)
+- `token`: the anchor token's text exactly as spelled (for checking; not used for
+  matching).
+- `ordinal`: 0 unless two sites would share the same anchor token; then the sites
+  are numbered 0, 1, … in the order of their first stage's token in the file
+  (`R-ANCHOR-6`). In v0 this happens only for fused canonical forms
+  (`R-CANON-*`) that keep separate records.
+
+### 2.2 Anchor token per site kind (rule `R-ANCHOR-1`..`5`)
+
+The anchor is a token **as spelled in the source file before any canonicalisation**.
+
+| Site kind (§5.1) | Anchor token |
+|---|---|
+| `call`, `pipeline` | The name token of the **last stage in data-flow order** that belongs to the site: the unqualified identifier of the function or method (`sort` in `std::ranges::sort(v)`, `sum` in `v.iter().sum()` and in `sum(v)`, `transform` in `v \| views::filter(p) \| views::transform(f)`, `collect` in `….collect()`). If that stage is an operator (`x in v`, `a ++ b`, Swift `a + b` on arrays), the operator token. If it is a subscript, the `[`. If it is spelled with comprehension syntax, the first `for` keyword of the comprehension. |
+| `foreach_loop`, `index_loop`, `cursor_loop` | The loop keyword of the **outermost** loop of the site: `for`, `while`, `do` (C++/Swift `repeat`), Rust `loop`. For a Julia comprehension-free `for` with multiple ranges (`for i in 1:m, j in 1:n`), the single `for`. |
+| `comprehension` | The opening bracket of the comprehension (`[`, `(`, `{`); for a Julia generator passed as the sole argument without its own parentheses (`sum(f(x) for x in v)`), the generator is a stage, not the driver, and the site anchors on `sum`. |
+| `broadcast` | The `.` of the **outermost** dotted operation of the fused broadcast expression (`.` of `.=` in `y .= a .* x .+ y`; the `.` of `f.(x)`); for `@.` the `@` token. |
+| `recursion` | The callee name token of the first recursive call in source order. |
+| `access` | Subscript: the opening `[` (Julia `v[i]`, C++ `v[i]`, Swift `a[i]`, Rust `v[i]`). Method or function: its name token (`back`, `push_back`, `push!`, `insert`, `len`, `size`, `count`, `data`). |
+
+`R-ANCHOR-5` (macro and generic code): the anchor is always the **spelling
+location** in a source file: for a token that came from a macro argument, its
+position at the macro invocation; for a token that came from a macro body, its
+position in the macro definition (one record per macro definition, codebook
+`R-CTX-MACRO`); for template or generic code, the position in the generic
+definition. Instantiation records repeat the definition's anchor as
+`site_anchor` and add `instantiated_at` (the point of instantiation, or the call
+site that caused it, as an anchor-shaped object).
+
+A site in a header included by several translation units has one anchor (the
+header path), so deduplication across translation units is by anchor
+(`R-CTX-HEADER`).
+
+### 2.3 Matching rule (precision and recall between two outputs)
+
+Given a reference set R (labels, or a higher analyzer) and a test set T of `site`
+records for the same repository and commit:
+
+1. **Exact match**: r ∈ R and t ∈ T match if `path`, `line`, `col` and `ordinal`
+   are equal. Matching is one-to-one (a well-formed output has unique anchors).
+2. **Near match** (reported separately, never counted as a hit): unmatched r and t
+   with equal `path` and `line` and equal `kind_family`; pair them greedily in order
+   of increasing `|col_r − col_t|`. Near matches diagnose anchor disagreements
+   between tools; a high near-match rate means an anchor-implementation bug, not a
+   detection error.
+3. Detection **precision** = exact matches / |T|; **recall** = exact matches / |R|.
+   Both are computed per repository and pooled, per `kind_family`, and with and
+   without records whose `context.code_role ≠ src` or `context.vendored` or
+   `context.generated` is true.
+4. Field agreement (operation, structure, provided, required, …) is computed only
+   over exact matches, per field and per capability axis, with `unknown` kept as
+   its own category (confusion matrices include an `unknown` row and column).
+5. `instantiation` records are excluded from detection matching; they are compared
+   on (`site_anchor`, `type_args`) where both sides emit them.
+
+## 3. Record fields (record_type = `site`)
+
+Fields marked † are required in every record; others may be omitted when not
+applicable. Every enumerated field admits the value `unknown`. Every field the
+codebook lets an analyzer *infer* has an entry in `resolution` (§6).
+
+| Field | Type | Meaning |
+|---|---|---|
+| `schema_version`† | `"0"` | |
+| `record_type`† | `"site"` | |
+| `anchor`† | object (§2.1) | |
+| `repo`† | string | repository identifier (URL or frame id) |
+| `commit`† | string | pinned commit (40 hex digits for git) |
+| `language`† | `cpp` `rust` `swift` `julia` `other` | language of the file the anchor is in |
+| `analyzer`† | object `{name, version, level}` | `level` ∈ `P0 P1 P2 P3 F L` (`L` = human or agent labeller) |
+| `function` | string | enclosing function or method as spelled (qualified if the tool knows it), or `"<toplevel>"` |
+| `kind`† | §5.1 | construct that drives the traversal |
+| `kind_family`† | `library` `loop` `recursion` `access` | coarse kind, derived from `kind` by the table in §5.1 |
+| `stages`† | array of stage objects | at least one; data-flow order (§3.1) |
+| `sources`† | array of source objects | at least one (§3.2) |
+| `consumption`† | object (§5.4) | how the site's result is used |
+| `early_exit`† | `none` `data` `count` `data_and_count` `unknown` | can the traversal stop before the source is exhausted, and why (`R-EXIT`) |
+| `mutation`† | `none` `assign` `swap` `append` `structural` `unknown` | strongest mutation of any source by the site (summary of `sources[].required.mutation`; order none < swap < assign < append < structural for the summary only) |
+| `execution`† | `sequential` `parallel` `async` `unknown` | |
+| `escapes`† | boolean or `unknown` | the traversed sequence, or a lazy pipeline over it, leaves the enclosing function (returned, stored in a field / global / outer variable or captured by an escaping closure, or passed to a callee that is not a known library operation). If true, every `required` vector is a **lower bound** (`R-SCOPE`) |
+| `escape_kinds` | array of `returned` `stored` `passed_unknown` `captured` | present iff `escapes` is true |
+| `idiom` | operation id (§5.2) or null | for loops and recursion only: the recognised higher-level algorithm from the closed list in `R-IDIOM`, else null |
+| `nest_depth` | integer ≥ 1 | number of loops in a loop-nest site (`R-UNIT-3`); 1 otherwise |
+| `joint` | object | multi-source joint conditions, currently `{ "finiteness": "any" }` when at least one (unspecified) input must be finite (`R-ZIP-FIN`) |
+| `retraversal_group` | string or null | id shared by all sites in one function that traverse the same source value (`R-PASS-2`) |
+| `uses` | array of stage objects | for a lazy pipeline bound to a local and consumed more than once (`consumption.mode = multi_use`): one terminal stage per use, in source order (`R-UNIT-2`) |
+| `context`† | object (§3.3) | |
+| `resolution`† | object (§6) | how each field was determined |
+| `rules` | array of strings | codebook rule ids applied (audit trail; optional but recommended for labellers) |
+| `notes` | string | free text, never compared |
+
+Instantiation records (`record_type = "instantiation"`) carry `schema_version`,
+`record_type`, `site_anchor` (the generic site's anchor), `instantiated_at`,
+`repo`, `commit`, `language`, `analyzer`, `type_args` (array of spelled concrete
+types), `sources` (each with `id` matching the site's source id, `native_type`,
+`structure`, `provided`) and `resolution`. Their `required` is not repeated: it is
+a property of the definition.
+
+### 3.1 Stage object
+
+| Field | Meaning |
+|---|---|
+| `op`† | neutral operation id (§5.2) |
+| `form`† | `lazy` (produces a view or iterator), `eager` (produces a new materialised value), `in_place` (modifies an input), `terminal` (consumes and produces a scalar/position/side effect), `unknown` |
+| `native` | spelled name(s), e.g. `"std::ranges::sort"`, `"iter().rev()"`, `"sorted"` |
+| `inputs` | source ids or `"stage:<n>"` (output of stage n) feeding this stage |
+| `syntax` | `call` `method` `operator` `pipe` `comprehension` `broadcast` `macro` `subscript` `loop` |
+| `args` | object; operation parameters that matter to the rules: `k` (`literal`, `constant`, `variable`, `absent`) for take/drop/step/window/chunk/nth; `stable` (bool) for sort/partition; `key` (bool, a key or comparator function is given); `commutative` (bool) for fold (`R-ORDER-2`); `dims` (bool) for Julia reductions over dims |
+| `anchor` | anchor-shaped object for this stage's name token (helps diagnose partial detections) |
+
+Loops have a final stage with `op: for_each`, `form: terminal`, `syntax: loop`.
+
+### 3.2 Source object
+
+A **source** is a sequence the site traverses, accesses, or writes into. A site has
+one source per distinct sequence value: zip-like sites and loops over several
+arrays have several; a sink written by the site (output array, `back_inserter`
+target, `push!` target) is a source with `role: sink`.
+
+| Field | Meaning |
+|---|---|
+| `id`† | `s0`, `s1`, … in order of first appearance in the source text |
+| `role`† | `input` (read only), `inout` (read and modified), `sink` (written only) |
+| `expr` | expression as spelled (`v`, `self.items`, `m[i]`) |
+| `native_type` | the type as the analyzer knows it, spelled in the language, or `unknown` |
+| `structure`† | object `{class, over, element_unit, std}`: `class` from §5.3; `over` (nested structure object) for `lazy_adaptor`, `slice_view` and nested containers; `element_unit` for strings (`code_unit` `byte` `scalar` `grapheme`); `std` (bool: standard library type) |
+| `provided`† | capability vector (§4): what the source guarantees at this site. For a generic parameter, what the declared constraint guarantees |
+| `provided_basis` | object axis → `type` (encoded in a type, trait, protocol or concept the analyzer resolved), `doc` (stated only in documentation; taken from the §7 tables), `assumption` (neither: an axiom the language cannot state, e.g. multipass for a Julia iterable or a Rust `Clone` iterator; value taken from the §7 per-type tables), `unknown`. See §4.3 |
+| `required`† | capability vector (§4): the **weakest capabilities under which the site keeps its worst-case asymptotic time and its asymptotic auxiliary memory** (codebook `R-REQ-0`). This is the headline field |
+| `used` | capability vector: the capabilities the code *as written* exercises on this source (for a loop: the operations it performs, e.g. integer indexing = `random`; for a library call: what the library's implementation uses for this provided type, per the `R-OP` table). Typically provided ≥ used ≥ required |
+| `required_min` | capability vector: the weakest capabilities under which the operation can be performed **at all**, ignoring time and memory (codebook `R-REQ-MIN`); e.g. an in-place reverse is possible with `multi`/`forward` (EoP `reverse_n_forward`, O(n log n)) although it needs `reverse_consume` to stay O(n) with O(1) memory |
+| `inner_required` | capability vector for the traversal of each *element* when the site also traverses the elements (flatten, nested loop over rows handled as one site) |
+| `declared` | capability vector derived from a declared generic constraint (generic definitions only); `provided` equals `declared` there |
+| `declared_native` | constraint as spelled (`std::ranges::random_access_range R`, `C: RandomAccessCollection`, `xs::AbstractVector`, `I: IntoIterator<Item = i32>`, `unconstrained`) |
+| `access_pattern` | observed shape of the positions visited (§3.4); describes the code, not the need |
+| `resolution` | per-source override of the site-level `resolution` object |
+
+### 3.3 Context object
+
+| Field | Values | Rule |
+|---|---|---|
+| `generic` | `{ "in_generic_definition": bool, "type_params": [..], "dynamic": bool }` (`dynamic`: existential / `any P` / `dyn Trait` / Julia abstract or untyped argument) | `R-CTX-GENERIC` |
+| `code_role` | `src` `test` `bench` `example` `build` `doc` `unknown` | `R-CTX-ROLE` |
+| `macro` | `none` `argument` (tokens from a macro argument) `body` (tokens from a macro definition) | `R-CTX-MACRO` |
+| `macro_name` | string | |
+| `vendored` | bool | `R-CTX-VENDOR` |
+| `generated` | bool | `R-CTX-GEN` |
+| `header` | bool (C/C++: anchor in a file that is `#include`d) | `R-CTX-HEADER` |
+| `text_op` | bool: a string operation (search, split, trim, …) on a `string` source | `R-SCOPE-TEXT` |
+
+### 3.4 Observed access pattern (per source)
+
+Separate from the requirement (prior work: `prior-work/methods-lessons.md` M2 notes
+that the only prior measurement of access shape, Åkerblom and Castegren 2024,
+records observed order and explicitly does not infer requirements). Values:
+
+| Value | Meaning | Åkerblom–Castegren 2024 category (`prior-work/bibliography.md` [Ake24], secondary) |
+|---|---|---|
+| `inc_unit` | positions increase by one | linear increasing |
+| `inc_const` | increase by a compile-time constant > 1 | repeated-step increasing (constant step) |
+| `inc_var` | increase by a loop-invariant non-constant step | repeated-step increasing |
+| `inc_data` | increase by a data-dependent amount | (unidentified) |
+| `dec_unit`, `dec_const`, `dec_var`, `dec_data` | mirror images | linear decreasing / decreasing |
+| `converging` | one cursor from each end towards the middle | (unidentified; two interleaved linear sequences) |
+| `two_cursor_forward` | two cursors moving forward at different rates (read/write, slow/fast, window trail/lead) | (two interleaved increasing) |
+| `constant` | a fixed position (literal or loop-invariant) | constant index |
+| `halving` | binary-search midpoints | (unidentified) |
+| `nested_storage_order`, `nested_cross_order` | loop nest visiting a 2-D layout in / against storage order | repeated-step increasing (cross order) |
+| `random` | data-dependent arbitrary positions (`a[idx[i]]`) | (unidentified) |
+| `whole` | the library operation visits the whole source in an unspecified order (sort, shuffle) | n/a |
+| `none` | no positional access (e.g. the site only appends) | n/a |
+
+Library calls set `access_pattern` from the operation (`inc_unit` for linear
+traversals, `dec_unit` for reverse, `halving` for binary search, `whole` otherwise).
+Every Åkerblom–Castegren category maps to one of these values, so their shares can be
+recomputed from our records (restricted to arrays and index loops).
+
+## 4. Capability axes
+
+Nine axes. Each axis has values ordered from weakest to strongest (mutation is a set).
+The same vocabulary is used for `provided`, `required` and `declared`; a few values
+are meaningful on one side only (noted). Each vector object has exactly these keys:
+
+```
+{ "passes": .., "direction": .., "access": .., "size": .., "position": ..,
+  "stability": .., "mutation": [..], "element": .., "order": .. }
+```
+
+Every axis also admits `unknown` (mutation: the array `["unknown"]`).
+
+### 4.1 Definitions (operational)
+
+**passes** — `single` < `multi`.
+- *provided* `multi`: the sequence can be traversed again from the beginning, or from
+  a retained position, and yields the same elements (re-iterating a container, copying
+  a forward iterator, cloning an iterator over a container). `single`: a traversal
+  consumes it (stream, generator, I/O, an iterator object that is not copyable).
+- *required* `multi`: the site visits some element more than once, holds two
+  independent traversal states over the source at the same time, or returns to a
+  retained position (codebook `R-PASS`).
+
+**direction** — `forward` < `reverse_consume` < `reverse_step`.
+- `reverse_consume`: elements can be taken from the back end of the remaining range
+  (Rust `DoubleEndedIterator::next_back`, Julia `Iterators.reverse`) without positions.
+- `reverse_step`: a position can be moved backward by one in O(1) (C++
+  bidirectional, Swift `index(before:)`, Julia `prevind`). For a finite source,
+  `reverse_step` with O(1) access to the end position implies `reverse_consume`.
+- *required* `reverse_consume`: the site takes elements from the back end (reverse,
+  `last`, `rfind`, converging two-pointer). `reverse_step`: the site moves backward
+  from an interior position reached by forward movement, by an amount not bounded by
+  a constant (insertion-sort inner loop), or the operation conventionally needs it
+  (in-place sort, `R-OP` table).
+
+**access** — `sequential` < `random` < `contiguous`.
+- `random`: O(1) jump by an arbitrary offset and O(1) distance between positions (or
+  O(1) integer indexing). `contiguous`: random, and elements are stored adjacently in
+  memory so that a pointer/length or span view is obtainable.
+- *required* `random` iff the site's worst-case asymptotic time on its actual source
+  would get worse if every jump had to be made by stepping (`R-ACC`); `contiguous` iff
+  the site obtains a raw memory view (pointer, `data()`, `as_ptr`, `withUnsafeBufferPointer`,
+  `pointer(v)`) or passes the elements to an API that requires one.
+
+**size** — `none` < `finite` < `exact`; plus `infinite` (provided only).
+- *provided* `exact`: O(1) element count. `finite`: known finite but counting is
+  linear (filter of a finite source, `std::forward_list`, Swift `String`). `none`:
+  nothing known (generator, I/O). `infinite`: known never to end (unbounded range,
+  `cycle`, `repeat`). `infinite` satisfies only `none`.
+- *required* `finite`: the site runs to exhaustion on every path (no early exit), or
+  needs the back end (`R-SIZE-2`). `exact`: the site needs the count before the
+  traversal has reached the end, other than as a loop bound (`R-SIZE-3`).
+
+**position** — `none` < `equality` < `ordered`.
+- *provided*: the source has positions (iterators, indices, cursors, `String.Index`)
+  that name an element independently of a traversal, compared by equality or also by a
+  total order. Rust iterators provide `none`; slices provide `ordered` (`usize`).
+- *required* `equality`: the site produces, retains or receives a position that
+  outlives one step (returned/stored/used later to access, erase or insert), or
+  compares two positions for equality other than end detection. `ordered`: the site
+  compares two positions by order in a way that is not already covered by a `random`
+  requirement (`R-POS`). Integer indices count as positions when they index the source.
+
+**stability** — `none` < `stable`.
+- *provided* `stable`: positions (and references) to elements not erased stay valid
+  across insertion and erasure elsewhere (node-based containers). `none` otherwise,
+  including sources without positions.
+- *required* `stable`: the site keeps using a position obtained before a structural
+  mutation of the same source and not returned by that mutation (`R-STAB`).
+
+**mutation** — a set ⊆ {`swap`, `assign`, `append`, `structural`}; `[]` = none.
+- `swap`: exchange two elements in place (permutation only). `assign`: overwrite an
+  element with a new value. `append`: add elements at the end only. `structural`:
+  insert or erase elsewhere, truncate, pop, clear, resize, retain.
+- Satisfaction: `assign` provided also satisfies `swap` required (three assignments);
+  `structural` provided satisfies `append` required. Nothing else is implied.
+- Positional mutation only: assigning `d[k] = v` by key on a map is a keyed operation,
+  out of scope (codebook §2), but assigning through an iteration element
+  (`it->second = v`, `for (_, v) in &mut m`) is `assign`.
+
+**element** — `value` < `proxy` < `reference`.
+- *provided*: what reading an element yields: a reference/lvalue to storage
+  (`reference`), an object standing in for one (`vector<bool>::reference`, C++ zip
+  tuples of references, Rust `(&A, &B)` from `zip`) (`proxy`), or a value (`value`).
+  Swift and Julia yield values; in-place mutation goes through accessors
+  (`_modify`, `setindex!`), recorded on the mutation axis.
+- *required* `reference` iff the address, borrow or identity of an element escapes the
+  step that read it (stored, returned, collected, compared by identity) (`R-ELEM`).
+  `proxy` is never required; it appears only as a provided value.
+
+**order** — `none` < `sequenced` < `sorted`; plus `sorted_unique` (provided only).
+- *provided*: `none` — iteration order is unspecified (hash containers, heaps);
+  `sequenced` — a defined, stable order (arrays, lists, ranges, insertion-ordered
+  maps); `sorted` — sequenced and non-decreasing by the container's comparator
+  (multiset, sorted array known by construction); `sorted_unique` — strictly
+  increasing (set, map, `BTreeMap`, increasing integer range).
+- *required* `sequenced` iff the observable result would change if the source
+  enumerated the same elements in another order; `sorted` iff the site's result is
+  meaningful only for sorted input (binary search, merge, sorted set algebra)
+  (`R-ORDER`).
+
+Relation to *Elements of Programming* (`survey/eop.md`, S): EoP's `Iterator` =
+passes `single`; `ForwardIterator` = `multi`; `IndexedIterator` (O(1) offset and
+distance, no predecessor, no `<`) = `multi` + direction `forward` + access `random`,
+a combination no mainstream library names but the axes express; `BidirectionalIterator`
+= `reverse_step`; `RandomAccessIterator` = `random` + `reverse_step` + position
+`ordered`. EoP's `Mutable` (true reference) = mutation `assign` + element `reference`;
+EoP has no double-ended-consumption concept (Rust's `DoubleEndedIterator` is the
+precedent) and no swap-only concept (Flux's `permutable` and C++ `indirectly_swappable`
+are).
+
+### 4.3 Which values an analyzer can decide, and how (`provided_basis`)
+
+Some differences between axis values are axioms or costs, not operations, so no static
+analyzer can observe them (`survey/eop.md`, "What this means…" item 3: single pass
+versus forward differs only in whether successor is regular; indexed versus forward
+only in cost). For each provided value:
+
+| Axis | Value | C++ | Rust | Swift | Julia | When neither type nor documentation decides |
+|---|---|---|---|---|---|---|
+| passes | multi vs single | type (`forward_iterator` vs `input_iterator`; the regularity axiom is assumed from the concept) | doc for std containers' iterators; assumption for `Clone` iterators (no replay contract) | type (`Collection` vs `Sequence`) | **assumption** (no trait; method-table + per-type table, `R-PROV-JULIA`) | record the per-type table value with basis `assumption`; for an unknown user type record `unknown` |
+| direction | reverse_consume | type (bidirectional) | type (`DoubleEndedIterator`) | type (`BidirectionalCollection`; `reversed()` on Sequence is eager) | method table (`iterate(::Iterators.Reverse{T})` exists) | `unknown` |
+| direction | reverse_step | type | not expressible for iterators; type for indexable containers | type | method table (`prevind`/`getindex` on `AbstractArray`) | `unknown` |
+| access | random | type + doc (complexity is documented, not checkable) | doc (`Index<usize>` makes no complexity promise; std types documented O(1)) | type + doc | method table (`getindex(::T, ::Int)`) + doc; `AbstractArray` is assumed O(1) | basis `doc`; for user types implementing indexing, `assumption` |
+| access | contiguous | type (`contiguous_iterator`) | type (`[T]`, `as_ptr`) | doc (`withContiguousStorageIfAvailable` returns non-nil only at run time) | type (`DenseArray`) / method (`pointer`, `strides`) | `assumption` |
+| size | exact | type (`sized_range`) + doc | type (`ExactSizeIterator`) | type (`RandomAccessCollection`) or doc (`count` documented O(1)) | trait `IteratorSize` **can be wrong** (default `HasLength`; String `length` is O(n)); use the per-type table | `unknown` |
+| size | infinite | type (`unreachable_sentinel_t`) | doc | doc | trait `IsInfinite` (S: `cycle` says `IsInfinite` even when empty) | `unknown` |
+| position | equality / ordered | type | type for indices (`usize`) | type (`Comparable` Index) | method table (`keys`, `eachindex`, `<` on the index type) | `unknown` |
+| stability | stable | doc (container invalidation clauses) | doc | doc | doc | `none` with basis `doc` only for known std types; else `unknown` |
+| mutation | each flag | type (`indirectly_writable`, container members) | type | type (`MutableCollection`, `RangeReplaceableCollection`) | method table (`setindex!`, `push!`, `deleteat!`) | `unknown` |
+| element | reference/proxy/value | type (`iter_reference_t`) | type (`Item`) | always value | always value | `unknown` |
+| order | sorted/none | doc (container class) | doc | doc | doc | `sequenced` for arrays and lists by class; `unknown` for user types |
+
+`required` and `used` are decided from the site's code (codebook §4), not from these
+bases; their resolution levels are in `resolution`.
+
+### 4.4 Satisfaction and gap
+
+`provided` satisfies `required` iff, axis by axis, provided ≥ required in the
+orders above, with the special cases stated (`infinite` satisfies only `none`;
+`sorted_unique` ≥ `sorted`; mutation set rule). The **gap** of a site is, per axis,
+the pair (provided, required); the headline statistic of RQ2 is the distribution of
+required values and of gaps. A required value above provided is possible: it means
+the site relies on something the type does not guarantee (e.g. `sequenced` on a hash
+map), and is a finding, not an error.
+
+Axes are independent by construction: each is defined by its own operations, and the
+corpus contains sources that are high on one and low on another (Rust `iter_mut()`:
+`single` passes, `reverse_consume`, `assign`; C++ `std::list`: `multi`, `reverse_step`,
+`sequential`, `stable`; Swift `String`: `multi`, `reverse_step`, `sequential`,
+`ordered`, size `finite`). Laziness is **not** an axis: it is a property of stages
+(`form: lazy`) and of the structure class `lazy_adaptor`.
+
+## 5. Vocabularies
+
+### 5.1 Site kinds
+
+| `kind` | `kind_family` | Construct |
+|---|---|---|
+| `call` | library | one library (or library-like) operation on a sequence |
+| `pipeline` | library | two or more chained operations (method chain, pipe, nested calls, local lazy binding) |
+| `comprehension` | library | comprehension or generator expression that drives the traversal (Julia `[f(x) for x in v]`, `(… for …)`) |
+| `broadcast` | library | Julia dot broadcast or `@.`, `map!`-free |
+| `foreach_loop` | loop | language for-each (`for x in v`, `for (auto& x : v)`, `for x in v` Swift) |
+| `index_loop` | loop | loop whose induction variable is an integer index into a source (`for i in 0..n`, `for (i=0;i<n;++i)`, `while i < n`, `for i in eachindex(v)`, `for i in a.indices`) |
+| `cursor_loop` | loop | loop advancing an iterator, pointer or iteration state (`for (it=b; it!=e; ++it)`, `while let Some(x) = it.next()`, `while (y = iterate(v, st)) !== nothing`, `while (*p)`, `while (getline(in, s))`) |
+| `recursion` | recursion | function recursing on a sub-sequence of its sequence argument (`R-REC`) |
+| `access` | access | single positional access or structural modification not inside a loop site of the same source |
+
+### 5.2 Operations (closed vocabulary)
+
+Each id lists its meaning; the mapping from native names is in §7.6. Families are for
+reporting only.
+
+| Family | Ids |
+|---|---|
+| Traversal terminals | `for_each`, `fold` (reduce, sum, product, accumulate, join-to-string), `count` (with or without predicate), `find` (first match: element or position), `find_last`, `contains` (value membership, linear), `any_all` (any/all/none predicates), `min_max` (min, max, minmax, argmin/argmax, extrema), `compare` (equal, lexicographic compare, mismatch, starts_with, ends_with), `search_subseq` (find a subsequence/substring), `is_sorted`, `nth` (element at an offset reached by iteration) |
+| Element-wise adaptors | `map` (transform, projection such as keys/values/elements), `filter`, `filter_map` (compactMap, filter_map), `flat_map`, `flatten` (join, joined), `scan` (inclusive/exclusive scan, partial_sum, Julia `accumulate`), `inspect` (tap/peek with side effect), `view` (identity adaptors: `iter`, `cloned`, `copied`, `lazy`, `views::all`, `as_const`, `fuse`, `by_ref`, `common`) |
+| Shape adaptors | `zip`, `enumerate`, `take`, `take_while`, `drop`, `drop_while`, `drop_last` (drop k from the back), `step` (stride), `chunk`, `window`, `split` (by delimiter), `group` (adjacent grouping: chunk_by/group_by), `dedup` (adjacent or hash-based duplicates removal; `args.hashed`), `concat` (chain), `cycle`, `product` (cartesian), `intersperse` (join_with) |
+| Reordering | `sort`, `select` (nth_element, partial sort, top-k), `reverse`, `rotate`, `partition`, `shuffle`, `heap` (make/push/pop heap) |
+| Searching sorted | `binary_search` (lower/upper bound, equal_range, partition_point, searchsorted*, partitioningIndex) , `merge` (sorted merge and sorted set algebra: union/intersection/difference/includes), `set_algebra` (hash/unsorted set algebra over sequences) |
+| Writing | `fill`, `copy` (into existing storage), `replace`, `swap_elements`, `index_write` |
+| Materialising | `collect` (to_vec, collect, `Array(x)`, `vector(first,last)`, `ranges::to`, Julia `collect`, `[x;]`) |
+| Positional access | `index_read`, `front`, `back`, `slice`, `size`, `is_empty`, `raw_view` (data(), as_ptr, pointer, withUnsafeBufferPointer) |
+| Structural | `append` (push/extend/append(contentsOf)/insert at end), `insert`, `erase` (erase/remove(at:)/deleteat!/pop/truncate/clear), `retain` (erase by predicate: remove-erase, retain, removeAll(where:), filter!) |
+
+`op: unknown` is allowed when a stage is clearly a sequence operation that the analyzer
+cannot name.
+
+### 5.3 Structure classes (closed vocabulary)
+
+| `class` | Typical native types |
+|---|---|
+| `contiguous_growable` | `std::vector` (not `<bool>`), `llvm::SmallVector`, `Vec`, `SmallVec`, Swift `Array`, `ContiguousArray`, Julia `Vector` |
+| `fixed_array` | C array, `std::array`, `[T; N]`, Swift `InlineArray`, Julia `NTuple`, `SVector` |
+| `slice_view` | `std::span`, `&[T]`, `&mut [T]`, Swift `ArraySlice`, `UnsafeBufferPointer`, `Span`, Julia `SubArray` (`over` gives the base) |
+| `string` | `std::string`, `std::string_view`, `const char*` C string, Rust `String`/`&str`, Swift `String`/`Substring`, Julia `String`/`SubString` (`element_unit` required) |
+| `bit_array` | `std::vector<bool>`, Julia `BitVector`/`BitArray` |
+| `linked_list` | `std::list`, `std::forward_list`, `LinkedList` |
+| `deque` | `std::deque`, `VecDeque`, swift-collections `Deque`, DataStructures `Deque` |
+| `hash_map`, `hash_set` | `unordered_map/set`, `HashMap/HashSet`, `Dictionary/Set`, `Dict/Set` |
+| `sorted_map`, `sorted_set` | `std::map/set/multimap/multiset`, `BTreeMap/BTreeSet`, DataStructures `SortedDict/SortedSet` |
+| `insertion_ordered_map`, `insertion_ordered_set` | `indexmap`, swift-collections `OrderedDictionary/OrderedSet`, `OrderedDict/OrderedSet` |
+| `heap` | `std::priority_queue`, `BinaryHeap`, swift-collections `Heap`, DataStructures `BinaryHeap` |
+| `integer_range` | `views::iota`, `a..b`, `a..`, `stride(from:to:by:)`, `Range<Int>`, `1:n`, `Base.OneTo`, `StepRange`, `eachindex` result |
+| `multidim_array` | Julia `Matrix`/`Array{T,N}`, `std::mdspan`, `ndarray::Array` |
+| `generator` | coroutine generators, `std::generator`, `iter::from_fn`, `successors`, Swift `sequence(first:next:)`, `AnyIterator`, `AsyncStream`, Julia `Channel`, `Iterators.Stateful` |
+| `io` | `istream_iterator`, `getline` loops, `BufRead::lines`, `readLine()` loops, Julia `eachline`, `readeach` |
+| `lazy_adaptor` | any lazy view/iterator adaptor (`filter_view`, `Map<I,F>`, `LazyFilterSequence`, `Base.Generator`, `Iterators.Filter`); `over` gives the base |
+| `tuple_heterogeneous` | never a site (codebook §2); listed so labellers can say why a candidate was rejected |
+| `user_defined` | a project-defined type; `provided` from its conformances (§7) |
+| `unknown` | |
+
+### 5.4 Consumption
+
+`consumption` = `{ "mode": .., "into": structure class or null }`.
+
+| `mode` | Meaning |
+|---|---|
+| `materialize` | result stored into a new container (`into` = its class) |
+| `scalar` | a single value: aggregate, boolean, element, count, or an integer used only as a number (`R-RESULT`) |
+| `position` | a position into a source that is later used as a position (access, erase, insert, slice) or returned/stored (`R-RESULT`) |
+| `loop` | the site is a loop; its body consumes the elements |
+| `side_effect` | `for_each` with a closure |
+| `in_place` | the site modifies a source and produces nothing else used |
+| `lazy_escape` | a lazy pipeline that is returned, stored or passed on unevaluated (`escapes` is true) |
+| `multi_use` | a lazy pipeline bound to a local and consumed several times in the function (`uses` lists the terminals) |
+| `discarded` | result unused |
+| `unknown` | |
+
+## 6. Resolution levels
+
+`resolution` is an object with one entry per inferred field:
+
+```
+"resolution": { "kind": "P1", "op": "P1", "structure": "P2", "provided": "P2",
+                "required": "P1", "consumption": "P1", "escapes": "P1", "context": "P0" }
+```
+
+Each value is the **lowest analyzer level whose information sufficed** to determine
+the field, using the names fixed in `analyzers/README.md`:
+
+| Value | Information used |
+|---|---|
+| `P0` | lexical tokens only (path rules, keywords, names) |
+| `P1` | concrete syntax tree, no name or type resolution |
+| `P2` | P1 + declared types of locals, parameters and fields in the same file, imports, and the fixed table of known library types and return types |
+| `P3` | compiler front end or language server without a successful project build |
+| `F` | full build, every type resolved (for Julia: inference over methods reachable from tests and precompile workload, plus tracing) |
+| `L` | human or agent labeller reading the source file (no compiler) |
+| `unknown` | not determined; the field's value must be `unknown` |
+
+An analyzer at level X never reports a resolution higher than X. A source may
+override site-level resolution (`sources[i].resolution`). A field whose value is
+`unknown` must have resolution `unknown`, and vice versa.
+
+## 7. Native-protocol mapping tables
+
+These tables define `provided` from native types and protocols. Status marks:
+**V** verified in this session (I read the source or compiled a probe), **S**
+secondary (taken from a colleague's survey file in `survey/`, where it is marked
+verified by its author), **U** unverified. Codebook `R-PROV` says what to do where a
+language cannot express or does not guarantee a value.
+
+### 7.1 C++ (iterator/range concepts)
+
+Concept-level mapping. Section labels are stable labels of the working draft
+(`survey/cpp.md`, sources table, S).
+
+| Native | passes | direction | access | size | position | element |
+|---|---|---|---|---|---|---|
+| `input_iterator` / `input_range` [iterator.concept.input] | single | forward | sequential | none | none (only sentinel comparison is guaranteed meaningful) | per `iter_reference_t` |
+| `forward_iterator` [iterator.concept.forward] | multi | forward | sequential | none | equality | ″ |
+| `bidirectional_iterator` | multi | reverse_step | sequential | none | equality | ″ |
+| `random_access_iterator` | multi | reverse_step | random | (with `sized_sentinel_for`) exact | ordered (`totally_ordered`) | ″ |
+| `contiguous_iterator` | multi | reverse_step | contiguous | exact | ordered | reference |
+| `sized_range` | | | | exact | | |
+| `unreachable_sentinel_t` end / unbounded `iota_view` | | | | infinite | | |
+| `indirectly_writable` (output) | | | | | | (mutation `assign`) |
+| `permutable` / `indirectly_swappable` | | | | | | (mutation `swap`) |
+
+`element`: `reference` if `iter_reference_t` is an lvalue reference; `proxy` if it is
+a class type standing in for a reference (`vector<bool>::reference`, `zip_view`'s
+tuple); `value` if it is a prvalue of the value type (`transform_view`, `iota_view`).
+Container-level facts (S, from `survey/cpp/conformance-gcc13-libstdcxx.txt`, a
+compiled probe; V for the rows I re-checked by compiling `conformance/cpp`):
+
+| Class / type | passes | direction | access | size | position | stability | mutation | element | order |
+|---|---|---|---|---|---|---|---|---|---|
+| `std::vector<T>`, `std::string` | multi | reverse_step | contiguous | exact | ordered | none | swap, assign, append, structural | reference | sequenced |
+| `std::array`, C array | multi | reverse_step | contiguous | exact | ordered | none | swap, assign | reference | sequenced |
+| `std::vector<bool>` | multi | reverse_step | random | exact | ordered | none | swap, assign, append, structural | proxy | sequenced |
+| `std::deque` | multi | reverse_step | random | exact | ordered | none | swap, assign, append, structural | reference | sequenced |
+| `std::list` | multi | reverse_step | sequential | exact | equality | stable | swap, assign, append, structural | reference | sequenced |
+| `std::forward_list` | multi | forward | sequential | finite | equality | stable | swap, assign, structural | reference | sequenced |
+| `std::set` / `std::map` | multi | reverse_step | sequential | exact | equality | stable | structural (map: + assign of mapped value) | reference | sorted_unique |
+| `std::unordered_set/map` | multi | forward | sequential | exact | equality | none (rehash invalidates iterators) | structural (map: + assign) | reference | none |
+| `std::span`, `string_view` | multi | reverse_step | contiguous | exact | ordered | none | swap, assign (span of non-const) | reference | sequenced |
+| `const char*` C string (loop `while (*p)`) | multi | reverse_step | contiguous | none (sentinel) | ordered | none | swap, assign | reference | sequenced |
+| `istream_view`, `istream_iterator` | single | forward | sequential | none | none | none | [] | value | sequenced |
+| `iota_view(a,b)` / `iota_view(a)` | multi | reverse_step | random | exact / infinite | ordered | none | [] | value | sorted_unique |
+| `filter_view<V>` | multi if V forward | min(V, reverse_step) | sequential | finite | equality | none | assign (UB if predicate changes) | as V | as V |
+| `transform_view<V>` | as V | as V | min(V, random) | as V | as V | none | [] | value | sequenced |
+| `zip_view<…>` | min | min (bidirectional needs all bidi; reverse of zip needs all random+sized, `R-ZIP-REV`) | min(random) | min | min | none | swap (proxy) | proxy | sequenced |
+| `std::priority_queue` | not a range (no iteration) | | | | | | | | |
+
+### 7.2 Rust (traits and std types)
+
+Trait mapping (traits: `core::iter::traits`, S via `survey/rust.md` §1; the
+`DoubleEnded`/`ExactSize`/`Clone` columns per type are from the compiled probe
+`survey/rust/trait-probe-results.md`, S):
+
+| Native | Axis value |
+|---|---|
+| `Iterator` | passes single, forward, sequential, size none, position none, element per `Item` |
+| `Iterator + Clone` over a borrowed collection | passes multi (clone replays because it copies a borrow; `survey/rust.md` surprise 3 warns `Clone` has no replay contract: decide by source class, `R-PROV-2`) |
+| `DoubleEndedIterator` | direction reverse_consume (never reverse_step) |
+| `ExactSizeIterator` | size exact; otherwise size from the source class (`size_hint` is advisory and never counts) |
+| `Iterator<Item = &T>` / `&mut T` / `T` | element reference / reference / value |
+| `zip` items `(&A, &B)` | element proxy (a value standing in for a pair of references, like C++ zip) |
+| `[T]`, `Vec<T>`, `&[T]` via `Index<usize>` + `len` | access contiguous, position ordered (`usize`), size exact |
+| `IndexMut`, `iter_mut` | mutation assign |
+| `<[T]>::swap` | mutation swap |
+| `Vec::{insert, remove, retain, truncate}` / `push`, `extend` | mutation structural / append |
+| Iterator adaptors | provided computed from the base by the adaptor rows of the probe table |
+
+| Class / type | passes | direction | access | size | position | stability | mutation | element | order |
+|---|---|---|---|---|---|---|---|---|---|
+| `Vec<T>` (and `.iter()`) | multi | reverse_step (indices) | contiguous | exact | ordered | none | swap, assign, append, structural | reference | sequenced |
+| `[T; N]`, `&mut [T]`, `&[T]` | multi | reverse_step | contiguous | exact | ordered | none | swap, assign (not for `&[T]`) | reference | sequenced |
+| `VecDeque` | multi | reverse_step | random (indices; not contiguous) | exact | ordered | none | swap, assign, append, structural | reference | sequenced |
+| `LinkedList` | multi | reverse_consume | sequential | exact | none (cursors unstable) | none | assign, swap, append, structural (ends only) | reference | sequenced |
+| `HashMap`, `HashSet` | multi | forward | sequential | exact | none | none | structural (map: + assign via `iter_mut`/`values_mut`) | reference | none |
+| `BTreeMap`, `BTreeSet` | multi | reverse_consume | sequential | exact | none | none | structural (map: + assign) | reference | sorted_unique |
+| `BinaryHeap` (`iter`) | multi | reverse_consume | sequential | exact | none | none | append, structural | reference | none |
+| `str` via `chars()` | multi | reverse_consume | sequential | finite | ordered (byte offsets) | none | append, structural (`String` only) | value | sequenced (`element_unit: scalar`) |
+| `str` via `bytes()` / `as_bytes()` | multi | reverse_step | contiguous | exact | ordered | none | [] | value | sequenced (`element_unit: byte`) |
+| `Range<i32>` and other ExactSize ranges | multi | reverse_consume | random (O(1) `nth`) | exact | none | none | [] | value | sorted_unique |
+| `Range<u64>`, `RangeInclusive<i32>` | multi | reverse_consume | random | finite (not ExactSize, S) | none | none | [] | value | sorted_unique |
+| `RangeFrom` (`a..`) | multi | forward | random | infinite | none | none | [] | value | sorted_unique |
+| `iter::from_fn`, `successors` | single (`R-PROV-2`) | forward | sequential | none | none | none | [] | value | sequenced |
+| `BufRead::lines` | single | forward | sequential | none | none | none | [] | value | sequenced |
+
+### 7.3 Swift (protocols and std types)
+
+Protocol mapping (`survey/swift.md` sections A–B, S):
+
+| Native | Axis value |
+|---|---|
+| `Sequence` / `IteratorProtocol` | passes single (the documentation permits destructive consumption), forward, sequential, size none (`underestimatedCount` is a hint), position none |
+| `Collection` | passes multi, position ordered (`Index: Comparable`), size finite (generic `count` is O(n)) |
+| `BidirectionalCollection` | direction reverse_step |
+| `RandomAccessCollection` | access random, size exact |
+| `MutableCollection` | mutation swap, assign |
+| `RangeReplaceableCollection` | mutation append, structural |
+| `withContiguousStorageIfAvailable` returning non-nil / `ContiguousArray` / `Array` of non-class elements | access contiguous (Array: contiguous on Linux; bridged `NSArray` storage is Apple-only) |
+| `LazySequenceProtocol` | stages are lazy (no axis) |
+| `AsyncSequence` | passes single, `execution: async` |
+| Element access | always `value`; Swift exposes no stable element references outside unsafe pointers (`R-PROV-3`) |
+
+| Class / type | passes | direction | access | size | position | stability | mutation | element | order |
+|---|---|---|---|---|---|---|---|---|---|
+| `Array`, `ContiguousArray` | multi | reverse_step | contiguous | exact | ordered | none | swap, assign, append, structural | value | sequenced |
+| `ArraySlice` | multi | reverse_step | contiguous | exact | ordered (shares base indices) | none | swap, assign, append, structural | value | sequenced |
+| `String`, `Substring` | multi | reverse_step | sequential | finite | ordered (`String.Index`) | none | append, structural | value | sequenced (`element_unit: grapheme`) |
+| `String.UTF8View` | multi | reverse_step | sequential (O(1) for native strings but not guaranteed, S) | exact | ordered | none | [] | value | sequenced (`element_unit: code_unit`) |
+| `Dictionary`, `Set` | multi | forward | sequential | exact | ordered (Index is Comparable) | none | structural (Dictionary: + assign of values) | value | none |
+| `Range<Int>`, `ClosedRange<Int>` | multi | reverse_step | random | exact | ordered | none | [] | value | sorted_unique |
+| `PartialRangeFrom<Int>` (`1...`) | single (it is a `Sequence` only) | forward | sequential | infinite | none | none | [] | value | sorted_unique |
+| `StrideTo` | single (Sequence) | forward | sequential | none | none | none | [] | value | sorted_unique if step > 0 |
+| `UnfoldSequence` (`sequence(first:next:)`) | single | forward | sequential | none | none | none | [] | value | sequenced |
+| `AsyncStream` | single | forward | sequential | none | none | none | [] | value | sequenced |
+| `LazyFilterSequence/Collection` | as base | min(base, reverse_step) | sequential | finite | as base | none | [] | value | as base |
+| `LazyMapSequence/Collection` | as base | as base | as base (min random) | as base | as base | none | [] | value | sequenced |
+| `Zip2Sequence` | single (Sequence only) | forward | sequential | none | none | none | [] | value | sequenced |
+
+### 7.4 Julia (informal interfaces and traits)
+
+(`survey/julia.md` families 1–5, S; probes marked V were run with Julia 1.13.4 in this
+session.)
+
+**Julia `provided` is not read from traits** (`R-PROV-JULIA`). Julia's protocol has no
+single-pass/multipass distinction, `IteratorSize` defaults to `HasLength` for every
+type and can be wrong, and Base itself uses `isa AbstractArray` as its can-iterate-twice
+test (`survey/julia.md`, surprise 1 and disagreements 3–4, S). An F-level Julia analyzer
+determines `provided` for a concrete type by **method-table resolution**: which methods
+are applicable to the concrete type (`iterate`, `length`, `size`, `getindex(::T,
+::Int)`, `firstindex`/`lastindex`, `keys`/`eachindex`, `prevind`, `iterate(::Iterators.Reverse{T})`,
+`setindex!`, `push!`, `deleteat!`, `pointer`/`strides`), each mapped by the trait rows
+below, then corrected by the per-type table (which wins where it disagrees, e.g.
+`String` size `finite` despite `HasLength`). Passes come only from the per-type table
+(`AbstractArray`, ranges, tuples, `Dict`, `Set`, `String`, `Base.Generator` and
+`Iterators.*` over a multipass base: `multi`; `eachline`, `readeach`, `Channel`,
+`Iterators.Stateful`, `IO`-holding user types: `single`); a user iterable not in the
+table gets `passes: unknown` with basis `unknown`. Two Base types are conformance
+idioms because other languages lack them: `skipmissing` (a filter view that shares its
+parent's indices and caches nothing: `position: ordered` from the parent's `keys`,
+`size: finite`, S `survey/julia.md` surprise 3) and `eachline` with `Iterators.reverse`
+(`single` yet `reverse_consume` on seekable streams, S surprise 2).
+
+| Native | Axis value |
+|---|---|
+| `iterate(x[, state])` | forward; passes **not expressed**: decide by structure class (`R-PROV-2`); Base itself uses `isa AbstractArray` as the multipass test (S) |
+| `IteratorSize`: `HasLength`/`HasShape` → exact; `SizeUnknown` → none (finite if the base is finite and the adaptor cannot create elements, e.g. `Iterators.filter`); `IsInfinite` → infinite | size |
+| `Iterators.reverse(x)` defined (an `iterate(::Reverse{T})` method exists) | reverse_consume (`EachLine` is single-pass and reversible, S) |
+| `AbstractArray` with `getindex(::Int)` | access random, position ordered (Int or CartesianIndex), size exact, direction reverse_step |
+| `DenseArray`, `StridedArray` with unit stride, `pointer` | access contiguous |
+| `setindex!` | mutation swap, assign |
+| `push!`/`append!` / `insert!`/`deleteat!`/`resize!`/`filter!` | mutation append / structural |
+| element access | `value` (no references to array slots) |
+
+| Class / type | passes | direction | access | size | position | stability | mutation | element | order |
+|---|---|---|---|---|---|---|---|---|---|
+| `Vector{T}` | multi | reverse_step | contiguous | exact | ordered | none | swap, assign, append, structural | value | sequenced |
+| `Matrix{T}` / `Array{T,N}` | multi | reverse_step | contiguous (column-major) | exact | ordered | none | swap, assign | value | sequenced |
+| `BitVector` | multi | reverse_step | random | exact | ordered | none | swap, assign, append, structural | value | sequenced |
+| `SubArray` (`view`) | multi | reverse_step | random (contiguous if unit-strided over dense) | exact | ordered | none | swap, assign | value | sequenced |
+| `NTuple{N,T}` | multi | reverse_step | random | exact | ordered | none | [] | value | sequenced |
+| `UnitRange`, `OneTo` | multi | reverse_step | random | exact | ordered | none | [] | value | sorted_unique |
+| `StepRange` | multi | reverse_step | random | exact | ordered | none | [] | value | sorted_unique if step > 0 else sequenced |
+| `Iterators.countfrom` | multi | forward | sequential | infinite | none | none | [] | value | sorted_unique |
+| `String` | multi | reverse_step (`prevind`) | sequential (by character; byte indices are not consecutive) | finite (`length` is O(n); `IteratorSize` says `HasLength`, a disagreement recorded in `survey/julia.md`, V for the trait value) | ordered (byte index) | none | [] (immutable) | value | sequenced (`element_unit: scalar`) |
+| `Dict`, `Set` | multi | forward | sequential | exact | none | none | structural (Dict: + assign by key, out of scope) | value | none |
+| `Base.Generator` (generator expression) | as base | as base | sequential | as base | none | none | [] | value | sequenced |
+| `Iterators.Filter` | as base | as base (V: `Iterators.reverse(Iterators.filter(iseven, 1:6))` works) | sequential | finite / none (V: `SizeUnknown`) | none | none | [] | value | as base |
+| `Iterators.Zip` | as bases | reverse_consume only if all bases have equal known length (V: reversing a zip of unequal lengths throws `ArgumentError`) | sequential | min | none | none | [] | value | sequenced |
+| `eachline`, `Channel`, `Iterators.Stateful` | single | forward (eachline: reverse_consume on seekable streams, S) | sequential | none | none | none | [] | value | sequenced |
+| `skipmissing(v::Vector)` | multi | reverse_step (shares parent indices) | sequential | finite | ordered (parent indices) | none | [] | value | sequenced |
+
+### 7.5 What a language cannot express (summary of `R-PROV`)
+
+- Rust iterators, Julia `iterate` and Swift `Sequence` have no position concept:
+  `position: none` for those sources even when the underlying container has indices;
+  the container itself (slice, `AbstractArray`, `Collection`) provides positions.
+- Multipass is not a declared property in Rust (`Clone` has no replay contract) or
+  Julia: decide by structure class (`R-PROV-2`).
+- `reverse_step` does not exist for Rust iterators (only `reverse_consume`).
+- Swift and Julia never provide `reference`; Swift and Julia sources never require it
+  except through unsafe pointer APIs (`raw_view`).
+
+### 7.6 Operation name mapping (abridged; the full list used by the corpus is in `conformance/catalogue.md`)
+
+| Neutral | C++ | Rust | Swift | Julia |
+|---|---|---|---|---|
+| `fold` | `accumulate`, `reduce`, `fold_left`, `inner_product`→zip+map+fold, `transform_reduce`→map+fold | `fold`, `sum`, `product`, `reduce` | `reduce`, `reduce(into:)` | `sum`, `prod`, `reduce`, `foldl`, `mapreduce`→map+fold |
+| `scan` | `partial_sum`, `inclusive_scan`, `exclusive_scan` | `scan` | — (swift-algorithms `reductions`) | `accumulate`, `cumsum` |
+| `find` | `find`, `find_if`, `ranges::find*` | `find`, `position`, `find_map` | `first(where:)`, `firstIndex(of:/where:)` | `findfirst`, `findnext`, `first(Iterators.filter)` |
+| `find_last` | `find_end` (subseq: `search_subseq`), reverse+find | `rfind`, `rposition` | `last(where:)`, `lastIndex` | `findlast`, `findprev` |
+| `contains` | `find(...) != end` (`R-CANON-1`), `ranges::contains` | `contains` (slice, str) | `contains(_:)` | `in`, `∈`, `occursin` (char) |
+| `any_all` | `any_of`, `all_of`, `none_of` | `any`, `all` | `contains(where:)`, `allSatisfy` | `any`, `all` |
+| `min_max` | `min_element`, `max_element`, `minmax_element`, `ranges::min/max` | `min`, `max`, `min_by_key`, … | `min()`, `max()`, `min(by:)`, … | `minimum`, `maximum`, `extrema`, `argmin`, `findmax` |
+| `sort` | `sort`, `stable_sort`, `ranges::sort`, `list::sort` | `sort`, `sort_unstable`, `sort_by_key`, itertools `sorted` | `sort()` (in place), `sorted()` (eager) | `sort!` (in place), `sort` (eager) |
+| `reverse` | `reverse` (in place), `reverse_copy`, `views::reverse`, `rbegin/rend` ranges | `reverse` (slice), `rev` (lazy) | `reverse()` (in place), `reversed()` (lazy on Bidirectional, eager array on Sequence) | `reverse!`, `reverse` (eager), `Iterators.reverse` |
+| `binary_search` | `lower_bound`, `upper_bound`, `equal_range`, `binary_search`, `partition_point` | `binary_search*`, `partition_point` | — (swift-algorithms `partitioningIndex`) | `searchsortedfirst/last`, `searchsorted`, `insorted` |
+| `window` | `views::slide`, `views::adjacent<k>`, `adjacent_difference`→window+map, `adjacent_find`→window+find | `windows`, itertools `tuple_windows` | `zip(a, a.dropFirst())` (`R-CANON-3`), swift-algorithms `windows(ofCount:)`, `adjacentPairs` | `diff`→window+map, `zip(v, @view v[2:end])` (`R-CANON-3`) |
+| `chunk` | `views::chunk` | `chunks`, `chunks_exact` | swift-algorithms `chunks(ofCount:)` | **`Iterators.partition`** (trap: not a partition) |
+| `partition` | `partition`, `stable_partition` (in place), `partition_copy` (eager) | `partition` (iterator → two collections, eager), `partition_in_place` (unstable) | `partition(by:)` (in place) | — (use `filter` twice) |
+| `retain` | `erase(remove_if(...), end)` (`R-CANON-2`), `erase_if` | `retain`, `retain_mut` | `removeAll(where:)` | `filter!`, `deleteat!` with mask |
+| `dedup` | `erase(unique(...), end)` (`R-CANON-2`) | `dedup`, itertools `dedup`/`unique` (hashed) | swift-algorithms `uniqued()` (hashed) | `unique`, `unique!` (**hashed**, not adjacent: V) |
+| `collect` | `vector(b, e)`, `ranges::to` (C++23; absent in libstdc++ 13, V) | `collect`, `to_vec` | `Array(...)` | `collect`, `[x...]` |
+| `map` | `transform` (algorithm, in place or into sink), `views::transform`, `views::keys/values/elements` | `map`, `keys()`, `values()` | `map` (eager), `lazy.map`, `mapValues` | `map` (eager), `map!`, `f.(x)` (broadcast), `(f(x) for x in v)`, `Iterators.map` |
+
+Names that collide with non-traversal meanings are listed in codebook §2.
+
+## 8. Conformance comparison
+
+`conformance/expected.jsonl` holds the expected records. Expected records omit fields
+that depend only on the native type (`provided`, `native_type`, `analyzer`) — those
+are checked against §7 separately — and contain the fields compared: `kind_family`,
+`kind` (only where the idiom prescribes the construct), stage `op` sequence and the
+`form` of terminal and in-place stages, per source `role`, `structure.class`,
+`required`, `inner_required`, `declared` (where given), and the site fields
+`consumption.mode`, `early_exit`, `mutation`, `execution`, `escapes`, `joint`,
+`idiom`, `context` flags. Per-language differences that are semantic, not analyzer
+errors, are given as `lang_overrides` (codebook §6 lists them and why). An
+analyzer passes an idiom when its records match the expected records after
+applying overrides, ignoring `form` of non-terminal stages and `notes`/`rules`.
