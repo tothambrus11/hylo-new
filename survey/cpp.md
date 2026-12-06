@@ -1,5 +1,17 @@
 # C++ deep-tier protocol survey (workstream A)
 
+> **Errata (from the independent re-check, `survey/verification.md` §0 and (a)).**
+> - **R1, refuted.** Family 2 field 7(a) item 3 and surprise 4 say the standard specifies
+>   its complexity caches (filter, drop, drop_while, split, reverse, slide, chunk_by) with
+>   `non-propagating-cache`, so a copy loses the cache. The draft does not name the member
+>   type of those caches; `non-propagating-cache` appears only for iteration state of
+>   single-pass views. Whether a copied view keeps its cache is unspecified. libstdc++ 13
+>   keeps it for random-access bases and drops it otherwise (0 versus 1,000,000 predicate
+>   calls in the probe). "One device, two purposes" is a libstdc++ fact, not a fact about
+>   the standard.
+> - **C3.** The terminology table calls Swift `Sequence` "internal-ish"; it is external
+>   pull iteration (`IteratorProtocol.next()`).
+
 Scope: five protocol families, each with the 17-field template from `CONVENTIONS.md`.
 
 1. Classic STL iterator categories (the Cpp17 named requirements)

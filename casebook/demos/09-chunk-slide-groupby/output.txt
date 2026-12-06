@@ -1,4 +1,4 @@
-# demo: 09-chunk-slide-groupby   run: 2026-12-06T00:51Z
+# demo: 09-chunk-slide-groupby   run: 2026-12-06T00:52Z
 # g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
 # clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
 # rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
@@ -22,3 +22,33 @@ C. element reads (through a counting transform) to visit every element of every 
 D. chunk on an input range keeps the shared position in the view: '1..7' | chunk(3)
   [ 1 2 3 ]  [ 4 5 6 ]  [ 7 ]
 ## Rust (std slices; itertools 0.14.0)
+A. slice::chunk_by predicate calls for a full traversal (groups of 100)
+   N=1000: 10 groups, 999 predicate calls
+   N=10000: 100 groups, 9999 predicate calls
+   N=100000: 1000 groups, 99999 predicate calls
+B. itertools chunk_by on a single-pass source: consume the LAST group first
+   N=1000: collecting the group handles pulled 1000 source elements; reading the last group pulled 0 more (900 elements were held in buffers)
+   N=10000: collecting the group handles pulled 10000 source elements; reading the last group pulled 0 more (9900 elements were held in buffers)
+   N=100000: collecting the group handles pulled 100000 source elements; reading the last group pulled 0 more (99900 elements were held in buffers)
+C. windows of 3: slice::windows reads in place; itertools tuple_windows clones into a buffer
+   N=1000: tuple_windows pulled 1000 source elements (sum 1495503)
+   N=10000: tuple_windows pulled 10000 source elements (sum 149955003)
+   N=100000: tuple_windows pulled 100000 source elements (sum 14999550003)
+## Swift (swift-algorithms)
+A. lazy.chunked(by:) (ChunkedByCollection<Array<Int>, Int>)) predicate calls: at construction, 5 x startIndex, full traversal (groups of 100)
+   N=1000: construction=100 startIndex x5=0 full traversal=899
+   N=10000: construction=100 startIndex x5=0 full traversal=9899
+   N=100000: construction=100 startIndex x5=0 full traversal=99899
+   non-lazy chunked(by:) returns Array<ArraySlice<Int>> after 999 predicate calls (eager)
+B. windows(ofCount: 3) over an Array: WindowsOfCountCollection<Array<Int>>, elements are slices: [[0, 1, 2], [1, 2, 3], [2, 3, 4], [3, 4, 5]]
+   chunks(ofCount: 3): [[0, 1, 2], [3, 4, 5], [6]]; RandomAccessCollection: true
+compile-check  Swift: windows(ofCount:) on a single-pass Sequence: rejected by compiler: error: value of type 'UnfoldSequence<Int, (Int?, Bool)>' has no member 'windows'
+## Julia
+A. partition(v, 3) on a Vector: element type and reads
+   eltype = SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true}; chunks = SubArray{Int64, 1, Vector{Int64}, Tuple{UnitRange{Int64}}, true}[[1, 2, 3], [4, 5, 6], [7]]
+B. partition over a generator (single pass): each chunk is a freshly filled Vector
+   N=1000: 334 chunks, 1000 source reads
+   N=10000: 3334 chunks, 10000 source reads
+   N=100000: 33334 chunks, 100000 source reads
+C. grouping consecutive runs has no Base adaptor; slide/windows has no Base adaptor (Julia 1.13.4)
+   isdefined(Iterators, :groupby) = false, isdefined(Iterators, :windows) = false

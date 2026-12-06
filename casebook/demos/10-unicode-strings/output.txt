@@ -1,0 +1,24 @@
+# demo: 10-unicode-strings   run: 2026-12-06T00:53Z
+# g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
+# rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
+# swiftc: Swift version 6.3.2 (swift-6.3.2-RELEASE)
+# julia: julia version 1.13.4
+# range-v3: 5ba39112  flux: v0.4.0  swift-algorithms: 8fdd7fe
+## Swift: instructions executed inside each operation (valgrind callgrind, deterministic)
+   n          Character offset n/4   utf8 offset n/2        utf16 count+offset (1st)     utf16 offset (2nd)           String.count       utf8.count
+   10000      752517                 232                    425759                 808                    1780960                182                   
+   100000     7502517                232                    4205062                920                    17800960               182                   
+   1000000    75002517               232                    42053326               1144                   178000960              182                   
+## Rust: instructions executed inside each operation (callgrind)
+   n          chars().nth(n/3)       byte slice at mid boundary   chars().count()        len()
+   10000      3695                   25                     9787                   5                     
+   100000     35301                  25                     97162                  5                     
+   1000000    351692                 25                     970782                 5                     
+## Julia (minimum wall time; timing, not a count)
+n=10000 chars: s[nextind(s,0,n/4)] 3982.0 ns; length(s) 20.0 ns; ncodeunits 20.0 ns; s[thisind(s, mid byte)] 25.0 ns
+n=100000 chars: s[nextind(s,0,n/4)] 39657.0 ns; length(s) 20.0 ns; ncodeunits 20.0 ns; s[thisind(s, mid byte)] 25.0 ns
+n=1000000 chars: s[nextind(s,0,n/4)] 396239.0 ns; length(s) 20.0 ns; ncodeunits 20.0 ns; s[thisind(s, mid byte)] 25.0 ns
+byte index 3 falls inside 'é': StringIndexError: invalid index [3], valid nearby index [2]=>'é'
+IteratorSize(String) = Base.HasLength() although length(::String) walks the string
+## C++: the standard library has no code point or grapheme view of std::string (not applicable)

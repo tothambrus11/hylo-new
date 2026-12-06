@@ -1,5 +1,13 @@
 # Shallow-tier protocol survey (workstream A)
 
+> **Errata (from the independent re-check, `survey/verification.md` §0 and (a)).**
+> - **R4, partly refuted.** Section 3 and surprise 1 say LINQ `Reverse` always buffers,
+>   even for an `IList<T>`. Enumeration does copy to an array, but `ElementAt`, `First`
+>   and `Last` on a reversed list index it directly without copying.
+> - **C8.** The statement that D is the only surveyed protocol with fully separate read
+>   and advance holds only within the shallow tier; C++ iterators, released Flux, EoP and
+>   Swift collections also separate them.
+
 Scope: D, Java, C#, Kotlin, Scala, Go, Haskell, Clojure, Elixir, Python, JavaScript, plus
 short notes on OCaml and Ruby. A cross-language synthesis follows the per-language sections.
 This is the shallow tier, so each section uses a reduced template with only fields 1, 3, 4, 5, 6,

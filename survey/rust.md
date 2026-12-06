@@ -1,5 +1,12 @@
 # Rust: sequence and collection protocols (deep-tier survey)
 
+> **Errata (from the independent re-check, `survey/verification.md` §0).**
+> - **R2, refuted.** Disagreement 9 says the mutate-through-filter hazard cannot recur
+>   within one traversal in Rust. It can: with `Cell` elements, a `filter` adaptor cloned
+>   and zipped with itself prints `(2, 4)` then `(6, 6)` on rustc 1.97 (the program in
+>   Revzin's 2023 post). Interior mutability plus a `Clone` of the adaptor reproduces the
+>   C++ hazard.
+
 Workstream A. Preliminary phase. Accessed 2026-12-06.
 
 ## How to read this report

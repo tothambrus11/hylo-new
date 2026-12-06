@@ -1,5 +1,15 @@
 # Swift: sequence and collection protocols (deep tier)
 
+> **Errata (from the independent re-check, `survey/verification.md` §0 and (a)).**
+> - **R3, refuted.** The B.15 conformance table lists `StrideTo` and `StrideThrough` as
+>   `Collection`, `BidirectionalCollection` and conditionally `RandomAccessCollection`.
+>   The cited conformances are inside `#if false` blocks; both types are `Sequence` only,
+>   and Swift 6.3.2 rejects them as collections.
+> - **C2.** B.17 describes Flux's `reverse_iterable` as double-ended consumption. It is a
+>   separate reverse-only traversal context, not consumption from both ends of one range.
+> - **Confirmed by measurement (V32).** `Dictionary.startIndex` cost grows with capacity:
+>   about 15 ns per call at capacity 1 and 5.2 µs at capacity 1,572,864.
+
 Workstream A. Template: `CONVENTIONS.md`. Every claim below was **verified** in this
 session against the pinned primary sources listed here, unless it is marked
 **secondary** or **unverified**. Statements marked *analysis* are my own reasoning

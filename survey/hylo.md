@@ -1,5 +1,9 @@
 # Hylo: collection and iteration protocols (deep tier)
 
+> **Erratum (from the independent re-check, `survey/verification.md` (a) C4).** The
+> lineage section says rs-stl positions are "(possibly) `Ord`". The rs-stl source requires
+> `Position: Regular + Ord` (`core.rs:34`).
+
 Workstream A. Template: `CONVENTIONS.md`. Every claim was **verified** in this
 session against the pinned sources below unless marked **secondary** or
 **unverified**; *analysis* marks my own reasoning from a cited source.
