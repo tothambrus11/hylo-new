@@ -12,4 +12,5 @@
 {"task_id":"Te2ef6d6b1c27","status":"labelled","minutes":20,"notes":"outer pagination loop {} traverses no sequence (R-EXCL-8)","sites":5,"undetermined":0}
 {"task_id":"Te13cf5eec317","status":"labelled","minutes":4,"notes":"messages.clone() is a whole copy (R-EXCL-3); transform_messages is a repository method","sites":1,"undetermined":0}
 {"task_id":"T10322b0bd7d5","status":"labelled","minutes":8,"notes":"toolset! is a repository proc macro (output not recorded)","sites":4,"undetermined":0}
+{"task_id":"Te39c0eb1ccac","status":"labelled","minutes":12,"notes":"Bytes::from_owner, slice, len are inherent methods defined in this repository (R-EXCL-7a); &b1[..] compared is R-EXCL-12","sites":4,"undetermined":0}
 {"task_id":"T6ca860a87040","status":"nosite","rules":[],"minutes":2,"notes":"field assignment and return of self only; no candidate"}

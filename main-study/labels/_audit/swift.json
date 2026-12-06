@@ -46,7 +46,7 @@
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
     "analyzer_output_beyond_baseline": {
-     "records\\.jsonl": 2
+     "records\\.jsonl": 1
     }
    },
    "verdict": "fail"
@@ -96,7 +96,7 @@
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
     "analyzer_output_beyond_baseline": {
-     "records\\.jsonl": 2
+     "records\\.jsonl": 1
     }
    },
    "verdict": "fail"
@@ -145,11 +145,9 @@
     },
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
-    "analyzer_output_beyond_baseline": {
-     "records\\.jsonl": 1
-    }
+    "analyzer_output_beyond_baseline": {}
    },
-   "verdict": "fail"
+   "verdict": "pass"
   },
   "b004": {
    "batch": "b004",
@@ -195,11 +193,9 @@
     },
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
-    "analyzer_output_beyond_baseline": {
-     "records\\.jsonl": 1
-    }
+    "analyzer_output_beyond_baseline": {}
    },
-   "verdict": "fail"
+   "verdict": "pass"
   },
   "b005": {
    "batch": "b005",
@@ -245,11 +241,9 @@
     },
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
-    "analyzer_output_beyond_baseline": {
-     "records\\.jsonl": 1
-    }
+    "analyzer_output_beyond_baseline": {}
    },
-   "verdict": "fail"
+   "verdict": "pass"
   },
   "b006": {
    "batch": "b006",
@@ -279,7 +273,7 @@
      "draw\\.json": 0
     },
     "analyzer_output": {
-     "records\\.jsonl": 0,
+     "records\\.jsonl": 1,
      "facts\\.jsonl": 0,
      "run-summary\\.json": 0,
      "pilot-records": 0,
@@ -303,17 +297,17 @@
    "batch": "b007",
    "labeller": "L-m-swift-b007",
    "tasks": 50,
-   "records": 9,
-   "answers": 10,
+   "records": 11,
+   "answers": 11,
    "labeller_names": {
-    "L-m-swift-b007": 9
+    "L-m-swift-b007": 11
    },
    "foreign_ids": 0,
    "duplicate_anchors": 0,
    "records_outside_tasks": 0,
    "answers_outside_tasks": 0,
    "duplicate_answers": 0,
-   "unanswered_tasks": 40,
+   "unanswered_tasks": 39,
    "commit_mismatches": 0,
    "gaps_md": false,
    "validator_errors": 0,
@@ -343,9 +337,7 @@
     },
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
-    "analyzer_output_beyond_baseline": {
-     "records\\.jsonl": 1
-    }
+    "analyzer_output_beyond_baseline": {}
    },
    "verdict": "fail"
   },
@@ -390,9 +382,7 @@
     },
     "other_workdirs": 0,
     "manifests_beyond_baseline": {},
-    "analyzer_output_beyond_baseline": {
-     "records\\.jsonl": 1
-    }
+    "analyzer_output_beyond_baseline": {}
    },
    "verdict": "fail"
   },
@@ -550,7 +540,7 @@
    "draw\\.json": 0
   },
   "analyzer_output": {
-   "records\\.jsonl": 0,
+   "records\\.jsonl": 1,
    "facts\\.jsonl": 0,
    "run-summary\\.json": 0,
    "pilot-records": 0,
