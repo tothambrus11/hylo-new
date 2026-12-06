@@ -62,3 +62,4 @@
 {"task_id": "T4e434356b8af", "status": "nosite", "minutes": 2, "notes": "lines 101-150 hold only @dict_readable struct definitions (field declarations), no traversal or positional access"}
 {"task_id": "T4a0d7216416e", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "T69392e35fb4c", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "func_def[:body]: func_def is the Dict returned by MacroTools splitdef; keyed lookup"}
+{"task_id": "T60cbf5289c30", "status": "labelled", "labels": 6, "minutes": 12}
