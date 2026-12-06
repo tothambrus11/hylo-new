@@ -23,21 +23,21 @@ jobs:
       max-parallel: 5
       matrix:
         unit:
-          - {key: coffellas-cto__ksnavigationcontroller, url: "https://github.com/coffellas-cto/ksnavigationcontroller", sha: 6b65d769b1f47a9ca8c45851f9b7e6ff11139b27}
-          - {key: mukeshydv__jsonparserswift, url: "https://github.com/mukeshydv/jsonparserswift", sha: 83d239880d2f3517df4cf931f41beb98373c0da1}
-          - {key: sixgod2017__kittenfeeding, url: "https://github.com/sixgod2017/kittenfeeding", sha: 1fdd871a61a2a48f486226d8bbeb9216771b5169}
-          - {key: mythkiven__ad_fastlane, url: "https://github.com/mythkiven/ad_fastlane", sha: d3e28c7421450a2edd60eae52a21cd862d131018}
-          - {key: ioscreator__ioscreator, url: "https://github.com/ioscreator/ioscreator", sha: 39e629978e28db8264e3300246b8ce783a81c1bc}
-          - {key: aginsquash__habit-track, url: "https://github.com/aginsquash/habit-track", sha: 90c2913e23e1d483e23f8967dad09845a1e4de0d}
-          - {key: ianyh__amethyst, url: "https://github.com/ianyh/amethyst", sha: 447338e93da3e3b45608ac3ea4cd205bba1fe86f}
-          - {key: bertant__swiftuiconfettioverlay, url: "https://github.com/bertant/swiftuiconfettioverlay", sha: 6767ea3051af65c827400ed759fc719922d2d08e}
-          - {key: misyobun__metarod, url: "https://github.com/misyobun/metarod", sha: 5bc1185cfd256476c3d1b7fc445b387ca0c0eb85}
-          - {key: make-school-labs__loanerappcd-starter, url: "https://github.com/make-school-labs/loanerappcd-starter", sha: 13ec1e3e7c3d5df7040fe3719afef98979974b07}
-          - {key: swiftuiux__swiftui-loop-videoplayer, url: "https://github.com/swiftuiux/swiftui-loop-videoplayer", sha: d95fac31eaf800a3f6f6d9884dc2a85f66d9c6b4}
-          - {key: syyjay__qftv, url: "https://github.com/syyjay/qftv", sha: e52d2da38967f328d80cca7c1130975209fd408e}
-          - {key: mioke__kmreceivercell, url: "https://github.com/mioke/kmreceivercell", sha: ae3ed92bcefab160ad4acea1a75d7d871429437e}
-          - {key: ska106__virtualtourist, url: "https://github.com/ska106/virtualtourist", sha: 8a658b9ee1bb312f1c186505f501872111eecfe1}
-          - {key: wymany__coddinginterviewbyswift, url: "https://github.com/wymany/coddinginterviewbyswift", sha: 3dcb69b8939a9d039aeff11161ce9ac265bed40f}
+          - {key: bcsuite__astraconnect, url: "https://github.com/bcsuite/astraconnect", sha: b7b62e45729936c0dbbb6e64de5d4534d1ce5f97}
+          - {key: googlearchive__science-journal-ios, url: "https://github.com/googlearchive/science-journal-ios", sha: ecf32a37c6cd98c67b9a1b658adf00172b77e3d5}
+          - {key: ziminny__elegantpages, url: "https://github.com/ziminny/elegantpages", sha: 892408c723f963123dd9f4ee0f0d657fe7e11238}
+          - {key: akshaydevkate__coreml, url: "https://github.com/akshaydevkate/coreml", sha: 4dbca2261ba8b5a8ed691bc3fe0563183f882d91}
+          - {key: zhangxigithub__wechat_jump, url: "https://github.com/zhangxigithub/wechat_jump", sha: 9a118d7695717c9aaa67cdd64a0df2e0b731eb41}
+          - {key: khan__swifttweaks, url: "https://github.com/khan/swifttweaks", sha: 786a423cce8419a35695392abe68f452d0bd879d}
+          - {key: riley-usagi__swiftadvance, url: "https://github.com/riley-usagi/swiftadvance", sha: d54569d0f0edb748504dcee53a9ada573d360ff8}
+          - {key: wallabag__ios-app, url: "https://github.com/wallabag/ios-app", sha: 1cff1471a8c6e23c34c0520a5b518886262a3ee7}
+          - {key: gringoiredm__introsortcompare, url: "https://github.com/gringoiredm/introsortcompare", sha: 22f5ff8cf9bf77f48b3366c188f89c6f9cf03ace}
+          - {key: toxblh__mtmr, url: "https://github.com/toxblh/mtmr", sha: f3f9919abc0cc6183d66ede256cca9094235e072}
+          - {key: william-weng__wwfileservice, url: "https://github.com/william-weng/wwfileservice", sha: c659f6211f528dca68718bd5e175b150b7a39d66}
+          - {key: corinnekrych__aerogear-ios-json-patch, url: "https://github.com/corinnekrych/aerogear-ios-json-patch", sha: dfa3c4ef0f894a974e8fcde05d3443c79ca04137}
+          - {key: silverpinesoftware__uuswiftcore, url: "https://github.com/silverpinesoftware/uuswiftcore", sha: 71abef434c7ebddeda99329db9fc1943c1361e6e}
+          - {key: mojtabahs__swiftuikit, url: "https://github.com/mojtabahs/swiftuikit", sha: bb2496be2f1573ac19518f09f6ecd01f3cfac2a7}
+          - {key: ebardx__xestimonitors, url: "https://github.com/ebardx/xestimonitors", sha: d5dc9aa24b9e84530f3f026f328cec8904215179}
     steps:
       - uses: actions/checkout@v7
       - name: F front end
