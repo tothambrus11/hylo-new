@@ -87,3 +87,5 @@
 {"task_id": "Tc5de8931a6bf", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "T43889909ddda", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "Te7abef326488", "status": "labelled", "labels": 3, "minutes": 12, "notes": "== comparisons excluded (R-EXCL-5); copy and Matrix(f) conversions excluded (R-EXCL-3); issymmetric is a linear-algebra call (R-EXCL-9); file ends at line 76"}
+{"task_id": "T17f625633391", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T31d70c7268f1", "status": "labelled", "labels": 1, "minutes": 8}
