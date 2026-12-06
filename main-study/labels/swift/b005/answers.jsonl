@@ -16,3 +16,4 @@
 {"task_id": "T00173123ed61", "status": "nosite", "rules": [], "minutes": 1, "notes": "import, struct headers and closing braces only"}
 {"task_id": "Td05a0a40ae1e", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
 {"task_id": "Tc43e598d911a", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty delegate method (comments only)"}
+{"task_id": "Te64f08980098", "status": "nosite", "rules": ["R-STATUS-1", "R-EXCL-2"], "minutes": 3, "notes": "pop() of a repository linked stack: optional-chained node pointer updates and a counter; _KSStack defines no iteration protocol or integer subscript, so no sequence candidate"}

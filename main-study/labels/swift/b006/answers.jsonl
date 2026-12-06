@@ -21,3 +21,4 @@
 {"task_id": "T713ac339c1fa", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
 {"task_id": "T86693106fdbc", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 12}
 {"task_id": "T4674b3d1b6ef", "status": "nosite", "minutes": 2, "notes": "TLS handler construction (external NIOSSL types, nil-coalescing); no candidate"}
+{"task_id": "T414d2bef12a7", "status": "labelled", "sites": 1, "undetermined": 2, "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 20, "notes": "taggedResponders[tag] = responder is a keyed Dictionary write (R-EXCL-1); findResponder(in:) calls are repository functions"}

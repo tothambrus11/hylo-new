@@ -8,3 +8,4 @@ order,unit_key,slug,commit,build_outcome,first_error,build_s,extraction_s,wall_s
 7,https://github.com/gaplo917/gapstyle,gaplo917__gapstyle,600ac4e41d70e4066fe07b24225a874c55647c98,other,no Cargo.toml in the unit,0,0.5,1.4,38.2,1,1,0,,,,not_run,,no evidence,,1,0,2026-12-06T11:12:46+00:00
 8,https://github.com/priyansh6747/gemini_rs,priyansh6747__gemini_rs,1ac3807d8614f38a067465467b5cdf6d9795e467,ok,,69.0,1.6,73.5,358.4,4,4,0,0,20,0,ok,,no,,1,1,2026-12-06T11:12:48+00:00
 9,https://github.com/steven-joruk/common-crypto,steven-joruk__common-crypto,f9f16089772cf29533314d032079782f70b774a7,ok,,1.3,0.9,3.4,127.1,7,7,0,0,56,0,ok,,no,,1,1,2026-12-06T11:14:02+00:00
+10,crate:dojo-cli,crate__dojo-cli,dojo-cli@0.1.0-beta.2 sha256=44fdf0312aeaf5dee6b3c008e23b6a4dda2a6ed0779471cf4aeb0b8ae41a3e0a,ok,,117.4,3.4,126.3,357.5,11,11,0,0,75,0,ok,,no,,1,1,2026-12-06T11:14:06+00:00
