@@ -1,0 +1,32 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P1",
+ "language": "swift",
+ "repo": "https://github.com/superhighfives/pika",
+ "commit": "5fd0f680ef3c9c3a5c9b7c8f7fc634a2aa923603",
+ "start": "2026-12-06T03:17:59+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.854,
+ "end": "2026-12-06T03:18:00+00:00",
+ "wall_seconds": 0.854,
+ "cpu_seconds": 0.739,
+ "peak_memory_mb": 60.3,
+ "files_seen": 122,
+ "files_analysed": 122,
+ "files_failed": 0,
+ "functions_failed": 1,
+ "parse_errors": 1,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/superhighfives__pika/P1/facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}

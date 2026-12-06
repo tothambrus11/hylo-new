@@ -1,0 +1,52 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/dreymonde/time",
+ "commit": "999a19b07607bdfc8f02ddba2275054f1b612984",
+ "start": "2026-12-06T02:37:58+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.882,
+ "end": "2026-12-06T02:37:59+00:00",
+ "wall_seconds": 0.882,
+ "cpu_seconds": 0.662,
+ "peak_memory_mb": 143.3,
+ "files_seen": 15,
+ "files_analysed": 15,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/dreymonde__time/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Tests/LinuxMain.swift:5:14: error: cannot find 'TimeTests' in scope",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 0.62,
+ "files_typechecked": 14,
+ "compiler_errors": 86,
+ "imports_blanked": {
+  "PackageDescription": 1,
+  "TimeTests": 1,
+  "Darwin": 2,
+  "Time": 3
+ },
+ "modules": 3,
+ "enrichment": {
+  "values_typed": 34,
+  "values_seen": 37,
+  "stages_resolved": 28,
+  "stages_seen": 31,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

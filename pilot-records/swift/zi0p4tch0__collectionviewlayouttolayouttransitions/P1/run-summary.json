@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P1",
+ "repo": "https://github.com/zi0p4tch0/collectionviewlayouttolayouttransitions",
+ "commit": "41148a2f3519c37ffc6b720a1bbc34145a4cb416",
+ "facts": "/home/user/research-work/pilot-runs/swift/zi0p4tch0__collectionviewlayouttolayouttransitions/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/zi0p4tch0__collectionviewlayouttolayouttransitions/P1/records.jsonl.gz",
+ "file_facts": 6,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.003,
+ "sites_in": 1,
+ "records_out": 1,
+ "site_records": 1,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

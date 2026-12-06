@@ -1,0 +1,101 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/oblador/hush",
+ "commit": "2e96f4f7cde66ecf12f27c75b2c4cd5e64708728",
+ "start": "2026-12-06T03:03:03+00:00",
+ "tool_versions": {
+  "python": "3.15.2",
+  "os": "Darwin 25.6.0",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+ "front_end_seconds": 117.525,
+ "end": "2026-12-06T03:05:01+00:00",
+ "wall_seconds": 117.526,
+ "cpu_seconds": 83.427,
+ "peak_memory_mb": 1250.4,
+ "files_seen": 9,
+ "files_analysed": 9,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "F.facts.jsonl",
+ "build_outcome": "build-script-failure",
+ "first_error": "PhaseScriptExecution Build\\ block\\ list /Users/runner/work/_temp/swiftfe-oblador__hush/work/DerivedData/Build/Intermediates.noindex/Hush.build/Debug-iphonesimulator/ContentBlocker\\ iOS.build/Script-A4E2FFD4258A401900F0E52A.sh (in target 'ContentBlocker iOS' from project 'Hush')",
+ "network_used": true,
+ "project_code_run": true,
+ "build_system": "xcodebuild",
+ "build_seconds": 35.69,
+ "dump_seconds": 79.5,
+ "files_typechecked": 1,
+ "dump_errors": 0,
+ "build_modules": [
+  "ContentBlocker_iOS",
+  "ContentBlocker_macOS"
+ ],
+ "enrichment": {
+  "values_typed": 0,
+  "values_seen": 0,
+  "stages_resolved": 0,
+  "stages_seen": 0,
+  "instantiations": 0
+ },
+ "toolchain": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "SafariServices",
+   "SwiftUI"
+  ],
+  "apple_import_files": 7,
+  "swift_files": 9,
+  "has_package_manifest": false,
+  "xcode_projects": [
+   "Hush.xcodeproj",
+   "Hush.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "macos",
+ "xcodebuild": {
+  "container": "Hush.xcodeproj",
+  "schemes": [
+   "ContentBlocker iOS",
+   "ContentBlocker macOS",
+   "Hush iOS",
+   "Hush macOS"
+  ],
+  "attempts": [
+   {
+    "scheme": "ContentBlocker iOS",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 65
+   },
+   {
+    "scheme": "ContentBlocker macOS",
+    "destination": "generic/platform=macOS",
+    "rc": 65
+   },
+   {
+    "scheme": "Hush iOS",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 65
+   }
+  ]
+ },
+ "dump_first_error": null,
+ "ci": {
+  "run_id": "47600937869",
+  "job_minutes": 2.23,
+  "conclusion": "success",
+  "runner_wall_seconds_incl_setup": 124
+ }
+}

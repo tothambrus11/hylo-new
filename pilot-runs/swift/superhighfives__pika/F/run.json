@@ -1,0 +1,103 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/superhighfives/pika",
+ "commit": "5fd0f680ef3c9c3a5c9b7c8f7fc634a2aa923603",
+ "start": "2026-12-06T03:02:59+00:00",
+ "tool_versions": {
+  "python": "3.15.2",
+  "os": "Darwin 25.6.0",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+ "front_end_seconds": 96.308,
+ "end": "2026-12-06T03:04:36+00:00",
+ "wall_seconds": 96.309,
+ "cpu_seconds": 45.587,
+ "peak_memory_mb": 317.4,
+ "files_seen": 122,
+ "files_analysed": 122,
+ "files_failed": 0,
+ "functions_failed": 1,
+ "parse_errors": 1,
+ "records": 0,
+ "facts": "F.facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "error: Exception while running actool: *** -[__NSPlaceholderArray initWithObjects:count:]: attempt to insert nil object from objects[0]",
+ "network_used": true,
+ "project_code_run": true,
+ "build_system": "xcodebuild",
+ "build_seconds": 92.42,
+ "dump_seconds": 1.55,
+ "files_typechecked": 0,
+ "dump_errors": 4,
+ "build_modules": [
+  "Defaults",
+  "KeyboardShortcuts",
+  "LaunchAtLogin",
+  "Pika"
+ ],
+ "toolchain": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "AppKit",
+   "Cocoa",
+   "Combine",
+   "CoreGraphics",
+   "CoreMedia",
+   "MetalKit",
+   "ScreenCaptureKit",
+   "SwiftUI",
+   "UniformTypeIdentifiers"
+  ],
+  "apple_import_files": 128,
+  "swift_files": 122,
+  "has_package_manifest": false,
+  "xcode_projects": [
+   "Pika.xcodeproj",
+   "Pika.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "macos",
+ "xcodebuild": {
+  "container": "Pika.xcodeproj",
+  "schemes": [
+   "KeyboardShortcuts",
+   "Pika",
+   "Pika (Mac App Store)"
+  ],
+  "attempts": [
+   {
+    "scheme": "Pika",
+    "destination": "generic/platform=macOS",
+    "rc": 65
+   },
+   {
+    "scheme": "Pika (Mac App Store)",
+    "destination": "generic/platform=macOS",
+    "rc": 65
+   },
+   {
+    "scheme": "KeyboardShortcuts",
+    "destination": "generic/platform=macOS",
+    "rc": 0,
+    "note": "built no module of the checkout"
+   }
+  ]
+ },
+ "dump_first_error": "<unknown>:0: error: error opening input file '/Users/runner/work/_temp/swiftfe-superhighfives__pika/work/DerivedData/Build/Intermediates.noindex/Pika.build/Debug/Pika\\ (Mac\\ App\\ Store).build/DerivedSources/GeneratedAssetSymbols.swift' (No such file or directory)",
+ "ci": {
+  "run_id": "47600937869",
+  "job_minutes": 1.97,
+  "conclusion": "success",
+  "runner_wall_seconds_incl_setup": 106
+ }
+}

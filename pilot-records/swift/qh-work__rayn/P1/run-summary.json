@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P1",
+ "repo": "https://github.com/qh-work/rayn",
+ "commit": "a40665e08be739c38e812734bf904ab0e1a8ea6a",
+ "facts": "/home/user/research-work/pilot-runs/swift/qh-work__rayn/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/qh-work__rayn/P1/records.jsonl.gz",
+ "file_facts": 33,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.092,
+ "sites_in": 550,
+ "records_out": 399,
+ "site_records": 399,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 6
+ },
+ "rejected": {
+  "no-sequence-operation": 29,
+  "R-EXCL-7": 98,
+  "R-EXCL-8": 21
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,52 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/marcosgriselli/easytransitions",
+ "commit": "7620959e77d28adae3267d19fe56da4911ccfc2c",
+ "start": "2026-12-06T03:56:30+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.977,
+ "end": "2026-12-06T03:56:31+00:00",
+ "wall_seconds": 0.977,
+ "cpu_seconds": 0.664,
+ "peak_memory_mb": 142.4,
+ "files_seen": 51,
+ "files_analysed": 51,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/marcosgriselli__easytransitions/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "EasyTransitions/Classes/Animators/AppStoreAnimator.swift:15:27: error: cannot find type 'UIVisualEffectView' in scope",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 0.61,
+ "files_typechecked": 50,
+ "compiler_errors": 479,
+ "imports_blanked": {
+  "UIKit": 42,
+  "EasyTransitions": 8,
+  "CoreGraphics": 1,
+  "PackageDescription": 1
+ },
+ "modules": 2,
+ "enrichment": {
+  "values_typed": 26,
+  "values_seen": 27,
+  "stages_resolved": 7,
+  "stages_seen": 26,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

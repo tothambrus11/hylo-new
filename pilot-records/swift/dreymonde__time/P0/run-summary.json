@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/dreymonde/time",
+ "commit": "999a19b07607bdfc8f02ddba2275054f1b612984",
+ "facts": "/home/user/research-work/pilot-runs/swift/dreymonde__time/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/dreymonde__time/P0/records.jsonl.gz",
+ "file_facts": 15,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.008,
+ "sites_in": 33,
+ "records_out": 33,
+ "site_records": 33,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

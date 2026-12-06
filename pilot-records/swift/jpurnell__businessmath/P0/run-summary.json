@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/jpurnell/businessmath",
+ "commit": "ac8e8e226f7e76fccd668d7fef225c28cfde9050",
+ "facts": "/home/user/research-work/pilot-runs/swift/jpurnell__businessmath/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/jpurnell__businessmath/P0/records.jsonl.gz",
+ "file_facts": 1543,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 7.876,
+ "sites_in": 31353,
+ "records_out": 32130,
+ "site_records": 32130,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 124
+ },
+ "rejected": {
+  "no-sequence-operation": 669,
+  "R-EXCL-7": 351
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 7
+}

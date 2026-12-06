@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/tokopedia/ios-superplayer",
+ "commit": "72552b17f2b78483ffba978ab9c8ec0d35c738e3",
+ "facts": "/home/user/research-work/pilot-runs/swift/tokopedia__ios-superplayer/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/tokopedia__ios-superplayer/P0/records.jsonl.gz",
+ "file_facts": 27,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.035,
+ "sites_in": 108,
+ "records_out": 103,
+ "site_records": 103,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-EXCL-7": 8,
+  "no-sequence-operation": 3
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

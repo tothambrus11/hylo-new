@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P1",
+ "repo": "https://github.com/shagedorn/staterestorationdemo",
+ "commit": "6f1348e675d0de2d2b75897d8dd5d12159159138",
+ "facts": "/home/user/research-work/pilot-runs/swift/shagedorn__staterestorationdemo/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/shagedorn__staterestorationdemo/P1/records.jsonl.gz",
+ "file_facts": 4,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.005,
+ "sites_in": 6,
+ "records_out": 6,
+ "site_records": 6,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

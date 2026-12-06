@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/nathantannar4/parse-dashboard-for-ios",
+ "commit": "73a11300dad0167f8cb799e2e471744b2d7c0286",
+ "facts": "/home/user/research-work/pilot-runs/swift/nathantannar4__parse-dashboard-for-ios/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/nathantannar4__parse-dashboard-for-ios/P0/records.jsonl.gz",
+ "file_facts": 152,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.123,
+ "sites_in": 861,
+ "records_out": 833,
+ "site_records": 833,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 41,
+  "R-EXCL-7": 12
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

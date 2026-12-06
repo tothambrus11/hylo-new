@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/oblador/hush",
+ "commit": "2e96f4f7cde66ecf12f27c75b2c4cd5e64708728",
+ "facts": "/home/user/research-work/pilot-runs/swift/oblador__hush/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/oblador__hush/P0/records.jsonl.gz",
+ "file_facts": 9,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.005,
+ "sites_in": 9,
+ "records_out": 9,
+ "site_records": 9,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

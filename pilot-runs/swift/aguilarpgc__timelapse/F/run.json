@@ -1,0 +1,89 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/aguilarpgc/timelapse",
+ "commit": "3150a438d45ea056d72211e3f595197e095f673c",
+ "start": "2026-12-06T02:59:32+00:00",
+ "tool_versions": {
+  "python": "3.15.2",
+  "os": "Darwin 25.6.0",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+ "front_end_seconds": 190.572,
+ "end": "2026-12-06T03:02:43+00:00",
+ "wall_seconds": 190.575,
+ "cpu_seconds": 133.215,
+ "peak_memory_mb": 1216.6,
+ "files_seen": 9,
+ "files_analysed": 9,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "F.facts.jsonl",
+ "build_outcome": "ok",
+ "first_error": null,
+ "network_used": false,
+ "project_code_run": true,
+ "build_system": "xcodebuild (package)",
+ "build_seconds": 68.13,
+ "dump_seconds": 118.48,
+ "files_typechecked": 5,
+ "dump_errors": 0,
+ "build_modules": [
+  "ExampleTimeLapse",
+  "TimeLapse"
+ ],
+ "enrichment": {
+  "values_typed": 5,
+  "values_seen": 5,
+  "stages_resolved": 3,
+  "stages_seen": 3,
+  "instantiations": 0
+ },
+ "toolchain": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "UIKit"
+  ],
+  "apple_import_files": 2,
+  "swift_files": 9,
+  "has_package_manifest": true,
+  "xcode_projects": [
+   ".swiftpm/xcode/package.xcworkspace",
+   "Example/ExampleTimeLapse/ExampleTimeLapse.xcodeproj",
+   "Example/ExampleTimeLapse/ExampleTimeLapse.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "macos",
+ "xcodebuild": {
+  "container": "Package.swift",
+  "schemes": [
+   "TimeLapse"
+  ],
+  "attempts": [
+   {
+    "scheme": "TimeLapse",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 0
+   }
+  ]
+ },
+ "built_tests": false,
+ "dump_first_error": null,
+ "ci": {
+  "run_id": "47600937869",
+  "job_minutes": 3.5,
+  "conclusion": "success",
+  "runner_wall_seconds_incl_setup": 198
+ }
+}

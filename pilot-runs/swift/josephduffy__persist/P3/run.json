@@ -1,0 +1,52 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/josephduffy/persist",
+ "commit": "063637a6d0bfadd0e66cad1d98bafb5cc3b28fce",
+ "start": "2026-12-06T03:06:35+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 1.777,
+ "end": "2026-12-06T03:06:37+00:00",
+ "wall_seconds": 1.777,
+ "cpu_seconds": 1.376,
+ "peak_memory_mb": 147.6,
+ "files_seen": 68,
+ "files_analysed": 68,
+ "files_failed": 0,
+ "functions_failed": 1,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/josephduffy__persist/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Tests/PersistTests/AggregateTransformerTests.swift:13:42: error: value of type 'MockTransformer<String>' has no member 'append'",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 1.16,
+ "files_typechecked": 66,
+ "compiler_errors": 276,
+ "imports_blanked": {
+  "PackageDescription": 2,
+  "Combine": 5,
+  "SwiftUI": 2,
+  "Persist": 33
+ },
+ "modules": 3,
+ "enrichment": {
+  "values_typed": 72,
+  "values_seen": 125,
+  "stages_resolved": 46,
+  "stages_seen": 121,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

@@ -1,0 +1,55 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/william-weng/wwswiftui_charts",
+ "commit": "a9d7ea9ac7d6c1aa731d73f50d4753a117c38932",
+ "start": "2026-12-06T03:11:14+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.901,
+ "end": "2026-12-06T03:11:15+00:00",
+ "wall_seconds": 0.901,
+ "cpu_seconds": 0.587,
+ "peak_memory_mb": 135.4,
+ "files_seen": 19,
+ "files_analysed": 19,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 1,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/william-weng__wwswiftui_charts/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Example/Example/AppDelegate.swift:10:1: error: 'AppDelegate' is annotated with '@main' and must provide a main static function of type () -> Void, () throws -> Void, () async -> Void, or () async throws -> Void",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 0.6,
+ "files_typechecked": 18,
+ "compiler_errors": 397,
+ "imports_blanked": {
+  "UIKit": 6,
+  "SwiftUI": 15,
+  "WWSwiftUI_MultiDatePicker": 15,
+  "WWSwiftUI_Charts": 6,
+  "Charts": 12,
+  "PackageDescription": 1,
+  "SwiftUICore": 1
+ },
+ "modules": 2,
+ "enrichment": {
+  "values_typed": 0,
+  "values_seen": 7,
+  "stages_resolved": 0,
+  "stages_seen": 8,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

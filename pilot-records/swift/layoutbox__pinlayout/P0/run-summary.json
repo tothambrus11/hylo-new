@@ -1,0 +1,30 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/layoutbox/pinlayout",
+ "commit": "72f5300042618340df21500f6c4ce71bb78b93e1",
+ "facts": "/home/user/research-work/pilot-runs/swift/layoutbox__pinlayout/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/layoutbox__pinlayout/P0/records.jsonl.gz",
+ "file_facts": 114,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.031,
+ "sites_in": 179,
+ "records_out": 175,
+ "site_records": 175,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-EXCL-7": 4
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

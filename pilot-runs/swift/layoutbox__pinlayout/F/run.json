@@ -1,0 +1,107 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/layoutbox/pinlayout",
+ "commit": "72f5300042618340df21500f6c4ce71bb78b93e1",
+ "start": "2026-12-06T02:59:35+00:00",
+ "tool_versions": {
+  "python": "3.15.2",
+  "os": "Darwin 25.6.0",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+ "front_end_seconds": 99.59,
+ "end": "2026-12-06T03:01:14+00:00",
+ "wall_seconds": 99.591,
+ "cpu_seconds": 65.74,
+ "peak_memory_mb": 986.3,
+ "files_seen": 114,
+ "files_analysed": 114,
+ "files_failed": 0,
+ "functions_failed": 1,
+ "parse_errors": 18,
+ "records": 0,
+ "facts": "F.facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": null,
+ "network_used": false,
+ "project_code_run": true,
+ "build_system": "xcodebuild (package)",
+ "build_seconds": 47.21,
+ "dump_seconds": 49.18,
+ "files_typechecked": 26,
+ "dump_errors": 0,
+ "build_modules": [
+  "PinLayout"
+ ],
+ "enrichment": {
+  "values_typed": 99,
+  "values_seen": 99,
+  "stages_resolved": 104,
+  "stages_seen": 104,
+  "instantiations": 21
+ },
+ "toolchain": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "AppKit",
+   "Cocoa",
+   "ObjectiveC",
+   "QuartzCore",
+   "UIKit"
+  ],
+  "apple_import_files": 104,
+  "swift_files": 114,
+  "has_package_manifest": true,
+  "xcode_projects": [
+   ".swiftpm/xcode/package.xcworkspace",
+   "Example/PinLayoutSample.xcodeproj",
+   "Example/PinLayoutSample.xcodeproj/project.xcworkspace",
+   "PinLayout.xcodeproj",
+   "PinLayout.xcodeproj/project.xcworkspace",
+   "PinLayout.xcworkspace",
+   "TestProjects/carthage/ios/PinLayout-Carthage-iOS.xcodeproj",
+   "TestProjects/carthage/ios/PinLayout-Carthage-iOS.xcodeproj/project.xcworkspace",
+   "TestProjects/cocoapods/ios/PinLayout-iOS.xcodeproj",
+   "TestProjects/cocoapods/ios/PinLayout-iOS.xcodeproj/project.xcworkspace",
+   "TestProjects/cocoapods/macos/PinLayout-macOS.xcodeproj",
+   "TestProjects/cocoapods/macos/PinLayout-macOS.xcodeproj/project.xcworkspace",
+   "TestProjects/cocoapods/tvos/PinLayout-tvOS.xcodeproj",
+   "TestProjects/cocoapods/tvos/PinLayout-tvOS.xcodeproj/project.xcworkspace",
+   "TestProjects/swift-package-manager/ios/PinLayout-Carthage-iOS.xcodeproj",
+   "TestProjects/swift-package-manager/ios/PinLayout-Carthage-iOS.xcodeproj/project.xcworkspace",
+   "TestProjects/swift-package-manager/ios/PinLayout-SPM-iOS.xcodeproj",
+   "TestProjects/swift-package-manager/ios/PinLayout-SPM-iOS.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "macos",
+ "xcodebuild": {
+  "container": "Package.swift",
+  "schemes": [
+   "PinLayout"
+  ],
+  "attempts": [
+   {
+    "scheme": "PinLayout",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 0
+   }
+  ]
+ },
+ "built_tests": false,
+ "dump_first_error": null,
+ "ci": {
+  "run_id": "47600937869",
+  "job_minutes": 1.97,
+  "conclusion": "success",
+  "runner_wall_seconds_incl_setup": 109
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/shagedorn/staterestorationdemo",
+ "commit": "6f1348e675d0de2d2b75897d8dd5d12159159138",
+ "start": "2026-12-06T03:19:58+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.429,
+ "end": "2026-12-06T03:19:58+00:00",
+ "wall_seconds": 0.429,
+ "cpu_seconds": 0.268,
+ "peak_memory_mb": 109.1,
+ "files_seen": 4,
+ "files_analysed": 4,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/shagedorn__staterestorationdemo/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "StateRestorationDemo/AppDelegate.swift:3:1: error: 'UIApplicationMain' class must conform to the 'UIApplicationDelegate' protocol",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 0.26,
+ "files_typechecked": 4,
+ "compiler_errors": 80,
+ "imports_blanked": {
+  "UIKit": 4
+ },
+ "modules": 1,
+ "enrichment": {
+  "values_typed": 6,
+  "values_seen": 6,
+  "stages_resolved": 1,
+  "stages_seen": 6,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

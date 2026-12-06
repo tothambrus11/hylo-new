@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P3",
+ "repo": "https://github.com/jpurnell/businessmath",
+ "commit": "ac8e8e226f7e76fccd668d7fef225c28cfde9050",
+ "facts": "/home/user/research-work/pilot-runs/swift/jpurnell__businessmath/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/jpurnell__businessmath/P3/records.jsonl.gz",
+ "file_facts": 1543,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 23.468,
+ "sites_in": 19299,
+ "records_out": 20253,
+ "site_records": 20253,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 149,
+  "R-UNIT-2": 2
+ },
+ "rejected": {
+  "no-sequence-operation": 475,
+  "R-EXCL-8": 591,
+  "R-EXCL-7": 391,
+  "R-EXCL-1": 484,
+  "R-EXCL-2": 30
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

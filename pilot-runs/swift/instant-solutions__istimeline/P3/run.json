@@ -1,0 +1,50 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/instant-solutions/istimeline",
+ "commit": "4c4b8ca7d15288cea38c31eb77e48226d1765a99",
+ "start": "2026-12-06T03:56:17+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 11.657,
+ "end": "2026-12-06T03:56:29+00:00",
+ "wall_seconds": 11.658,
+ "cpu_seconds": 9.869,
+ "peak_memory_mb": 200.6,
+ "files_seen": 5,
+ "files_analysed": 5,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/instant-solutions__istimeline/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "ISTimeline/ISTimeline/ISPoint.swift:15:25: error: cannot find type 'UIColor' in scope",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 11.49,
+ "files_typechecked": 5,
+ "compiler_errors": 123,
+ "imports_blanked": {
+  "UIKit": 4,
+  "ISTimeline": 2
+ },
+ "modules": 2,
+ "enrichment": {
+  "values_typed": 15,
+  "values_seen": 15,
+  "stages_resolved": 1,
+  "stages_seen": 9,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

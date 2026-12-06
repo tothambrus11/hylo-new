@@ -1,0 +1,57 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/tokopedia/ios-superplayer",
+ "commit": "72552b17f2b78483ffba978ab9c8ec0d35c738e3",
+ "start": "2026-12-06T03:56:34+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 1.089,
+ "end": "2026-12-06T03:56:36+00:00",
+ "wall_seconds": 1.089,
+ "cpu_seconds": 0.895,
+ "peak_memory_mb": 143.4,
+ "files_seen": 27,
+ "files_analysed": 27,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 2,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/tokopedia__ios-superplayer/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "SuperPlayerDemo/AppDelegate.swift:10:1: error: 'AppDelegate' is annotated with '@main' and must provide a main static function of type () -> Void, () throws -> Void, () async -> Void, or () async throws -> Void",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 0.8,
+ "files_typechecked": 26,
+ "compiler_errors": 652,
+ "imports_blanked": {
+  "PackageDescription": 1,
+  "ComposableArchitecture": 11,
+  "AVFoundation": 6,
+  "UIKit": 17,
+  "Combine": 7,
+  "AVKit": 2,
+  "CasePaths": 1,
+  "SwiftUI": 2,
+  "SuperPlayer": 1
+ },
+ "modules": 2,
+ "enrichment": {
+  "values_typed": 64,
+  "values_seen": 77,
+  "stages_resolved": 1,
+  "stages_seen": 109,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

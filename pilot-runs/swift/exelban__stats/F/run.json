@@ -1,0 +1,133 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/exelban/stats",
+ "commit": "88da8658ed1faaa39516fc8d082ff33ab46443fc",
+ "start": "2026-12-06T03:02:22+00:00",
+ "tool_versions": {
+  "python": "3.15.2",
+  "os": "Darwin 25.6.0",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+ "front_end_seconds": 345.647,
+ "end": "2026-12-06T03:08:08+00:00",
+ "wall_seconds": 345.65,
+ "cpu_seconds": 206.446,
+ "peak_memory_mb": 1557.1,
+ "files_seen": 123,
+ "files_analysed": 123,
+ "files_failed": 0,
+ "functions_failed": 4,
+ "parse_errors": 2,
+ "records": 0,
+ "facts": "F.facts.jsonl",
+ "build_outcome": "ok",
+ "first_error": null,
+ "network_used": true,
+ "project_code_run": true,
+ "build_system": "xcodebuild",
+ "build_seconds": 133.11,
+ "dump_seconds": 204.2,
+ "files_typechecked": 118,
+ "dump_errors": 2,
+ "build_modules": [
+  "Battery",
+  "Bluetooth",
+  "CPU",
+  "Clock",
+  "Disk",
+  "GPU",
+  "Kit",
+  "LaunchAtLogin",
+  "Net",
+  "RAM",
+  "Remote",
+  "Sensors",
+  "Stats",
+  "WidgetsExtension",
+  "eu_exelban_Stats_SMC_Helper",
+  "smc"
+ ],
+ "enrichment": {
+  "values_typed": 3126,
+  "values_seen": 3144,
+  "stages_resolved": 2760,
+  "stages_seen": 2784,
+  "instantiations": 64
+ },
+ "toolchain": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "AppKit",
+   "Charts",
+   "Cocoa",
+   "CoreAudio",
+   "CoreBluetooth",
+   "CoreLocation",
+   "Darwin",
+   "IOKit",
+   "LocalAuthentication",
+   "Metal",
+   "QuartzCore",
+   "Security",
+   "ServiceManagement",
+   "SwiftUI",
+   "SystemConfiguration",
+   "UserNotifications",
+   "WebKit",
+   "WidgetKit"
+  ],
+  "apple_import_files": 148,
+  "swift_files": 123,
+  "has_package_manifest": false,
+  "xcode_projects": [
+   "Stats.xcodeproj",
+   "Stats.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "macos",
+ "xcodebuild": {
+  "container": "Stats.xcodeproj",
+  "schemes": [
+   "Battery",
+   "Bluetooth",
+   "Clock",
+   "CPU",
+   "Disk",
+   "GPU",
+   "Helper",
+   "Kit",
+   "LaunchAtLogin",
+   "Net",
+   "RAM",
+   "Remote",
+   "Sensors",
+   "SMC",
+   "Stats",
+   "WidgetsExtension"
+  ],
+  "attempts": [
+   {
+    "scheme": "Stats",
+    "destination": "generic/platform=macOS",
+    "rc": 0
+   }
+  ]
+ },
+ "dump_first_error": "/Users/runner/work/_temp/swiftfe-exelban__stats/work/pkg/Kit/plugins/DB.swift:80:23: error: cannot find type 'LLDB' in scope",
+ "ci": {
+  "run_id": "47600937869",
+  "job_minutes": 6.05,
+  "conclusion": "success",
+  "runner_wall_seconds_incl_setup": 354
+ }
+}

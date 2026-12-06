@@ -1,0 +1,53 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/keithpitsui/paversparsec",
+ "commit": "8b345e70730cd7e2bcff9b9198d143a2a335fc0c",
+ "start": "2026-12-06T03:09:37+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 3.656,
+ "end": "2026-12-06T03:09:41+00:00",
+ "wall_seconds": 3.657,
+ "cpu_seconds": 2.67,
+ "peak_memory_mb": 161.3,
+ "files_seen": 35,
+ "files_analysed": 35,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 5,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/keithpitsui__paversparsec/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Sources/PaversParsec/Parsec/Expression/Expression.swift:100:64: error: operator is not a known binary operator",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 3.28,
+ "files_typechecked": 34,
+ "compiler_errors": 482,
+ "imports_blanked": {
+  "PackageDescription": 1,
+  "PaversFRP": 24,
+  "PaversSugar": 3,
+  "PaversParsecTests": 1,
+  "PaversParsec": 1
+ },
+ "modules": 3,
+ "enrichment": {
+  "values_typed": 219,
+  "values_seen": 219,
+  "stages_resolved": 83,
+  "stages_seen": 116,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

@@ -1,0 +1,30 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P3",
+ "repo": "https://github.com/pujiaxin33/jxbottomsheetview",
+ "commit": "7bc7ef4b24c0afff445bc74fd8933a56c7db6540",
+ "facts": "/home/user/research-work/pilot-runs/swift/pujiaxin33__jxbottomsheetview/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/pujiaxin33__jxbottomsheetview/P3/records.jsonl.gz",
+ "file_facts": 3,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.027,
+ "sites_in": 16,
+ "records_out": 12,
+ "site_records": 12,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-EXCL-7": 4
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

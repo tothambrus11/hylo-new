@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/iina/iina",
+ "commit": "faaf6750de24d195dae54a32c6da97e2bfad4474",
+ "facts": "/home/user/research-work/pilot-runs/swift/iina__iina/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/iina__iina/P0/records.jsonl.gz",
+ "file_facts": 207,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.727,
+ "sites_in": 3007,
+ "records_out": 3013,
+ "site_records": 3013,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 11
+ },
+ "rejected": {
+  "no-sequence-operation": 172,
+  "R-EXCL-7": 23
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 1
+}

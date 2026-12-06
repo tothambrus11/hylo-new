@@ -1,0 +1,35 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P1",
+ "repo": "https://github.com/iina/iina",
+ "commit": "faaf6750de24d195dae54a32c6da97e2bfad4474",
+ "facts": "/home/user/research-work/pilot-runs/swift/iina__iina/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/iina__iina/P1/records.jsonl.gz",
+ "file_facts": 207,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.832,
+ "sites_in": 2478,
+ "records_out": 2409,
+ "site_records": 2409,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 2,
+  "R-UNIT-5": 5
+ },
+ "rejected": {
+  "no-sequence-operation": 141,
+  "R-EXCL-7": 24,
+  "R-EXCL-8": 18
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

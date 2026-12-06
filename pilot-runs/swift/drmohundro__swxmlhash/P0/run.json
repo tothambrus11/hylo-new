@@ -1,0 +1,32 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P0",
+ "language": "swift",
+ "repo": "https://github.com/drmohundro/swxmlhash",
+ "commit": "9da68435c9698e2849aba00b541285201be017e1",
+ "start": "2026-12-06T02:36:21+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.077,
+ "end": "2026-12-06T02:36:21+00:00",
+ "wall_seconds": 0.077,
+ "cpu_seconds": 0.135,
+ "peak_memory_mb": 31.5,
+ "files_seen": 45,
+ "files_analysed": 45,
+ "files_failed": 0,
+ "functions_failed": null,
+ "parse_errors": null,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/drmohundro__swxmlhash/P0/facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}

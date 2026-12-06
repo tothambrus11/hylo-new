@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/chadkeck/natural-language-clock",
+ "commit": "0b5b0d9f5004857e48af6d887f118f2573a9c674",
+ "facts": "/home/user/research-work/pilot-runs/swift/chadkeck__natural-language-clock/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/chadkeck__natural-language-clock/P0/records.jsonl.gz",
+ "file_facts": 8,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.004,
+ "sites_in": 3,
+ "records_out": 3,
+ "site_records": 3,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,32 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P1",
+ "language": "swift",
+ "repo": "https://github.com/qh-work/rayn",
+ "commit": "a40665e08be739c38e812734bf904ab0e1a8ea6a",
+ "start": "2026-12-06T03:20:00+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.446,
+ "end": "2026-12-06T03:20:01+00:00",
+ "wall_seconds": 0.447,
+ "cpu_seconds": 0.412,
+ "peak_memory_mb": 41.6,
+ "files_seen": 33,
+ "files_analysed": 33,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 1,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/qh-work__rayn/P1/facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}

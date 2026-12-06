@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P3",
+ "repo": "https://github.com/exelban/stats",
+ "commit": "88da8658ed1faaa39516fc8d082ff33ab46443fc",
+ "facts": "/home/user/research-work/pilot-runs/swift/exelban__stats/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/exelban__stats/P3/records.jsonl.gz",
+ "file_facts": 123,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 3.422,
+ "sites_in": 3055,
+ "records_out": 2753,
+ "site_records": 2753,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 5,
+  "R-UNIT-5": 8
+ },
+ "rejected": {
+  "no-sequence-operation": 158,
+  "R-EXCL-7": 110,
+  "R-EXCL-8": 27,
+  "R-EXCL-1": 127,
+  "R-EXCL-2": 17
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P3",
+ "repo": "https://github.com/httpswift/swifter",
+ "commit": "1e4f51c92d7ca486242d8bf0722b99de2c3531aa",
+ "facts": "/home/user/research-work/pilot-runs/swift/httpswift__swifter/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/httpswift__swifter/P3/records.jsonl.gz",
+ "file_facts": 37,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.231,
+ "sites_in": 417,
+ "records_out": 239,
+ "site_records": 239,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 1
+ },
+ "rejected": {
+  "no-sequence-operation": 27,
+  "R-EXCL-8": 7,
+  "R-EXCL-1": 156
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

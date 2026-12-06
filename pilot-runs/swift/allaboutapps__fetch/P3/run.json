@@ -1,0 +1,58 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/allaboutapps/fetch",
+ "commit": "3d3adacc353637828cc7791338309850ce029f33",
+ "start": "2026-12-06T02:37:55+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 2.357,
+ "end": "2026-12-06T02:37:58+00:00",
+ "wall_seconds": 2.357,
+ "cpu_seconds": 1.598,
+ "peak_memory_mb": 150.5,
+ "files_seen": 75,
+ "files_analysed": 75,
+ "files_failed": 0,
+ "functions_failed": 1,
+ "parse_errors": 4,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/allaboutapps__fetch/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Examples/CombineExample/CombineExample/AppDelegate.swift:12:1: error: 'UIApplicationMain' class must conform to the 'UIApplicationDelegate' protocol",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 1.78,
+ "files_typechecked": 73,
+ "compiler_errors": 705,
+ "imports_blanked": {
+  "UIKit": 11,
+  "Fetch": 37,
+  "SwiftUI": 2,
+  "Combine": 3,
+  "CombineExample": 1,
+  "PackageDescription": 2,
+  "Alamofire": 23,
+  "KeychainAccess": 1,
+  "ReactiveSwift": 2,
+  "CommonCrypto": 1
+ },
+ "modules": 5,
+ "enrichment": {
+  "values_typed": 124,
+  "values_seen": 128,
+  "stages_resolved": 58,
+  "stages_seen": 118,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

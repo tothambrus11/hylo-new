@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/kasei/kineo",
+ "commit": "6c00acd0fbef1d8169f6417ff9b2707a4872efd1",
+ "facts": "/home/user/research-work/pilot-runs/swift/kasei__kineo/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/kasei__kineo/P0/records.jsonl.gz",
+ "file_facts": 65,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.54,
+ "sites_in": 2897,
+ "records_out": 2970,
+ "site_records": 2970,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 10
+ },
+ "rejected": {
+  "no-sequence-operation": 90,
+  "R-EXCL-7": 9
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 11
+}

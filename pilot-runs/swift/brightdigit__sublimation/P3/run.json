@@ -1,0 +1,56 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/brightdigit/sublimation",
+ "commit": "60f383bb70e39613d4844a2d63ec453fafc57f31",
+ "start": "2026-12-06T03:09:33+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.895,
+ "end": "2026-12-06T03:09:34+00:00",
+ "wall_seconds": 0.895,
+ "cpu_seconds": 0.523,
+ "peak_memory_mb": 130.1,
+ "files_seen": 16,
+ "files_analysed": 16,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/brightdigit__sublimation/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Demo/SublimationDemoApp Watch App/ContentView.swift:4:18: error: cannot find type 'View' in scope",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 0.67,
+ "files_typechecked": 14,
+ "compiler_errors": 70,
+ "imports_blanked": {
+  "SwiftUI": 4,
+  "Sublimation": 2,
+  "Network": 1,
+  "SublimationDemoConfiguration": 2,
+  "PackageDescription": 2,
+  "Vapor": 1,
+  "SublimationVapor": 1,
+  "SublimationTunnel": 1
+ },
+ "modules": 6,
+ "enrichment": {
+  "values_typed": 3,
+  "values_seen": 3,
+  "stages_resolved": 2,
+  "stages_seen": 2,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

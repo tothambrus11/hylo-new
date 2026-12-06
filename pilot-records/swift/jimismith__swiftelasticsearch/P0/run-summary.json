@@ -1,0 +1,30 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/jimismith/swiftelasticsearch",
+ "commit": "d414edbf7ebf440993460c82a1c80ad46190bcc7",
+ "facts": "/home/user/research-work/pilot-runs/swift/jimismith__swiftelasticsearch/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/jimismith__swiftelasticsearch/P0/records.jsonl.gz",
+ "file_facts": 126,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.032,
+ "sites_in": 84,
+ "records_out": 80,
+ "site_records": 80,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 4
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

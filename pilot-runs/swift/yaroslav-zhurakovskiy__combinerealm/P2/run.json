@@ -1,0 +1,32 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P2",
+ "language": "swift",
+ "repo": "https://github.com/yaroslav-zhurakovskiy/combinerealm",
+ "commit": "ebb7fcaa7867c801e53e82623b8facad80c85ef0",
+ "start": "2026-12-06T03:56:41+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.084,
+ "end": "2026-12-06T03:56:41+00:00",
+ "wall_seconds": 0.084,
+ "cpu_seconds": 0.149,
+ "peak_memory_mb": 35.1,
+ "files_seen": 21,
+ "files_analysed": 21,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/yaroslav-zhurakovskiy__combinerealm/P2/facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}

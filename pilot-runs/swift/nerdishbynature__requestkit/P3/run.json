@@ -1,0 +1,50 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/nerdishbynature/requestkit",
+ "commit": "b82b3d604aeea6ff45a30565287d20d3be627f5d",
+ "start": "2026-12-06T02:37:51+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 1.046,
+ "end": "2026-12-06T02:37:53+00:00",
+ "wall_seconds": 1.046,
+ "cpu_seconds": 0.715,
+ "peak_memory_mb": 141.9,
+ "files_seen": 12,
+ "files_analysed": 12,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 1,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/nerdishbynature__requestkit/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Tests/RequestKitTests/ConfigurationTests.swift:44:26: error: cannot find type 'Configuration' in scope",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 0.6,
+ "files_typechecked": 11,
+ "compiler_errors": 74,
+ "imports_blanked": {
+  "PackageDescription": 1,
+  "RequestKit": 6
+ },
+ "modules": 2,
+ "enrichment": {
+  "values_typed": 70,
+  "values_seen": 70,
+  "stages_resolved": 52,
+  "stages_seen": 62,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

@@ -1,0 +1,32 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P2",
+ "language": "swift",
+ "repo": "https://github.com/tumingke0/layoutkeeper",
+ "commit": "ba4250c204eb45447d547ab836950541146c2b5e",
+ "start": "2026-12-06T03:30:11+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 3.235,
+ "end": "2026-12-06T03:30:14+00:00",
+ "wall_seconds": 3.235,
+ "cpu_seconds": 2.196,
+ "peak_memory_mb": 151.3,
+ "files_seen": 166,
+ "files_analysed": 166,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 2,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/tumingke0__layoutkeeper/P2/facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}

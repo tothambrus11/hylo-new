@@ -1,0 +1,32 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P1",
+ "language": "swift",
+ "repo": "https://github.com/zi0p4tch0/collectionviewlayouttolayouttransitions",
+ "commit": "41148a2f3519c37ffc6b720a1bbc34145a4cb416",
+ "start": "2026-12-06T03:56:31+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.036,
+ "end": "2026-12-06T03:56:31+00:00",
+ "wall_seconds": 0.036,
+ "cpu_seconds": 0.087,
+ "peak_memory_mb": 35.1,
+ "files_seen": 6,
+ "files_analysed": 6,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/zi0p4tch0__collectionviewlayouttolayouttransitions/P1/facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}

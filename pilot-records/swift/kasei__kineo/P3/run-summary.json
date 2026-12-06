@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P3",
+ "repo": "https://github.com/kasei/kineo",
+ "commit": "6c00acd0fbef1d8169f6417ff9b2707a4872efd1",
+ "facts": "/home/user/research-work/pilot-runs/swift/kasei__kineo/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/kasei__kineo/P3/records.jsonl.gz",
+ "file_facts": 65,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 2.372,
+ "sites_in": 2430,
+ "records_out": 2409,
+ "site_records": 2409,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 10,
+  "R-UNIT-5": 3
+ },
+ "rejected": {
+  "no-sequence-operation": 240,
+  "R-EXCL-8": 24,
+  "R-EXCL-1": 82,
+  "R-EXCL-7": 5,
+  "R-EXCL-2": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

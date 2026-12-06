@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P3",
+ "repo": "https://github.com/marcosgriselli/easytransitions",
+ "commit": "7620959e77d28adae3267d19fe56da4911ccfc2c",
+ "facts": "/home/user/research-work/pilot-runs/swift/marcosgriselli__easytransitions/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/marcosgriselli__easytransitions/P3/records.jsonl.gz",
+ "file_facts": 51,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.029,
+ "sites_in": 28,
+ "records_out": 21,
+ "site_records": 21,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 3,
+  "R-EXCL-7": 4
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

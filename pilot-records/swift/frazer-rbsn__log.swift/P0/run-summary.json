@@ -1,0 +1,30 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P0",
+ "repo": "https://github.com/frazer-rbsn/log.swift",
+ "commit": "b30f9500294b87439381a8213bd98ec6fec3fe89",
+ "facts": "/home/user/research-work/pilot-runs/swift/frazer-rbsn__log.swift/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/frazer-rbsn__log.swift/P0/records.jsonl.gz",
+ "file_facts": 5,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.005,
+ "sites_in": 14,
+ "records_out": 13,
+ "site_records": 13,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,55 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/mongodb/swift-bson",
+ "commit": "3b9a8d2f9f24846c8285e643acd542404ae4cc7e",
+ "start": "2026-12-06T02:36:30+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 61.164,
+ "end": "2026-12-06T02:37:32+00:00",
+ "wall_seconds": 61.164,
+ "cpu_seconds": 59.657,
+ "peak_memory_mb": 457.1,
+ "files_seen": 46,
+ "files_analysed": 46,
+ "files_failed": 0,
+ "functions_failed": 1,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../analyzers-swift/pilot-work/mongodb__swift-bson/P3/facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "etc/convert-test-results.swift:331:1: error: statements are not allowed at the top level",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 60.32,
+ "files_typechecked": 45,
+ "compiler_errors": 2699,
+ "imports_blanked": {
+  "PackageDescription": 1,
+  "NIOCore": 26,
+  "ExtrasJSON": 10,
+  "ExtrasBase64": 2,
+  "NIOConcurrencyHelpers": 1,
+  "Nimble": 12,
+  "SwiftBSON": 12
+ },
+ "modules": 4,
+ "enrichment": {
+  "values_typed": 675,
+  "values_seen": 695,
+  "stages_resolved": 210,
+  "stages_seen": 621,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

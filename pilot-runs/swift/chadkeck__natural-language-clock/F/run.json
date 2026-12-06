@@ -1,0 +1,84 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/chadkeck/natural-language-clock",
+ "commit": "0b5b0d9f5004857e48af6d887f118f2573a9c674",
+ "start": "2026-12-06T03:05:21+00:00",
+ "tool_versions": {
+  "python": "3.15.2",
+  "os": "Darwin 25.6.0",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+ "front_end_seconds": 18.655,
+ "end": "2026-12-06T03:05:39+00:00",
+ "wall_seconds": 18.655,
+ "cpu_seconds": 7.114,
+ "peak_memory_mb": 159.1,
+ "files_seen": 8,
+ "files_analysed": 8,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "F.facts.jsonl",
+ "build_outcome": "toolchain-mismatch",
+ "first_error": "error: SWIFT_VERSION '' is unsupported, supported versions are: 4.0, 4.2, 5.0, 6.0. (in target 'Natural Language Clock' from project 'Natural Language Clock')",
+ "network_used": true,
+ "project_code_run": true,
+ "build_system": "xcodebuild",
+ "build_seconds": 17.55,
+ "dump_seconds": 0.0,
+ "files_typechecked": 0,
+ "dump_errors": 0,
+ "build_modules": [],
+ "toolchain": "Apple Swift version 6.3.3 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "UIKit",
+   "WatchKit"
+  ],
+  "apple_import_files": 7,
+  "swift_files": 8,
+  "has_package_manifest": false,
+  "xcode_projects": [
+   "Natural Language Clock.xcodeproj",
+   "Natural Language Clock.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "macos",
+ "xcodebuild": {
+  "container": "Natural Language Clock.xcodeproj",
+  "schemes": [
+   "Natural Language Clock",
+   "Natural Language Clock WatchKit App"
+  ],
+  "attempts": [
+   {
+    "scheme": "Natural Language Clock",
+    "destination": "generic/platform=iOS Simulator",
+    "rc": 65
+   },
+   {
+    "scheme": "Natural Language Clock WatchKit App",
+    "destination": "generic/platform=watchOS Simulator",
+    "rc": 65
+   }
+  ]
+ },
+ "dump_first_error": null,
+ "ci": {
+  "run_id": "47600937869",
+  "job_minutes": 0.58,
+  "conclusion": "success",
+  "runner_wall_seconds_incl_setup": 26
+ }
+}

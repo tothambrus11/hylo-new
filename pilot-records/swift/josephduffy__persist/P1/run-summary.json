@@ -1,0 +1,30 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P1",
+ "repo": "https://github.com/josephduffy/persist",
+ "commit": "063637a6d0bfadd0e66cad1d98bafb5cc3b28fce",
+ "facts": "/home/user/research-work/pilot-runs/swift/josephduffy__persist/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/josephduffy__persist/P1/records.jsonl.gz",
+ "file_facts": 68,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.041,
+ "sites_in": 117,
+ "records_out": 87,
+ "site_records": 87,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 32
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

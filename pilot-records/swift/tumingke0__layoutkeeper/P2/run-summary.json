@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P2",
+ "repo": "https://github.com/tumingke0/layoutkeeper",
+ "commit": "ba4250c204eb45447d547ab836950541146c2b5e",
+ "facts": "/home/user/research-work/pilot-runs/swift/tumingke0__layoutkeeper/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/tumingke0__layoutkeeper/P2/records.jsonl.gz",
+ "file_facts": 166,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.683,
+ "sites_in": 5055,
+ "records_out": 4782,
+ "site_records": 4782,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-2": 15,
+  "R-UNIT-5": 15
+ },
+ "rejected": {
+  "R-EXCL-7": 111,
+  "no-sequence-operation": 348,
+  "R-EXCL-2": 44,
+  "R-EXCL-1": 163,
+  "R-EXCL-8": 42
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

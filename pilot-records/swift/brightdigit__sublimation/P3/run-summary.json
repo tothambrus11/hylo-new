@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P3",
+ "repo": "https://github.com/brightdigit/sublimation",
+ "commit": "60f383bb70e39613d4844a2d63ec453fafc57f31",
+ "facts": "/home/user/research-work/pilot-runs/swift/brightdigit__sublimation/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/brightdigit__sublimation/P3/records.jsonl.gz",
+ "file_facts": 16,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.006,
+ "sites_in": 3,
+ "records_out": 3,
+ "site_records": 3,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P1",
+ "repo": "https://github.com/vapor/http",
+ "commit": "3e49ea0b7c16ee0e0985babff9659d467d4f59fd",
+ "facts": "/home/user/research-work/pilot-runs/swift/vapor__http/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/vapor__http/P1/records.jsonl.gz",
+ "file_facts": 48,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.096,
+ "sites_in": 228,
+ "records_out": 225,
+ "site_records": 225,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 13,
+  "R-EXCL-8": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

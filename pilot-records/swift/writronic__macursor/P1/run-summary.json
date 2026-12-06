@@ -1,0 +1,35 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "P1",
+ "repo": "https://github.com/writronic/macursor",
+ "commit": "13ca32156212f6e683e8c347541513116f2cf108",
+ "facts": "/home/user/research-work/pilot-runs/swift/writronic__macursor/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/writronic__macursor/P1/records.jsonl.gz",
+ "file_facts": 129,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.207,
+ "sites_in": 4907,
+ "records_out": 4230,
+ "site_records": 4230,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 29,
+  "R-UNIT-2": 4
+ },
+ "rejected": {
+  "no-sequence-operation": 333,
+  "R-EXCL-7": 546,
+  "R-EXCL-8": 45
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

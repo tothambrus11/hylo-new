@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "swift-syntax-fe",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "swift",
+ "level": "F",
+ "repo": "https://github.com/instant-solutions/istimeline",
+ "commit": "4c4b8ca7d15288cea38c31eb77e48226d1765a99",
+ "facts": "/home/user/research-work/pilot-runs/swift/instant-solutions__istimeline/F/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/swift/instant-solutions__istimeline/F/records.jsonl.gz",
+ "file_facts": 5,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.016,
+ "sites_in": 11,
+ "records_out": 13,
+ "site_records": 13,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}
