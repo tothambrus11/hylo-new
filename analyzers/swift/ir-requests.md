@@ -37,3 +37,23 @@ front end now emits `{"var_type": {"value": "Int", "lvl": "P2"}}`, so P1 keeps t
   appended after the parenthesised arguments; labels of trailing closures after the first
   (`sort { } by: { }`, Swift 5.3 multiple trailing closures) are not recorded (IR 1 has no label
   for them; tree-sitter-swift exposes them).
+
+## IR 2 requests (repair round, 2026-12-06)
+
+The front end now emits IR 2 (`ir_version: "2"`, ir.md §16): `function` facts, file `analysed` /
+`reason` / `code_lines_rle` / `line_count` / `size_bytes`, run `repo_has_c_files`,
+`binding.declared_in` / `decl_at`, type `origin` / `decl_at` / `defines` / `tuple` /
+`element_is_reference` / `extent`, value `from_call` / `sequence_uses` / `searched`, same-file
+`stage.decl` (P1/P2) and compiler `decl.kind` / `owner` / `module` (P3/F), index `k` / `constant` /
+`names` / `key` / `value`, argument `literal_kind`, `context.conditional`, `result.zero_test`, recursion
+`params` / `exits`. Three facts have no IR 2
+field and are emitted as `x_` fields:
+
+| # | Field emitted now | Where | What it says | Why |
+|---|---|---|---|---|
+| R8 | `x_typechecked: {value, lvl}` | `file` fact (P3, F) | whether the semantic level's compiler actually type-checked the file | the pilot counted F as available when under half of a unit's files were typed (error analysis #9, FE-f-dump-coverage); the comparison needs to know which files are within the level's reach. At F, untyped files are also reported with `analysed: false`, `reason: not_in_build` (ir.md §16.4) and contribute no sites; at P3 they keep their syntax facts, so `x_typechecked` is the only signal. Requested: an optional file field `typechecked` (P3/F). |
+| R9 | `x_parse_error_regions: n` | `file` fact | number of top-level pieces of the file that tree-sitter-swift still could not parse after re-parsing each piece alone | the file was analysed, but sites in those pieces may be missing or partial: `reason: parse_failure` would overstate it. Requested: an optional count, or `analysed: "partial"`. |
+| R10 | `x_unwrap` (R6, kept) | chain stage | audit only | none |
+
+Run-level coverage (`typed_share`, `files_typechecked`, `reach` = full/majority/minority/none,
+`unit_timed_out`) is written to `run.json`.

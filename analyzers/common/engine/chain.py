@@ -10,7 +10,8 @@ LAZY_PASS = {"map", "filter", "filter_map", "inspect", "view", "enumerate", "tak
              "concat", "flatten", "flat_map", "intersperse", "split", "scan", "reverse", "zip", "window", "chunk", "group", "dedup",
              "slice", "drop_last", "cycle", "product", "merge", "set_algebra"}
 FILTERLIKE = {"filter", "filter_map", "take_while", "drop_while", "flatten", "flat_map"}
-ORDER_SEQ_LAZY = {"enumerate", "take", "drop", "window", "chunk", "group", "concat", "scan", "zip"}   # R-ORDER-1 list
+ORDER_SEQ_LAZY = {"enumerate", "take", "drop", "window", "chunk", "group", "concat", "scan", "zip", "step", "take_while",
+                  "drop_while"}   # R-ORDER O4/O5
 SHORT_CIRCUIT = {"find", "contains", "any_all", "search_subseq", "is_sorted", "take_while"}
 EXHAUSTIVE_TERMINALS = {"fold", "count", "min_max", "find_last", "for_each", "collect", "set_algebra"}
 NOT_EXHAUSTIVE = {"find", "contains", "any_all", "search_subseq", "is_sorted", "index_read", "front", "back", "nth",
@@ -33,7 +34,8 @@ class Stage:
         if self.native:
             d["native"] = self.native
         if self.syntax:
-            d["syntax"] = {"constructor": "call", "property": "method", "comprehension_clause": "comprehension"}.get(
+            d["syntax"] = {"constructor": "call", "property": "method", "comprehension_clause": "comprehension",
+                           "pattern": "subscript"}.get(
                 self.syntax, self.syntax)
         ins = []
         for kind, x in self.inputs:
@@ -44,7 +46,8 @@ class Stage:
                 ins.append(f"stage:{x}")
         if ins:
             d["inputs"] = ins
-        args = {k: v for k, v in self.args.items() if k in ("k", "stable", "key", "commutative", "dims", "hashed")}
+        args = {k: v for k, v in self.args.items() if k in ("k", "stable", "key", "commutative", "dims", "hashed", "from_end",
+                                                             "lo", "hi", "ends", "unordered")}
         if args:
             d["args"] = args
         if self.form == "lazy":
@@ -138,6 +141,16 @@ class Mapper:
                 res = None
 
         kind, ti = self.receiver_info(st, None)
+        if kind is None:
+            # free functions (Julia, C++ algorithms): the first sequence-like argument plays the receiver's part
+            for a in st.get("args") or []:
+                if a.get("kind") in ("value", "iter", "range") and a.get("value") in self.values:
+                    v = self.values[a["value"]]
+                    kind, ti = ("stage", None) if self.eng.value_is_pipeline(v) else ("value", self.vinfo(a["value"]))
+                    break
+                if a.get("kind") == "stage":
+                    kind, ti = "stage", None
+                    break
         for k, want in when.items():
             if k == "receiver_class" or k == "receiver_not_class":
                 if kind == "stage":
@@ -177,6 +190,11 @@ class Mapper:
             elif k == "arity":
                 n = st.get("arity", len(st.get("args") or []))
                 comb(n == want)
+            elif k == "has_index_arg":
+                comb(any(a.get("kind") == "index" for a in st.get("args") or []) == want)
+            elif k == "arity_min":
+                n = st.get("arity", len(st.get("args") or []))
+                comb(n >= want)
             elif k == "value_inputs_min":
                 n = self.count_ranges(st)
                 comb(n >= want)
@@ -193,7 +211,14 @@ class Mapper:
                     ok = ge("direction", d, want)
                     comb(ok if k == "receiver_direction_min" else (None if ok is None else not ok))
             elif k == "container_class":
-                pass
+                vs = [a for a in st.get("args") or [] if a.get("kind") == "value" and a.get("value") in self.values]
+                if st.get("receiver") and st["receiver"] in self.values:
+                    vs.append({"value": st["receiver"]})
+                if not vs:
+                    comb(None)
+                else:
+                    cti = self.vinfo(vs[-1]["value"])
+                    comb(None if not cti.known else cti.cls in want)
             elif k == "syntax":
                 comb(st.get("syntax") in want if st.get("syntax") else None)
             elif k == "qualifiers":
@@ -204,21 +229,52 @@ class Mapper:
                 comb(None)
         return res
 
-    def receiver_direction(self, st):
+    def unqualified_std_only(self, st):
+        """C++: every row for this name is std-qualified and no argument shows ADL into std (an iterator pair or a
+        value of a std type)."""
+        ents = [e for e in self.table.op_candidates(st) if not e.get("syntax") or "call" in e["syntax"]]
+        if not ents or not all(e.get("qualifiers") for e in ents):
+            return False
+        for a in st.get("args") or []:
+            if a.get("kind") in ("iter", "range", "stage", "exec_policy", "inserter"):
+                return False
+            if a.get("kind") == "value" and a.get("value") in self.values:
+                ti = self.vinfo(a["value"])
+                if ti.known and ti.std is not False:
+                    return False
+                if not ti.known and not (self.values[a["value"]].get("types")):
+                    return False          # facts do not show the type: keep the candidate
+        return True
+
+    def receiver_direction(self, st, depth=0):
+        """Provided direction of a stage's receiver, through adaptor rows (as_base, min:X) down to the base value."""
+        from .caps import ORDER
         r = st.get("receiver")
-        if r is None:
+        if r is None or depth > 20:
             return None
         if r.startswith("stage:"):
-            prev = self.eng._mapped_cache.get((self.site["id"], int(r.split(":")[1])))
-            if prev is None:
+            j = int(r.split(":")[1])
+            prev = self.eng._mapped_cache.get((self.site["id"], j))
+            raw = ((self.site.get("chain") or {}).get("stages") or [])
+            praw = raw[j] if j < len(raw) else None
+            if praw is None:
                 return None
+            base = self.receiver_direction(praw, depth + 1)
+            if prev is None or prev.op == "view":
+                return base
             a = self.table.adaptor(prev.op) if prev.op else None
             if a is None:
                 return None
             d = a["provided"]["direction"]
+            if d == "as_base":
+                return base
             if d.startswith("min:"):
-                return None
-            return d if d in ("forward", "reverse_only", "double_ended", "reverse_step") else None
+                cap = d[4:]
+                if base is None:
+                    return None
+                o = ORDER["direction"]
+                return base if o.index(base) <= o.index(cap) else cap
+            return d if d in ORDER["direction"] else None
         ti = self.vinfo(r)
         if ti.known and ti.prov:
             return ti.prov["direction"]
@@ -243,6 +299,35 @@ class Mapper:
 
     def map(self, st):
         """-> ('op', entry) | ('excl', rule) | ('none', None) | ('ambiguous', [entries])."""
+        from . import v2 as V2
+        if st.get("syntax") == "subscript" and V2.keyed_subscript(st, self.values, self.table):
+            return "excl", "R-EXCL-1"
+        if st.get("syntax") == "subscript" and (st.get("arity") == 0 or (st.get("arity") is None and not st.get("args"))) \
+                and self.eng.lang == "julia":
+            r = st.get("receiver")
+            ti = self.vinfo(r) if r and not str(r).startswith("stage:") else None
+            if ti is None or not ti.known or ti.cls not in ("contiguous_growable", "fixed_array"):
+                return "excl", "R-EXCL-2"     # r[] on a Ref / zero-dimensional box (R-EXCL-2 v2)
+        d = st.get("decl") or {}
+        if d and st.get("syntax") not in ("subscript", "comprehension_clause"):
+            origin = d.get("origin")
+            # R-EXCL-7a / R-EXCL-11 (E-DECL): not a sequence operation; a chain or loop that only consumes its
+            # result keeps going with that result as an opaque value, a site made only of such calls is rejected
+            if origin == "repo":
+                st["_excl_callee"] = "R-EXCL-7"
+                return "none", None
+            if origin in ("dependency", "third_party") and not self.table.listed_third_party(d, st):
+                st["_excl_callee"] = "R-EXCL-11"
+                return "none", None
+        if self.eng.lang == "cpp" and st.get("syntax") == "call" and not st.get("qualifier") and self.unqualified_std_only(st):
+            return "none", None               # E-UNQUAL: an unqualified call with no std argument is not std's algorithm
+        if st.get("syntax") == "pattern":
+            # R-UNIT-11: destructuring a sequence into a fixed number of names is one index_read access
+            return "op", {"op": "index_read", "form": "terminal", "names": [st.get("name")], "status": "codebook",
+                          "source": "codebook R-UNIT-11 v2"}
+        for e in self.table.op_candidates(st):
+            if e.get("beats_collisions") and self.cond(e.get("when"), st) is True:
+                return "op", e
         for c in self.table.collisions(st):
             if self.cond(c["when"], st) is True:
                 return "excl", c["rule"]

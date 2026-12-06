@@ -71,20 +71,36 @@ def ge(ax, a, b):
     return o.index(a) >= o.index(b)
 
 
-def req_min(req, write_behind=False, raw_view=False):
-    """codebook R-REQ-MIN."""
+def req_min(req, write_behind=False, raw_view=False, semantic_exact=False, exhaustive=False, rearrangement=False):
+    """codebook v1 R-REQ-MIN, steps M1-M6."""
     m = copy.deepcopy(req)
-    if not (raw_view and req["access"] == "contiguous"):
-        m["access"] = "sequential" if req["access"] != U else U
-    m["direction"] = "forward" if req["direction"] != U else U
+    # M1 access
+    if req["access"] != U:
+        m["access"] = "contiguous" if (raw_view and req["access"] == "contiguous") else "sequential"
+    # M2 direction
+    if req["direction"] != U:
+        m["direction"] = "forward"
+    # M3 size
     if req["size"] == "exact":
-        m["size"] = "finite"
-    if req["passes"] == U:
-        m["passes"] = U
-    else:
-        keep = (U not in req["mutation"] and "swap" in req["mutation"]) or write_behind or \
-            req["position"] in ("equality", "ordered")
-        m["passes"] = "multi" if (req["passes"] == "multi" and keep) else "single"
+        if raw_view:
+            m["size"] = "exact"
+        elif semantic_exact or exhaustive:
+            m["size"] = "finite"
+        else:
+            m["size"] = "none"          # algorithmic exact
+    # M4 passes
+    mut = req["mutation"]
+    if req["passes"] != U:
+        if rearrangement or (U not in mut and "swap" in mut) or req["position"] in ("equality", "ordered"):
+            m["passes"] = "multi"
+        elif write_behind:
+            m["passes"] = req["passes"]
+        else:
+            m["passes"] = "single"
+    # M5 mutation: a rearrangement needs exchanges only
+    if rearrangement and U not in mut and "assign" in mut:
+        m["mutation"] = [f for f in MUT if f in (set(mut) - {"assign"}) | {"swap"}]
+    # M6: position, stability, element, order unchanged
     return m
 
 

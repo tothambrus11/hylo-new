@@ -15,10 +15,10 @@ ELEMENT_OF = {
 def split_args(s):
     """'A, B<C, D>, E' -> ['A', 'B<C, D>', 'E'] (balanced on <>, [], ())."""
     out, depth, cur = [], 0, ""
-    for ch in s:
+    for i, ch in enumerate(s):
         if ch in "<[(":
             depth += 1
-        elif ch in ">])":
+        elif ch in ">])" and not (ch == ">" and i > 0 and s[i - 1] == "-"):   # `->` is not a bracket
             depth -= 1
         if ch == "," and depth == 0:
             out.append(cur.strip())
@@ -77,7 +77,7 @@ def _balanced_outer(t, o, c):
     for i, ch in enumerate(t):
         if ch == o:
             depth += 1
-        elif ch == c:
+        elif ch == c and not (ch == ">" and i > 0 and t[i - 1] == "-"):
             depth -= 1
             if depth == 0 and i != len(t) - 1:
                 return False
@@ -86,10 +86,10 @@ def _balanced_outer(t, o, c):
 
 def _split_top(s, sep):
     out, depth, cur = [], 0, ""
-    for ch in s:
+    for i, ch in enumerate(s):
         if ch in "<[(":
             depth += 1
-        elif ch in ">])":
+        elif ch in ">])" and not (ch == ">" and i > 0 and s[i - 1] == "-"):   # `->` is not a bracket
             depth -= 1
         if ch == sep and depth == 0:
             out.append(cur)

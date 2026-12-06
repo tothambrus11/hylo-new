@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate a records.jsonl file against spec/record.schema.json and the cross-field
-invariants of spec/schema.md.
+invariants of spec/schema.md (spec version 2; v0 and v1 records are accepted and get only the
+checks of their version: CHANGELOG v2 section 7, V-1 to V-11).
 
 Usage:
   python3 -I analyzers/common/validate.py RECORDS.jsonl [--profile full|compact]
@@ -21,6 +22,7 @@ See analyzers/common/docs/validation.md for every check and its source.
 import argparse
 import copy
 import json
+from collections import defaultdict
 import os
 import re
 import sys
@@ -50,9 +52,156 @@ LEVELS = ["P0", "P1", "P2", "P3", "F"]   # L (labeller) is outside the ladder
 KIND_FAMILY = {"call": "library", "pipeline": "library", "comprehension": "library", "broadcast": "library",
                "foreach_loop": "loop", "index_loop": "loop", "cursor_loop": "loop",
                "recursion": "recursion", "access": "access"}
-LANG_EXT = {"cpp": (".cpp", ".cc", ".cxx", ".c++", ".h", ".hpp", ".hh", ".hxx", ".ipp", ".tpp", ".inl"),
+TRAVERSAL_FAMILIES = ("library", "loop", "recursion")     # codebook 0.2 (D-020): the primary population
+POPULATION_LANGS = ("cpp", "rust", "swift", "julia")      # codebook R-LANG-1
+# Extensions per language (codebook R-LANG-1, v2). `.h` is decided per file by R-LANG-2 (cpp or c);
+# it stays in the cpp tuple so that callers without the file text keep v1 behaviour.
+LANG_EXT = {"cpp": (".cpp", ".cc", ".cxx", ".c++", ".cp", ".hpp", ".hh", ".hxx", ".h++", ".ipp", ".tpp", ".inl",
+                    ".ixx", ".cppm", ".ino", ".h"),
             "rust": (".rs",), "swift": (".swift",), "julia": (".jl",)}
+R_LANG_TABLE = {**{e: "cpp" for e in LANG_EXT["cpp"] if e != ".h"},
+                ".c": "c", ".m": "objc", ".mm": "objcpp", ".cu": "other", ".cuh": "other",
+                ".rs": "rust", ".swift": "swift", ".jl": "julia"}
+_CPP_ONLY = re.compile(r"\b(?:namespace|template|class|typename|constexpr|nullptr)\b|\b(?:public|private|protected)\s*:"
+                       r"(?!:)|::|#\s*include\s*<[A-Za-z_][A-Za-z0-9_]*>")
+_C_COMMENT_STRING = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
+
+
+def header_is_cpp(text, repo_has_c_files):
+    """codebook R-LANG-2: a `.h` file is cpp if it holds a C++-only token outside comments and
+    string literals; otherwise cpp if the repository has no `.c` file; otherwise c."""
+    if text is not None and _CPP_ONLY.search(_C_COMMENT_STRING.sub(" ", text)):
+        return True
+    return not repo_has_c_files
+
+
+def lang_of_path(path, text=None, repo_has_c_files=None):
+    """codebook R-LANG-1/2: (language, language_basis) of a file from its path (case-insensitive
+    extension). For `.h` the file text and whether the repository has `.c` files decide; when
+    they are not given the result is ("cpp", "header_rule") only if the text shows C++, else
+    (None, "header_rule") meaning "cpp or c" (callers decide)."""
+    p = (path or "").lower()
+    base = p.rsplit("/", 1)[-1]
+    if base.endswith(".swiftinterface"):
+        return "other", "extension"
+    ext = "." + base.rsplit(".", 1)[-1] if "." in base else ""
+    if ext == ".h":
+        if text is None and repo_has_c_files is None:
+            return None, "header_rule"
+        return ("cpp" if header_is_cpp(text, bool(repo_has_c_files)) else "c"), "header_rule"
+    return R_LANG_TABLE.get(ext, "other"), "extension"
+
+
+def allowed_langs(path):
+    """Languages a record may carry for a file at this path (R-LANG-1; `.h`: cpp or c)."""
+    lang, basis = lang_of_path(path)
+    return {"cpp", "c"} if lang is None else {lang}
+
+
+# Path rules of codebook R-CTX-VENDOR and R-CTX-GEN (v2), used for the in-scope rule of the region
+# frame (main-study/region-frame.md 1.1) and by sample_sites.py.
+VENDOR_SEGMENTS_V2 = {"vendor", "third_party", "third-party", "thirdparty", "external", "extern", "deps",
+                      "node_modules", "pods", "carthage", "contrib", "3rdparty", "extlibs"}
+VERSIONED_DIR = re.compile(r"^[A-Za-z][A-Za-z0-9_.+]*[-_]v?[0-9]+([._][0-9]+)+$")
+GEN_DIRS_V2 = {"build", "target", ".build", "out"}
+GEN_NAME = re.compile(r"(\.pb\.(cc|h)$|_pb2\.|\.g\.|_generated\.|\.generated\.swift$)", re.I)
+
+
+def vendored_path(rel, lang=None):
+    parts = rel.split("/")[:-1]
+    low = [p.lower() for p in parts]
+    if ".build/checkouts" in "/".join(low):
+        return True
+    for i, p in enumerate(low):
+        if p == "deps" and lang == "julia" and rel.endswith("deps/build.jl"):
+            continue
+        if p in VENDOR_SEGMENTS_V2 or VERSIONED_DIR.match(parts[i]):
+            return True
+    return False
+
+
+def generated_path(rel):
+    parts = rel.split("/")
+    if any(p in GEN_DIRS_V2 or p.startswith("cmake-build-") for p in parts[:-1]):
+        return True
+    return bool(GEN_NAME.search(parts[-1]))
+
+
+def in_scope_path(rel, lang, text=None, repo_has_c_files=None):
+    """In-scope file of the region frame by path (region-frame.md 1.1, v2 rules): its language by
+    R-LANG is `lang`, it is not vendored and not generated by the path rules. A `.h` file without
+    text and repository information counts as in scope for cpp (v1 behaviour)."""
+    if vendored_path(rel, lang) or generated_path(rel):
+        return False
+    fl, _ = lang_of_path(rel, text, repo_has_c_files)
+    if fl is None:
+        return lang == "cpp"
+    return fl == lang
+
+
 VECTOR_FIELDS = ["provided", "required", "used", "required_min", "inner_required", "declared"]
+
+# ---------------------------------------------------------------- v2 vocabulary
+SITE_STATUSES = ("site", "not_site", "undetermined")
+STATUS_CHECKLIST = ("declaration", "repository", "uses", "tables")      # codebook R-STATUS-3
+# codebook R-ACCESS: op -> access class (index ops are decided by args.k)
+ACCESS_TABLE = {"size": "size_query", "is_empty": "size_query", "raw_view": "raw_view",
+                "append": "structural", "insert": "structural", "erase": "structural", "resize": "structural",
+                "slice": "slice"}
+INDEX_OPS = ("index_read", "index_write", "front", "back", "swap_elements", "nth")
+ACCESS_OPS = set(ACCESS_TABLE) | set(INDEX_OPS)
+INDEX_KIND_REQUIRED = ("index_read", "index_write", "swap_elements", "nth", "insert", "erase")   # V-5
+
+
+def is_v2(rec):
+    return isinstance(rec, dict) and rec.get("schema_version") == "2"
+
+
+def site_status(rec):
+    """schema.md 1: an absent site_status means `site` (v0 and v1 records)."""
+    return rec.get("site_status") or "site"
+
+
+def counted(rec):
+    """A site record that counts as a candidate (`site` or `undetermined`; not `not_site`)."""
+    return rec.get("record_type") == "site" and site_status(rec) != "not_site"
+
+
+def expected_access_class(rec):
+    """codebook R-ACCESS: the access class the table gives for a single-stage access site, or
+    None when no row decides (op outside the table, missing or unknown index kind)."""
+    st = rec.get("stages") or []
+    if len(st) != 1:
+        return None
+    op = st[0].get("op")
+    if op in ACCESS_TABLE:
+        return ACCESS_TABLE[op]
+    if op in ("front", "back"):
+        return "const_index"
+    if op in ("index_read", "index_write", "swap_elements", "nth"):
+        k = (st[0].get("args") or {}).get("k")
+        if k == "variable":
+            return "computed_index"
+        if k in ("literal", "constant") and op != "nth":
+            return "const_index"
+    return None
+
+
+def confidence_of(rec):
+    """Labeller confidence: the `confidence` field (v1+), else the v0 `conf=` header of notes."""
+    c = rec.get("confidence")
+    if c in ("high", "medium", "low"):
+        return c
+    m = re.match(r"\s*conf=(high|medium|low)", rec.get("notes") or "")
+    return m.group(1) if m else None
+
+
+def low_fields_of(rec):
+    """Fields the labeller is unsure of: `low_confidence_fields` (v2), else the `low=` convention."""
+    if isinstance(rec.get("low_confidence_fields"), list):
+        return list(rec["low_confidence_fields"])
+    m = re.search(r"low=([^;]+)", rec.get("notes") or "")
+    return [x.strip() for x in m.group(1).split(",") if x.strip()] if m else []
 
 # Needed-capability classes used to stratify the label sample (sampling/design.md 7.2).
 CLASSES = ["single", "multipass", "bidirectional", "random", "unknown"]
@@ -273,7 +422,7 @@ def make_schema_checker(schema, use_jsonschema=True):
                     # oneOf failures: descend into the branch for this record_type
                     if e.validator == "oneOf" and e.context:
                         rt = rec.get("record_type") if isinstance(rec, dict) else None
-                        branch = 0 if rt == "site" else 1 if rt == "instantiation" else None
+                        branch = {"site": 0, "instantiation": 1, "file": 2}.get(rt)
                         sub = [c for c in e.context if branch is None or c.relative_schema_path[0] == branch]
                         for c in sub:
                             out.append(("$" + "".join(f"[{p}]" if isinstance(p, int) else f".{p}" for p in c.absolute_path),
@@ -333,7 +482,10 @@ def _site_field_values(rec, key):
               "op": [s.get("op") for s in (rec.get("stages") or []) + (rec.get("uses") or [])],
               "form": [s.get("form") for s in (rec.get("stages") or []) + (rec.get("uses") or [])],
               "context": [ctx.get("code_role"), ctx.get("macro")],
-              "context.code_role": [ctx.get("code_role")], "context.macro": [ctx.get("macro")]}
+              "context.code_role": [ctx.get("code_role")], "context.macro": [ctx.get("macro")],
+              # v2 keys (schema.md 6)
+              "site_status": [rec.get("site_status")], "access_class": [rec.get("access_class")],
+              "retraversal": [rec.get("retraversal_group")] if rec.get("retraversal_group") else []}
     if key in simple:
         return [v for v in simple[key] if v is not None]
     return None
@@ -475,7 +627,9 @@ def check_site(rec, line, F, sat_counts, profile):
     mode = (rec.get("consumption") or {}).get("mode")
     if mode == "lazy_escape" and esc is False:
         F.add(line, rec, "LAZY-ESCAPE", "error", "consumption lazy_escape requires escapes true", "schema.md 5.4")
-    if esc is True and mode not in ("lazy_escape", "position", UNKNOWN, None):
+    # V-3: loops and recursion keep their mode when they escape, multi_use keeps multi_use (R-SCOPE v2)
+    if esc is True and mode not in ("lazy_escape", "position", "multi_use", UNKNOWN, None) and \
+            fam not in ("loop", "recursion"):
         F.add(line, rec, "ESCAPE-MODE", "warning", f"escapes true with consumption {mode}", "codebook R-SCOPE")
     if mode == "multi_use" and not uses:
         F.add(line, rec, "MULTI-USE", "error", "consumption multi_use requires uses", "schema.md 3 / R-UNIT-2")
@@ -559,11 +713,141 @@ def check_site(rec, line, F, sat_counts, profile):
     _check_path(a.get("path"), line, rec, F)
     lang = rec.get("language")
     p = a.get("path") or ""
-    if lang in LANG_EXT and "." in os.path.basename(p) and not p.lower().endswith(LANG_EXT[lang]):
-        F.add(line, rec, "LANGUAGE-EXTENSION", "warning", f"language {lang} but path {p}", "schema.md 3 (`language`)")
+    _check_language(lang, p, line, rec, F)
+    if lang in ("c", "objc", "objcpp", "other"):
+        F.add(line, rec, "LANGUAGE-SCOPE", "error", f"site record with language {lang} (outside the population)",
+              "codebook R-LANG-3 (V-2)")
     c = rec.get("commit")
     if isinstance(c, str) and not re.fullmatch(r"[0-9a-f]{40}", c):
         F.add(line, rec, "COMMIT-FORM", "warning", "commit is not 40 lowercase hex digits", "schema.md 3 (`commit`)")
+    check_site_v2(rec, line, F, profile)
+
+
+def _check_language(lang, p, line, rec, F):
+    """V-2: the file extension fits `language` by the R-LANG table (`.h`: cpp or c)."""
+    if lang not in R_LANG_TABLE.values() and lang not in ("c",):
+        return
+    if "." not in os.path.basename(p):
+        return
+    if lang not in allowed_langs(p):
+        F.add(line, rec, "LANGUAGE-EXTENSION", "warning", f"language {lang} but path {p}",
+              "schema.md 3 (`language`), codebook R-LANG-1")
+
+
+# Field ids accepted in low_confidence_fields besides paths that resolve in the record (V-10):
+# the comparator's field ids.
+LOW_CONF_IDS = {"anchor", "needed_class", "stages.ops", "stages.forms", "terminal_op", "sources.count",
+                "required.all_axes", "required.core_axes", "site_status", "status_basis", "access_class",
+                "retraversal_with", "retraversal_group", "consumption", "context", "stages", "sources"}
+
+
+def _field_path_ok(rec, path):
+    """V-10: does `path` name a field of the record schema (resolved through the record, with
+    sources and stages as lists and capability vectors addressed with or without `sources.`)?"""
+    if path in LOW_CONF_IDS:
+        return True
+    parts = [x for x in path.replace("[]", "").split(".") if x]
+    if not parts:
+        return False
+    if parts[0] in VECTOR_FIELDS + ["structure", "role", "expr", "native_type", "access_pattern", "declared_native"]:
+        parts = ["sources"] + parts
+    if parts[0] == "args":
+        parts = ["stages"] + parts
+
+    def walk(objs, ps):
+        if not ps:
+            return True
+        nxt = []
+        for o in objs:
+            if isinstance(o, list):
+                for x in o:
+                    if isinstance(x, dict) and ps[0] in x:
+                        nxt.append(x[ps[0]])
+            elif isinstance(o, dict) and ps[0] in o:
+                nxt.append(o[ps[0]])
+        if not nxt:
+            # vector axes and schema-known keys need not be present to be nameable
+            return len(ps) == 1 and ps[0] in AXES + ["class", "element_unit", "mode", "into", "in_generic_definition",
+                                                     "code_role", "macro", "vendored", "generated", "k", "from_end",
+                                                     "op", "form"]
+        return walk(nxt, ps[1:])
+    return walk([rec], parts)
+
+
+def check_site_v2(rec, line, F, profile):
+    """Checks added for spec version 2 (CHANGELOG v2 section 7, V-4 to V-10)."""
+    v2 = is_v2(rec)
+    fam = rec.get("kind_family")
+    level = (rec.get("analyzer") or {}).get("level")
+    st = rec.get("stages") or []
+    status = site_status(rec)
+    # V-7 site status
+    basis = rec.get("status_basis")
+    if (basis is not None) != (status == "undetermined"):
+        F.add(line, rec, "STATUS", "error", f"status_basis {'present' if basis else 'missing'} with site_status {status}",
+              "codebook R-STATUS-3 (V-7)")
+    if status == "undetermined" and level == "L":
+        missing = [s for s in STATUS_CHECKLIST if s not in (rec.get("status_checked") or [])]
+        if missing:
+            F.add(line, rec, "STATUS", "error", f"labeller answers undetermined without checklist steps {missing}",
+                  "codebook R-STATUS-3 (V-7)")
+        if basis == "declaration_not_read":
+            F.add(line, rec, "STATUS", "error", "declaration_not_read is never a labeller's basis",
+                  "codebook R-STATUS-3, 6.2 (V-7)")
+    if basis == "declaration_not_read" and level in ("P3", "F"):
+        F.add(line, rec, "STATUS", "error", f"declaration_not_read at level {level}", "codebook 6.2 (V-7)")
+    # V-4 access class, V-5 index kind, V-6 early exit and raw views
+    if v2:
+        ac = rec.get("access_class")
+        if fam == "access":
+            if ac is None:
+                F.add(line, rec, "ACCESS-CLASS", "error", "access site without access_class", "codebook R-ACCESS (V-4)")
+            else:
+                exp = expected_access_class(rec)
+                ops = [x.get("op") for x in st]
+                if len(st) != 1 or (ops[0] not in ACCESS_OPS and ops[0] != UNKNOWN):
+                    F.add(line, rec, "ACCESS-CLASS", "error", f"access site with stages {ops}: kind_family access needs "
+                          "exactly one stage whose op is in the R-ACCESS table", "codebook R-ACCESS (V-4)")
+                elif exp is not None and ac != exp:
+                    F.add(line, rec, "ACCESS-CLASS", "error", f"access_class {ac}, R-ACCESS gives {exp}",
+                          "codebook R-ACCESS (V-4)")
+                elif exp is None and ac == UNKNOWN and ops[0] in ACCESS_TABLE:
+                    F.add(line, rec, "ACCESS-CLASS", "error", f"access_class unknown although op {ops[0]} decides it",
+                          "codebook R-ACCESS (V-4)")
+            for j, x in enumerate(st):
+                if x.get("op") in INDEX_KIND_REQUIRED and "k" not in (x.get("args") or {}):
+                    F.add(line, rec, "INDEX-KIND", "error", f"stage {j} ({x.get('op')}) of an access site without args.k",
+                          "codebook R-ACCESS index kinds (V-5)")
+        elif ac is not None and fam not in (UNKNOWN, None):
+            F.add(line, rec, "ACCESS-CLASS", "error", f"access_class on a {fam} site", "schema.md 3 (V-4)")
+        if st and st[-1].get("op") == "raw_view" and (rec.get("consumption") or {}).get("mode") not in ("position", UNKNOWN):
+            F.add(line, rec, "RAW-VIEW-MODE", "error", "raw_view site whose consumption is not position",
+                  "codebook R-OP raw_view v2 (V-6)")
+    if fam == "access" and rec.get("early_exit") not in ("none", None):
+        F.add(line, rec, "ACCESS-EARLY-EXIT", "error" if v2 else "warning",
+              f"access site with early_exit {rec.get('early_exit')}", "codebook R-EXIT v2 (V-6)")
+    # V-9 compact profile, v2 labeller records: function and sources[].expr
+    if profile == "compact" and v2 and status != "not_site":
+        if not rec.get("function"):
+            F.add(line, rec, "COMPACT-V2-FIELD", "error", "v2 label without `function`", "labelling guide v2 4 (V-9)")
+        for i, s in enumerate(rec.get("sources") or []):
+            if not s.get("expr"):
+                F.add(line, rec, "COMPACT-V2-FIELD", "error", f"sources[{i}] without `expr`", "labelling guide v2 4 (V-9)")
+    # V-10 low_confidence_fields name fields of the record
+    for f in rec.get("low_confidence_fields") or []:
+        if not isinstance(f, str) or not _field_path_ok(rec, f):
+            F.add(line, rec, "LOW-CONF-FIELDS", "warning", f"low_confidence_fields entry {f!r} names no field of the record",
+                  "schema.md 3 (V-10)")
+    # confidence (schema v1 field; v2 drops the conf=/low= headers in notes)
+    if level == "L":
+        hdr = re.match(r"\s*conf=(high|medium|low)", rec.get("notes") or "")
+        if v2 and status != "not_site" and rec.get("confidence") is None:
+            F.add(line, rec, "CONFIDENCE", "warning", "v2 label without the confidence field", "labelling guide v2 6")
+        if hdr and rec.get("confidence") not in (None, hdr.group(1)):
+            F.add(line, rec, "CONFIDENCE", "warning", f"confidence {rec.get('confidence')} but notes header conf={hdr.group(1)}",
+                  "schema.md 3 (`confidence`)")
+        if v2 and re.search(r"(^|;)\s*low=", rec.get("notes") or "") and "low_confidence_fields" not in rec:
+            F.add(line, rec, "CONFIDENCE", "warning", "low= in notes but no low_confidence_fields", "schema.md 3 (V-10)")
 
 
 def _check_path(p, line, rec, F):
@@ -597,6 +881,111 @@ def check_instantiation(rec, line, F, sites_by_anchor):
                       "schema.md 3 (instantiation records)")
 
 
+ABSENT_KEY = "(absent)"
+
+
+def check_file(rec, line, F, files_seen):
+    """V-1: file records (schema.md 3.5): path form, language by R-LANG, reason iff not analysed,
+    files outside the population are never analysed, one record per file and analyzer."""
+    p = rec.get("path")
+    _check_path(p, line, rec, F)
+    lang = rec.get("language")
+    if isinstance(p, str) and lang is not None and lang not in allowed_langs(p):
+        F.add(line, rec, "LANGUAGE-EXTENSION", "warning", f"file record: language {lang} but path {p}",
+              "codebook R-LANG-1 (V-1)")
+    if rec.get("analysed") is True and lang in ("c", "objc", "objcpp", "other"):
+        F.add(line, rec, "LANGUAGE-SCOPE", "error", f"file of language {lang} analysed (outside the population)",
+              "codebook R-LANG-1 (V-1)")
+    if (rec.get("analysed") is False) != ("reason" in rec):
+        F.add(line, rec, "FILE-REASON", "warning", "reason must be given exactly when analysed is false",
+              "schema.md 3.5")
+    k = (rec.get("repo"), rec.get("commit"), (rec.get("analyzer") or {}).get("name"), p)
+    if k in files_seen:
+        F.add(line, rec, "FILE-DUP", "warning", f"second file record for {p} (first on line {files_seen[k]})",
+              "schema.md 3.5")
+    else:
+        files_seen[k] = line
+
+
+def _norm_expr(e):
+    return re.sub(r"\s+", "", e or "")
+
+
+def _akey(a):
+    return (a.get("path"), a.get("line"), a.get("col"), a.get("ordinal", 0) or 0) if isinstance(a, dict) else None
+
+
+def check_retraversal(recs, F):
+    """V-8 RETRAV-* (compact profile, level L, v2 records; codebook R-PASS-2 P3)."""
+    trav = [(n, r) for n, r in recs if is_v2(r) and (r.get("analyzer") or {}).get("level") == "L"
+            and counted(r) and r.get("kind_family") in TRAVERSAL_FAMILIES]
+    if not trav:
+        return
+    in_file = {(r.get("repo"), r.get("commit")) + _akey(r.get("anchor")): (n, r) for n, r in trav}
+    groups = defaultdict(list)
+    for n, r in trav:
+        if r.get("retraversal_group"):
+            groups[(r.get("repo"), r.get("commit"), r.get("retraversal_group"))].append((n, r))
+    for n, r in trav:
+        if "retraversal_with" not in r:
+            F.add(n, r, "RETRAV-TRACE", "error", "traversal site without retraversal_with", "codebook R-PASS-2 P3 (V-8)")
+    # RETRAV-SINGLE and RETRAV-SYMMETRY
+    for (repo, commit, g), mem in groups.items():
+        if len(mem) == 1:
+            n, r = mem[0]
+            outside = [a for a in r.get("retraversal_with") or []
+                       if (repo, commit) + (_akey(a) or ()) not in in_file]
+            if not outside:
+                F.add(n, r, "RETRAV-SINGLE", "error", f"group {g} has one member in the file and names no anchor outside it",
+                      "codebook R-PASS-2 P3 (V-8)")
+    for n, r in trav:
+        for a in r.get("retraversal_with") or []:
+            hit = in_file.get((r.get("repo"), r.get("commit")) + (_akey(a) or ()))
+            if hit and (not r.get("retraversal_group") or hit[1].get("retraversal_group") != r.get("retraversal_group")):
+                F.add(n, r, "RETRAV-SYMMETRY", "warning", f"retraversal_with names line {a.get('line')} col {a.get('col')}, "
+                      "which is not in the same group", "codebook R-PASS-2 P3 (V-8)")
+    # RETRAV-MISSED: same repo, commit, path, function and a shared input/inout expr, no shared group
+    def exprs(r):
+        return {_norm_expr(s.get("expr")) for s in r.get("sources") or []
+                if s.get("role") in ("input", "inout") and s.get("expr")}
+    bykey = defaultdict(list)
+    for n, r in trav:
+        bykey[(r.get("repo"), r.get("commit"), (r.get("anchor") or {}).get("path"), r.get("function"))].append((n, r))
+    for key, lst in bykey.items():
+        if key[3] is None:
+            continue
+        for i in range(len(lst)):
+            for j in range(i + 1, len(lst)):
+                (n1, r1), (n2, r2) = lst[i], lst[j]
+                common = exprs(r1) & exprs(r2)
+                if not common:
+                    continue
+                if r1.get("retraversal_group") and r1.get("retraversal_group") == r2.get("retraversal_group"):
+                    continue
+                if _akey(r1.get("continues")) == _akey(r2.get("anchor")) or _akey(r2.get("continues")) == _akey(r1.get("anchor")):
+                    continue
+                F.add(n2, r2, "RETRAV-MISSED", "warning", f"shares source {sorted(common)[0]!r} with line {n1} of the file "
+                      "without a shared retraversal_group or a continues link", "codebook R-PASS-2 P2 (V-8)")
+    # RETRAV-PASSES: a grouped input/inout source with required.passes single
+    for (repo, commit, g), mem in groups.items():
+        for n, r in mem:
+            others = set()
+            for m, o in mem:
+                if o is not r:
+                    others |= exprs(o)
+            srcs = [s for s in r.get("sources") or [] if s.get("role") in ("input", "inout")]
+            grouped = [s for s in srcs if s.get("expr") and _norm_expr(s["expr"]) in others]
+            if not grouped and len(srcs) == 1:
+                grouped = srcs
+            for s in grouped:
+                if (s.get("required") or {}).get("passes") == "single":
+                    F.add(n, r, "RETRAV-PASSES", "error", f"grouped source {s.get('id')} ({s.get('expr')}) with passes single",
+                          "codebook R-PASS-2 P3 (V-8)")
+            if not grouped and srcs and all((s.get("required") or {}).get("passes") == "single" for s in srcs):
+                F.add(n, r, "RETRAV-PASSES", "error", f"site in group {g} whose input sources all have passes single",
+                      "codebook R-PASS-2 P3 (V-8)")
+
+
 def validate_file(path, profile="full", schema_path=DEFAULT_SCHEMA, use_jsonschema=True):
     schema = load_schema(schema_path)
     if profile == "compact":
@@ -617,21 +1006,31 @@ def validate_file(path, profile="full", schema_path=DEFAULT_SCHEMA, use_jsonsche
         for p, msg in checker(r):
             F.add(n, r, "SCHEMA", "error", f"{p}: {msg}", "record.schema.json")
         recs.append((n, r))
-    # anchors unique within the file (schema.md 2.3 rule 1)
+    # anchors unique within the file (schema.md 2.3 rule 1); v2: `not_site` records are exempt,
+    # but must not share an anchor with a `site` or `undetermined` record (V-7)
     seen = {}
     sites_by_anchor = {}
+    not_site_at = defaultdict(list)
     for n, r in recs:
         if r.get("record_type") == "site" and isinstance(r.get("anchor"), dict):
             k = (r.get("repo"), r.get("commit")) + anchor_key(r["anchor"])
+            if not counted(r):
+                not_site_at[k].append(n)
+                continue
             if k in seen:
                 F.add(n, r, "ANCHOR-DUP", "error", f"anchor duplicates line {seen[k]}", "schema.md 2.3 rule 1")
             else:
                 seen[k] = n
             sites_by_anchor[anchor_key(r["anchor"])] = r
+    for k, ns in not_site_at.items():
+        if k in seen:
+            for n in ns:
+                F.add(n, None, "STATUS", "error", f"not_site record shares its anchor with the counted record on line "
+                      f"{seen[k]}", "schema.md 2.3 item 9 (V-7)")
     # ordinal used only when needed (R-ANCHOR-6): warn on ordinal > 0 without a sibling
     by_tok = {}
     for n, r in recs:
-        if r.get("record_type") == "site" and isinstance(r.get("anchor"), dict):
+        if counted(r) and isinstance(r.get("anchor"), dict):
             a = r["anchor"]
             by_tok.setdefault((r.get("repo"), r.get("commit"), a.get("path"), a.get("line"), a.get("col")),
                               []).append(a.get("ordinal", 0) or 0)
@@ -639,12 +1038,23 @@ def validate_file(path, profile="full", schema_path=DEFAULT_SCHEMA, use_jsonsche
         if sorted(ords) != list(range(len(ords))):
             F.add(None, None, "ANCHOR-ORDINAL", "warning", f"{k[0]} {k[2]}:{k[3]}:{k[4]} ordinals {sorted(ords)} "
                   "are not 0..n-1", "schema.md 2.1 / R-ANCHOR-6")
+    files_seen = {}
     for n, r in recs:
         rt = r.get("record_type")
         if rt == "site":
             check_site(r, n, F, sat, profile)
         elif rt == "instantiation":
             check_instantiation(r, n, F, sites_by_anchor)
+        elif rt == "file":
+            check_file(r, n, F, files_seen)
+    if profile == "compact":
+        check_retraversal([(n, r) for n, r in recs if r.get("record_type") == "site"], F)
+    status_counts, access_counts = defaultdict(int), defaultdict(int)
+    for _, r in recs:
+        if r.get("record_type") == "site":
+            status_counts[site_status(r)] += 1
+            if r.get("kind_family") == "access":
+                access_counts[str(r.get("access_class", ABSENT_KEY))] += 1
     errs = sum(1 for x in F.items if x["severity"] == "error")
     warns = sum(1 for x in F.items if x["severity"] == "warning")
     by_code = {}
@@ -654,6 +1064,8 @@ def validate_file(path, profile="full", schema_path=DEFAULT_SCHEMA, use_jsonsche
     return {"file": path, "profile": profile, "schema_checker": checker_name, "lines": n_lines,
             "records": len(recs), "sites": sum(1 for _, r in recs if r.get("record_type") == "site"),
             "instantiations": sum(1 for _, r in recs if r.get("record_type") == "instantiation"),
+            "files": sum(1 for _, r in recs if r.get("record_type") == "file"),
+            "by_site_status": dict(status_counts), "by_access_class": dict(access_counts),
             "errors": errs, "warnings": warns, "by_code": by_code, "satisfaction_per_axis": sat,
             "findings": F.items}
 

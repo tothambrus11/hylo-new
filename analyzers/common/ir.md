@@ -1,6 +1,6 @@
 # Site facts: the intermediate representation between front ends and the shared engine
 
-Version: IR 1 (`ir_version: "1"`). Machine schema: `ir.schema.json` (JSON Schema 2020-12).
+Version: IR 2 (`ir_version: "2"`; files written as `"1"` stay valid, every IR 2 addition is optional). Machine schema: `ir.schema.json` (JSON Schema 2020-12). The additions for spec version 2 are in §16.
 
 ## Changelog
 
@@ -12,6 +12,9 @@ entry keep working.
 |---|---|
 | 2026-12-06 | IR 1, first complete version. |
 | 2026-12-06 | Added optional site field `instantiations` (F only: concrete type arguments seen for a generic site, §5.5), optional effect `rhs` value `index` (the update reads an induction variable or enumerate counter as a number, §7.6), optional `bound.from_size_of` (a bound variable computed from the size of a source, e.g. `rows = a.size() / cols`, §7.1), the `result.use` value `assignment_target` (§11: the construct, a subscript, is the target of an assignment, `v[k] = x`), optional `conditional` on body calls (§7.3: the call is under a condition in the body, needed by the `filter` idiom), and the convention that a loop fact **without** `effects` means the body was not analysed (§7). |
+| 2026-12-06 (spec v1 update) | Optional fields adopted from the front-end teams' requests (the `x_` spellings stay accepted; see §15): stage `mode` (`read`/`write`/`readwrite` for a subscript that is assigned or compound-assigned; Swift R1, Julia R8, Rust R6), stage `optional_chain`, `implicit_self` (Swift R2, R5), `decl.trait` (Rust R3), stage `comprehension_of` (Julia R1), closure `passes_param_to` (Swift R3), `file.imports` (Swift R4, Julia R9), loop `header_filter` (Swift R7), access `subscripts` (Julia R3), type `method_table` (Julia R4), result `from_closure` (Rust R8) and `compound_op` (Rust R6), body-call `syntax` (`method`/`call`; Julia E4); `var_type`, `receiver_is_iterator` and `element_ref` may be `{value, lvl}` boxes (Swift and Julia `var_type` request, Rust R2, R15; the spelling `<field>` + `x_<field>_lvl` is converted to a box). No field was removed or narrowed. |
+| 2026-12-06 (spec v2, IR 2) | Optional additions only, all in §16 (no field removed or narrowed; an IR 1 file is a valid IR 2 file). **Site status** (R-STATUS, §16.2): `binding.declared_in`, `binding.decl_at`; type `origin`, `module`, `decl_at`, `defines`, `tuple`, `element_is_reference`, `extent`; value `from_call`, `sequence_uses`, `searched`; stage `decl` gains `path`, `line`, `module`, `kind`, `owner`, `mutating` and origin `third_party`. **Index kind** (R-ACCESS, §16.3): index normal form `k`, `constant`, `names`, `key`, `value`; the engine reads the `index` of an `index` argument whether or not it carries `value` (E-RUSTIDX). **Language and files** (R-LANG, §16.4): run `repo_has_c_files`; file `cpp_only_token`, `analysed`, `reason`, `code_lines` (list) / `code_lines_rle`, `line_count`, `size_bytes`; `language` admits `c` `objc` `objcpp` `other`. **Region frame** (§16.5, `main-study/region-frame.md` §2): new fact `function` (`id`, `path`, `kind`, `name`, `start`, `end`, `parent`, `outermost`); site `function.kind` admits `closure`, `accessor`, `short_form`. **Other v2 rules** (§16.6): creation lengths (`binding.init.length`, bound `tokens`), operand kinds (`literal_kind`, `operand_role`, `charset`), loop variables (`secondary`, `element.destructured`, loop `locals`), implicit conversions (`implicit_conversion`), conditional compilation (`context.conditional`, `context.compiled`), cursor continuation (ivar `continues`), guards and last-element tests (`result.use` `guard`, `last_element_test`), exits `assert`/`panic`/`abort`, element-storage facts for R-MUT (access `through`, call `mutating`), worklist/draining/re-sliced loops (`condition_tests_empty`, `drains`, `reslices`), conditional data flow (`result.use` `branch_of_conditional`), size compared with zero (`result.zero_test`), splats (argument kind `splat`), destructuring (stage syntax `pattern`), implicit constructions (stage `implicit`), recursion `params` and `exits` (R-REC, R-IDIOM), macro facts (`macro.defined_in_repo` for arguments, `macro.expansion_time`). |
+| 2026-12-06 (IR 2 correction, same day, before any front end shipped it) | **Renamed to match the v2 tooling** (`main-study/tools/build_regions.py`, `docs/validation.md`): file `code_lines` is now a **flat list of line numbers**; the run-length form is `code_lines_rle` = `[[first, count], …]` (the first IR 2 text used `code_lines` for `[[first, last], …]` ranges: do not emit that form); file `not_analysed_reason` is now `reason` (the old name stays accepted). `python3 -m engine --frame` now writes tool-readable `file` entries (with the engine's `code_role`, `vendored`, `generated` decisions) and the `function` facts, instead of a partition (the partition is `build_regions.py`'s job). Front ends still do not report `code_role`/`vendored`/`generated` (codebook decisions, §16.4). |
 
 ---
 
@@ -686,3 +689,200 @@ The engine merges them (`R-UNIT-2`, one use), drops `iter` (`R-CANON-0`), and em
    values or exclusions. If you are tempted to, report the observation that would let the
    engine decide, and if the IR has no field for it, ask for an optional field (changelog).
 5. Validate your output against `ir.schema.json` (`python3 -m engine.validate_ir FILE`).
+
+
+## 15. Fields adopted from front-end requests (spec v1 update)
+
+All optional. The engine also reads the earlier `x_` spelling of each (shown in brackets).
+
+| Field | Where | Meaning | Engine use |
+|---|---|---|---|
+| `mode` [`x_mode`, `x_readwrite`] | chain stage (subscript) | `write`: target of `=`; `readwrite`: target of a compound assignment | `index_write` (in place); `readwrite` makes the source `inout` |
+| `compound_op` [`x_compound_op`] | result with `use: assignment_target` | the compound operator | same as `mode: readwrite` |
+| `optional_chain` [`x_optional_chain`] | chain stage | the member is reached through optional chaining; give the receiver's unwrapped type | informative |
+| `implicit_self` [`x_implicit_self`] | chain stage | unqualified call on implicit `self` inside an extension of a sequence type | informative (report `self` as the receiver value when known) |
+| `decl.trait` [`decl.x_trait`] | stage declaration | the trait that declares the resolved method | informative |
+| `comprehension_of` [`x_comprehension`] | chain stage / comprehension fact | links a generator reported as stages of the consuming call to its comprehension fact | the comprehension fact with `driver_call` (or this link) is absorbed into the call (no second record) |
+| `passes_param_to` [`x_passes_param_to`] | closure | `[{name, origin, known_library}]`: the closure passes its parameter to these callees | a callee that is not a known library operation makes a raw view or lazy value escape (`passed_unknown`) |
+| `imports` [`x_imports`] | file, `{value, lvl}` | imported modules | informative |
+| `header_filter` [`x_where_clause`] | loop | a header condition that filters elements (Swift `for … where`) | a `filter (lazy)` stage before `for_each` |
+| `subscripts` [`x_subscripts`] | loop access | one normal form per dimension of a multi-dimensional subscript | informative (the engine uses the linear form in `index`) |
+| `method_table` [`x_method_table`] | type fact | methods applicable to the type (`{"getindex": "ok", "setindex!": "ok", "push!": "nomethod", …, "supertypes": [...]}`) | R-PROV-JULIA for types absent from the per-type table: class `user_defined`, provided from the schema §7.4 trait rows; `passes` stays unknown |
+| `from_closure` [`x_returned_from: "closure"`] | result with `use: returned` | the value is the closure's result | not an escape of the enclosing function |
+| `syntax` | loop body call | `call` for free-function mutators (`push!(out, x)`), `method` otherwise | operation lookup; without it the engine tries method rows, then call rows |
+| boxed `var_type`, `receiver_is_iterator`, `element_ref` | effects, stages, accesses/calls | `{value, lvl}` so that the fact can carry a higher level than its object (an update visible at P1 whose type is P2) | the box is deleted above the run level, otherwise unboxed |
+
+Conventions confirmed in answer to questions: a generator passed as the sole argument of a call may be reported either as stages of the call (`syntax: comprehension_clause`) or as a comprehension fact with `driver_call`; when both are present the comprehension fact is absorbed. A state-passing cursor (`iterate(v, st)`) may be an induction variable of kind `state` (with or without an access through it); both forms give a `cursor_loop` over `v`. For `search_subseq` versus `find` (R-SCOPE-TEXT v1) report the pattern argument with its kind: a `literal` keeps its spelling (`"ab"` versus `'a'`), a `value` carries its type; the engine adds the pattern as a second source.
+
+
+## 16. IR 2: facts for spec version 2
+
+All fields below are optional. A front end that cannot know a fact **omits it**; the engine
+then decides as the codebook prescribes for missing information (for site status: `undetermined`,
+never `site` or `not_site` by default; for fields: `unknown`). Every object may carry `lvl` as in
+§3, and a fact that needs a higher level than its object goes in its own object (or a `{value, lvl}`
+box). Rule ids refer to `spec/codebook.md` v2; the CHANGELOG v2 §7 front-end list (F1–F9) is
+mapped to fields in §16.7.
+
+### 16.1 Versions
+
+`run.ir_version` is `"2"` for files that use any field of this section (`"1"` stays accepted).
+
+### 16.2 Site status (R-STATUS-1..5): what shows that a receiver is, or is not, a sequence
+
+The engine decides `site_status` per candidate from the **receiver value** (for a free function:
+the first sequence-like argument; for a loop: the iterated value; for a subscript: the subscripted
+value). It reads, in R-STATUS-1 order: the type (step 1), then same-value uses (step 2); then the
+exclusions (R-STATUS-2); then what was searched (to choose `undetermined` and its basis). The facts:
+
+| Field | Where | Meaning | Level |
+|---|---|---|---|
+| `binding.declared_in` | value binding | `same_file`, `other_file` (the declaration of the variable, parameter or field is in another file of the repository, or in a header/dependency the front end did not read), `not_found` (no declaration was found where the front end looked) | P1 (`same_file` when the tree shows it), P3 |
+| `binding.decl_at` | value binding | `{path, line}` of the declaration | P1/P3 |
+| `types[].origin` | type fact | where the type is defined: `std` (standard library of the language), `builtin` (language built-in: C arrays, pointers, tuples, Rust slices/arrays, literals), `repo` (defined in the repository), `third_party` (a dependency), `unknown` | P2 (same file, std, tables), P3/F |
+| `types[].module` | type fact | for `third_party`: the module/crate/package/framework name as spelled (`serde_json`, `Qt6Core`, `Combine`, `StaticArrays`) | P2/P3 |
+| `types[].decl_at` | type fact | `{path, line}` of a repository type's definition | P2/P3 |
+| `types[].defines` | type fact | for a repository type whose definition was read: the subset of `iteration_protocol` (C++ `begin`/`end`, Rust `Iterator`/`IntoIterator` impl, Swift `Sequence`/`Collection` conformance, Julia `iterate` method) and `int_subscript` (`operator[]`/`Index<usize>`/`subscript(Int)`/`getindex(::T, ::Int)`) that it defines. `[]` means the definition was read and defines neither (R-STATUS-1.1: not a sequence); absent means it was not read | P2 (same file), P3/F |
+| `types[].tuple` | type fact | for tuple types: `{elements: [spelled element types], vararg: bool}`; `vararg: true` for `args...`/`Tuple`/`Tuple{Vararg}` whose element types are not visible (R-EXCL-4, `tuple_homogeneity`) | P1/P2 |
+| `types[].element_is_reference` | type fact | the elements are references to storage outside the container: class instances (Swift `class`, Julia `mutable struct`), pointers, smart pointers, `Rc`/`Box`/`&T` (R-MUT element-storage rule) | P2/P3 |
+| `types[].extent` | type fact | the element count when it is a compile-time constant or fixed by a literal construction in the function (`std::array<T, 4>`, `[T; 3]`, `SVector{3}`, a tuple literal, a 2×2 matrix literal); copied to `structure.extent` | P1/P2 |
+| `value.from_call` | value | the value is the result of a call, or a field of a call's result: `{name, qualified, origin, module}` with `origin` as for `decl` below (`external_value` when the callee is third-party and unlisted) | P1 (name), P2/P3 (origin) |
+| `value.sequence_uses` | value | the other uses of the **same value** (same binding id, not reassigned in between) in the enclosing function that R-STATUS-1.2 accepts: `[{kind, anchor, name}]`, `kind` ∈ `foreach` (iterated by a for-each loop or comprehension), `seq_call` (passed to a standard-library or table operation whose parameter accepts only sequences; `name` = the call as spelled), `int_subscript` (subscripted by an integer position: a literal, `end`, or an integer-typed index) | P1 (names; `seq_call` qualified calls), P2 |
+| `value.searched` | value | the searches the front end carried out for this value, a subset of `declaration` (the receiver's declaration in the enclosing function, its parameters and its class/struct), `repository` (the definition of its type, field or producing function in other files: P3/F), `uses` (the other uses of the value in the function; with `uses` present, an empty or absent `sequence_uses` means none was found). The engine adds `tables` and writes the union to `status_checked` | as the search |
+| `stage.decl` | stage | the resolved declaration of the stage's callee (F6). IR 1 fields plus: `origin` also `third_party` (same as `dependency`); `path`, `line` (repository declarations; a declaration in the same file is visible at P1 and may carry `lvl: "P1"`); `module` (third-party module name); `kind` ∈ `function`, `method`, `constructor`, `subscript`, `operator`, `macro`; `owner` (canonical type that declares the method or subscript: `Dictionary`, `serde_json::Map`, `boost::function`); `mutating` (the declaration may modify its receiver: non-`const` member, `&mut self`, `mutating`, Julia function documented to mutate) | P1 (same file), P3/F |
+| `context.macro.defined_in_repo` | site context | now also for `role: argument`: whether the macro whose argument holds the anchor is defined in the repository (R-CTX-MACRO; external macros are looked up in the tables' lists) | P1 |
+| `context.macro.expansion_time` | site context | the site is code of a Julia macro function that runs at expansion time (not inside a returned quote): `macro: none` | P1 |
+
+How the engine uses them (summary of `engine/status.py`): a type that the tables list as a
+sequence, a repository type with a non-empty `defines`, a generic parameter with a sequence
+constraint, or a `sequence_uses` entry → `site`; a type the tables list as a non-sequence, an
+associative container used by key, a repository type with `defines: []`, an exclusion, or a callee
+whose `decl` is a repository function (R-EXCL-7a) or an unlisted third-party function (R-EXCL-11) →
+`not_site`; otherwise `undetermined` with `status_basis` from the facts (`external_type` from a
+`third_party` type, `external_value` from `from_call`, `generic_unconstrained` from a generic
+parameter without constraint, `tuple_homogeneity` from `tuple.vararg` or unequal elements,
+`external_macro` from an external unlisted macro, and below P3 `declaration_not_read` when
+`binding.declared_in` is `other_file` or no type fact exists).
+
+### 16.3 Index kind (R-ACCESS, R-CANON-12, R-EXCL-1)
+
+Additions to the index normal form (§7.4), wherever an index appears (stage `index` arguments,
+loop accesses, calls' `position`, `derived.index`):
+
+| Field | Meaning |
+|---|---|
+| `k` | the index kind as written: `literal` (an integer literal, or an end-relative literal form `v[end]`, `v[end-1]`, `v[v.len()-1]`, `a[a.count-1]`), `constant` (a named compile-time constant visible in the repository: C/C++ `const`/`constexpr` variable, enumerator, object-like macro whose definition is an integer constant expression, `sizeof` expression, Rust `const`, Swift `let` global / `static let` with a literal initialiser, Julia `const` global), `variable` (anything else, including parameters and loop-invariant locals). Optional: when absent the engine derives `literal` from `{terms: [], const: c}` and `variable` from `{var: true}` |
+| `constant`, `names` | with `{var: true}`: the index is a named constant in the sense above (`constant: true`), `names` its spelled names (`["CENTER"]`) |
+| `key` | the subscript argument is a non-integer literal key: `string` (`d["k"]`), `symbol` (`d[:x]`), `char`, `other` (R-EXCL-1). Report it; never reduce a literal key to `{var: true}` |
+| `value` | the vid (in `values`) of the index expression, so that its type is known: a `String`-typed or other non-integer key is a keyed lookup (R-EXCL-1), an integer-typed one a position |
+
+`base: "end"` (with `const`) marks an index counted from the end (`args.from_end`). The **index
+argument** of a subscript stage is `{"kind": "index", "index": {…}}`; it carries no `value` (the
+subscripted value is the stage's `receiver`). The engine reads the `index` member whether or not a
+`value` is present (defect E-RUSTIDX), and also reads a `literal` argument of a subscript stage
+(`{"kind": "literal", "literal": "0"}`) as a literal index (`"\"k\""` / `":x"` as a literal key), as
+a backstop for front ends that report literals that way.
+
+### 16.4 Language and files (R-LANG-1..3, schema §3.5)
+
+The engine decides each file's language by R-LANG from its path and these facts, and writes one
+`file` record per `file` fact (`schema_version: "2"`). Front ends emit a `file` fact for **every**
+file of the checkout they examined, including the files they did not analyse.
+
+| Field | Where | Meaning |
+|---|---|---|
+| `repo_has_c_files` | `run` fact | the checkout contains at least one `.c` file (R-LANG-2 step 2) |
+| `language` | file | as before, now any of `cpp rust swift julia c objc objcpp other`: the language the **front end** treated the file as (informative; the engine's R-LANG decision is what the records carry) |
+| `cpp_only_token` | file (`.h` files) | `{value: bool, token}`: a C++-only token was seen outside comments and string literals (`namespace`, `template`, `class`, `typename`, `constexpr`, `nullptr`, an access specifier, `::`, an `#include` of an extension-less standard header) (R-LANG-2 step 1); `token` = the first one seen |
+| `analysed` | file | `false` when the front end did not analyse the file; default `true` |
+| `reason` | file | why not analysed (with `analysed: false`): `outside_population` (its extension is not one of the language's), `size_cap`, `time_limit`, `parse_failure`, `not_in_build` (F: no compile command / not loaded; F front ends must emit a file fact with this reason for every source file outside the build, so the comparison can count coverage), `generated_excluded`. (`not_analysed_reason` accepted as an alias.) |
+| `code_lines` | file | the in-scope code lines (non-blank and not only comment) as a **flat list of 1-based line numbers** (region frame §1.1) |
+| `code_lines_rle` | file | the same, run-length encoded: `[[first, count], …]` (use one of the two) |
+| `line_count`, `size_bytes` | file | the file's number of lines and size in bytes (the D-023 size cap) |
+
+`code_role`, `vendored` and `generated` are codebook decisions (R-CTX-ROLE, R-CTX-VENDOR,
+R-CTX-GEN): the engine derives them from `path`, `head_comments`, `is_submodule`,
+`identical_upstream` and `build_role` exactly as for site records, and writes them, with the
+function spans, into the region-frame output (`python3 -m engine --frame FRAME.jsonl`, §16.5), so
+that the frame and the records agree on scope. The frame output is a JSON-lines file of `file` entries
+`{fact: "file", path, language, language_basis, code_lines_rle, code_role, vendored, generated, analysed, reason}` and the
+`function` facts, the input format of `main-study/tools/build_regions.py`.
+
+### 16.5 Function facts (region frame, `main-study/region-frame.md` §2)
+
+One `function` fact per **function-like definition** in the file, whether or not it contains a
+candidate (level P1 and above):
+
+```json
+{"fact": "function", "id": "src/a.cpp:sum@12", "path": "src/a.cpp", "kind": "function", "name": "sum",
+ "qualified": "ns::sum", "start": {"line": 12, "col": 1}, "end": {"line": 20, "col": 1},
+ "parent": null, "outermost": true, "lvl": "P1"}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | unique in the repository; **the same string** that site facts carry in `function.id` |
+| `path` | file path (§4) |
+| `kind` | `function`, `method`, `closure` (lambda, closure, Julia anonymous function or `do` block), `accessor` (Swift `get`/`set`/`willSet`/`didSet`/`_modify`/`_read`, computed-property bodies, `subscript`), `macro` (Julia `macro … end`, Rust `macro_rules!` with a body), `short_form` (Julia `f(x) = …`) |
+| `name`, `qualified` | as spelled / as known |
+| `start` | `{line, col}` of the signature's first token (attributes and doc comments excluded; a C++ template header included) |
+| `end` | `{line, col}` of the closing token (`}`, `end`, or the last token of a short form) |
+| `parent` | id of the enclosing function, or `null` when the definition is not inside a function (a method inside a type body that is not inside a function has `parent: null`; `parent_type` may name the type) |
+| `parent_type` | optional: the enclosing type or namespace as spelled |
+| `outermost` | `true` iff no enclosing function: the definition starts a function region |
+| `generic_params` | as in §5.1 (optional; lets the engine read constraints for sites of this function) |
+
+Site facts keep `function.id`; site `function.kind` now also admits `closure`, `accessor` and
+`short_form`. The engine builds the region partition of region-frame §1 (function regions from
+`outermost` functions, 200-line parts, 50-line blocks of the remaining code lines; a line shared by
+two definitions belongs to the first) in `main-study/tools/build_regions.py`, from these facts or from the engine's
+`--frame` output (module `engine/regions.py`).
+
+### 16.6 Facts for the other version 2 rules
+
+| Rule | Field | Where | Meaning |
+|---|---|---|---|
+| R-LOOP-4.2 (F2) | `binding.init.length` | value binding | the creation length of the source: `{tokens: "n * 2", dims: ["rows", "cols"], declared: bool}` — the length operand of the creating expression as written (one entry per dimension in `dims` for multidimensional constructors), `declared: true` for a declared length (C array, `std::array`, `[T; N]`) |
+| R-LOOP-4.2 (F2) | `binding.init.length.invalidated_before` | value binding | ids of loop sites before which a variable of the length operand is assigned or the source structurally mutated after creation |
+| R-LOOP-4 | `tokens` | `bound` / `init` of an induction variable (`ivar_pos`) | the bound expression as written (the engine normalises whitespace, redundant parentheses and integer literals before comparing with a creation length) |
+| R-SCOPE-TEXT (F3) | `literal_kind` | argument | for `literal` arguments: `char`, `string`, `regex`, `integer`, `float`, `bool`, `symbol`, `other` (the engine also reads the spelling) |
+| R-SCOPE-TEXT (F3) | `charset` | argument | the argument is a character set (`CharacterSet`, `&[char]`, a C++ string of characters for `find_first_of`) |
+| R-SCOPE-TEXT (F3) | `operand_role` | argument | informative: `pattern` or `constant` as the front end reads the call; the engine decides from the operation table |
+| R-UNIT-3a (F4) | `secondary` | induction variable | the variable is a secondary cursor: initialised before the loop or in its header, changed in the body only by `±=` a constant, not reset |
+| R-UNIT-3a (F4) | `element.destructured` | loop | names bound by destructuring an induction or element variable in the first statement that uses it: `[{names: ["mm", "nn"], from: "k", how: "cartesian"}]` |
+| R-UNIT-3b (F4) | `locals` | loop | single-assignment locals of the body: `[{name, assigned_once: bool, before_loop: bool, index: <normal form of the defining expression>, reads: [ivar names]}]`; the front end may also apply the substitution itself and report the substituted index on the access |
+| R-ACC-3, R-ANCHOR-8 (F5) | `implicit_conversion` | argument | `{to: "pointer", param_type, anchor}`: the argument is converted implicitly to a raw pointer (Swift `&x`/array to `Unsafe*Pointer`, Julia `ccall` argument of a `Ptr` C type, C array decay); `anchor` = the converted argument's first token |
+| R-CTX-COND (F7) | `context.conditional` | site context | the site is inside a branch of conditional compilation (`#if`, `#[cfg(...)]` on an item, Swift `#if`) |
+| R-CTX-COND (F7) | `context.compiled` | site context | P3/F: whether that branch was compiled; `false` sites are dropped |
+| R-PASS-3a (F8) | `continues` | induction variable | the cursor is resumed from an earlier loop without reinitialisation: `{site, copied, compared_other, revisited}` (the earlier loop's fact id; whether the cursor was copied, compared other than with the end, or used to revisit an element in between) |
+| R-UNIT-5 (F9) | `result.use: "guard"` | size-query site | the size query is used only in a comparison that guards an element access of the same source by the same index; `site` = the guarded access's fact id |
+| R-UNIT-5 | `result.use: "last_element_test"` | size-query site | inside a loop over the source, the size is compared with a loop variable (`i == n-1`); `site` = the loop's fact id |
+| R-CANON-14 | `result.zero_test` | size-query site | the size is compared with zero (`len() > 0`, `size() == 0`, `!v.size()`, `length(v) == 0`): `is_empty` |
+| R-UNIT-12 | `result.use: "branch_of_conditional"` | site | the site's value is one alternative of a conditional expression that chooses among sequences; `site` = the consumer's fact id |
+| R-EXIT | exit `kind` `assert`, `panic`, `abort` | loop exits | the exit is an assertion failure, panic or abort (not an exit under R-EXIT v2); `throw`/`try` keep `depends` |
+| R-MUT | `through` | loop access / stage with `mode` | the write goes through a field or method of the element: `field` (`v[i].x = …`), `method` (`v[i].f()`); with `element_is_reference` on the type, not a mutation of the container |
+| R-MUT | `mutating` | body call, stage | the called method's declaration may modify its receiver (as `decl.mutating`) |
+| R-UNIT-3f | `condition_tests_empty` | loop | vid of the container whose emptiness the loop condition tests (worklist loop) |
+| R-UNIT-3i | `drains` | loop | `{value, call}`: the loop repeatedly calls the draining method `call` on `value` until exhaustion (`recv`, `next`, `take!`) |
+| R-UNIT-3g | `reslices` | loop | vid of the local view that the body reassigns to a slice of itself |
+| R-CANON-19 | argument kind `splat` | argument | `xs...` passed as an argument (`value` = vid) |
+| R-UNIT-11 | stage syntax `pattern` | stage | destructuring a sequence into a fixed number of names (`a, b = v`, `let [a, b] = v[..]`); `arity` = number of names, `name` = `=` |
+| R-REC, R-IDIOM | `params`, `exits` | recursion | `params`: vids of every sequence parameter derived in the recursive call (two for a lockstep comparison of two sequences; `param` stays the first); `exits`: early returns, same shape as loop exits (§7.5), e.g. `{kind: "return", depends: ["element"], returns: "const"}` for a return on a mismatch |
+| R-ANCHOR-7 | `implicit` | stage | the stage is an implicit construction (no spelled token); its `anchor` is the enclosing call's name |
+
+### 16.7 Front-end checklist for version 2 (CHANGELOG v2 §7, F1–F9)
+
+| Item | Facts |
+|---|---|
+| F1 language and files | a `file` fact per file examined, with `analysed`/`reason`, `cpp_only_token` for `.h`, `code_lines` or `code_lines_rle`, `line_count`, `size_bytes`; `run.repo_has_c_files`; at F a file fact with `analysed: false, reason: not_in_build` for each source file outside the build |
+| F2 creation lengths | `binding.init.length`, bound `tokens` |
+| F3 operand kinds | `literal_kind`, `charset`, `value` arguments with types |
+| F4 loop variables | `element`, `element.destructured`, ivar `secondary`, loop `locals` |
+| F5 implicit conversions | argument `implicit_conversion` |
+| F6 resolution | `stage.decl` (origin, path/line or module, owner, mutating), `binding.declared_in`, type `origin`/`module`/`defines`, value `from_call` |
+| F7 conditional compilation | `context.conditional`, `context.compiled` |
+| F8 continuation | ivar `continues` |
+| F9 guards | `result.use: guard` / `last_element_test` |
+| region frame | `function` facts for every definition |
+| site status | `value.searched`, `value.sequence_uses` |
+| index kind | index `k` / `constant` / `key` / `value` |

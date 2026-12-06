@@ -33,6 +33,11 @@ CAUSES = {
     "I81": (LVL, "at P2 only: the element type after `compactMap { $0 }` (Int, not Int?) is not visible without the compiler, so R-ORDER-2 cannot apply; P3/F pass"),
     "I91": (ENG, "E-b: the stream value of a `while let` loop is not used as the source (the table addition gives it class io)"),
     "I94": (LVL, "the instantiation record I94.i is emitted only at F (ir.md §5.5)"),
+    "I99": (LVL, "v2 repair round: generated files are not analysed under the D-023 scope rule (file fact `analysed: false`, `reason: generated_excluded`); the corpus still expects a record with `generated: true`"),
+    "I144": (FE, "tree-sitter-swift 0.7.4 cannot parse `for n in 0... { }`; the rest of the file is recovered by re-parsing each top-level declaration alone, this function stays unparsed"),
+    "I175": (ENG, "facts carry the loop and the call `useAt(a, i)` (R-EXCL-8 index passed with the source); the engine emits no record (engine-issues.md E-v2-1)"),
+    "I169": (ENG, "recursion facts carry `params` (both slices) and the element-dependent `exits`; the engine also keeps the absorbed `dropFirst()` derivation as an access site"),
+    "I139": (ENG, "element-only generic `[T]`: R-CTX-GENERIC v2 says concrete; the facts give `generic_param` on the value type"),
 }
 
 

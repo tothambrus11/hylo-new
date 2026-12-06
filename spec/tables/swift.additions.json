@@ -3,13 +3,33 @@
  "note": "Additions by the Swift front-end team (analyzers/swift). Same format as swift.json; the engine loads both, additions first.",
  "types": [
   {
-   "pattern": ["$StandardInputLines"],
+   "pattern": [
+    "$StandardInputLines"
+   ],
    "class": "io",
    "std": true,
-   "provided": {"passes": "single", "direction": "forward", "access": "sequential", "size": "none", "position": "none",
-                "stability": "none", "mutation": [], "element": "value", "order": "sequenced"},
-   "provided_basis": {"passes": "doc", "direction": "type", "access": "type", "size": "doc", "position": "type",
-                      "stability": "doc", "mutation": "type", "element": "type", "order": "doc"},
+   "provided": {
+    "passes": "single",
+    "direction": "forward",
+    "access": "sequential",
+    "size": "none",
+    "position": "none",
+    "stability": "none",
+    "mutation": [],
+    "element": "value",
+    "order": "sequenced"
+   },
+   "provided_basis": {
+    "passes": "doc",
+    "direction": "type",
+    "access": "type",
+    "size": "doc",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
    "status": "V-table",
    "source": "readLine(strippingNewline:) reads standard input line by line and returns nil at end of file: doc comment and declaration at stdlib/public/core/InputStream.swift:15-31, swiftlang/swift@f1c11f053da31153a41af7fa33e5834628eab8f1 (V). The stream has no Swift type; `$StandardInputLines` is a pseudo type that the Swift front end gives to the value `readLine()` read by a `while let` loop (schema.md 5.3 class io: `readLine()` loops)."
   }
@@ -17,11 +37,83 @@
  "library_returns": [
   {
    "callee": "readLine",
-   "returns": {"canonical": "$StandardInputLines"},
+   "returns": {
+    "canonical": "$StandardInputLines"
+   },
    "status": "V-table",
    "source": "schema.md 5.3 lists `readLine()` loops under class io; see the type entry above."
   }
  ],
- "operations": [],
+ "operations": [
+  {
+   "names": [
+    "+="
+   ],
+   "op": "append",
+   "form": "in_place",
+   "status": "U",
+   "syntax": [
+    "operator"
+   ],
+   "when": {
+    "receiver_class": [
+     "string",
+     "contiguous_growable",
+     "slice_view"
+    ]
+   },
+   "source": "Swift `+=` on String/Array appends a sequence: spec/CHANGELOG.md v2 §7 T8 (R-CANON-20 appending) and conformance swift/idioms.swift I121 (Swift team, repair round)"
+  },
+  {
+   "names": [
+    "split"
+   ],
+   "op": "split",
+   "form": "eager",
+   "status": "U",
+   "syntax": [
+    "method"
+   ],
+   "text_op": true,
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "eager_into": "contiguous_growable",
+   "source": "Swift Collection.split(separator:)/split(maxSplits:whereSeparator:) returns [SubSequence] eagerly; conformance swift/idioms.swift I186, I126 (Swift team, repair round)"
+  },
+  {
+   "names": [
+    "split"
+   ],
+   "op": "split",
+   "form": "eager",
+   "status": "U",
+   "syntax": [
+    "method"
+   ],
+   "eager_into": "contiguous_growable",
+   "source": "Swift Collection.split on non-string collections, eager [SubSequence] (Swift team, repair round)"
+  },
+  {
+   "names": [
+    "merge"
+   ],
+   "op": "set_algebra",
+   "form": "in_place",
+   "status": "U",
+   "syntax": [
+    "method"
+   ],
+   "when": {
+    "receiver_class": [
+     "hash_map",
+     "insertion_ordered_map"
+    ]
+   },
+   "source": "Dictionary.merge(_:uniquingKeysWith:) inserts another map's entries in place: spec/CHANGELOG.md v2 §7 T8 (merge(_:) into hash containers is set_algebra), conformance swift/idioms.swift I164 (Swift team, repair round)"
+  }
+ ],
  "collisions": []
 }

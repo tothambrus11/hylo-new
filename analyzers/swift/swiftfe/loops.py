@@ -102,6 +102,8 @@ class LoopB:
                     if r0 is not None and r0.kind == "name":
                         v = fx.lookup(r0.name, r0.start)
                         fx.add_ref(v, {"kind": "source_of", "site": s.id, "_pos": r0.start})
+                    # R-STATUS-1.2(a): the value is iterated by a for-each loop
+                    fx.note_seq_use(fx.var_of_expr(r0), "foreach", kw.start_byte, ff.text(kw))
                     elems.update(n for n in names if n != "_")
                 L["element"] = {"names": names, "binding": "destructure" if destr else "value"}
             for ch in node.children:
@@ -708,7 +710,7 @@ class LoopB:
             idx_reads = set()
             for _, a in e.args:
                 idx_reads |= self.reads(a, True)
-            if idx_reads & {"ivar", "counter"} or (self.derived and any(
+            if idx_reads & {"ivar", "counter", "element"} or (self.derived and any(
                     strip(a) is not None and strip(a).kind == "name" and strip(a).name in self.derived for _, a in e.args)):
                 out.add("element")
             else:
@@ -781,6 +783,14 @@ class LoopB:
                     self.walk(c, conditional, cond_reads)
             return
         if t in LOOP_TYPES:
+            if t == "for_statement":
+                coll = st.child_by_field_name("collection")
+                ce = strip(ff.b.build(coll)) if coll is not None else None
+                if ce is not None and ce.kind == "subscript" and strip(ce.target) is not None \
+                        and strip(ce.target).kind in ("name", "member", "subscript"):
+                    # `for x in m[i]` inside the loop over i: the outer loop reads the row m[i] (R-UNIT-3h),
+                    # as for a nested subscript m[i][j] (ir.md 7.2)
+                    self.access(ce, "read")
             saved = (self.L, self.ivset, self.elems, self.counters, self.derived, self.assigned_in_body)
             inner = self.loop_obj(st, self.ivset, self.elems, self.counters)
             self.L, self.ivset, self.elems, self.counters, self.derived, self.assigned_in_body = saved
@@ -807,6 +817,7 @@ class LoopB:
                     reads |= r
                     if isinstance(pending, str):
                         v = fx.declare(pending, "local", ch, ch.start_point[0] + 1, None, ch)
+                        v.unwrap_init = True
                         if "element" in r:
                             v.element_of = "loop-element"
                         self.scan(e, "read", ctx_use="bound", var=v)
@@ -870,9 +881,25 @@ class LoopB:
                 return
             return
         if t == "do_statement":
+            # FE-exit-dependence: when a `try` in the do block reads an element, whether the statements after
+            # it run depends on that element (a throw skips them); so do flags they set
+            dep = set(cond_reads)
             for ch in st.children:
                 if ch.type == "statements":
-                    self.walk(ch, conditional, cond_reads)
+                    for sub in ch.children:
+                        if sub.is_named and "try" in ff.text(sub)[:400]:
+                            e_try = ff.b.build(sub)
+                            if e_try is not None and "element" in self.reads(e_try):
+                                dep.add("element")
+                                break
+                            if sub.type == "assignment":
+                                r_ = sub.child_by_field_name("result")
+                                if r_ is not None and "element" in self.reads(ff.b.build(r_)):
+                                    dep.add("element")
+                                    break
+            for ch in st.children:
+                if ch.type == "statements":
+                    self.walk(ch, conditional or ("element" in dep and "element" not in cond_reads), dep)
                 elif ch.type == "catch_block":
                     for c2 in ch.children:
                         if c2.type == "statements":
@@ -1006,6 +1033,10 @@ class LoopB:
                 return
             eff = self.effect_for(nm, op, re_, conditional, v)
             L["effects"].append(eff)
+            if v is not None and "element" in cond_reads and op == "=" and v.decl == "local" \
+                    and strip(re_) is not None and strip(re_).kind == "literal":
+                # a flag set only when an element-dependent condition holds: later tests of it read the element
+                v.element_of = "loop-element"
             self.scan(re_, "read", ctx_use="operand")
             return
         if te.kind == "member":
@@ -1103,12 +1134,18 @@ class LoopB:
             a0 = strip(e.args[0][1])
             if a0 is not None and a0.kind == "range":
                 idx = {"unknown": True}
+            elif a0 is not None and a0.kind == "name" and (a0.name in self.elems or self.is_elem_local(a0.name)):
+                # `for idx in idxs { a[idx] }`: the index is an element of another source (R-UNIT-3a), as a[idx[i]]
+                idx = {"indirect": True}
             else:
                 idx = fx.index_nf(a0, self.ivset | self.counters, s, self.derived)
             for _, a in e.args:
                 self.scan_index(a)
         L["accesses"].append({"value": vid, "index": idx, "mode": mode, "syntax": "subscript",
                               "anchor": ff.anchor(e.tok, "["), "element_ref": "none", "lvl": "P1"})
+        if idx.get("terms") is not None and (idx["terms"] or "const" in idx):
+            # R-STATUS-1.2(c): subscripted by an integer position (a literal or an integer induction variable)
+            fx.note_seq_use(fx.var_of_expr(tgt), "int_subscript", e.tok, "[")
 
     def scan_index(self, a):
         """Nested candidates inside index expressions (size queries, other chains)."""
@@ -1148,6 +1185,10 @@ class LoopB:
         if e0 is None:
             return None
         k = e0.kind
+        if k == "literal":
+            if e0.extra.get("interp"):
+                fx.visit_interp(e0)
+            return None
         if k == "subscript" and strip(e0.target) is not None and strip(e0.target).kind in ("name", "member", "subscript"):
             self.access(e0, mode)
             return None

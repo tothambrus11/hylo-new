@@ -17,9 +17,10 @@ import re
 
 from .expr import Builder, Expr, strip
 from . import swtypes as T
+from . import filefacts as FF
 
 FRONT_END_NAME = "swift-syntax-fe"
-FRONT_END_VERSION = "0.1.0"
+FRONT_END_VERSION = "0.2.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 RESEARCH = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 TABLE_DIR = os.path.join(RESEARCH, "spec", "tables")
@@ -36,13 +37,36 @@ SEQ_ARG_STAGES = {"zip", "elementsEqual", "starts", "lexicographicallyPrecedes",
                   "subtracting", "symmetricDifference", "isSubset", "isSuperset", "isDisjoint", "formUnion",
                   "formIntersection", "subtract"}
 SEQ_ARG_LABELS = {"contentsOf", "with"}
+UNLABELED_POS_STAGES = {"removeSubrange", "replaceSubrange", "distance", "formIndex"}
 TEXT_SEQ_ARG = {"firstRange", "ranges", "range", "contains", "hasPrefix", "hasSuffix", "starts", "firstIndex",
                 "lastRange", "replacing", "split", "trimmingPrefix", "components"}
 NUMERIC_CONVERSIONS = {"Double", "Float", "Int", "UInt", "CGFloat", "Int64", "Int32", "UInt64", "UInt32", "Float80",
                        "Int8", "Int16", "UInt8", "UInt16"}
+GLOBAL_FUNCS = {"max", "min", "zip", "stride", "sequence", "repeatElement", "print", "debugPrint", "dump", "swap",
+                "abs", "precondition", "assert", "fatalError", "type", "withExtendedLifetime", "readLine"}
 CONTAINER_CTORS = {"Array", "ContiguousArray", "Set", "Dictionary", "ArraySlice", "Deque", "OrderedSet",
                    "OrderedDictionary", "String"}
 ASSERT_MACROS = {"#expect", "#require", "#assert", "#precondition"}
+ITERATION_PROTOCOLS = {"Sequence", "Collection", "BidirectionalCollection", "RandomAccessCollection",
+                       "MutableCollection", "RangeReplaceableCollection", "LazySequenceProtocol",
+                       "LazyCollectionProtocol", "StringProtocol", "AsyncSequence", "IteratorProtocol"}
+SEQ_TYPES_FIRST_LAST = {"Array", "ContiguousArray", "ArraySlice", "Set", "Deque", "OrderedSet"}
+# Swift standard library (and the toolchain's Foundation) types: `origin: std` (ir.md 16.2)
+STD_TYPES = {
+    "Array", "ContiguousArray", "ArraySlice", "Dictionary", "Set", "String", "Substring", "Character", "Optional",
+    "Int", "Int8", "Int16", "Int32", "Int64", "UInt", "UInt8", "UInt16", "UInt32", "UInt64", "Double", "Float",
+    "Float16", "Float80", "Bool", "Range", "ClosedRange", "PartialRangeFrom", "PartialRangeUpTo",
+    "PartialRangeThrough", "StrideTo", "StrideThrough", "Slice", "AnySequence", "AnyCollection",
+    "AnyBidirectionalCollection", "AnyRandomAccessCollection", "AnyIterator", "IndexingIterator",
+    "EnumeratedSequence", "Zip2Sequence", "ReversedCollection", "LazySequence", "LazyMapSequence",
+    "LazyFilterSequence", "LazyMapCollection", "LazyFilterCollection", "FlattenSequence", "JoinedSequence",
+    "KeyValuePairs", "CollectionOfOne", "EmptyCollection", "Repeated", "UnfoldSequence", "DefaultIndices",
+    "UnsafePointer", "UnsafeMutablePointer", "UnsafeBufferPointer", "UnsafeMutableBufferPointer",
+    "UnsafeRawPointer", "UnsafeMutableRawPointer", "UnsafeRawBufferPointer", "UnsafeMutableRawBufferPointer",
+    "StaticString", "Result", "Never", "Void", "AsyncStream", "AsyncThrowingStream", "InlineArray", "Span",
+    "Data", "URL", "Date", "UUID", "CharacterSet", "IndexSet", "NSString", "NSArray", "NSDictionary",
+    "NSSet", "NSNumber", "Decimal", "TimeInterval", "CGFloat",
+}
 
 
 def load_table():
@@ -69,7 +93,7 @@ class Ctx:
 
 class Var:
     __slots__ = ("name", "id", "decl", "pos", "type_spelled", "init", "mutable", "type_lvl_via", "site_result",
-                 "line", "generic_param", "assigns", "element_of", "is_closure_shorthand")
+                 "line", "generic_param", "assigns", "element_of", "is_closure_shorthand", "unwrap_init")
 
     def __init__(self, name, vid, decl, pos, line, type_spelled=None, init=None, mutable=False):
         self.name, self.id, self.decl, self.pos, self.line = name, vid, decl, pos, line
@@ -80,6 +104,7 @@ class Var:
         self.assigns = []         # byte positions of later assignments
         self.element_of = None
         self.is_closure_shorthand = False
+        self.unwrap_init = False
 
 
 class Scope:
@@ -172,11 +197,15 @@ class FileFE:
         self.repo_root = repo_root
         self.b = Builder(src)
         self.tree = fe.parser.parse(src)
+        self.lex = FF.scan_lexical(src)
+        self.top_nodes, self._trees, self.parse_error_regions = FF.recover_top_nodes(fe.parser, src, self.tree)
+        self.top = FF.TopNode(self.top_nodes)
         self.sites = []
         self.site_by_id = {}
         self.nsite = 0
         self.type_decls = {}    # name -> {"props": {name: spelled}, "super": [...], "generic": [...], "kind": ...}
         self.file_funcs = set()
+        self.file_func_decl = {}   # top-level function name -> line of its declaration
         self.global_scope = Scope()
         self.suppress = set()   # expression starts absorbed by a recursion site
         self.failed_functions = 0
@@ -210,29 +239,27 @@ class FileFE:
         self.nsite += 1
         sid = f"f{self.fileno}-{self.nsite}"
         s = SiteB(self, sid, construct, self.anchor(byte, token), fn)
+        s.anchor_byte = byte
         return s
 
     def commit(self, s):
+        if FF.in_regions(getattr(s, "anchor_byte", -1), self.lex["cond_regions"]):
+            # F7 (ir.md 16.6): inside a branch of conditional compilation; at P1 every branch is reported
+            ctx = dict(s.context or {"lvl": "P1"})
+            ctx["conditional"] = True
+            s.context = ctx
         self.sites.append(s)
         self.site_by_id[s.id] = s
         return s
 
     # ------------------------------------------------------------------ file facts
     def file_fact(self):
-        heads = []
-        root = self.tree.root_node
-        stack = [root]
-        while stack:
-            n = stack.pop()
-            if n.start_point[0] >= 20:
-                continue
-            if n.type in ("comment", "multiline_comment"):
-                heads.append((n.start_byte, self.text(n)))
-                continue
-            stack.extend(n.children)
-        heads.sort()
         d = {"fact": "file", "path": self.path, "language": "swift", "lvl": "P0",
-             "head_comments": [h for _, h in heads]}
+             "head_comments": self.lex["head_comments"], "analysed": True,
+             "code_lines_rle": FF.rle_first_count(self.lex["code_lines"]), "line_count": self.lex["line_count"],
+             "size_bytes": len(self.src)}
+        if self.parse_error_regions:
+            d["x_parse_error_regions"] = self.parse_error_regions
         if self.repo_root:
             d["is_submodule"] = self.fe.is_submodule(self.repo_root, self.path)
             stem = os.path.join(self.repo_root, self.path)
@@ -244,10 +271,15 @@ class FileFE:
 
     # ------------------------------------------------------------------ driver
     def run(self):
-        root = self.tree.root_node
+        root = self.top
         self.collect_decls(root, None)
         self.walk_decls(root, None, [])
+        try:
+            self.functions = FF.function_facts(self, root)
+        except RecursionError:
+            self.functions = []
         facts = [self.file_fact()]
+        facts.extend(self.functions)
         for s in self.sites:
             facts.append(s.fact())
         return facts
@@ -262,10 +294,19 @@ class FileFE:
             elif t == "class_declaration":
                 info = self.type_info_of(c)
                 key = info["name"]
-                if key in self.type_decls and info["kind"] == "extension":
-                    self.type_decls[key]["props"].update(info["props"])
+                old = self.type_decls.get(key)
+                if old is None:
+                    self.type_decls[key] = info
                 else:
-                    self.type_decls.setdefault(key, info)
+                    # merge extensions and the definition seen in the same file
+                    old["props"].update(info["props"])
+                    old["methods"].update(info["methods"])
+                    old["super"] = old["super"] + [x for x in info["super"] if x not in old["super"]]
+                    old["int_subscript"] = old["int_subscript"] or info["int_subscript"]
+                    old["consts"].update(info["consts"])
+                    if info["kind"] != "extension" and not old.get("defined"):
+                        for k in ("kind", "line", "generic", "node", "defined"):
+                            old[k] = info[k]
                 body = c.child_by_field_name("body")
                 if body is not None:
                     self.collect_decls(body, info)
@@ -273,10 +314,13 @@ class FileFE:
                 nm = c.child_by_field_name("name")
                 if nm is not None:
                     self.file_funcs.add(self.text(nm))
+                    if outer is None and c.type == "function_declaration":
+                        self.file_func_decl.setdefault(self.text(nm), c.start_point[0] + 1)
             elif t == "property_declaration" and outer is None:
+                mutable = "var" in self.text(c).split("=")[0].split()
                 for name, spelled, init in self.pdecl_names(c):
                     v = Var(name, f"{self.path}:<global>#{name}", "global", c.start_byte, c.start_point[0] + 1,
-                            spelled, init)
+                            spelled, init, mutable)
                     self.global_scope.add(v)
             elif t == "protocol_declaration":
                 pass
@@ -301,14 +345,32 @@ class FileFE:
             if ch.type == "type_constraints":
                 generic += self.where_constraints(ch)
         props = {}
+        methods = {}
+        consts = {}
+        int_sub = False
         body = c.child_by_field_name("body")
         if body is not None:
             for p in body.children:
                 if p.type == "property_declaration":
+                    head = self.text(p).split("=")[0]
+                    is_static_let = bool(re.search(r"\b(static|class)\b", head)) and "let" in head.split()
                     for pn, sp, init in self.pdecl_names(p):
-                        props[pn] = (sp, init)
-        return {"name": name, "kind": kind or "class", "super": sup, "generic": generic, "props": props,
-                "node": c}
+                        props[pn] = (sp, init, p.start_point[0] + 1)
+                        if is_static_let and init is not None and init.type == "integer_literal":
+                            consts[pn] = self.text(init)
+                elif p.type == "function_declaration":
+                    nm = p.child_by_field_name("name")
+                    if nm is not None:
+                        methods.setdefault(self.text(nm), {"line": p.start_point[0] + 1,
+                                                           "mutating": "mutating" in self.text(p).split("func")[0]})
+                elif p.type == "subscript_declaration":
+                    params = [ch for ch in p.children if ch.type == "parameter"]
+                    if params and re.search(r":\s*Int\b", self.text(params[0])):
+                        int_sub = True
+        kind = kind or "class"
+        return {"name": name, "kind": kind, "super": sup, "generic": generic, "props": props, "methods": methods,
+                "consts": consts, "int_subscript": int_sub, "node": c, "line": c.start_point[0] + 1,
+                "defined": kind != "extension"}
 
     def type_params(self, tp):
         out = []
@@ -371,7 +433,8 @@ class FileFE:
             elif t in FUNC_TYPES:
                 self.safe_function(c, tctx, attrs)
             elif t == "property_declaration":
-                if tctx is not None or node.type != "source_file":
+                if tctx is not None or node.type != "source_file" or \
+                        any(ch.type in ("computed_property", "willset_didset_block") for ch in c.children):
                     self.safe_property(c, tctx, attrs)
                 else:
                     top_stmts.append(c)
@@ -444,7 +507,8 @@ class FileFE:
             name = self.text(nm) if nm is not None else "?"
         qual = f"{tctx['name']}.{name}" if tctx else name
         fn = {"id": f"{self.path}:{qual}#{c.start_point[0] + 1}", "name": name, "qualified": qual,
-              "kind": "method" if tctx else "function", "lvl": "P1"}
+              "kind": "accessor" if c.type == "subscript_declaration" else ("method" if tctx else "function"),
+              "lvl": "P1"}
         gps = []
         if tctx:
             gps += [dict(g) for g in tctx.get("generic", [])]
@@ -511,10 +575,13 @@ class FileFE:
         fctx.finish()
 
     def property(self, c, tctx, attrs):
+        has_body = any(ch.type in ("computed_property", "willset_didset_block") for ch in c.children)
         for pn, sp, init in self.pdecl_names(c):
             qual = f"{tctx['name']}.{pn}" if tctx else pn
+            # a computed property or one with observers is an accessor (a function fact with this id, ir.md
+            # 16.5); a stored property's initialiser is top-level code of the type (a block region)
             fn = {"id": f"{self.path}:{qual}#{c.start_point[0] + 1}", "name": pn, "qualified": qual,
-                  "kind": "method" if tctx else "function", "lvl": "P1"}
+                  "kind": "accessor" if has_body else "toplevel", "lvl": "P1"}
             if tctx and tctx.get("generic"):
                 fn["generic_params"] = [{k: v for k, v in g.items() if not k.startswith("_")} for g in tctx["generic"]]
             scope = Scope(self.global_scope)
@@ -587,6 +654,26 @@ class FnCtx:
         self.closure_depth = 0
         self.cur_loop = None
         self.pending_stage_names = {}
+        self.seq_uses = {}      # var id -> (Var, [use dicts]) for IR 2 `value.sequence_uses` (R-STATUS-1.2)
+
+    def note_seq_use(self, var, kind, byte, token, name=None, lvl="P1"):
+        if var is None:
+            return
+        d = {"kind": kind, "anchor": self.ff.anchor(byte, token), "lvl": lvl}
+        if name:
+            d["name"] = name
+        self.seq_uses.setdefault(var.id, (var, []))[1].append(d)
+
+    def var_of_expr(self, e):
+        e = strip(e)
+        if e is None:
+            return None
+        if e.kind == "name":
+            return self.lookup(e.name, e.start)
+        if e.kind == "member" and e.target is not None and strip(e.target) is not None \
+                and strip(e.target).kind == "name" and strip(e.target).name == "self":
+            return self.lookup(e.name, None)
+        return None
 
     # ------------------------------------------------------------------ context object
     def context(self, extra_macro=None):
@@ -613,19 +700,35 @@ class FnCtx:
         if v is not None:
             return v
         if self.tctx is not None:
-            p = self.tctx["props"].get(name)
-            if p is not None:
-                v = Var(name, f"{self.ff.path}:{self.tctx['name']}.{name}", "field", 0, 0, p[0], p[1])
-                for g in self.tctx.get("generic", []):
-                    if p[0] and re.search(r"(?<![\w.])" + re.escape(g["name"]) + r"(?!\w)", p[0]):
-                        v.generic_param = g["name"]
-                return v
-            # stored properties declared in another extension of the same type in this file
-            info = self.ff.type_decls.get(self.tctx["name"])
+            return self.member_var(self.tctx["name"], name, self.tctx)
+        return None
+
+    def member_var(self, tname, name, tctx=None):
+        """A stored or static property `name` of the same-file type `tname` (any extension in this file)."""
+        p = tctx["props"].get(name) if tctx is not None else None
+        if p is None:
+            info = self.ff.type_decls.get(tname)
             if info and name in info["props"]:
                 p = info["props"][name]
-                return Var(name, f"{self.ff.path}:{self.tctx['name']}.{name}", "field", 0, 0, p[0], p[1])
-        return None
+                tctx = tctx or info
+        if p is None:
+            return None
+        v = Var(name, f"{self.ff.path}:{tname}.{name}", "field", 0, p[2] if len(p) > 2 else 0, p[0], p[1])
+        v.mutable = True
+        for g in (tctx or {}).get("generic", []):
+            if p[0] and re.search(r"(?<![\w.])" + re.escape(g["name"]) + r"(?!\w)", p[0]):
+                v.generic_param = g["name"]
+        return v
+
+    def unresolved_binding(self, name):
+        """FE-no-binding-member: a bare name (or `self.name`) with no declaration in this file is declared in
+        another file (Swift requires a declaration): give it a binding id so that uses of the same member
+        in one function can be matched (R-PASS-2), with `declared_in: other_file` (ir.md 16.2)."""
+        if not name or name[:1].isupper() or name in ("self", "super", "_") or name.startswith("$"):
+            return None
+        if self.tctx is not None:
+            return {"name": name, "id": f"{self.tctx['name']}.{name}", "decl": "field", "declared_in": "other_file"}
+        return {"name": name, "id": f"<global>#{name}", "decl": "global", "declared_in": "other_file"}
 
     def add_ref(self, var, use):
         if var is None:
@@ -733,6 +836,7 @@ class FnCtx:
                 if pending_bind:
                     nm = ff.text(pending_bind[0])
                     v = self.declare(nm, "local", pending_bind[0], pending_bind[0].start_point[0] + 1, None, ch)
+                    v.unwrap_init = True     # FE-optional-binding-type: `if let x = opt` binds the unwrapped value
                     s = self.expr(e, Ctx("bound", var=v))
                     if isinstance(s, SiteB):
                         v.site_result = s.id
@@ -766,6 +870,8 @@ class FnCtx:
                 self.expr(re_, Ctx("discarded"))
                 return
             v = self.lookup(te0.name, st.start_byte)
+            if op == "+=" and self.compound_append(st, te0, re_, op):
+                return
             if v is not None:
                 v.assigns.append(st.start_byte)
             if v is not None and v.decl in ("local",):
@@ -789,6 +895,44 @@ class FnCtx:
             self.expr(re_, Ctx("operand"))
             return
         self.expr(re_, Ctx("unknown"))
+
+    def compound_append(self, st, te0, re_, op):
+        """`s += t` on a string or array (R-CANON-20 appending): a candidate with an operator stage `+=`
+        whose receiver is the target; a sequence shown by a literal operand (P1) or a declared type (P2)."""
+        ff = self.ff
+        tt = self.expr_type(te0)
+        rt = self.expr_type(re_)
+        seqt = lambda t: t is not None and t.get("canonical", "").split("<")[0] in (
+            "Array", "ContiguousArray", "ArraySlice", "String", "Substring")
+        r0 = strip(re_)
+        lit = r0 is not None and (r0.kind == "array" or (r0.kind == "literal" and r0.lit == "string"))
+        if not (seqt(tt) or lit):
+            return False
+        opb = None
+        for c in st.children:
+            if not c.is_named and ff.text(c) == op:
+                opb = c.start_byte
+        if opb is None:
+            return False
+        s = ff.new_site("chain", opb, op, self.fn)
+        recv = self.value_for_expr(s, te0)
+        self.root_ref(te0, s)
+        arg = {"kind": "value", "value": self.value_for_expr(s, re_)}
+        if r0 is not None and r0.kind == "name":
+            self.root_ref(r0, s)
+        stage = {"name": op, "spelled": op, "syntax": "operator", "anchor": ff.anchor(opb, op), "receiver": recv,
+                 "args": [arg], "arity": 1, "mode": "readwrite", "lvl": "P1"}
+        s.body = {"stages": [stage]}
+        if not lit:
+            s.extra["top"] = {"lvl": "P2"}
+        s.result = {"use": "discarded", "lvl": "P1"}
+        s.context = self.context()
+        ff.chain_exprs[s.id] = te0
+        ff.stage_exprs[(s.id, 0)] = (te0, opb)
+        ff.commit(s)
+        if r0 is not None and r0.kind not in ("name", "literal", "array"):
+            self.expr(re_, Ctx("operand"))
+        return True
 
     # ------------------------------------------------------------------ recursion (R-REC observations)
     def detect_recursion(self, body):
@@ -817,20 +961,26 @@ class FnCtx:
         if not calls:
             return
         recs = []
+        params = []
         for c in calls:
             e = c if isinstance(c, Expr) else ff.b.build(c)
             if e.kind != "call":
                 continue
+            first = None
             for _, a in e.args:
                 deriv = self.derivation(strip(a))
                 if deriv is not None:
-                    recs.append((e, deriv))
-                    break
+                    if first is None:
+                        first = deriv
+                    if deriv[0] not in params:
+                        params.append(deriv[0])
+            if first is not None:
+                recs.append((e, first))
         if not recs:
             return
         recs.sort(key=lambda x: x[0].callee.tok)
         param = recs[0][1][0]
-        self.recursion = {"param": param, "calls": recs}
+        self.recursion = {"param": param, "calls": recs, "params": params}
 
     def derivation(self, a):
         """argument derived from a parameter -> (param Var, derivation dict, copies, absorbed exprs)"""
@@ -923,6 +1073,13 @@ class FnCtx:
         for e, (pp, deriv, copies, absorbed) in r["calls"]:
             calls.append({"anchor": ff.anchor(e.callee.tok, e.callee.name), "derivation": deriv, "copies": copies})
         body = {"param": vid, "calls": calls, "lvl": "P1"}
+        ps = r.get("params") or []
+        if len(ps) > 1:
+            # ir.md 16.6: every sequence parameter derived in the recursive call (lockstep comparison)
+            body["params"] = [self.value_for_var(s, x, x.name) for x in ps]
+        ex = self.recursion_exits(ps or [p])
+        if ex:
+            body["exits"] = ex
         s.result = {"use": "operand", "lvl": "P1"}
         base = self.base_case(p)
         if base:
@@ -934,6 +1091,38 @@ class FnCtx:
         s.context = self.context()
         ff.commit(s)
         return s
+
+    def recursion_exits(self, params):
+        """Early returns of a recursive function whose condition reads an element of a sequence parameter
+        (`p.first != s.first`, `s[0] == x`): ir.md 16.6 recursion `exits` (R-REC, R-IDIOM)."""
+        ff = self.ff
+        out = []
+        names = [re.escape(p.name) for p in params]
+        if not names:
+            return out
+        elem_re = re.compile(r"(?<![\w.])(" + "|".join(names) + r")\s*(\.(first|last)\b|\[)")
+
+        def visit(n):
+            if n.type in ("if_statement", "guard_statement"):
+                cond = [ch for i, ch in enumerate(n.children) if n.field_name_for_child(i) == "condition"]
+                ctext = " ".join(ff.text(c) for c in cond)
+                if cond and elem_re.search(ctext):
+                    for ch in n.children:
+                        if ch.type == "statements":
+                            for st in ch.children:
+                                if st.type == "control_transfer_statement" and ff.text(st).startswith("return"):
+                                    res = st.child_by_field_name("result")
+                                    rv = "none" if res is None else ("const" if res.type in (
+                                        "boolean_literal", "integer_literal", "nil_literal", "real_literal")
+                                        else "other")
+                                    out.append({"kind": "return", "depends": ["element"], "returns": rv,
+                                                "conditional": True})
+            for k in n.children:
+                if k.type not in ("lambda_literal",) + tuple(FUNC_TYPES):
+                    visit(k)
+        if self.node is not None:
+            visit(self.node)
+        return out
 
     def base_case(self, p):
         t = self.ff.text(self.node)
@@ -971,6 +1160,12 @@ class FnCtx:
         if self.recursion is None:
             return False
         p = self.recursion["param"]
+        # FE-recursion-derivation-not-absorbed: `f(Array(s.dropFirst()))` - the copy wraps the derivation
+        while e is not None and e.kind == "call" and e.callee is not None and strip(e.callee).kind in ("name", "type") \
+                and (strip(e.callee).name or "") in ("Array", "ContiguousArray") and len(e.args) == 1:
+            e = strip(e.args[0][1])
+        if e is None:
+            return False
         root = e
         while root is not None and root.kind in ("member", "call", "subscript", "postfix"):
             nxt = root.target if root.kind in ("member", "subscript", "postfix") else root.callee
@@ -993,6 +1188,7 @@ class FnCtx:
     def finish(self):
         if self.recursion is not None:
             self.emit_recursion()
+        self.attach_sequence_uses()
         for s, v in self.bound_sites:
             uses = []
             seen = set()
@@ -1007,12 +1203,48 @@ class FnCtx:
             s.result["binding"]["uses"] = uses
             s.result["binding"]["reassigned"] = any(p > v.pos for p in v.assigns)
 
+    def attach_sequence_uses(self):
+        """IR 2 16.2: every value of this function's sites whose variable has R-STATUS-1.2 uses gets them
+        (only for variables never reassigned in the function: `same value`)."""
+        if not self.seq_uses:
+            return
+        for s in self.ff.sites:
+            if s.fn is not self.fn:
+                continue
+            for obj in s.values.items:
+                b = obj.get("binding")
+                if not b or b.get("id") not in self.seq_uses:
+                    continue
+                var, uses = self.seq_uses[b["id"]]
+                if var.assigns:
+                    continue
+                seen = set()
+                out = []
+                for u in uses:
+                    k = (u["kind"], u["anchor"]["line"], u["anchor"]["col"])
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    out.append(u)
+                obj["sequence_uses"] = out
+
     # ------------------------------------------------------------------ values
     def var_types(self, v, site):
         """P2 type facts of a variable."""
-        out = []
         if v is None:
-            return out
+            return []
+        busy = self.__dict__.setdefault("_typing", set())
+        key = (v.id, v.pos)
+        if key in busy:     # `if let x = x`, `x = x.next()`: the initialiser names the variable itself
+            return []
+        busy.add(key)
+        try:
+            return self._var_types(v, site)
+        finally:
+            busy.discard(key)
+
+    def _var_types(self, v, site):
+        out = []
         if v.type_spelled:
             sp = v.type_spelled.strip()
             can = T.canonical(sp)
@@ -1026,9 +1258,61 @@ class FnCtx:
             return out
         if v.init is not None and v.decl in ("local", "global", "field"):
             t = self.init_type(v.init)
+            if t and getattr(v, "unwrap_init", False):
+                t = self.unwrap_optional(t)
             if t:
                 out.append(t)
         return out
+
+    def unwrap_optional(self, t):
+        can = t.get("canonical") or ""
+        if can.startswith("Optional<") and can.endswith(">"):
+            inner = can[len("Optional<"):-1]
+            d = {"canonical": inner, "via": "inference", "lvl": "P2"}
+            if T.element(inner):
+                d["element"] = T.element(inner)
+            return d
+        return t
+
+    def type_of_spelled(self, sp, via="declaration"):
+        can = T.canonical(sp)
+        d = {"spelled": sp, "canonical": can, "via": via, "lvl": "P2"}
+        if T.element(can):
+            d["element"] = T.element(can)
+        return d
+
+    def annotate_types(self, ts):
+        """IR 2 (ir.md 16.2) type facts: origin, decl_at and defines for same-file repository types, tuple
+        elements, element_is_reference for elements of a same-file class.  Only what the file shows."""
+        for t in ts or []:
+            can = t.get("canonical") or ""
+            base = re.sub(r"<.*", "", can).split(".")[-1].strip()
+            info = self.ff.type_decls.get(base)
+            if can.startswith("("):
+                if "->" not in can:
+                    t["origin"] = "builtin"
+                    t["tuple"] = {"elements": [re.sub(r"^\w+\s*:\s*", "", x) for x in T.split_args(can[1:-1])],
+                                  "vararg": False}
+            elif info is not None and info.get("defined") and not t.get("generic_param"):
+                t["origin"] = "repo"
+                t["decl_at"] = {"path": self.ff.path, "line": info["line"]}
+                d = []
+                if any(re.sub(r"<.*", "", x).strip() in ITERATION_PROTOCOLS for x in info["super"]) or \
+                        "makeIterator" in info["methods"] or "next" in info["methods"] and \
+                        any("IteratorProtocol" in x for x in info["super"]):
+                    d.append("iteration_protocol")
+                if info.get("int_subscript"):
+                    d.append("int_subscript")
+                t["defines"] = d
+            elif base in STD_TYPES:
+                t["origin"] = "std"
+            el = t.get("element")
+            if el:
+                eb = re.sub(r"<.*", "", T.canonical(el) or "").strip()
+                einfo = self.ff.type_decls.get(eb)
+                if einfo is not None and einfo.get("defined") and einfo.get("kind") in ("class", "actor"):
+                    t["element_is_reference"] = True
+        return ts
 
     def init_type(self, init_node):
         ff = self.ff
@@ -1047,6 +1331,22 @@ class FnCtx:
             if m:
                 return {"canonical": m, "via": "literal", "lvl": "P2"}
             return None
+        if e.kind == "dict":
+            if len(e.elems) >= 2:
+                kt = self.expr_type(e.elems[0], depth + 1)
+                vt = self.expr_type(e.elems[1], depth + 1)
+                k = kt["canonical"] if kt else "_"
+                v = vt["canonical"] if vt else "_"
+                return {"canonical": f"Dictionary<{k}, {v}>", "element": f"(key: {k}, value: {v})",
+                        "via": "literal", "lvl": "P2"}
+            return None
+        if e.kind == "cast" and e.name:
+            t = self.type_of_spelled(e.name, "inference")
+            if e.op == "as?":
+                return {"canonical": f"Optional<{t['canonical']}>", "via": "inference", "lvl": "P2"}
+            return t
+        if e.kind == "try" and e.target is not None:
+            return self.expr_type(e.target, depth + 1)
         if e.kind == "array":
             el = None
             for x in e.elems:
@@ -1080,8 +1380,17 @@ class FnCtx:
                     return lr
                 if c.name in NUMERIC_CONVERSIONS:
                     return {"canonical": c.name, "via": "constructor", "lvl": "P2"}
-            if c.kind == "member" and c.name == "indices" and c.target is not None:
-                pass
+                if c.name in ("XCTUnwrap",) and e.args:
+                    at = self.expr_type(e.args[0][1], depth + 1)
+                    return self.unwrap_optional(at) if at else None
+                info = self.ff.type_decls.get(c.name)
+                if info is not None and info.get("defined"):
+                    return {"spelled": c.name, "canonical": c.name, "via": "constructor", "lvl": "P2"}
+            if c.kind == "member" and c.name == "init" and c.target is not None and strip(c.target) is not None \
+                    and strip(c.target).kind in ("name", "type") and (strip(c.target).name or "")[:1].isupper():
+                # `String.init(contentsOfFile:)`, `[Int].init(...)`
+                return {"spelled": strip(c.target).name, "canonical": T.canonical(strip(c.target).name),
+                        "via": "constructor", "lvl": "P2"}
         if e.kind == "member" and e.name == "indices" and e.target is not None:
             rt = self.expr_type(e.target, depth + 1)
             if rt and rt.get("canonical", "").split("<")[0] in ("Array", "ContiguousArray", "ArraySlice"):
@@ -1091,6 +1400,35 @@ class FnCtx:
             rt = self.expr_type(e.target, depth + 1) if e.target is not None else None
             if rt:
                 return {"canonical": "Int", "via": "inference", "lvl": "P2"}
+        if e.kind == "member" and e.target is not None:
+            tg = strip(e.target)
+            # self.x, Self.x, T.x: stored or static property of a same-file type
+            tname = None
+            if tg is not None and tg.kind == "name" and tg.name in ("self", "Self") and self.tctx is not None:
+                tname = self.tctx["name"]
+            elif tg is not None and tg.kind in ("name", "type") and tg.name in self.ff.type_decls:
+                tname = tg.name
+            if tname is not None:
+                v = self.member_var(tname, e.name, self.tctx if self.tctx and self.tctx["name"] == tname else None)
+                if v is not None:
+                    ts = self.var_types(v, None)
+                    return dict(ts[0]) if ts else None
+                return None
+            rt = self.expr_type(tg, depth + 1)
+            if rt:
+                can = rt.get("canonical") or ""
+                base = re.sub(r"<.*", "", can)
+                if e.name in ("first", "last") and rt.get("element") and base in SEQ_TYPES_FIRST_LAST:
+                    el = rt["element"]
+                    return {"canonical": f"Optional<{T.canonical(el)}>", "via": "inference", "lvl": "P2"}
+                if base in self.ff.type_decls:
+                    v = self.member_var(base, e.name)
+                    if v is not None:
+                        ts = self.var_types(v, None)
+                        if ts:
+                            d = dict(ts[0])
+                            d["via"] = "inference"
+                            return d
         if e.kind == "range":
             el = None
             for side in (e.lhs, e.rhs):
@@ -1128,12 +1466,10 @@ class FnCtx:
                             "via": "inference", "lvl": "P2"}
                 if base in ("String", "Substring"):
                     return {"canonical": "Substring", "element": "Character", "via": "inference", "lvl": "P2"}
-        if e.kind == "postfix" and e.op == "!" and e.target is not None:
+        if e.kind == "postfix" and e.op in ("!", "?") and e.target is not None:
             rt = self.expr_type(e.target, depth + 1)
             if rt and rt.get("canonical", "").startswith("Optional<"):
-                inner = rt["canonical"][len("Optional<"):-1]
-                return {"canonical": inner, "element": T.element(inner), "via": "inference", "lvl": "P2"} \
-                    if T.element(inner) else {"canonical": inner, "via": "inference", "lvl": "P2"}
+                return self.unwrap_optional(rt)
         return None
 
     def library_return(self, callee, labels):
@@ -1163,16 +1499,51 @@ class FnCtx:
                 b["init"] = init
         if v.decl in ("local", "param", "field", "global"):
             b["reassigned"] = bool(v.assigns)
-        obj = {"expr": expr_text, "lvl": "P1", "binding": b}
-        ts = self.var_types(v, s)
+        # IR 2 (16.2): the declaration was found in this file
+        b["declared_in"] = "same_file"
+        if v.line:
+            b["decl_at"] = {"path": self.ff.path, "line": v.line}
+        obj = {"expr": expr_text, "lvl": "P1", "binding": b, "searched": ["declaration", "uses"]}
+        ts = self.annotate_types(self.var_types(v, s))
         if ts:
             obj["types"] = ts
+        fc = self.from_call_of(v)
+        if fc:
+            obj["from_call"] = fc
         if isinstance(v.element_of, dict):      # "loop-element" is an internal marker, not a fact
             obj["element_of"] = v.element_of
         vid = s.values.add(key, obj)
         if expr is not None:
             self.ff.value_exprs[(s.id, vid)] = expr
         return vid
+
+    def call_desc(self, e):
+        """IR 2 `value.from_call`: the value is the result of a call (or a member of one)."""
+        e = strip(e)
+        while e is not None and e.kind in ("member", "postfix") and e.target is not None:
+            e = strip(e.target)
+        if e is None or e.kind != "call" or e.callee is None:
+            return None
+        c = strip(e.callee)
+        if c is None:
+            return None
+        name = c.name if c.kind in ("name", "member", "type") else None
+        if not name:
+            return None
+        d = {"name": name, "lvl": "P1"}
+        if c.kind == "member" and c.target is not None:
+            d["qualified"] = self.ff.etext(c)[:120]
+        if c.kind == "name" and name in self.ff.file_func_decl:
+            d["origin"] = "repo"
+        return d
+
+    def from_call_of(self, v):
+        if v.decl not in ("local", "global") or v.init is None or v.site_result:
+            return None
+        try:
+            return self.call_desc(self.ff.b.build(v.init))
+        except Exception:
+            return None
 
     def binding_init(self, v):
         ff = self.ff
@@ -1217,15 +1588,33 @@ class FnCtx:
             if v is not None:
                 vid = self.value_for_var(s, v, txt, e0)
                 return vid
-            vid = s.values.add(("expr", txt), {"expr": txt, "lvl": "P1"})
+            obj = {"expr": txt, "lvl": "P1"}
+            ub = self.unresolved_binding(e0.name)
+            if ub is not None:
+                obj["binding"] = ub
+                obj["searched"] = ["declaration", "uses"]
+            vid = s.values.add(("expr", txt), obj)
             ff.value_exprs[(s.id, vid)] = e0
             return vid
-        if e0.kind == "member" and e0.target is not None and strip(e0.target).kind == "name" \
-                and strip(e0.target).name == "self":
-            v = self.lookup(e0.name, None)
+        if e0.kind == "member" and e0.target is not None and strip(e0.target).kind in ("name", "type") \
+                and strip(e0.target).name in ("self", "Self") or (
+                e0.kind == "member" and e0.target is not None and strip(e0.target).kind in ("name", "type")
+                and strip(e0.target).name in self.ff.type_decls):
+            tg = strip(e0.target).name
+            if tg in ("self", "Self"):
+                v = self.lookup(e0.name, None) if self.tctx is not None else None
+            else:
+                v = self.member_var(tg, e0.name)
             if v is not None and v.decl == "field":
                 vid = self.value_for_var(s, v, txt, e0)
                 return vid
+            if tg in ("self", "Self"):
+                ub = self.unresolved_binding(e0.name)
+                if ub is not None:
+                    obj = {"expr": txt, "lvl": "P1", "binding": ub, "searched": ["declaration", "uses"]}
+                    vid = s.values.add(("expr", txt), obj)
+                    ff.value_exprs[(s.id, vid)] = e0
+                    return vid
         if e0.kind == "member" and e0.optional is False and e0.target is not None and e0.name not in ("lazy",):
             # field of a value: p.items
             base = strip(e0.target)
@@ -1243,7 +1632,9 @@ class FnCtx:
             obj = {"expr": txt, "lvl": "P1", "literal_list": members}
             t = self.expr_type(e0)
             if t:
-                obj["types"] = [t]
+                t = dict(t)
+                t["extent"] = len(e0.elems)
+                obj["types"] = self.annotate_types([t])
             vid = s.values.add(("expr", txt), obj)
             ff.value_exprs[(s.id, vid)] = e0
             return vid
@@ -1265,9 +1656,13 @@ class FnCtx:
         obj = {"expr": txt, "lvl": "P1"}
         t = self.expr_type(e0)
         if t:
-            obj["types"] = [t]
+            obj["types"] = self.annotate_types([dict(t)])
         if e0.kind == "literal" and e0.lit in ("int", "float", "bool"):
             obj["is_scalar"] = True
+        if e0.kind == "call":
+            fc = self.call_desc(e0)
+            if fc:
+                obj["from_call"] = fc
         vid = s.values.add(("expr", txt), obj)
         ff.value_exprs[(s.id, vid)] = e0
         return vid
@@ -1310,7 +1705,7 @@ class FnCtx:
             if c is not None and c.kind == "name":
                 nm = c.name
                 syn = "constructor" if nm[:1].isupper() else "call"
-                if syn == "call" and self.implicit_self_call(nm):
+                if syn == "call" and self.implicit_self_call(nm, e.args):
                     return Expr("name", None, start=c.start, end=c.start, name="self"), [
                         {"name": nm, "syntax": "method", "tok": c.tok, "args": e.args, "trailing": e.trailing,
                          "implicit_self": True, "expr": e}]
@@ -1340,6 +1735,11 @@ class FnCtx:
                 st[-1]["unwrap"] = e.op
                 return root, st
             return e, []
+        if e.kind == "binary" and e.op == "+" and e.lhs is not None and e.rhs is not None and \
+                (strip(e.lhs).kind == "array" or strip(e.rhs).kind == "array"):
+            # FE-receiver-operator-not-split: `(a + [b]).joined()` - the concatenation is a stage of the chain
+            return None, [{"name": "+", "syntax": "operator", "tok": e.tok, "args": [(None, e.lhs), (None, e.rhs)],
+                           "trailing": [], "expr": e, "concat": True}]
         return e, []
 
     def container_ctor_name(self, nm):
@@ -1353,20 +1753,27 @@ class FnCtx:
             return True
         return bool(re.search(r"(Array|Set|List|Dictionary|Deque|Queue|Stack|Heap|Sequence|Collection|Slice)$", base))
 
-    def implicit_self_call(self, nm):
+    def implicit_self_call(self, nm, args=None):
         if self.tctx is None or nm in self.ff.file_funcs:
             return False
         if not self.is_op_name(nm):
             return False
+        # FE-free-func-as-method: global functions of the standard library (`max(a, b)`, `zip(a, b)`)
+        if nm in GLOBAL_FUNCS:
+            unl = [a for l, a in (args or []) if l is None]
+            if nm not in ("max", "min") or len(unl) >= 2:
+                return False
         base = self.tctx["name"]
         return self.tctx.get("kind") == "extension" or base in self.ff.fe.protocol_names or \
             any(s in self.ff.fe.protocol_names for s in self.tctx.get("super", []))
 
     def is_op_stage(self, st):
-        if st["syntax"] == "subscript":
+        if st["syntax"] == "subscript" or st.get("concat"):
             return True
         if st["syntax"] == "constructor":
             unl = [a for l, a in st["args"] if l is None]
+            if st["name"] == "String" and st["args"] and st["args"][0][0] in ("decoding", "contentsOf"):
+                return True     # `String(decoding: bytes, as: UTF8.self)`: decoding is collect (R-EXCL-3 boundary)
             return bool(unl) and not st.get("trailing") and self.container_ctor_name(st["name"])
         return self.is_op_name(st["name"])
 
@@ -1419,11 +1826,20 @@ class FnCtx:
         if split is not None:
             return self.emit_chain(e0, split, ctx, write_mode)
         k = e0.kind
+        if k == "literal":
+            if e0.extra.get("interp"):
+                self.visit_interp(e0)
+            return None
         if k == "name":
             self.record_name(e0, ctx)
             return None
         if k == "binary":
             op = e0.op
+            if op in ("<", ">", "<=", ">=", "==", "!=") and (self.is_zero(e0.lhs) or self.is_zero(e0.rhs)):
+                # R-CANON-14 (ir.md 16.6 `result.zero_test`): a size compared with zero
+                self.expr(e0.lhs, Ctx("compared_order" if op not in ("==", "!=") else "operand", zero_test=True))
+                self.expr(e0.rhs, Ctx("compared_order" if op not in ("==", "!=") else "operand", zero_test=True))
+                return None
             if op in ("<", ">", "<=", ">="):
                 c2 = Ctx("compared_order", other=e0)
                 self.expr(e0.lhs, c2)
@@ -1524,6 +1940,10 @@ class FnCtx:
                 pass
         return None
 
+    def is_zero(self, e):
+        e = strip(e)
+        return e is not None and e.kind == "literal" and e.lit == "int" and e.name.strip() == "0"
+
     def is_nil(self, e):
         e = strip(e)
         return e is not None and e.kind == "literal" and e.lit == "nil"
@@ -1532,11 +1952,14 @@ class FnCtx:
         """`a + b` on arrays is a candidate only when a type shows a sequence (P2): the fact gets lvl P2."""
         lt = self.expr_type(e0.lhs)
         rt = self.expr_type(e0.rhs)
-        seq = lambda t: t is not None and t.get("canonical", "").split("<")[0] in ("Array", "ContiguousArray",
-                                                                                     "ArraySlice")
-        if not (seq(lt) or seq(rt) or strip(e0.lhs).kind == "array" or strip(e0.rhs).kind == "array"):
+        # arrays and (v2, R-CANON-20) strings: a string literal operand shows a string at P1
+        seq = lambda t: t is not None and t.get("via") != "literal" and t.get("canonical", "").split("<")[0] in (
+            "Array", "ContiguousArray", "ArraySlice", "String", "Substring")
+        lit = lambda x: strip(x) is not None and (strip(x).kind == "array" or (strip(x).kind == "literal"
+                                                                                and strip(x).lit == "string"))
+        if not (seq(lt) or seq(rt) or lit(e0.lhs) or lit(e0.rhs)):
             return False
-        lvl = "P1" if (strip(e0.lhs).kind == "array" or strip(e0.rhs).kind == "array") else "P2"
+        lvl = "P1" if (lit(e0.lhs) or lit(e0.rhs)) else "P2"
         ff = self.ff
         s = ff.new_site("chain", e0.tok, "+", self.fn)
         va = self.value_for_expr(s, e0.lhs)
@@ -1640,6 +2063,9 @@ class FnCtx:
             pass
         if use in ("unknown",):
             r = {"use": "unknown", "lvl": "P1"}
+        if ctx.kw.get("zero_test") and s.construct == "chain" and s.body.get("stages") and \
+                s.body["stages"][-1]["name"] in ("count", "endIndex", "underestimatedCount"):
+            r["zero_test"] = True
         return r
 
     def closure(self, cl, element_of=None):
@@ -1884,9 +2310,65 @@ class FnCtx:
                 d["implicit_self"] = True
             if st.get("unwrap"):
                 d["x_unwrap"] = st["unwrap"]
+            dec = self.same_file_decl(s, st, d.get("receiver"))
+            if dec:
+                d["decl"] = dec
             ff.stage_exprs[(s.id, len(out))] = (st["expr"], st["tok"])
             out.append(d)
         return out
+
+    def same_file_decl(self, s, st, recv):
+        """IR 2 (16.2, F6) `stage.decl` for callees declared in this file: a top-level function (P1), a method of
+        the enclosing type called on implicit self (P1), a constructor of a same-file type (P1), or a method
+        of the receiver's declared same-file type (P2)."""
+        ff = self.ff
+        nm = st["name"]
+        if st["syntax"] == "call" and not st.get("implicit_member"):
+            if nm in ff.file_func_decl:
+                return {"qualified": nm, "origin": "repo", "path": ff.path, "line": ff.file_func_decl[nm],
+                        "kind": "function", "lvl": "P1"}
+            if self.tctx is not None:
+                info = ff.type_decls.get(self.tctx["name"]) or {}
+                m = (info.get("methods") or {}).get(nm)
+                if m:
+                    return {"qualified": f"{self.tctx['name']}.{nm}", "origin": "repo", "path": ff.path,
+                            "line": m["line"], "kind": "method", "owner": self.tctx["name"],
+                            "mutating": m["mutating"], "lvl": "P1"}
+            return None
+        if st["syntax"] == "constructor":
+            base = re.sub(r"<.*", "", nm).strip()
+            info = ff.type_decls.get(base)
+            if info is not None and info.get("defined"):
+                return {"qualified": f"{base}.init", "origin": "repo", "path": ff.path, "line": info["line"],
+                        "kind": "constructor", "owner": base, "lvl": "P1"}
+            return None
+        if st["syntax"] == "method" and st.get("implicit_self") and self.tctx is not None:
+            info = ff.type_decls.get(self.tctx["name"]) or {}
+            m = (info.get("methods") or {}).get(nm)
+            if m:
+                return {"qualified": f"{self.tctx['name']}.{nm}", "origin": "repo", "path": ff.path,
+                        "line": m["line"], "kind": "method", "owner": self.tctx["name"], "mutating": m["mutating"],
+                        "lvl": "P1"}
+            return None
+        if st["syntax"] in ("method", "property") and isinstance(recv, str) and recv.startswith("v"):
+            try:
+                obj = s.values.obj(recv)
+            except (IndexError, ValueError):
+                return None
+            for t in obj.get("types") or []:
+                base = re.sub(r"<.*", "", t.get("canonical") or "").strip()
+                info = ff.type_decls.get(base)
+                if info is not None and info.get("defined"):
+                    m = info["methods"].get(nm)
+                    if m:
+                        return {"qualified": f"{base}.{nm}", "origin": "repo", "path": ff.path, "line": m["line"],
+                                "kind": "method", "owner": base, "mutating": m["mutating"], "lvl": "P2"}
+                    if st["syntax"] == "property" and nm in info["props"]:
+                        p = info["props"][nm]
+                        return {"qualified": f"{base}.{nm}", "origin": "repo", "path": ff.path,
+                                "line": p[2] if len(p) > 2 else info["line"], "kind": "method", "owner": base,
+                                "lvl": "P2"}
+        return None
 
     def closure_arg(self, s, cl, stage_index):
         ids = self.closure(cl, element_of={"site": s.id, "stage": stage_index, "lvl": "P1"})
@@ -1928,15 +2410,34 @@ class FnCtx:
         ff = self.ff
         a0 = strip(a)
         d = None
+        is_sub = st["syntax"] == "subscript"
+        pos_label = lab in ("at", "before", "after") or (st["name"] == "swapAt" and st["syntax"] == "method")
+        int_lit = a0 is not None and (a0.kind == "literal" and a0.lit == "int" or (
+            a0.kind == "prefix" and a0.op == "-" and strip(a0.target) is not None
+            and strip(a0.target).kind == "literal" and strip(a0.target).lit == "int"))
         if a0 is None:
             d = {"kind": "other", "text": ""}
         elif a0.kind == "closure":
             d = self.closure_arg(s, a0, len(out_so_far))
+        elif (is_sub or pos_label) and int_lit:
+            # FE-literal-subscript: `a[0]`, `insert(x, at: 0)` in the index normal form (ir.md 7.4, 16.3)
+            d = {"kind": "index", "index": self.index_nf(a0, set(), s)}
+            if is_sub:
+                self.note_int_subscript(s, st, a0)
+        elif is_sub and a0.kind == "literal":
+            # a literal key (`d["k"]`): R-EXCL-1 input, never reduced to {var: true} (ir.md 16.3)
+            d = {"kind": "index", "index": {"key": {"string": "string"}.get(a0.lit, "other")}}
         elif a0.kind == "literal" and a0.lit == "string" and (st["name"] in SEQ_ARG_STAGES or st["name"] in TEXT_SEQ_ARG):
             # a string literal searched for or compared with is itself a sequence (`firstRange(of: "ab")`)
             d = {"kind": "value", "value": self.value_for_expr(s, a0)}
+            if a0.extra.get("interp"):
+                self.visit_interp(a0)
         elif a0.kind == "literal":
-            d = {"kind": "literal", "literal": a0.name}
+            d = {"kind": "literal", "literal": a0.name,
+                 "literal_kind": {"int": "integer", "float": "float", "bool": "bool", "string": "string",
+                                  "regex": "regex"}.get(a0.lit, "other")}
+            if a0.extra.get("interp"):
+                self.visit_interp(a0)
         elif a0.kind == "opref":
             d = {"kind": "function", "name": a0.name}
         elif a0.kind == "keypath":
@@ -1950,11 +2451,22 @@ class FnCtx:
                     d = {"kind": "position", "site": pos_site[0], "value": pos_site[1].name}
                     self.add_ref(pos_site[1], {"kind": "position_arg", "site": s.id, "_pos": a0.start})
                 else:
-                    d = {"kind": "index", "index": self.index_nf(a0, set(), s)}
+                    # inside a loop (a nested loop's header `for x in m[i]`), indices are relative to the
+                    # enclosing loops' induction variables (R-UNIT-3h)
+                    L = getattr(self, "cur_loop", None)
+                    ivs = (set(L.ivset) | set(L.counters)) if L is not None and self.loop_stack and \
+                        hasattr(L, "ivset") else set()
+                    d = {"kind": "index", "index": self.index_nf(a0, ivs, s)}
+                    if a0.kind in ("name", "member") and "value" not in d["index"] and self.expr_type(a0):
+                        # the index expression's type tells a key (String) from a position (Int) (ir.md 16.3)
+                        d["index"]["value"] = self.value_for_expr(s, a0)
+                    if "terms" in d["index"] or (a0.kind == "name" and (self.expr_type(a0) or {}).get(
+                            "canonical") in T.INT_TYPES):
+                        self.note_int_subscript(s, st, a0, lvl="P1" if "terms" in d["index"] else "P2")
                 self.visit_index_expr(a0, s)
         elif a0.kind == "name":
             v = self.lookup(a0.name, a0.start)
-            if v is not None and v.site_result and lab in ("at", None, "before", "after"):
+            if v is not None and v.site_result and (pos_label or (lab is None and st["name"] in UNLABELED_POS_STAGES)):
                 d = {"kind": "position", "site": v.site_result, "value": a0.name}
                 self.add_ref(v, {"kind": "position_arg", "site": s.id, "_pos": a0.start})
             elif st["name"] in SEQ_ARG_STAGES or lab in SEQ_ARG_LABELS or st["syntax"] == "constructor":
@@ -1962,6 +2474,13 @@ class FnCtx:
                 d = {"kind": "value", "value": vid}
                 if v is not None:
                     self.add_ref(v, {"kind": "source_of", "site": s.id, "_pos": a0.start})
+                    if st["name"] in SEQ_ARG_STAGES or lab in SEQ_ARG_LABELS:
+                        self.note_seq_use(v, "seq_call", st["tok"], ff.tok_text(st["tok"]),
+                                          name=st["name"] + (f"({lab}:)" if lab else ""))
+            elif pos_label:
+                d = {"kind": "index", "index": self.index_nf(a0, set(), s)}
+                if v is not None:
+                    self.add_ref(v, {"kind": "index_expr", "site": s.id, "_pos": a0.start})
             else:
                 d = {"kind": "variable", "name": a0.name}
                 if v is not None:
@@ -1970,6 +2489,12 @@ class FnCtx:
         elif a0.kind == "range":
             vid = self.value_for_expr(s, a0)
             d = {"kind": "value", "value": vid}
+        elif a0.kind in ("member", "array", "subscript") and (st["name"] in SEQ_ARG_STAGES or lab in SEQ_ARG_LABELS) \
+                and self.chain_split(a0) is None:
+            # FE-seq-arg-not-value: `starts(with: stack.items)`, `starts(with: ["copy", "of"])`
+            d = {"kind": "value", "value": self.value_for_expr(s, a0)}
+            self.root_ref(a0, s)
+            self.expr(a0, Ctx("operand")) if a0.kind == "array" else None
         else:
             split = self.chain_split(a0)
             if split is not None and (st["name"] in SEQ_ARG_STAGES or lab in SEQ_ARG_LABELS
@@ -2005,6 +2530,21 @@ class FnCtx:
             d["label"] = lab
         return d
 
+    def note_int_subscript(self, s, st, a0, lvl="P1"):
+        """The subscripted value (the stage's receiver) is subscripted by an integer position: an R-STATUS-1.2(c) use."""
+        e = st.get("expr")
+        tgt = e.target if e is not None and e.kind == "subscript" else None
+        v = self.var_of_expr(tgt)
+        if v is not None:
+            self.note_seq_use(v, "int_subscript", st["tok"], "[", lvl=lvl)
+
+    def visit_interp(self, lit):
+        """FE-interpolation-missing: candidates inside interpolated string segments (`"\\(a.joined())"`)."""
+        for node in lit.extra.get("interp", []):
+            for cc in node.children:
+                if cc.is_named and cc.type not in ("comment",):
+                    self.expr(self.ff.b.build(cc), Ctx("passed", callee={"name": "String"}))
+
     def position_site_of(self, a0):
         a0 = strip(a0)
         if a0 is not None and a0.kind == "name":
@@ -2039,11 +2579,25 @@ class FnCtx:
         for c in a0.children():
             self.visit_index_expr(c, s)
 
+    def ref_bound_expr(self, e, s):
+        """FE-result-use-member: `s[r.upperBound...]` uses the position `r` (a site result) through its bound."""
+        for sub in e.walk():
+            if sub.kind == "member" and sub.name in ("lowerBound", "upperBound") and strip(sub.target) is not None \
+                    and strip(sub.target).kind == "name":
+                v = self.lookup(strip(sub.target).name, sub.start)
+                if v is not None and v.site_result:
+                    self.add_ref(v, {"kind": "position_arg", "site": s.id, "_pos": sub.start})
+            elif sub.kind == "name":
+                v = self.lookup(sub.name, sub.start)
+                if v is not None and not v.site_result:
+                    self.add_ref(v, {"kind": "index_expr", "site": s.id, "_pos": sub.start})
+
     def range_arg(self, s, r, st):
         def spec(e, is_hi):
             if e is None:
                 return {"base": "absent", "lvl": "P1"}
             e = strip(e)
+            self.ref_bound_expr(e, s)
             nf = self.linear(e, set(), s)
             if nf is None:
                 return {"base": "var", "k": "variable", "lvl": "P1"}
@@ -2080,6 +2634,12 @@ class FnCtx:
                 ie = strip(self.ff.b.build(v.init))
                 if ie is not None and ie.kind == "member" and ie.name in ("count", "endIndex"):
                     return {"terms": {}, "const": 0, "base": "end", "of": ie.target}
+                # R-UNIT-3b (F4): a single-assignment local defined from induction variables
+                # (`let k = r * cols + c; a[k]`) is substituted by its defining expression
+                if ivars and ie is not None and depth < 8 and not v.mutable:
+                    sub = self.linear(ie, ivars, s, depth + 1)
+                    if sub is not None and not sub.get("special") and sub.get("terms"):
+                        return sub
             return {"terms": {}, "const": 0, "base": "start", "vars": True, "var_names": [e.name]}
         if e.kind == "member":
             if e.name in ("count", "endIndex"):
@@ -2155,8 +2715,8 @@ class FnCtx:
         terms = {n: c for n, c in terms.items() if c != 0}
         base = "start"
         of = a.get("of") or b.get("of")
-        if a.get("base") == "end" and sign == 1 and b.get("base") != "end":
-            base = "end"
+        if a.get("base") == "end" and b.get("base") != "end":
+            base = "end"      # `a.count - 1`, `a.count + k`: counted from the end
         elif b.get("base") == "end" and sign == 1 and a.get("base") != "end":
             base = "end"
         elif a.get("base") == "end" and b.get("base") == "end":
@@ -2168,7 +2728,58 @@ class FnCtx:
                 "vars": a.get("vars") or b.get("vars"), "var_names": (a.get("var_names") or []) + (b.get("var_names") or [])}
 
     def index_nf(self, e, ivars, s=None, derived=None):
-        """ir.md 7.4 normal form."""
+        """ir.md 7.4 normal form, with the IR 2 index kind `k` (16.3)."""
+        d = self._index_nf(e, ivars, s, derived)
+        if "terms" in d and not d["terms"]:
+            d["k"] = "literal"
+        elif d.get("var"):
+            names = self.constant_names(e)
+            if names:
+                d["constant"] = True
+                d["names"] = names
+                d["k"] = "constant"
+            else:
+                d["k"] = "variable"
+        return d
+
+    def constant_names(self, e):
+        """Names in an index expression, if every one is a compile-time constant visible in the repository's
+        file: a `let` global or a `static let` with an integer-literal initialiser (R-ACCESS); else None."""
+        e = strip(e)
+        if e is None:
+            return None
+        names = []
+        for sub in e.walk():
+            if sub.kind == "name":
+                if sub.name in ("Self", "self"):
+                    continue
+                v = self.lookup(sub.name, sub.start)
+                if v is not None and v.decl == "global" and not v.mutable and v.init is not None \
+                        and v.init.type == "integer_literal":
+                    names.append(sub.name)
+                    continue
+                if v is not None and v.decl == "field" and self.tctx is not None and \
+                        sub.name in (self.ff.type_decls.get(self.tctx["name"]) or {}).get("consts", {}):
+                    names.append(sub.name)
+                    continue
+                if sub.name[:1].isupper() and sub.name in self.ff.type_decls:
+                    continue
+                return None
+            elif sub.kind == "member":
+                tg = strip(sub.target)
+                if tg is not None and tg.kind in ("name", "type"):
+                    tn = self.tctx["name"] if tg.name in ("Self", "self") and self.tctx else tg.name
+                    if sub.name in (self.ff.type_decls.get(tn) or {}).get("consts", {}):
+                        names.append(f"{tg.name}.{sub.name}")
+                        continue
+                return None
+            elif sub.kind in ("literal", "binary", "paren", "prefix"):
+                continue
+            else:
+                return None
+        return names or None
+
+    def _index_nf(self, e, ivars, s=None, derived=None):
         e0 = strip(e)
         if e0 is not None and e0.kind == "name" and derived and e0.name in derived:
             return {"midpoint": derived[e0.name]}

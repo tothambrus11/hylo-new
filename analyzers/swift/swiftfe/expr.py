@@ -113,6 +113,17 @@ class Builder:
             return inner
         return make_outer(inner)
 
+    def _reassoc_prefix(self, callee_node, make_outer):
+        """``(!a.f)(x)`` -> ``!(a.f(x))``: tree-sitter-swift 0.7.4 attaches a call or subscript suffix to
+        a whole prefix expression (``!out.contains(n)``, ``-a.count(x)``); in Swift, postfix
+        expressions bind tighter than prefix operators."""
+        inner = self.build(callee_node)
+        if inner is not None and inner.kind == "prefix" and inner.op not in ("&", ".") and inner.target is not None:
+            inner.target = self._reassoc_expr(inner.target, make_outer)
+            inner.end = max(inner.end, inner.target.end)
+            return inner
+        return make_outer(inner)
+
     def _reassoc_expr(self, e, make_outer):
         if e.kind == "binary" and e.rhs is not None:
             e.rhs = self._reassoc_expr(e.rhs, make_outer)
@@ -154,7 +165,13 @@ class Builder:
         if t in ("simple_identifier", "self_expression", "super_expression"):
             return Expr("name", n, name=self.text(n))
         if t in LITERAL_KINDS:
-            return Expr("literal", n, lit=LITERAL_KINDS[t], name=self.text(n))
+            e = Expr("literal", n, lit=LITERAL_KINDS[t], name=self.text(n))
+            if LITERAL_KINDS[t] == "string":
+                # interpolated segments are expressions of their own (`"\(a.joined())"`)
+                interp = [c for c in n.children if c.type == "interpolated_expression"]
+                if interp:
+                    e.extra["interp"] = interp
+            return e
         if t == "navigation_expression":
             tgt = n.child_by_field_name("target")
             suf = n.child_by_field_name("suffix")
@@ -165,6 +182,10 @@ class Builder:
             if tex is not None and tex.kind == "postfix" and tex.op == "?":
                 optional = True
                 tex = tex.target
+            pre = None
+            if tex is not None and tex.kind == "prefix" and tex.op not in ("&", ".") and tex.target is not None \
+                    and tgt is not None and tgt.type == "prefix_expression":
+                pre, tex = tex, tex.target
             e = Expr("member", n, target=tex, optional=optional)
             if name_node is not None:
                 e.name = self.text(name_node)
@@ -172,6 +193,11 @@ class Builder:
             else:
                 e.name = self.text(suf).lstrip(".") if suf is not None else "?"
                 e.tok = suf.start_byte + 1 if suf is not None else n.start_byte
+            if pre is not None:
+                e.start = tex.start
+                pre.target = e
+                pre.end = e.end
+                return pre
             return e
         if t in ("call_expression", "constructor_expression"):
             kids = self._named(n)
@@ -202,7 +228,9 @@ class Builder:
             if opn is not None:
                 e.tok = opn.start_byte
             if t in ("as_expression", "check_expression"):
-                e = Expr("cast", n, target=self.build(lhs), op=op)
+                tn = n.child_by_field_name("name") or n.child_by_field_name("type")
+                e = Expr("cast", n, target=self.build(n.child_by_field_name("expr") or lhs), op=op,
+                         name=self.text(tn) if tn is not None else None)
                 return e
             return rebalance(e)
         if t == "open_end_range_expression":
@@ -307,7 +335,10 @@ class Builder:
 
         if callee_node.type in BINARY_KINDS and callee_node.type not in ("range_expression",):
             return self._reassoc(callee_node, make_outer)
-        if callee_node.type == "array_literal":
+        if callee_node.type == "prefix_expression":
+            return self._reassoc_prefix(callee_node, make_outer)
+        if callee_node.type in ("array_literal", "dictionary_literal") and not bracket:
+            # `[Int](x)`, `[String: Any]()`: a type spelled with sugar, called as a constructor
             inner = Expr("type", callee_node, name=self.text(callee_node))
             return make_outer(inner)
         return make_outer(self.build(callee_node))

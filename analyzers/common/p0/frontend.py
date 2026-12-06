@@ -373,7 +373,7 @@ class FileScan:
                     j += 1
                 if j < self.n and self.toks[j].t == "{" and self.toks[j].pair:
                     out.append((t.i, self.toks[j].pair, name))
-            elif L == "cpp":
+            elif L == "cpp" and t.t not in KEYWORDS and t.t not in ("switch", "catch", "sizeof", "alignof", "decltype"):
                 nx = self.t(t.i + 1)
                 if nx and nx.t == "(" and nx.pair is not None:
                     j = nx.pair + 1

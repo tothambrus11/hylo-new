@@ -195,7 +195,9 @@ class Table:
             return False
 
         for n in names:
-            n2 = re.sub(r"^\w+\s*:(?!:)\s*", "", n)          # "C: RandomAccessCollection"
+            n2 = re.sub(r"^\w+(::\w+)*\s*:(?!:)\s*", "", n)   # "C: RandomAccessCollection", "I::IntoIter: ExactSizeIterator"
+            n2 = re.sub(r"<.*>$", "", n2) if re.match(r"^\w+<", n2) and not any(
+                p["name"] == n2 for p in self.t["protocols"]) else n2
             n2 = re.sub(r"\s+\w+$", "", n2) if re.match(r"^[\w:]+\s+\w+$", n2) else n2   # "std::ranges::random_access_range R"
             n2 = re.sub(r"^\w+\s*::\s*(?=Abstract)", "", n2)   # Julia "xs::AbstractVector"
             add(n2.strip())
@@ -230,6 +232,25 @@ class Table:
                 if e not in out:
                     out.append(e)
         return out
+
+    def listed_third_party(self, decl, stage=None):
+        """A resolved third-party declaration is a site candidate only when the tables list its module or owner type
+        (R-EXCL-11)."""
+        mods = self.t.get("third_party_modules", [])
+        texts = [decl.get("module") or "", decl.get("qualified") or "", decl.get("owner") or ""]
+        for t in texts:
+            if not t:
+                continue
+            for m in mods:
+                if t == m or t.startswith(m + "::") or t.startswith(m + ".") or t.startswith(m + "<") or \
+                        re.match(r"^" + re.escape(m).replace(r"\*", ".*") + r"$", t):
+                    return True
+        owner = decl.get("owner")
+        if owner:
+            e, _ = self.match_type({"canonical": owner})
+            if e is not None:
+                return True
+        return False
 
     def collisions(self, stage):
         return self.coll_by_name.get(stage.get("name"), [])
