@@ -1,2 +1,2 @@
-language,batch,labeller,workdir,log
-julia,s001,L-s-julia-s001,/home/user/research-work/labellers/labels-model-trial/julia/s001,
+language,batch,labeller,workdir,log,session
+julia,s001,L-s-julia-s001,/home/user/research-work/labellers/labels-model-trial/julia/s001,/home/user/research-work/labellers/logs/labels-model-trial/julia-s001.jsonl,a929370e23f77432c

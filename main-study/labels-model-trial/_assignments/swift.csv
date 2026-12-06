@@ -1,2 +1,2 @@
-language,batch,labeller,workdir,log
-swift,s001,L-s-swift-s001,/home/user/research-work/labellers/labels-model-trial/swift/s001,
+language,batch,labeller,workdir,log,session
+swift,s001,L-s-swift-s001,/home/user/research-work/labellers/labels-model-trial/swift/s001,/home/user/research-work/labellers/logs/labels-model-trial/swift-s001.jsonl,ad17582b1be3c33f5

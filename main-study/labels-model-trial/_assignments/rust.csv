@@ -1,2 +1,2 @@
-language,batch,labeller,workdir,log
-rust,s001,L-s-rust-s001,/home/user/research-work/labellers/labels-model-trial/rust/s001,
+language,batch,labeller,workdir,log,session
+rust,s001,L-s-rust-s001,/home/user/research-work/labellers/labels-model-trial/rust/s001,/home/user/research-work/labellers/logs/labels-model-trial/rust-s001.jsonl,a7b193373c1c2ce71
