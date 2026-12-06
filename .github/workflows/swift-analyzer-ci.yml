@@ -1,0 +1,40 @@
+name: Swift analyzer F (macOS)
+# Level-F front end of the Swift analyzer on pilot units that need an Apple platform
+# (decision D-009).  Triggers only on pushes to the Swift CI branch.
+on:
+  push:
+    branches:
+      - claude/collection-usage-research-swift-ci
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-analyzer-ci
+  cancel-in-progress: true
+
+jobs:
+  f:
+    name: F ${{ matrix.unit.key }}
+    runs-on: macos-26
+    timeout-minutes: 28
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        unit:
+          - {key: swiftui-drawer, url: "https://github.com/maustinstar/swiftui-drawer", sha: 6d22f5c1362bfa71f2915c28aebba343b9243363}
+          - {key: timelapse, url: "https://github.com/aguilarpgc/timelapse", sha: 3150a438d45ea056d72211e3f595197e095f673c}
+          - {key: staterestorationdemo, url: "https://github.com/shagedorn/staterestorationdemo", sha: 6f1348e675d0de2d2b75897d8dd5d12159159138}
+          - {key: time, url: "https://github.com/dreymonde/time", sha: 999a19b07607bdfc8f02ddba2275054f1b612984}
+          - {key: istimeline, url: "https://github.com/instant-solutions/istimeline", sha: 4c4b8ca7d15288cea38c31eb77e48226d1765a99}
+    steps:
+      - uses: actions/checkout@v7
+      - name: F front end
+        run: ci/swift/run_unit.sh "${{ matrix.unit.key }}" "${{ matrix.unit.url }}" "${{ matrix.unit.sha }}" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swift-F-${{ matrix.unit.key }}
+          path: ${{ runner.temp }}/out/${{ matrix.unit.key }}
+          retention-days: 30

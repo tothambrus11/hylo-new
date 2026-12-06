@@ -74,6 +74,9 @@ def main(argv=None):
     f.add_argument("--platform", default=None, help="F: linux | macos (default: host)")
     f.add_argument("--timeout", type=int, default=1200)
     f.add_argument("--jobs", type=int, default=2)
+    f.add_argument("--keep-work", action="store_true")
+    f.add_argument("--synth-package", action="store_true",
+                   help="F: build loose Swift files without a manifest as one SwiftPM target (conformance corpus)")
     p = sub.add_parser("platform", help="D-009 platform decision for a checkout")
     p.add_argument("--repo", required=True)
     a = ap.parse_args(argv)
@@ -89,6 +92,11 @@ def main(argv=None):
         from . import driver
         extra = driver.compiler_facts(a.level, repo, ffs, facts, a)
         stats.update(extra)
+        facts = []
+        for rel in sorted(ffs):
+            ff = ffs[rel]
+            facts.append(ff.file_fact())
+            facts.extend(s.fact() for s in ff.sites)
     with open(a.out, "w") as out:
         out.write(json.dumps(run_fact(a.level)) + "\n")
         for x in facts:

@@ -1,0 +1,10 @@
+{
+ "note": "Pilot units (pilot/units.csv, language swift) that need an Apple platform (decision D-009), run at level F on macOS by swift-analyzer-ci.yml. Pins are units.csv head_sha.",
+ "units": [
+  {"key": "swiftui-drawer", "url": "https://github.com/maustinstar/swiftui-drawer", "sha": "6d22f5c1362bfa71f2915c28aebba343b9243363"},
+  {"key": "timelapse", "url": "https://github.com/aguilarpgc/timelapse", "sha": "3150a438d45ea056d72211e3f595197e095f673c"},
+  {"key": "staterestorationdemo", "url": "https://github.com/shagedorn/staterestorationdemo", "sha": "6f1348e675d0de2d2b75897d8dd5d12159159138"},
+  {"key": "time", "url": "https://github.com/dreymonde/time", "sha": "999a19b07607bdfc8f02ddba2275054f1b612984"},
+  {"key": "istimeline", "url": "https://github.com/instant-solutions/istimeline", "sha": "4c4b8ca7d15288cea38c31eb77e48226d1765a99"}
+ ]
+}
