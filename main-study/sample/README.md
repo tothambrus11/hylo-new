@@ -1,10 +1,14 @@
 # Main-study repository sample
 
-Status: **drawn, not yet walked** (2026-12-06). Governed by `main-study/sampling-plan.md`
-(§4, §9) and `sampling/design.md` v4. Registry components for Rust, Swift and Julia and
-their take-all strata are complete (redrawn under coordinator ruling 1). The colleague's
-C++ and A/H component files are now present here; **`main-study/units.csv` is not yet
-assembled** (waiting for the coordinator's go-ahead; command under "Assembly").
+Status: **drawn and assembled, not yet walked** (2026-12-06). Governed by
+`main-study/sampling-plan.md` (§4, §9), `sampling/design.md` v4 and decisions D-026, D-027.
+Components: registry and take-all strata of Rust, Swift and Julia (this README); C++ (all
+frame domains, take-all, supplementary H2, check strata U and CHK) and the A and H1 strata
+of Rust, Swift and Julia (`README-cpp-host.md`). **`main-study/units.csv`** (2,486 rows,
+SHA-256 `514ed1660d3c2f7ccdac96228bd784ef0ed19c2bba2ab36f02ee726e385916a1`) holds every
+listed unit of every component in walk order within stratum; `full-arm-slots.csv`
+(SHA-256 `a12fa6d6b2aea4c9b4bcc09a823990cdeb5e0c6ead9d9ccfb1bf2fcba8d67149`) holds the
+full-level arm slots of every stratum. Final composition: section "Final composition".
 
 ## Freeze date, seed, sources
 
@@ -55,7 +59,109 @@ as certainty units with `pilot_overlap = 1` (see below).
    downloaded .crate>`; the files are kept in `/home/user/research-work/sampling/main/crates/`.
 5. **Full-level arm** (D-022) drawn now, before any clone: `full-arm-slots-registry.csv`.
 
-## Composition (registry components and take-all)
+## Final composition (all components, from `units.csv`)
+
+Roles: *primary* strata and the *take-all* stratum form the primary population;
+*supplementary* = C++ H2 (D-027: walked and labelled, reported on its own and in a
+sensitivity analysis, outside the primary estimates); *check* = C++ U (language unknown)
+and CHK (C-labelled) strata, which estimate the loss from the language screen. "listed
+(reserve)" = rows written in PRN order (reserve = rows beyond the planned `n_h`);
+"URL-checked" = rows with a `git ls-remote` (or `.crate`) check, normally to rank
+`ceil(1.5 n_h)`, take-all all; "check failures" = rows whose single check failed (all stay
+`PENDING`; the walk retries and applies E10); "full-arm slots" = slots selected for the
+full-level arm (take-all: units).
+
+| language | stratum | role | N_h | planned n_h | plan §4.1 | listed (reserve) | URL-checked | check failures | full-arm slots |
+|---|---|---|---|---|---|---|---|---|---|
+| cpp | A\|T1 | primary | 29 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | A\|T2 | primary | 255 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | A\|T3 | primary | 1,139 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | A\|T4 | primary | 1,410 | 5 | 5 | 15 (10) | 8 | 1 | 3 |
+| cpp | CHK\|c-labelled | check | 3,865 | 20 | – | 60 (40) | 30 | 3 | 10 |
+| cpp | D\|arduino | primary | 10,449 | 8 | 8 | 24 (16) | 12 | 1 | 4 |
+| cpp | D\|ros2-jazzy | primary | 200 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | D\|spack | primary | 1,403 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | H1\|T1 | primary | 3,445 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | H1\|T2 | primary | 32,010 | 17 | 17 | 51 (34) | 26 | 0 | 9 |
+| cpp | H1\|T3 | primary | 148,109 | 56 | 56 | 168 (112) | 84 | 2 | 28 |
+| cpp | H1\|T4 | primary | 160,912 | 58 | 58 | 174 (116) | 87 | 6 | 29 |
+| cpp | H2\|all | supplementary | 3,118,018 | 18 | – | 18 (0) | 18 | 2 | 9 |
+| cpp | R\|T1 | primary | 18 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | R\|T2 | primary | 162 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | R\|T3 | primary | 720 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | R\|T4 | primary | 900 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| cpp | TA\|D | take-all | 33 | 33 | 33 | 33 (0) | 33 | 0 | 17 |
+| cpp | U\|unknown | check | 9,881 | 20 | – | 60 (40) | 30 | 2 | 10 |
+| rust | A\|T1 | primary | 3 | 3 (whole stratum) | 5 | 3 (0) | 3 | 0 | 2 |
+| rust | A\|T2 | primary | 25 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| rust | A\|T3 | primary | 65 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| rust | A\|T4 | primary | 178 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| rust | H1\|T1 | primary | 410 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| rust | H1\|T2 | primary | 3,737 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| rust | H1\|T3 | primary | 20,162 | 15 | 15 | 45 (30) | 23 | 1 | 8 |
+| rust | H1\|T4 | primary | 16,528 | 12 | 12 | 36 (24) | 18 | 2 | 6 |
+| rust | R\|T1 | primary | 2,039 | 5 | 5 | 20 (15) | 8 | 0 | 3 |
+| rust | R\|T2 | primary | 18,639 | 14 | 14 | 56 (42) | 21 | 1 | 7 |
+| rust | R\|T3 | primary | 82,862 | 42 | 42 | 168 (126) | 63 | 7 | 21 |
+| rust | R\|T4 | primary | 103,578 | 50 | 50 | 200 (150) | 75 | 9 | 25 |
+| rust | TA | take-all | 28 | 28 | 28 | 28 (0) | 28 | 0 | 14 |
+| swift | A\|T1 | primary | 18 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| swift | A\|T2 | primary | 158 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| swift | A\|T3 | primary | 623 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| swift | A\|T4 | primary | 956 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| swift | H1\|T1 | primary | 727 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| swift | H1\|T2 | primary | 6,591 | 16 | 16 | 48 (32) | 24 | 1 | 8 |
+| swift | H1\|T3 | primary | 32,737 | 52 | 52 | 156 (104) | 78 | 3 | 26 |
+| swift | H1\|T4 | primary | 32,400 | 52 | 52 | 156 (104) | 78 | 8 | 26 |
+| swift | R\|T1 | primary | 104 | 5 | 5 | 20 (15) | 8 | 0 | 3 |
+| swift | R\|T2 | primary | 1,132 | 5 | 5 | 20 (15) | 8 | 0 | 3 |
+| swift | R\|T3 | primary | 5,083 | 13 | 13 | 52 (39) | 20 | 0 | 7 |
+| swift | R\|T4 | primary | 6,302 | 15 | 15 | 60 (45) | 23 | 0 | 8 |
+| swift | TA | take-all | 31 | 31 | 31 | 31 (0) | 31 | 0 | 16 |
+| julia | A\|T1 | primary | 1 | 1 (whole stratum) | 5 | 1 (0) | 1 | 0 | 1 |
+| julia | A\|T2 | primary | 5 | 5 | 5 | 5 (0) | 5 | 0 | 3 |
+| julia | A\|T3 | primary | 7 | 5 | 5 | 7 (2) | 7 | 0 | 3 |
+| julia | A\|T4 | primary | 28 | 5 | 5 | 15 (10) | 8 | 1 | 3 |
+| julia | H1\|T1 | primary | 52 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| julia | H1\|T2 | primary | 478 | 5 | 5 | 15 (10) | 8 | 0 | 3 |
+| julia | H1\|T3 | primary | 2,649 | 17 | 17 | 51 (34) | 26 | 1 | 9 |
+| julia | H1\|T4 | primary | 2,016 | 14 | 14 | 42 (28) | 21 | 0 | 7 |
+| julia | R\|T1 | primary | 100 | 5 | 5 | 20 (15) | 8 | 0 | 3 |
+| julia | R\|T2 | primary | 1,108 | 9 | 9 | 36 (27) | 14 | 0 | 5 |
+| julia | R\|T3 | primary | 4,962 | 29 | 29 | 116 (87) | 44 | 0 | 15 |
+| julia | R\|T4 | primary | 6,201 | 34 | 34 | 136 (102) | 51 | 2 | 17 |
+| julia | TA | take-all | 25 | 25 | 25 | 25 (0) | 25 | 0 | 13 |
+
+Totals:
+
+| language | part | planned n_h | plan | listed | URL-checked | check failures | full-arm slots |
+|---|---|---|---|---|---|---|---|
+| cpp | primary+take-all | 227 | 227 | 615 | 330 | 10 | 120 |
+| cpp | supplementary | 18 | – | 18 | 18 | 2 | 9 |
+| cpp | check | 40 | – | 120 | 60 | 5 | 20 |
+| rust | primary+take-all | 194 | 196 | 631 | 279 | 20 | 101 |
+| swift | primary+take-all | 214 | 214 | 618 | 310 | 12 | 112 |
+| julia | primary+take-all | 159 | 163 | 484 | 226 | 4 | 85 |
+| all | all | 852 | – | 2486 | 1223 | 53 | 447 |
+
+Take-all units the pilot processed (`pilot_overlap = 1`, certainty units; a sensitivity
+analysis drops them): C++ `boostorg/filesystem`, `hdfgroup/hdf5`, `google/snappy`,
+`gitlab.com/libeigen/eigen`; Swift `drmohundro/swxmlhash`; Julia `juliadata/csv.jl`.
+
+### Cross-component checks (all passed)
+- One schema: the 27 core columns of design 6.5 are identical, in the same order, in all 20
+  component files; extras differ by component and are not carried into `units.csv` except
+  as flags.
+- One seed (`MAIN-2026-12-06`) in every row; every `https` key equals
+  `common.canonical_url(key)`.
+- No unit appears in two strata of the same language. The priority rule (take-all, then R,
+  D, A, H) was also checked against the main registry frames: none of the 745 listed
+  Rust/Swift/Julia A and H1 units is in its language's main registry frame (the colleague
+  applied the rule with the pilot-era registry frames; the main frames add no conflict).
+- Planned sizes equal the plan §4.1 table in every primary stratum except two strata taken
+  whole (Rust A|T1, N = 3; Julia A|T1, N = 1); C++ H allocation in H1 per D-027.
+
+## Registry components and take-all (detail)
 
 | Language | Stratum | N_h | planned n_h | listed (ranks) | URL-checked to rank | check failures |
 |---|---|---|---|---|---|---|
@@ -126,6 +232,14 @@ units (= `n_h` unless the stratum ran out). Then
 - `pi_i = r_h / Nhat_h^elig` for every `OK` unit (non-response absorbed within stratum),
   `w_i = 1 / pi_i`
 - take-all: `pi_i = w_i = 1`; an ineligible take-all unit is recorded and not replaced
+- strata listed whole (`listed = N_h`: Rust A|T1, Julia A|T1, A|T2, A|T3, C++ H2's 18 drawn
+  units are its whole sample): the walk cannot replace beyond the list, so `r_h` may fall
+  below `n_h`; the formula above still holds with the observed `r_h`
+- supplementary C++ H2: `pi_i` from its own creation-event sample (`README-cpp-host.md`),
+  used only in the supplementary report and the sensitivity analysis
+- check strata U and CHK: units are not replaced when ineligible (they estimate the
+  eligible share, eligible units over units processed); kept units get `pi_i = n_h / N_h` and enter as in the
+  pilot (`pilot/README.md`)
 - full-level arm: `pi_i^full = pi_i x ceil(r_h/2) / r_h` (take-all: `ceil(K/2)/K`)
 - region and site: `pi_r|i = m_g / M_g`, `pi_j = pi_i pi_r|i` (plan §5, §9)
 
@@ -158,11 +272,16 @@ python3 -I sampling/scripts/assemble_units.py main-study/sample main-study/units
 ```
 
 It reads every `*.csv` here in the common schema (design 6.5; take-all strata marked
-`takeall = 1` or stratum `TA`), writes one row per unit in walk order within stratum
-(language, frame domain, stratum, tier, take-all flag, `N_h`, planned `n_h`, rank,
-provisional pin, full-arm slot flag) and recomputes the full-arm slots for every stratum
-by the rule above (it reproduces the registry slots exactly; checked). It refuses to
-write until C++ and the A/H components of every language are present.
+`takeall = 1` or stratum `TA`/`TA|...`), writes one row per unit in walk order within
+stratum with: language, frame domain, stratum, tier, flags `takeall`, `supplementary`,
+`check_stratum`, `pilot_overlap`, `N_h`, planned `n_h`, `listed_length`, `stratum_rank`,
+unit key and URL, provisional pin (`head_sha`, or `x_tarball_pin` for crates), the raw
+`url_check`, `precheck_failed`, `full_arm_slot_selected` (whether the slot equal to this
+rank is selected; empty beyond rank `n_h`), `full_arm_provisional`, `outcome = PENDING`,
+`pi_i`/`w_i` (1 for take-all, empty otherwise) and the component file. It draws the
+full-level slots for every stratum, C++, A, H1, H2, U and CHK included, by the rule above,
+with the same seed, before anything is cloned; it reproduces the registry slots exactly
+(checked). Slots of U and CHK apply only to units kept as eligible.
 
 ## Deviations from the plan
 
@@ -193,3 +312,18 @@ write until C++ and the A/H components of every language are present.
 8. **Reserve** written to rank `4 n_h` (`n_h` plus `3 n_h`).
 9. Rust URL failures at the check (17 of 167 checked, 10%; they stay `PENDING` and the walk retries them) are higher than in the pilot
    frame check (7%); Rust T3/T4 reserves cover them.
+10. **Pre-check outcomes normalised**: the C++/A/H components coded 34 single URL-check
+    failures as `INEL-E10-precheck`; in `units.csv` every unit starts `PENDING` (the raw
+    check is kept in `url_check`, flag `precheck_failed`), as the coordinator ruled for the
+    registry components. The walk retries and applies E10.
+11. **Strata smaller than planned**: Rust A|T1 (N = 3, planned 5) and Julia A|T1 (N = 1,
+    planned 5) are taken whole, so the primary planned totals are Rust 194 (plan 196) and
+    Julia 159 (plan 163); C++ 227 and Swift 214 as planned. Julia A|T2 (N = 5) and A|T3
+    (N = 7) have no or almost no reserve.
+12. **C++ H2 supplementary** (D-027): 18 units listed whole, no reserve; C++'s whole H
+    allocation is in H1.
+13. **Frame hashes differ by component**: the A and H1 strata of Rust, Swift and Julia were
+    drawn from frames whose priority check used the pilot-era registry frames
+    (`README-cpp-host.md`); the registry and take-all strata use the re-snapshotted main
+    frames. No listed unit conflicts (checked above); `N_h` of A and H1 could be lower by
+    the handful of packages registered between the snapshots.

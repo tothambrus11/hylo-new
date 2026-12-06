@@ -460,8 +460,14 @@ stages use `common.prn(seed, language, key, salt)` =
   plan's §4.1 table (labelled eligible repositories): R T1-T4 Rust 5/14/42/50, Swift
   5/5/13/15, Julia 5/9/29/34, C++ 5/5/5/5; D (C++) arduino 8, ros2 5, spack 5; A 5 per
   tier; H C++ 5/17/56/58, Rust 5/5/15/12, Swift 5/16/52/52, Julia 5/5/17/14; totals
-  C++ 227, Rust 196, Swift 214, Julia 163. H is split between H1 and H2 in proportion
-  to estimated eligible size (at least 5 in H2 where H2 yields 5 eligible units).
+  C++ 227, Rust 196, Swift 214, Julia 163. **D-027**: the primary population of every
+  language is R, D, A and the 2022 host-level snapshot H1; the whole H allocation goes to
+  H1. C++ H2 (repositories created 2022-07 to 2025-09, about 3.1 million estimated eligible
+  against 18 sampled) is a **supplementary** stratum (`supplementary = 1`): walked and
+  labelled, reported on its own and in a sensitivity analysis, never in the primary
+  estimates; Rust, Swift and Julia have no H2 (yields 2, 3 and 0 eligible per 1,000
+  creation events). Repositories created after mid-2022 outside registries, catalogues and
+  application sources are therefore outside the primary population (B33-B35).
   (c) Within a stratum the order is the PRN order (simple random sampling). The plan's
   "systematic draw over the implicit sort" (provisional domain, first-release year) is
   **not** used: replacing an ineligible unit by "the next unit" breaks a systematic
@@ -530,7 +536,8 @@ The pinned SHA and commit date at clone time are added when the unit is cloned.
 Main-study sample files (v4) use the same core columns with `provisional = no`,
 `outcome = PENDING` until the walk, `n_h` = planned size, `pi_i` and `w_i` empty until
 the walk (take-all: 1), and these extras after the core: `takeall` (0/1),
-`pilot_overlap` (0/1, take-all units the pilot processed),
+`pilot_overlap` (0/1, take-all units the pilot processed), `supplementary` (0/1, C++ H2,
+D-027),
 `full_arm_provisional` (1 if the row's rank is a full-arm slot, see 7.1),
 `D_i`, `check_rank_limit` (URL checked up to this rank), then `x_` columns
 (`x_tarball_pin` = `name@version sha256=<.crate hash>` for registry-tarball units).
@@ -652,7 +659,7 @@ sample probably shows more advanced/generic protocol use than the target populat
 | B32 | **Label sample covers only proxy-detected sites** | overstates precision, hides misses | Sample B (random regions) for recall |
 | B33 | **Host-level snapshot age**: the ClickHouse GitHub `repos` table ends 2022-07 | toward older code and older language versions in `H`; nothing created after mid-2022 | creation-event stratum `H2` for 2022-07..2025-09 (R2); registry/application domains for later code; era covariate |
 | B34 | **Host-level star gate**: the snapshot appears to contain only repositories with at least one star (inferred, host-level.md 2.1) | up (excludes the never-starred majority, about 80-90% of created repositories) | `H2` creation-event stratum is not star-gated; report `H` and `H2` separately; share of never-starred units passing E4/E6 reported |
-| B35 | **GH Archive lost repository-creation events after 2025-09** (host-level.md 2.2) | repositories created after 2025-09 unreachable at host level | stated as a coverage gap; such code enters only via `R`, `D`, `A` |
+| B35 | **GH Archive lost repository-creation events after 2025-09** (host-level.md 2.2); since D-027 also: post-2022 non-registry repositories are outside the primary population in every language | repositories created after mid-2022 outside `R`, `D`, `A` unreachable in the primary estimates; toward older code | stated as a population limit; C++ H2 supplementary stratum measures the difference for C++ only |
 | B36 | **Owner-filtered dependents** | lowers `D_i` for organisations that build on their own libraries | count with same-owner dependents kept as covariate; `theta_D` reported with both |
 | B38 | **Swift dependents not owner-filtered** (accepted limit): ecosyste.ms gives dependent counts, not lists, so same-owner reuse is included in Swift `D_i`, unlike Rust, Julia and C++ | inflates `D_i` for prolific Swift owners (e.g. organisations whose packages depend on each other); affects the Swift take-all membership and `theta_D` | stated with every Swift per-dependents result; cross-language `theta_D` comparisons flagged |
 | B37 | **Pre-draw language screen** drops repos labelled with another language that still contain substantial `X` code (C-primary repos with C++ parts) and, if applied to unknowns, everything off GitHub or after 2022 | down for mixed/systems code | only positive other-language classifications are excluded pre-draw; unknown-language units form stratum `U` (R5); a check sample of other-language-labelled units measures the loss |
@@ -916,3 +923,6 @@ Column order: core columns first in the 6.5 order.
   slots (D-022); main-study columns of 6.5. Coordinator rulings after the first main
   draw: pilot exclusion limited to `pilot/units.csv`; take-all formed on the whole
   frame with `pilot_overlap`; implicit stratification not applied; B38.
+  D-027 (after the colleague's H2 measurement): primary population = R, D, A, H1 in every
+  language; C++ H2 supplementary (`supplementary = 1`); whole H allocation to H1 (6.3,
+  B35). C++ U and CHK are check strata (`check_stratum = 1` in `main-study/units.csv`).

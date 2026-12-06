@@ -25,9 +25,11 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import prn  # noqa: E402
 
-OUT = ["language", "frame_domain", "stratum", "tier", "takeall", "N_h", "n_h_planned",
+OUT = ["language", "frame_domain", "stratum", "tier", "takeall", "supplementary",
+       "check_stratum", "pilot_overlap", "N_h", "n_h_planned", "listed_length",
        "stratum_rank", "unit_key", "repository_url", "package_names", "frame_source",
-       "prn", "seed", "provisional_pin", "url_check", "full_arm_slot_selected",
+       "prn", "seed", "provisional_pin", "url_check", "precheck_failed",
+       "full_arm_slot_selected",
        "full_arm_provisional", "outcome", "pi_i", "w_i", "component_file",
        "frame_file_sha256"]
 
@@ -51,14 +53,14 @@ def main():
     langs_domains = defaultdict(set)
     for r in rows:
         langs_domains[r["language"]].add(r["frame_domain"])
-    missing = [l for l in a.require.split(",") if not (langs_domains.get(l, set()) - {"R"})
-               and l != "cpp" or (l == "cpp" and l not in langs_domains)]
+    missing = [l for l in a.require.split(",") if l not in langs_domains
+               or not (langs_domains[l] - {"R"})]
     print("components:", {l: sorted(d) for l, d in langs_domains.items()})
     if missing and not a.partial:
         raise SystemExit("missing components for: %s (use --partial to test)" % missing)
     by_stratum = defaultdict(list)
     for r in rows:
-        ta = str(r.get("takeall", "0")) == "1" or r["stratum"].endswith("TA") or r["stratum"] == "TA"
+        ta = str(r.get("takeall", "0")) == "1" or r["stratum"] == "TA" or r["stratum"].startswith("TA|")
         r["_ta"] = ta
         by_stratum[(r["language"], r["stratum"], ta)].append(r)
     out, slots = [], []
@@ -80,17 +82,27 @@ def main():
         for r in rs:
             rank = int(r["stratum_rank"])
             pin = r.get("head_sha") or r.get("x_tarball_pin") or ""
+            chk = r.get("url_check", "")
+            failed = int(bool(chk) and not (chk in ("ok", "http-200") or chk.startswith("head="))
+                         and chk != "not-checked")
+            fd = r["frame_domain"]
             out.append({
                 "language": lang, "frame_domain": r["frame_domain"], "stratum": stratum,
-                "tier": r.get("tier", ""), "takeall": int(ta), "N_h": r.get("N_h", ""),
-                "n_h_planned": n, "stratum_rank": rank, "unit_key": r["unit_key"],
+                "tier": r.get("tier", ""), "takeall": int(ta),
+                "supplementary": int(str(r.get("supplementary", "0")) == "1" or fd == "H2"),
+                "check_stratum": int(fd in ("U", "CHK") or stratum.split("|")[0] in ("U", "CHK")),
+                "pilot_overlap": int(str(r.get("pilot_overlap", "0")) == "1"),
+                "N_h": r.get("N_h", ""), "n_h_planned": n, "listed_length": len(rs),
+                "stratum_rank": rank, "unit_key": r["unit_key"],
                 "repository_url": r.get("repository_url", ""),
                 "package_names": r.get("package_names", ""), "frame_source": r.get("frame_source", ""),
                 "prn": r.get("prn", ""), "seed": r.get("seed", ""), "provisional_pin": pin,
-                "url_check": r.get("url_check", ""),
+                "url_check": chk, "precheck_failed": failed,
                 "full_arm_slot_selected": ("" if ta else int(rank in chosen_slots)) if (ta or rank <= n) else "",
                 "full_arm_provisional": int(r["unit_key"] in chosen_units) if ta else int(rank <= n and rank in chosen_slots),
-                "outcome": r.get("outcome", "PENDING"), "pi_i": r.get("pi_i", ""), "w_i": r.get("w_i", ""),
+                # every unit starts the walk PENDING (coordinator: a single URL failure
+                # is not yet E10); the component's precheck code is kept in url_check
+                "outcome": "PENDING", "pi_i": "1" if ta else "", "w_i": "1" if ta else "",
                 "component_file": r["_file"], "frame_file_sha256": r.get("frame_file_sha256", ""),
             })
     seeds = {r["seed"] for r in out}
