@@ -1,6 +1,7 @@
 # Rust analyzers (P0–F)
 
-Front ends for Rust that write the site facts of `analyzers/common/ir.md` (IR 1); the shared
+Front ends for Rust that write the site facts of `analyzers/common/ir.md` (IR 2 since the D-023 repair,
+front end 0.2.0; section "Main-study repair" below); the shared
 engine (`analyzers/common/engine/`) turns them into records. Everything here reports
 observations; no codebook decision is made in this directory (contract:
 `analyzers/README.md`).
@@ -13,11 +14,59 @@ observations; no codebook decision is made in this directory (contract:
 | `driver/` | `rsfacts-driver`, a rustc driver (compiler-internal interfaces of rustc 1.97.0) that writes the compiler facts used at P3 and F |
 | `tests/test_frontend.py` | unit tests of the front end's own logic |
 | `run_conformance.sh`, `run_pilot.sh` | the acceptance runs |
+| `run_units.py` | the main-study walk (checkout, eligibility, replacement, P1/P2 facts, `main-study/runs/rust/units-status.csv`) |
+| `rerun_pilot_syntax.py` | in-sample check: P1/P2 on the pilot checkouts into `/home/user/research-work/pilot-runs-v2/rust/` |
+| `tests/test_regressions.py` | one regression test per repaired front-end defect, each from its real pilot case |
 | `conformance-results.md` | per-level results on `spec/conformance/rust/` and the cause of every failure |
 | `pilot-runs/<unit>/<level>.run.json`, `pilot-runs/README.md` | the pilot runs: cost per repository and level, build outcomes, pairwise comparison of levels |
 | `ir-requests.md`, `engine-issues.md` | `x_` fields emitted and why; engine defects found, with facts and expected records |
 | `requirements.txt` | pinned Python packages (`tree-sitter==0.27.0`, `tree-sitter-rust==0.24.2`) |
 | `../../spec/tables/rust.additions.json` | table additions (scalar spellings `{integer}`/`{float}`, library return types), each with status and source |
+
+## Main-study repair (D-023), front end 0.2.0
+
+The front-end fix list of `pilot/analysis/error-analysis/rust.md` and every case with cause `FE` in
+`rust/cases.jsonl`, each with a regression test from its real case (`tests/test_regressions.py`):
+
+| Defect (cases) | Cause found | Fix |
+|---|---|---|
+| F-MACROLINE (T0511207788ae, T559fe42b7616) | the re-parse wrapper `fn __rsf(){` overwrote the first line break when line 1 is shorter than 11 bytes, so every node of a re-parsed macro argument (and `macro_rules!` body) was one line early | `ts.place_prefix` writes the wrapper tokens without touching line breaks |
+| F-BINDID (T013c4a9effa2, T9fb9cf74c580, Tf8d85d22e1eb) | ids were already unique per declaration (`fn#name~k`), but values were deduplicated **by spelling** inside a site, so two `s` locals in one loop were one value; the shadowing cases also lacked the `collect` init through a turbofish and the use of a lazy binding as the base of an inlined argument pipeline | values keyed by spelling + declaration; `binding.init` reads `collect::<T>()` (with `of`); argument-pipeline bases are linked uses |
+| F-SAMEFILE (T6e2fce3a74a6, Te2733f65d131, Te2e000de97b9) | P2 knew only free-function returns and `self` fields | same-file method returns (`self.m()`, `x.m()` on a same-file struct, `Type::m()`), fields of non-self values of same-file structs; stage `result_type` and `decl` (origin `repo`, path, line) |
+| F-TUPLEFIELD (Te560cc121e00) | tuple-struct fields not collected | fields `0`, `1`, … |
+| F-TEMPTYPE (T76393dd45bcd, Tdb0aa481a3cd) | `None`/`Some`/`Ok` and `alloc::vec!` untyped | constructor types; path-qualified `vec!` |
+| F-CONSTRANGE (Tb465164f9084, Tc7ffc33cb6f7) | a named `const` range was a variable index | same-file `const` ranges are reported as range arguments with `k: constant` |
+| F-SCALAREXPR (Ted5422058a83) | arithmetic receivers not scalar | `is_scalar` for numeric operators, casts to primitives, primitive constants |
+| F-SUBSCRECV (Tadfc693886b1) | a subscript that is the receiver of a method chain was left to the chain, which is no candidate when no stage is a table name | such subscripts are sites of their own |
+| F-IFLET (T5af01582e3e4) | range-subscript bounds were not position uses; range subscripts were absorbed into loops as accesses | bounds of range subscripts are `position_arg` uses; range subscripts in loop bodies are body sites (v2 R-UNIT-3a) |
+| F-FIELDWRITE (Tf0c00321f3ec) | `a[i].f = x` not an assignment target | `result.use: assignment_target` (+ `x_field_write`), stage `mode: write` |
+| F-LOOPSRC (T2c6f3acf698e) | `TcpListener::bind(..).unwrap()` untyped, `incoming()` unknown | unwrap/expect/`?` peeled from typed initialisers; receiver-typed library returns; table rows (additions) |
+| F-INDEXNORM (T3c7b0aaa61a6) | `w * i + w - 1` was `unknown` | variable stride with a loop-invariant variable offset keeps the strided term (`x_offset: variable`) |
+
+Also fixed while doing this: function items nested in function bodies were never analysed (their
+sites were lost); they are now walked with their own function id and parent.
+
+**IR 2 facts** (ir.md §16, including the same-day correction): `run.ir_version "2"`,
+`repo_has_c_files`; a `file` fact for every file of the R-LANG table (non-Rust files `analysed: false,
+reason: outside_population`, `.h` with `cpp_only_token`), with `code_lines_rle`, `line_count`, `size_bytes`,
+`analysed`/`reason`; a `function` fact for every function, method, nested function, closure and
+`macro_rules!` definition (start/end, kind, parent, outermost; site `function.id` resolves to it); site
+status facts (`binding.declared_in`/`decl_at`, type `origin`/`module`/`decl_at`/`defines`, value
+`from_call`/`sequence_uses`/`searched`, stage `decl` with `kind`, `path`, `line`, `owner`, `mutating`,
+origin `third_party` + `module` at P3/F); index kind `k` (`literal`/`constant`/`variable`) in the index
+normal form of subscripts, `constant`/`names`, `key` for literal string keys, `value` for variable indices;
+size locals substituted (`let n = v.len(); v[n - 1]` is end-relative); `context.conditional` under
+`#[cfg(..)]`; string `+`/`+=` operator sites (R-CANON-20); slice-pattern destructuring (stage syntax
+`pattern`, R-UNIT-11). `code_role`, `vendored`, `generated` are not front-end facts (ir.md §16.4: the engine
+derives them and writes them into the frame output); the walk's eligibility uses the engine's own context
+functions, as in the pilot.
+
+**Robustness and frozen rules** are in `build-env.md` sections 3.1, 4 and 5: 1 MB file cap, generated files
+skipped, unparsable files recorded, 5 min for P1+P2, 15 min P3, 20 min F, manifest search below the root,
+the pinned-toolchain rule, per-file semantic reach.
+
+Not fixed (not front-end defects, or outside the repair): the engine-side cases of the error analysis
+(E-*), the codebook cases (C-*), labels (L-COL), and the INFO cases (types from other files at P2).
 
 ## Install and run from a clean machine
 

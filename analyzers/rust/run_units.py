@@ -383,7 +383,21 @@ def main():
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--no-retry", action="store_true")
     ap.add_argument("--max-units", type=int, default=0, help="stop after this many processed units (testing)")
+    ap.add_argument("--rerun-levels", action="store_true", help="re-run P1/P2 on every OK unit of the state (after a "
+                    "front-end change) and rewrite the status; no checkout or eligibility step")
     a = ap.parse_args()
+    if a.rerun_levels:
+        strata = load_rows()
+        state = json.load(open(STATE))
+        rows = {r["unit_key"]: r for s in strata.values() for r in s}
+        for k, rec in state["units"].items():
+            if rec.get("outcome") in ("OK", "OK-SURPLUS"):
+                rec["levels"] = run_levels(rows[k], rec["slug"], os.path.join(UNITS_DIR, rec["slug"]), rec["pin"])
+                rec["levels_rerun"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                print("rerun", k, {L: (v["outcome"], v["sites"]) for L, v in rec["levels"].items()}, flush=True)
+        json.dump(state, open(STATE, "w"), indent=1)
+        write_status(strata, state)
+        return
     for p in (UNITS_DIR, OUT_DIR, STATUS_DIR, os.path.join(WORK, "scratch")):
         os.makedirs(p, exist_ok=True)
     strata = load_rows()

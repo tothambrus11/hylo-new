@@ -1,4 +1,155 @@
-# Codebook issues and front-end requests (shared engine, spec version 1)
+# Codebook issues, defects and front-end requests (shared engine, spec version 2)
+
+Engine **2.0.0+2026-12-06.fa4ee22d8619** (frozen for the main study; README "Frozen version"). Sections H-K are the
+repair round for spec v2; sections A-G below are the v1 history, kept unchanged.
+
+## H. Spec v2 implementation instructions (CHANGELOG v2 §7) and how the engine implements them
+
+| # | Instruction | Status |
+|---|---|---|
+| 1 | Site status R-STATUS-1..5 | **Done** (`engine/v2.py` `StatusDecider`): type first (tables, `defines`, generic constraint, `tuple`), then same-value uses (front end `sequence_uses` plus the engine's own reading of for-each iteration, integer subscripts and sequence-only calls in the candidate facts of the function, and the candidate's own syntax), then exclusions; `undetermined` with `status_basis` (`declaration_not_read` only below P3) and `status_checked` (front end `searched` + `tables`); `not_site` candidates are not written (counted under `R-STATUS-2` in the run summary). E-DECL: `stage.decl` origin `repo` -> R-EXCL-7a, unlisted `third_party`/`dependency` -> R-EXCL-11 (a chain or loop that only consumes such a call's result continues with an opaque value) |
+| 2 | Access classes, `args.k`/`from_end` | **Done** (`access_class` by the R-ACCESS table; kind_family `access` only for one stage with at most one distinct input) |
+| 3 | R-LOOP-4 | **Done**: size query / local from the size; `size ÷ k` only in a jointly indexing nest; creation length (fact `binding.init.length` vs bound `tokens`, normalised); lockstep partner end; everything else a prefix |
+| 4 | Slices R-UNIT-2/9 | **Done** for the binding and standalone slices (`slice` access with `lo`/`hi`, `view`/`lazy_escape`/`materialize`, no merge); whole-range slices are R-CANON-0 identities (R-EXCL-12). The later uses get class `slice_view` only when the front end types the local |
+| 5 | Raw views | **Done**: consumption `position`, no R-RESULT; **left**: implicit conversions (fact `implicit_conversion` is defined in IR 2 but not read yet) |
+| 6 | Order principle | **Partly**: O3 (`none` for sources read at computed positions, access sites), O6 `args.unordered` rows; **left**: O2 same-index test for broadcasts, O5 additions (`split`/`trim`/`back` as a later pipeline stage) |
+| 7 | Retraversal P1-P5 | **Done**: only library/loop/recursion sites and input/inout sources; `retraversal_with` on every traversal site; P4 `rerun` for body sites of a loop over parameters/fields/globals (locals defined outside the body are not recognised: no fact) |
+| 8 | Continuation | **Done** from ivar `continues` (`continues` field, no `multi`/`equality`, not grouped); received integer offsets are offsets (E-RECEIVEDPOS) |
+| 9 | Loop variables | **Partly**: secondary cursors (`secondary`), for-each element/indirect subscripts of other sources, worklist/draining/re-sliced calls attached to the loop, sink rule unchanged; **left**: substitution from `locals`, CartesianIndex destructuring (facts defined) |
+| 10 | Generic context | **Partly**: converting stages start concrete sources (v1 behaviour); **left**: an explicit element-only test (works today only because front ends mark `generic_param` on the sequence type) |
+| 11 | Exclusions | **Done**: R-EXCL-7 (a, b), R-EXCL-11, R-EXCL-12, R-EXCL-8 (counting `for_each`/for-each over integer ranges; position passed with the source -> loop escapes), R-EXCL-1 (key-range erase via collisions, bulk insertion `set_algebra`), R-EXCL-2 (`r[]`), R-EXCL-3 boundary, R-EXCL-4 (`tuple` facts); **left**: R-EXCL-5 parsing/interpolation, R-EXCL-9 linear algebra |
+| 12 | Escapes | **Done** for loops (mode kept), non-evaluating macros (table list); escaping lazy reverse keeps finite (unchanged v1 behaviour) |
+| 13 | Strings | **Done**: pattern sources, regex haystack only, R-CANON-1 never maps a substring search to `contains`, `contains` with a string pattern on a string -> `search_subseq` (E-SCOPETEXT), trim/replace/case-mapping rows, concat/append rows |
+| 14 | Exits | **Done**: `assert`/`panic`/`abort` are body statements, not exits |
+| 15 | Mutation | **Partly**: writes through reference elements (`through` + `element_is_reference`); **left**: mutating member calls by declaration (`decl.mutating` defined, not read) |
+| 16 | Canonical forms | **Partly**: -0 (whole-range), -1, -2 (two statements), -5 (only for reorderings), -7 (two constant bounds), -12 (writes, `nth(0)`, named constants, Julia 1-based), -14 (`is_empty` from `zero_test`, new size rows), -15 rows; **left**: -11 Option `flat_map`, -16..-19, -23 (except copy into a destination iterator) |
+| 17 | R-OP rows | **Done**: back by provided direction, insert/erase at the back `finite`, resize, find with a set, trim, eager replace, merge kinds (difference/includes), set_algebra bulk, copy order/stream sinks, flatten inner `sequenced`, standalone slice |
+| 18 | Sizes and units | **Done**: R-UNIT-5 guards and last-element tests (facts `guard`, `last_element_test`), size locals into several sites; R-UNIT-10 (`*` with an index), R-UNIT-11 (stage syntax `pattern`); **left**: R-UNIT-12 |
+| 19 | Axis rules | **Partly**: R-DIR-5, R-DIR-6, R-ACC-5, R-ZIP-REV (descending lockstep), R-SIZE-1 (provided infinite); **left**: R-ACC-6, R-LOOP-3a (modulo is a jump via R-ACC-5), R-DISJ order, R-PASS-4a, R-PAR list beyond the table markers |
+| 20 | Recursion, idioms | **Done**: R-REC finite only without a data exit (`recursion.exits`), recursion idioms compare/find/any_all, `map`/`filter` for secondary-cursor writes |
+| 21 | Element, materialize | **Left** |
+| 22 | Language and files | **Done**: R-LANG per file (`.h` rule from `cpp_only_token` and `repo_has_c_files`), files outside the population not analysed, one `file` record per file fact and per file holding candidates |
+| 23 | Context | **Done**: case-insensitive roles, `.playground`, `Samples`; vendor `contrib`/`3rdparty`/`extlibs`/versioned dirs; `Generated by <tool>`; `context.conditional`; macro lists (Julia unlisted external macros `undetermined`, expansion-time code `macro: none`) |
+| 24 | `schema_version: "2"`, major version | **Done** (2.0.0) |
+
+Tables (T1-T10): **done** in `spec/tables/make_tables.py` (section "spec v2 rows", status U): T1 Qt, Eigen, Boost, LLVM,
+Poco, RmlUi, Rust smallvec/tinyvec/arrayvec/IndexMap/bytes/ndarray/DashMap/serde_json/channels, Swift Collections and
+Foundation, Julia StaticArrays/DataStructures/SparseArrays/GeometryBasics; T2 non-sequence rows; T3 ISO C list
+(`iso_c_functions`); T4 macro lists; T5 classes `raw_buffer`, `float_range`, `sparse_array`; T6 infinite and channel
+sources; T7 `as_bytes` return (the byte-view selection of `len()` is **left**); T8 operation rows; T9 `unordered`;
+T10 kept (`char*` is `string`). Not covered: ROS message fields, futures `stream::iter`/`StreamExt`, OffsetArrays
+`firstindex`, `Core.CodeInfo` (the `field_types`/`globals` keys are in the Julia table but the engine does not read
+them: front ends should type these values).
+
+## I. Defects of the pilot root-cause analyses (engine and tables)
+
+Regression tests: `tests/run_regressions.py` (20 cases built from the real stored pilot facts of the case,
+`tests/regressions/v2/`, extracted with `tests/extract_case.py`; all pass). "FE" = the engine/table side is fixed but
+the stored pilot facts do not contain the candidate or fact, so it takes effect when the front end emits it.
+
+| Defect | Status | Test / note |
+|---|---|---|
+| C++ E-DECL (also Rust) | fixed | oracle I147, I148 (no stored P3 case extracted) |
+| C++ E-UNQUAL | fixed | `cpp_T414dc87d8e7f` |
+| C++ E-LOOPKEYED | fixed | `cpp_T462231989995` |
+| C++ E-RETRAV (also Rust) | fixed | `cpp_T39e50e776fae` (write-only element loop is a sink) |
+| C++ E-CANON12W, E-ATLIT | fixed | `cpp_T0705dcaee7db`, `cpp_T6547a6dcf53b` |
+| C++ E-SLICE (also Rust) | fixed | `cpp_T423bf66f2a4a`, `rust_Tfec7b724381e` |
+| C++ E-RECEIVEDPOS | fixed for offsets; the case's cursor continuation is superseded by R-PASS-3a (needs FE fact `continues`) | oracle I130 |
+| C++ E-USERDEF (also Rust) | fixed (needs FE `types[].defines`) | oracle I159 |
+| C++ E-UNIT5 | partly (guards, last-element tests, size locals); size of a non-source chained as a stage left | oracle I135, I197, I198 |
+| C++ E-NESTROW, E-NEST, E-RWREV, E-CANON-MISC | left (no time in this round) | |
+| C++ E-PTR | left (front-end type of pointers to containers) | |
+| C++ T-OPS-CPP | fixed rows (next/prev/prior/advance, `*` with an index, compare, find_first_of family, `+=`, `+`, append); FE | `cpp_T181a96a13c45` has no candidate in the stored facts |
+| C++ T-QT, T-EIGEN, non-sequence list | fixed | `cpp_T1ca791893ba2` (P2: receiver type not reported -> `undetermined`) |
+| C++ T-CHARPTR | left by decision T10 | |
+| Rust E-RUSTIDX | fixed | `rust_T05a93e6f9e22` |
+| Rust E-CANON5 (~720 collect sites lost at P2) | fixed | `rust_T2a2b548b5ae9` |
+| Rust E-SCOPETEXT | fixed | `rust_T03714429f7eb` |
+| Rust E-EXCL8RANGE | fixed | `rust_T63878c2245d0` |
+| Rust E-SETDIFF | fixed (row; a sequence argument reported as `position` is read as a value) | `rust_Tc388b84175b6` |
+| Rust E-ANCHORTAIL, E-BODYSRC, E-ELEMARG | left | |
+| Rust T-RUSTLIB, T-ARITY | fixed | `rust_T1b32de49b7d4`, `rust_T085c0be6625a` (Cell type not in facts -> undetermined) |
+| Rust T-3P | partly (`buffer_unordered`); evmap `map_into` left (unlisted -> R-EXCL-11 at P3/F) | |
+| Rust C-FULLSLICE, C-ASSERTEXIT (codebook, engine side) | implemented | `rust_T83df15b3dbd8`, `rust_Tea26ebfc1e9f` |
+| Swift FE-literal-subscript (table backstop) | fixed in the engine (a `literal` argument of a subscript is an index) | |
+| Swift ENG-excl1-string-key | fixed | `swift_T133965fae69d` |
+| Swift ENG-scope-text-contains | fixed | |
+| Swift ENG-site-result-type, ENG-flatmap-identity, ENG-collect-over-eager, ENG-enumerate-index-absorption | left | |
+| Swift TAB-components-split, TAB-std-returns | fixed rows; FE (no candidate in stored facts) | `swift_T075fcbe13bd6` |
+| Swift TAB-contains-trailing-closure, TAB-append-label, TAB-failable-init-optional | left | |
+| Julia ENG-excl1-literal-key | fixed in the engine (index `key`, literal args); FE: the stored facts reduce `:x` to `{var: true}` | `julia_T07ea41802774` stays `undetermined` |
+| Julia ENG-zero-arity-subscript, ENG-scalar-iteration | fixed | `julia_T5db2b1298c67` |
+| Julia ENG-scope-text-contains (`occursin`) | fixed | `julia_Tc43811915513` |
+| Julia ENG-canon12-multidim, ENG-loop-body-call-args (`at_back`), ENG-loop-jump-unknown-provided (R-ACC-5) | fixed | |
+| Julia ENG-site-result-type, ENG-broadcast-fill/-assign-copy/-ref-scalar, ENG-result-deref-exception, ENG-canon12-after-stage, ENG-canon4-eager, ENG-slice-kind, ENG-canon9-eager-slice, ENG-push-element-as-input, ENG-slice-assignment, ENG-slice-into-broadcast, ENG-nested-loop-attribution, ENG-loop-nest-absorption, ENG-access-merged-into-pipeline | left | |
+| Julia TAB-julia-missing-ops, TAB-julia-container-ctors, TAB-bare-type-pattern, TAB-tuple-vararg-pattern | fixed rows; FE for names the front end did not emit | `julia_T0580b06b8b84`, `julia_T148ba7ac4e31`, `julia_Tee9667bdaac1` |
+| Julia TAB-julia-returns | partly (library returns; globals/field types listed but not read) | |
+| Julia TAB-view-row, TAB-undef-ctor | left | |
+
+## J. Oracle under spec v2 (comparator and validator v2, `tests/run_oracle.py`)
+
+C++ **167/167** idioms (178 records; new hand-written IR 2 facts for all 55 new C++ idioms and traps), Rust
+**128/158** (facts written for 33 of the 57 new Rust idioms; the 30 failures are exactly the idioms without facts:
+I119-I122, I124, I126, I130, I138, I140, I141, I143-I145, I149, I150, I153, I159, I161, I163, I164, I169, I170, I177,
+I182, I183, I186, I189, I191, I197, I198) — total 295/325 (90.8%). Every failure on an idiom that has
+facts was an engine defect and was fixed; **no expected record is suspected wrong**. Changed oracle facts: I94 Rust
+(the corpus now uses an iterator constraint). validate.py v2: 0 errors.
+
+## J2. In-sample check on the pilot (P2; IN-SAMPLE, D-023)
+
+Engine 2.0.0+2026-12-06.fa4ee22d8619 re-run on the stored P2 facts (front ends unchanged; 140 units, 0 internal
+errors) into `research-work/pilot-records-v2/`; v1 records (engine 1.1.0) scored by the same script
+(`research-work/engine-v2/insample.py`, reproduces the v1 figures of `pilot/analysis/README.md`). Reference: adjudicated
+labels, compared on detection at the exact anchor, `kind_family`, and `needed_class` after the mechanical conversions M5,
+M7, M9 (relabel-map §2); relabel-flagged records not excluded. Site-weighted estimates (unweighted in brackets):
+
+| | precision A v1 | v2 site only | v2 undetermined as site | needed class v1 | v2 site only | v2 undet. as site | recall B v1 / v2 site / v2 upper |
+|---|---|---|---|---|---|---|---|
+| C++ | 0.912 (0.764) | 0.958 (0.897) | 0.914 (0.800) | 0.743 (0.736) | 0.704 (0.846) | 0.750 (0.824) | 0.836 / 0.614 / 0.836 |
+| Rust | 0.196 (0.653) | 0.627 (0.909) | 0.202 (0.684) | 0.360 (0.646) | 0.995 (0.840) | 0.679 (0.821) | 0.718 / 0.228 / 0.857 |
+| Swift | 0.902 (0.789) | 0.974 (0.941) | 0.916 (0.849) | 0.711 (0.812) | 0.999 (0.938) | 0.997 (0.891) | 0.834 / 0.067 / 0.834 |
+| Julia | 0.506 (0.709) | 0.705 (0.899) | 0.632 (0.754) | 0.609 (0.789) | 0.676 (0.790) | 0.674 (0.809) | 0.842 / 0.676 / 0.826 |
+
+The site-only view is low on recall because the stored facts carry none of the IR 2 status facts: every receiver typed
+outside the file is `undetermined` (`declaration_not_read`); the v1 labels kept a site when the labeller confirmed the
+type by reading other files. The figures move again when the front ends emit IR 2 facts.
+
+## K. For the tooling owner (validate.py, compare.py, main-study/tools)
+
+ir.md was aligned with `build_regions.py` where they differed (changelog entry "IR 2 correction"): `code_lines` is a
+flat list, `code_lines_rle` is `[[first, count]]`, file `reason`. Remaining differences, kept on purpose:
+1. Front ends do **not** report `code_role`, `vendored`, `generated` in file facts (codebook decisions; ir.md §1).
+   `build_regions.py` should read them from the engine's frame output (`python3 -m engine --facts F --frame FRAME.jsonl
+   ...`, one `file` entry per file with those flags, `analysed`/`reason`, `code_lines_rle`, then the `function` facts),
+   or apply validate.py's v2 path rules plus the R-CTX-GEN head-comment rule itself; raw front-end facts alone leave
+   vendored and generated files in scope.
+2. `file` records (schema §3.5, `additionalProperties: false`) cannot carry `vendored`/`generated`/`code_lines`;
+   only the frame output has them.
+3. F `not_in_build`: the engine writes `analysed: false, reason: not_in_build` only when the F front end emits a file
+   fact for the unbuilt file (ir.md §16.4 now requires it); the engine also writes an `analysed: true` file record for
+   every file that holds a candidate, so `coverage_map` sees every analysed file.
+4. Function facts carry `start`/`end` as `{line, col}` objects (the tool also accepts lists); `kind` values
+   `function`, `method`, `closure`, `accessor`, `macro`, `short_form`.
+5. `not_site` records are never written by the engine (optional in schema §1).
+6. Instantiation sources use the generic site's source ids (`s0`, …), `schema_version: "2"`.
+
+## L. For the front-end teams (IR 2, ir.md §16)
+
+Facts the v2 rules need and that the stored pilot facts lack: `values[].searched`, `sequence_uses`,
+`binding.declared_in`, type `origin`/`module`/`defines` (without them every receiver typed outside the file is
+`undetermined` at P0-P2); index `key` for literal keys (Julia), `k`/`constant` for named constants; `file` facts for
+every file (`code_lines`, `cpp_only_token`, `reason`, F `not_in_build`) and `run.repo_has_c_files`; `function` facts;
+`binding.init.length` + bound `tokens`; `secondary`, `continues`, `condition_tests_empty`, `drains`; result
+`guard`/`last_element_test`/`zero_test`; exits `assert`/`panic`; `through` + `element_is_reference`; `recursion.params`
+and `exits`; `context.conditional`/`compiled`; dereferences as stage `*` with an index argument; destructuring as stage
+syntax `pattern`; and candidates for the new table names (rows are emitted for names in the tables: `compare`,
+`find_first_of`, `next`/`prior`, `components`, `size`/`axes`/`lastindex`, `strip`, `split`, `replace`, `Tuple`/`Dict`,
+`*` on strings, …).
+
+---
+
+# (v1 history) Codebook issues and front-end requests (shared engine, spec version 1)
 
 History: the first version of this file (spec v0) listed 33 codebook issues (A1–A26, B1–B7) and four table
 issues (D1–D4). The spec author resolved all of them in spec v1 (`spec/CHANGELOG.md` §1–§3, 13 engine instructions

@@ -108,6 +108,19 @@ class Values:
             fid = self.func.id if self.func is not None else ex.path
             v["binding"] = {"name": text, "id": f"{fid}#?{text}", "declared_in": "not_found", "lvl": "P1"}
             v["searched"] = ["declaration", "uses"]
+            if ex.sem is not None:
+                ref = ex.sem.decl_at(ex.path, node.start_point[0] + 1, node.start_point[1] + 1)
+                if ref:
+                    # F6 at P3/F: the compiler found the declaration (another file or a dependency)
+                    v["binding"] = {"name": text, "id": f"decl:{ref['qualified']}", "lvl": ex.tlvl,
+                                    "declared_in": "other_file" if ref.get("path") != ex.path else "same_file"}
+                    if ref.get("path"):
+                        v["binding"]["decl_at"] = {"line": ref["line"], "col": 1}
+                        v["binding"]["x_decl_path"] = ref["path"]
+                    kd = {"PARM_DECL": "param", "FIELD_DECL": "field", "VAR_DECL": "global"}.get(ref.get("kind"))
+                    if kd:
+                        v["binding"]["decl"] = kd
+                    v["searched"] = ["declaration", "uses", "repository"]
         elif node is not None and node.type == "field_expression":
             fc = ex.from_call_of(node)
             if fc:
@@ -116,7 +129,7 @@ class Values:
                 mt = ex.member_type_fact(node, self.func)
                 if mt:
                     v.setdefault("types", []).append(mt)
-            v["searched"] = ["declaration"]
+            v["searched"] = ["declaration"] + (["repository"] if ex.sem is not None else [])
         elif node is not None and node.type == "call_expression":
             fc = ex.from_call_of(node)
             if fc:
@@ -642,6 +655,11 @@ class Extractor:
             b["reassigned"] = self.reassigned(decl, node.start_byte)
         values._use_pos = node.start_byte
         init = self.init_obj(decl, values)
+        cl = self.creation_length(decl)
+        if cl:
+            init = dict(init or {"kind": "sized", "lvl": "P1"})
+            cl["lvl"] = "P1"
+            init["length"] = cl
         if init:
             b["init"] = init
         return b
@@ -1133,6 +1151,48 @@ class Extractor:
             tf["element"] = el
         return tf
 
+    def sem_type_of(self, node, depth=0):
+        """P3/F: compiler type of an identifier or member chain when the expression itself carries none (a unit
+        with errors drops the member expression): the referenced declaration's type, else the member's declared
+        type looked up from the base's type (F-P3MEMBER)."""
+        if self.sem is None or node is None or depth > 6:
+            return None
+        n = strip_parens(node)
+        st = self.sem.expr_type(self.path, n.start_point[0] + 1, n.start_point[1] + 1, n.end_point[0] + 1,
+                                n.end_point[1] + 1)
+        if st is not None and not (st.get("canonical") == "int" and n.type == "field_expression"):
+            return st
+        if n.type == "identifier":
+            ref = self.sem.decl_at(self.path, n.start_point[0] + 1, n.start_point[1] + 1)
+            if ref and ref.get("type"):
+                return ref["type"]
+            d = self.lookup(self.t(n), n.start_byte, self.func_at(n))
+            if d is not None and d.kind != "field":
+                return self.sem.decl_type(self.path, d.line, d.col)
+            return None
+        if n.type == "this":
+            f = self.func_at(n)
+            cls = f.cls if f is not None else None
+            return {"canonical": cls + "*"} if cls else None
+        if n.type == "field_expression":
+            fld = field(n, "field")
+            if fld is None:
+                return None
+            ref = self.sem.decl_at(self.path, fld.start_point[0] + 1, fld.start_point[1] + 1)
+            if ref and ref.get("type"):
+                return ref["type"]
+            base = self.sem_type_of(field(n, "argument"), depth + 1)
+            if base is None and strip_parens(field(n, "argument")) is not None and \
+                    strip_parens(field(n, "argument")).type == "this":
+                f = self.func_at(n)
+                cls = (f.cls if f is not None else None) or (f.qualified.rsplit("::", 1)[0] if f and "::" in f.qualified
+                                                             else None)
+                base = {"canonical": cls} if cls else None
+            if base is None or not hasattr(self.sem, "member_type"):
+                return None
+            return self.sem.member_type(base["canonical"], self.t(fld))
+        return None
+
     def temporary_type_fact(self, node):
         """F-TEMPTYPE: a temporary built by naming a standard type: `std::string("c")`, `std::vector<int>(n)`."""
         cp = self.call_parts(node)
@@ -1197,12 +1257,22 @@ class Extractor:
                                             node.end_point[0] + 1, node.end_point[1] + 1)
                 if st is None and decl is not None and decl.kind == "closure_param":
                     st = self.lambda_param_type(decl)
+                if st is None and node is not None and node.type in ("field_expression", "identifier"):
+                    st = self.sem_type_of(node)
                 if st is not None:
                     tf = {"canonical": st["canonical"], "via": "compiler", "lvl": self.tlvl}
                     if st.get("spelled"):
                         tf["spelled"] = st["spelled"]
                     if st.get("element"):
                         tf["element"] = st["element"]
+                    for k in ("origin", "module", "decl_at", "defines", "extent"):
+                        if k in st and not st.get("dependent"):
+                            tf[k] = st[k]
+                    if tf.get("element"):
+                        e = T.strip_cv_ref(tf["element"])
+                        if e.endswith("*") or T.split_template(e)[0].split("::")[-1] in (
+                                "shared_ptr", "unique_ptr", "weak_ptr", "intrusive_ptr", "reference_wrapper"):
+                            tf["element_is_reference"] = True
                     if decl is not None:
                         gp = self.generic_param_of(decl.spelled or "", decl.func) if decl.spelled else None
                         if gp and st.get("dependent"):
@@ -1274,6 +1344,11 @@ class Extractor:
                         "name_node": field(name_node, "name"), "node": n}
             if name_node is None:
                 return None
+            if parts == ["std"] and self.t(name_node) in ("string", "wstring", "u8string", "u16string", "u32string",
+                                                         "string_view") and any(self.iter_form(a) for a in args):
+                # std::string(bytes.begin(), bytes.end()): a construction from an iterator pair
+                return {"name": self.t(name_node), "qualifier": "std", "spelled": self.squash(fn),
+                        "syntax": "constructor", "receiver": None, "args": args, "name_node": name_node, "node": n}
             return {"name": self.t(name_node), "qualifier": "::".join(parts), "spelled": self.squash(fn), "syntax": "call",
                     "receiver": None, "args": args, "name_node": name_node, "node": n}
         if fn.type == "template_type":
@@ -1419,6 +1494,20 @@ class Extractor:
             d["node"] = n
             return d
         if n.type == "init_declarator":
+            dn = field(n, "declarator")
+            val0 = strip_parens(field(n, "value"))
+            if dn is not None and dn.type == "structured_binding_declarator" and val0 is not None and \
+                    val0.type in ("identifier", "field_expression", "subscript_expression"):
+                # R-UNIT-11: `auto [a, b] = arr;` destructures a sequence into a fixed number of names
+                names = [x for x in children(dn) if x.type == "identifier"]
+                return {"name": "=", "qualifier": None, "spelled": self.squash(n), "syntax": "pattern",
+                        "receiver": val0, "args": [], "name_node": dn.children[0] if dn.children else dn, "node": n,
+                        "pattern_arity": len(names)}
+        if n.type in ("binary_expression", "assignment_expression"):
+            so = self.string_operator(n)
+            if so is not None:
+                return so
+        if n.type == "init_declarator":
             val = field(n, "value")
             decl = n.parent
             ty = field(decl, "type") if decl is not None and decl.type == "declaration" else None
@@ -1443,6 +1532,8 @@ class Extractor:
             if rv is not None:
                 return rv
             return None
+        if n.type == "pointer_expression" and self.t(n).startswith("*"):
+            return self.deref_access(n)
         if n.type == "sizeof_expression":
             so = self.sizeof_operand(n)
             if so is None or so.type not in ("identifier", "field_expression"):
@@ -1477,6 +1568,163 @@ class Extractor:
                 if cp["syntax"] == "call" and self.is_library_source_call(cp):
                     return None
                 return cp
+        return None
+
+    STRING_TYPES = ("std::string", "std::wstring", "std::u8string", "std::u16string", "std::u32string",
+                    "std::string_view", "std::basic_string", "QString")
+
+    def string_operand(self, x):
+        """'literal' for a string literal, 'typed' for a value whose declared type (this file, P2) is a string."""
+        x = strip_parens(x)
+        if x is None:
+            return None
+        if x.type in ("string_literal", "raw_string_literal", "concatenated_string"):
+            return "literal"
+        if self.p2 and x.type in ("identifier", "field_expression", "call_expression", "subscript_expression"):
+            canon = None
+            if x.type == "call_expression":
+                tf = self.temporary_type_fact(x)
+                canon = (tf or {}).get("canonical")
+            else:
+                canon = self.expr_declared_type(x, self.func_at(x))
+            if canon and T.strip_cv_ref(canon).split("<")[0] in self.STRING_TYPES:
+                return "typed"
+        return None
+
+    def string_operator(self, n):
+        """R-OP concat/append on strings (`a + b`, `s + ".txt"`, `s += t`): a candidate when one operand is a
+        string literal (P1) or a value declared with a string type in this file (P2)."""
+        op = self.t(field(n, "operator"))
+        if n.type == "binary_expression" and op != "+":
+            return None
+        if n.type == "assignment_expression" and op != "+=":
+            return None
+        left, right = strip_parens(field(n, "left")), strip_parens(field(n, "right"))
+        kl, kr = self.string_operand(left), self.string_operand(right)
+        if n.type == "binary_expression":
+            if not (kl or kr) or (kl == "literal" and kr == "literal"):
+                return None
+            # a char literal + string, `"a" + 1` pointer arithmetic: only when the other side is not a number
+            other = right if kl else left
+            if other is not None and other.type in ("number_literal", "char_literal"):
+                return None
+        else:
+            if kl != "typed" and kr != "literal":
+                return None
+        lvl = "P2" if "literal" not in (kl, kr) else "P1"
+        opnode = field(n, "operator")
+        return {"name": op, "qualifier": None, "spelled": op, "syntax": "operator", "receiver": left, "args": [right],
+                "name_node": opnode, "node": n, "site_lvl": lvl}
+
+    def deref_access(self, n):
+        """R-UNIT-10 / R-CANON-12 (v2): `*v.begin()`, `*std::prev(v.end())`, and straight-line cursors (`auto it =
+        v.begin(); a = *it; ++it; b = *it;`) read one element at a literal step from an end: a `*` stage with an
+        index argument (the table's `*` row, `has_index_arg`)."""
+        a = strip_parens(field(n, "argument"))
+        if a is None:
+            return None
+        itf = self.iter_form(a)
+        steps = 0
+        if itf is None and a.type == "identifier":
+            d = self.lookup(self.t(a), a.start_byte, self.func_at(a))
+            if d is None or d.kind != "local" or d.init is None:
+                return None
+            itf = self.iter_form(strip_parens(d.init))
+            if itf is None:
+                return None
+            f = d.func
+            # every change of the cursor between its declaration and this use: literal steps only, not in a loop
+            for x in walk(f.body):
+                if not (d.node.end_byte <= x.start_byte < n.start_byte):
+                    continue
+                if x.type == "update_expression" and self.t(strip_parens(field(x, "argument"))) == d.name:
+                    if any(p.type in LOOP_TYPES for p in self._ancestors_until(x, f.body)):
+                        return None
+                    steps += 1 if "++" in self.t(x) else -1
+                elif x.type == "assignment_expression" and self.t(strip_parens(field(x, "left"))) == d.name:
+                    return None
+            if any(p.type in LOOP_TYPES for p in self._ancestors_until(n, f.body)):
+                return None
+        if itf is None or itf[1] not in ("begin", "end"):
+            return None
+        off = itf[2]
+        if off is not None and off.get("k") != "literal":
+            return None
+        k = (off["value"] * (1 if off["sign"] == "+" else -1) if off else 0) + steps
+        index = {"terms": [], "const": k, "k": "literal"} if itf[1] == "begin" else \
+            {"terms": [], "const": k, "base": "end", "k": "literal"}
+        if itf[1] == "end" and k >= 0:
+            return None
+        return {"name": "*", "qualifier": None, "spelled": "*" + self.squash(a), "syntax": "operator",
+                "receiver": itf[0], "args": [], "name_node": n.children[0], "node": n, "deref_index": index}
+
+    def _ancestors_until(self, x, stop):
+        p = x.parent
+        while p is not None and self.key(p) != self.key(stop):
+            yield p
+            p = p.parent
+
+    def bound_tokens(self, nm, cond):
+        """The other side of the first comparison of nm in the loop condition, as written (whitespace squashed)."""
+        for c in self.conjuncts(cond):
+            c = strip_parens(c)
+            if c is None or c.type != "binary_expression" or self.t(field(c, "operator")) not in COMPARE_OPS:
+                continue
+            l, r = strip_parens(field(c, "left")), strip_parens(field(c, "right"))
+            if l is not None and l.type == "identifier" and self.t(l) == nm and r is not None:
+                return self.squash(r)
+            if r is not None and r.type == "identifier" and self.t(r) == nm and l is not None:
+                return self.squash(l)
+        return None
+
+    def tests_empty(self, cond):
+        c = strip_parens(cond)
+        if c is None:
+            return None
+        for x in self.conjuncts(c):
+            x = strip_parens(x)
+            if x is not None and x.type == "unary_expression" and self.t(x).startswith("!"):
+                inner = strip_parens(field(x, "argument"))
+                cp = self.call_parts(inner)
+                if cp and cp["syntax"] == "method" and cp["name"] in ("empty", "isEmpty") and not cp["args"]:
+                    return cp["receiver"]
+            if x is not None and x.type == "binary_expression" and self.t(field(x, "operator")) in (">", "!="):
+                s_ = self.size_call_of(strip_parens(field(x, "left")))
+                r = strip_parens(field(x, "right"))
+                if s_ is not None and r is not None and r.type == "number_literal" and _int(self.t(r)) == 0:
+                    return s_
+        return None
+
+    def creation_length(self, decl):
+        """R-LOOP-4.2 (F2): the creation length of a local or field source as written: `std::vector<T> a(n, x)`,
+        `std::vector<T> a(n)`, `T a[N]`, `std::array<T, N>`, `new T[n]`."""
+        if decl is None:
+            return None
+        if decl.array is not None and decl.array != "":
+            return {"tokens": re.sub(r"\s+", " ", decl.array).strip(), "declared": True}
+        sp = decl.spelled or ""
+        m = re.match(r"^(?:const\s+)?std::array<.*,\s*([^<>,]+)>$", sp)
+        if m:
+            return {"tokens": m.group(1).strip(), "declared": True}
+        dcl = decl.declarator
+        if dcl is not None and dcl.type == "init_declarator":
+            v = field(dcl, "value")
+            if v is not None and v.type == "argument_list" and re.match(r"^(?:const\s+)?(?:std::)?(vector|deque|string|"
+                                                                    r"list|valarray)\b", sp):
+                args = children(v)
+                if 1 <= len(args) <= 2 and self.iter_form(args[0]) is None and args[0].type not in (
+                        "initializer_list", "string_literal"):
+                    return {"tokens": self.squash(args[0]), "declared": False}
+        init = strip_parens(decl.init) if decl.init is not None else None
+        if init is not None and init.type == "new_expression":
+            nd = field(init, "declarator")
+            if nd is not None:
+                dims = re.findall(r"\[([^\]]*)\]", self.t(nd))
+                if dims:
+                    out = {"tokens": re.sub(r"\s+", " ", dims[0]).strip(), "declared": False}
+                    if len(dims) > 1:
+                        out["dims"] = [re.sub(r"\s+", " ", d).strip() for d in dims]
+                    return out
         return None
 
     def addr_raw_view(self, n):
@@ -1687,6 +1935,13 @@ class Extractor:
                 names.append(nm)
                 if last in self.enumerators:
                     continue
+                if self.sem is not None:
+                    nn = x
+                    while nn is not None and nn.type == "qualified_identifier":
+                        nn = field(nn, "name")
+                    ref = self.sem.decl_at(self.path, nn.start_point[0] + 1, nn.start_point[1] + 1) if nn else None
+                    if ref and (ref.get("kind") == "ENUM_CONSTANT_DECL" or ref.get("const_integral")):
+                        continue
                 unknown = True
                 continue
             if x.type == "identifier":
@@ -1700,6 +1955,13 @@ class Extractor:
                     continue
                 if nm in self.enumerators:
                     continue
+                if self.sem is not None:
+                    ref = self.sem.decl_at(self.path, x.start_point[0] + 1, x.start_point[1] + 1)
+                    if ref and (ref.get("kind") == "ENUM_CONSTANT_DECL" or ref.get("const_integral")):
+                        continue        # F-CONSTIDX: an enumerator or integral constant declared elsewhere
+                    if ref and ref.get("kind") in ("VAR_DECL", "PARM_DECL", "FIELD_DECL"):
+                        variable = True
+                        continue
                 m = self.macros.get(nm)
                 if m is not None and m[0] is None:
                     val = field(m[1], "value")
@@ -1866,6 +2128,11 @@ class Extractor:
                 return {}, 0, False, True
             if x.type == "identifier" and self.t(x) in (ctx or {}).get("size_locals", {}):
                 return {}, 0, False, True
+            if x.type == "identifier" and not ivars:
+                d = self.lookup(self.t(x), x.start_byte, self.func_at(x))
+                if d is not None and d.kind == "local" and d.init is not None and \
+                        self.size_call_of(strip_parens(d.init)) is not None and not self.reassigned(d, x.start_byte):
+                    return {}, 0, False, True      # `auto n = v.size(); v[n - 1]` (R-UNIT-5, R-CANON-12)
             if x.type == "binary_expression" and self.t(field(x, "operator")) in ("+", "-"):
                 op = self.t(field(x, "operator"))
                 lt, lc, lo, le = rec(field(x, "left"))
@@ -2084,7 +2351,13 @@ class Extractor:
             mids |= set(infos[self.key(L)]["mids"])
         # F-ALIAS (R-UNIT-3b): locals assigned once in the body from an expression linear in the induction
         # variables (`__pyx_v_d = __pyx_t_13;`, `j = i + 1;`) are substituted in indices
-        aliases = self.loop_aliases(lp, all_ivars | mids)
+        elem_vars = set()
+        for L in nest:
+            elem_vars |= set(self.element_names(L))
+        aliases_by_loop = {self.key(L): self.loop_aliases(L, all_ivars | mids) for L in nest}
+        aliases = {}
+        for m in aliases_by_loop.values():
+            aliases.update(m)
         self.cur_aliases = aliases
         # absorbed nodes: subscripts/derefs through ivars, mutating calls on sources, size calls in headers
         for L in nest:
@@ -2096,7 +2369,8 @@ class Extractor:
                 for x in walk(part):
                     self._absorb_access(x, all_ivars | mids | set(aliases))
             for x in self.body_nodes(body):
-                self._absorb_access(x, all_ivars | mids | set(aliases))
+                # R-UNIT-3a (v2): for-each element variables are loop variables (`for (idx : idxs) s += a[idx]`)
+                self._absorb_access(x, all_ivars | mids | set(aliases) | elem_vars)
             if L.type == "for_range_loop":
                 rng = field(L, "right")
                 if rng is not None:
@@ -2105,7 +2379,8 @@ class Extractor:
                             break
                     self._absorb_header(rng)
         self.cur_aliases = {}
-        info = {"nest": nest, "ivars": infos, "all_ivars": all_ivars | mids, "func": f, "aliases": aliases}
+        info = {"nest": nest, "ivars": infos, "all_ivars": all_ivars | mids, "func": f, "aliases": aliases,
+                "aliases_by_loop": aliases_by_loop}
         srcs = self.loop_sources(lp, info, None)
         elem_set = set()
         for L in nest:
@@ -2325,6 +2600,11 @@ class Extractor:
                     if op == "=" and r is not None and r.type == "field_expression" and \
                             self.t(strip_parens(field(r, "argument")) or r) == nm:
                         return True
+                    if op == "=" and r is not None and r.type == "binary_expression" and \
+                            self.t(field(r, "operator")) in ("+", "-"):
+                        sides = [strip_parens(field(r, "left")), strip_parens(field(r, "right"))]
+                        if any(z is not None and z.type == "identifier" and self.t(z) == nm for z in sides):
+                            return True
         return False
 
     def jump_assigned(self, nm, body):
@@ -2334,12 +2614,12 @@ class Extractor:
             if x.type == "assignment_expression" and self.t(field(x, "operator")) == "=":
                 left = strip_parens(field(x, "left"))
                 if left is not None and left.type == "identifier" and self.t(left) == nm:
-                    r = field(x, "right")
-                    for y in walk(r):
-                        if y.type in ("subscript_expression", "call_expression") and self.mentions(y, {nm}):
-                            return True
-                        if y.type == "pointer_expression" and self.t(y).startswith("*") and self.mentions(y, {nm}):
-                            return True
+                    y = self.strip_cast(field(x, "right"))
+                    if y is not None and y.type in ("subscript_expression", "call_expression") and self.mentions(y, {nm}):
+                        return True
+                    if y is not None and y.type == "pointer_expression" and self.t(y).startswith("*") and \
+                            self.mentions(y, {nm}):
+                        return True
         return False
 
     def only_fresh_assignments(self, nm, body):
@@ -2468,6 +2748,8 @@ class Extractor:
                 return p
         if p.type == "pointer_expression" and self.t(p).startswith("&") and self.stage_of(p) is not None:
             return p            # &v[0]: the subscript is part of the raw-view stage
+        if p.type == "pointer_expression" and self.t(p).startswith("*") and self.stage_of(p) is not None:
+            return p            # *std::prev(v.end()): the iterator call is part of the element access
         if p.type == "pointer_expression" and self.t(p).startswith("*"):
             gp = p.parent
             while gp is not None and gp.type == "parenthesized_expression":
@@ -2486,10 +2768,11 @@ class Extractor:
         sid = self.site_of_node[self.key(root)]
         values = Values(self, f)
         stages = []
+        self._site_lvl = None
         self.build(root, values, stages, sid)
         st0 = stages[-1]
-        fact = {"fact": "site", "id": sid, "lvl": "P0", "anchor": dict(st0["anchor"]), "construct": "chain",
-                "function": self.function_obj(f), "chain": {"stages": stages}}
+        fact = {"fact": "site", "id": sid, "lvl": self._site_lvl or "P0", "anchor": dict(st0["anchor"]),
+                "construct": "chain", "function": self.function_obj(f), "chain": {"stages": stages}}
         ctx = self.context_obj(root, f)
         if ctx:
             fact["context"] = ctx
@@ -2512,7 +2795,7 @@ class Extractor:
             last = stages[-1]
             if last["syntax"] == "constructor" and self.p2 and "into" not in res:
                 spelled = last.get("spelled") or ""
-                if "<" in spelled:
+                if "<" in spelled or spelled in self.STRING_TYPES:
                     canon = self.canonical_declared(spelled)
                     into = {"spelled": spelled, "canonical": canon, "via": "constructor", "lvl": "P2"}
                     el = T.element_of(canon)
@@ -2546,8 +2829,9 @@ class Extractor:
                 continue
             if st.get("subscript_self"):
                 idx = self.subscript_index_node(a)
+                hiv = getattr(self, "cur_ivars", None) or set()
                 args.append({"kind": "index", "value": recv if recv and not recv.startswith("stage:") else values.vid(field(a, "argument")),
-                             "index": self.index_form(idx, set(), {}) if idx is not None else {"unknown": True}, "lvl": "P1"})
+                             "index": self.index_form(idx, hiv, {}) if idx is not None else {"unknown": True}, "lvl": "P1"})
                 continue
             args.append(self.arg_obj(a, values, stages, sid, st, len(stages)))
         name_node = st.get("name_node") or n
@@ -2560,7 +2844,14 @@ class Extractor:
         if args:
             stage["args"] = args
         stage["arity"] = len([a for a in st.get("args", []) if a is not None])
-        pass
+        if st.get("pattern_arity") is not None:
+            stage["arity"] = st["pattern_arity"]
+            stage["args"] = [{"kind": "index", "index": {"terms": [], "const": 0, "k": "literal"}, "lvl": "P1"}]
+        if st.get("deref_index") is not None:
+            stage["args"] = [{"kind": "index", "index": st["deref_index"], "lvl": "P1"}]
+            stage["arity"] = 1
+        if st.get("site_lvl") == "P2":
+            self._site_lvl = "P2"
         self.stage_decl(stage, name_node)
         if self.sem is not None and st["syntax"] in ("pipe", "call", "method"):
             self.stage_result_type(stage, n)
@@ -2578,6 +2869,16 @@ class Extractor:
                 self.errors.append(f"sem decl: {e}")
             if d is not None:
                 stage["decl"] = {"qualified": d["qualified"], "origin": d["origin"], "lvl": self.tlvl}
+                for k in ("path", "line", "module", "owner", "mutating"):
+                    if k in d:
+                        stage["decl"][k] = d[k]
+                kind = {"FUNCTION_DECL": "function", "FUNCTION_TEMPLATE": "function", "CXX_METHOD": "method",
+                        "CONSTRUCTOR": "constructor", "CONVERSION_FUNCTION": "operator",
+                        "MACRO_DEFINITION": "macro"}.get(d.get("kind"))
+                if kind == "method" and stage["name"].startswith("operator"):
+                    kind = "operator"
+                if kind:
+                    stage["decl"]["kind"] = kind
                 if d.get("result_type"):
                     rt = {"canonical": d["result_type"], "via": "compiler", "lvl": self.tlvl}
                     stage["result_type"] = rt
@@ -2811,7 +3112,56 @@ class Extractor:
         if use is None:
             return None
         use["lvl"] = "P1"
+        zt = self.zero_test(root)
+        if zt:
+            use["zero_test"] = True
         return use
+
+    def guarded_access(self, cmp, size_node, other):
+        """R-UNIT-5 / F9: `i < a.size() ? a[i] : 0`, `if (i < a.size()) use(a[i])`: the size query only guards an
+        element access of the same source by the same index; returns that access's site id."""
+        src = self.size_call_of(size_node)
+        if src is None or other is None:
+            return None
+        q, child = self.up(cmp)
+        branch = None
+        if q is not None and q.type == "conditional_expression" and self.key(field(q, "condition")) == self.key(child):
+            branch = field(q, "consequence")
+        elif q is not None and q.type in ("condition_clause", "parenthesized_expression"):
+            qq = q.parent
+            if qq is not None and qq.type == "if_statement":
+                branch = field(qq, "consequence")
+        elif q is not None and q.type == "if_statement":
+            branch = field(q, "consequence")
+        if branch is None:
+            return None
+        want_src, want_idx = self.squash(strip_parens(src)), self.squash(strip_parens(other))
+        for x in walk(branch):
+            if x.type == "subscript_expression" and self.squash(strip_parens(field(x, "argument"))) == want_src:
+                idx = self.subscript_index_node(x)
+                if idx is not None and self.squash(strip_parens(idx)) == want_idx:
+                    sid = self.site_of_node.get(self.key(x))
+                    if sid:
+                        return sid
+        return None
+
+    def zero_test(self, n):
+        """R-CANON-14 (IR 2 `result.zero_test`): the value is compared with zero (`v.size() > 0`, `!v.size()`,
+        `n == 0`), directly or through a local that holds it."""
+        p, child = self.up(n)
+        if p is None:
+            return False
+        if p.type == "unary_expression" and self.t(p).startswith("!"):
+            return True
+        if p.type == "binary_expression" and self.t(field(p, "operator")) in ("==", "!=", ">", "<", ">=", "<="):
+            other = field(p, "right") if self.key(field(p, "left")) == self.key(child) else field(p, "left")
+            other = strip_parens(other)
+            if other is not None and other.type == "number_literal" and _int(self.t(other)) == 0:
+                op = self.t(field(p, "operator"))
+                onleft = self.key(field(p, "left")) == self.key(child)
+                # `size > 0`, `size != 0`, `size == 0`, `0 < size`; not `size >= 0` / `size < 0`
+                return op in ("==", "!=") or (op == ">" and onleft) or (op == "<" and not onleft)
+        return False
 
     def up(self, n):
         """Parent skipping parentheses and transparent casts; returns (parent, child)."""
@@ -2920,6 +3270,9 @@ class Extractor:
                 lsid = self.loop_whose_condition(p)
                 if lsid is not None and self.size_call_of(n) is not None:
                     return {"use": "loop_bound", "site": lsid}
+                g = self.guarded_access(p, n, other)
+                if g is not None:
+                    return {"use": "guard", "site": g}
                 osid = self.site_of_node.get(self.key(strip_parens(other)))
                 if osid is not None:
                     return {"use": "compared_order", "compared_with": osid}
@@ -3379,16 +3732,12 @@ class Extractor:
             mids.update(li["mids"])
         values.ctx = {"midpoints": mids, "size_locals": self.size_locals(f, lp),
                       "modified": self.modified_names(lp, stop_loops=False) | set(info["all_ivars"])}
-        self.cur_aliases = info.get("aliases") or {}
+        self.cur_ivars = set(info["all_ivars"])     # header subscripts by an outer induction variable (R-UNIT-3)
         try:
             loop = self.loop_obj(lp, f, info, values, sid, outer=True)
         finally:
             self.cur_aliases = {}
-        if info.get("aliases"):
-            loop["locals"] = [{"name": nm, "assigned_once": True, "before_loop": False,
-                               "index": self.index_form(node, set(info["all_ivars"]), {}),
-                               "reads": sorted(self.idents(node) & set(info["all_ivars"])), "lvl": "P1"}
-                              for nm, node in sorted(info["aliases"].items())]
+            self.cur_ivars = set()
         fact = {"fact": "site", "id": sid, "lvl": "P0", "anchor": self.anchor(self.loop_keyword(lp)),
                 "construct": "loop", "function": self.function_obj(f), "loop": loop}
         ctx = self.context_obj(lp, f)
@@ -3414,6 +3763,21 @@ class Extractor:
         o = {"syntax": LOOP_TYPES[L.type], "lvl": "P1"}
         if not outer:
             o["anchor"] = self.anchor(self.loop_keyword(L))
+        # aliases visible in this loop: its own and those of the loops that enclose it (inner ones win)
+        abl = info.get("aliases_by_loop") or {}
+        al = {}
+        for A in info["nest"]:
+            if contains(A, L):
+                al.update(abl.get(self.key(A), {}))
+        al.update(abl.get(self.key(L), {}))
+        saved_aliases = getattr(self, "cur_aliases", {})
+        self.cur_aliases = al
+        own_al = abl.get(self.key(L), {})
+        if own_al:
+            o["locals"] = [{"name": nm, "assigned_once": True, "before_loop": False,
+                            "index": self.index_form(node, set(nest_ivars), {}),
+                            "reads": sorted(self.idents(node) & set(nest_ivars)), "lvl": "P1"}
+                           for nm, node in sorted(own_al.items())]
         ctx = {"midpoints": dict(li["mids"]), "size_locals": self.size_locals(f, L),
                "modified": self.modified_names(info["nest"][0], stop_loops=False) | set(nest_ivars)}
         for k, li2 in info["ivars"].items():
@@ -3458,8 +3822,17 @@ class Extractor:
             sv = values.vid(st_var[1])
             ind.append({"name": st_var[0], "kind": "state", "of": sv, "init": {"kind": "start", "of": sv, "offset": 0},
                         "bound": {"kind": "end", "of": sv, "offset": 0}, "updates": [{"delta": 1}]})
+        for iv in ind:
+            # R-LOOP-4 (F2): the bound as written, for comparison with a source's creation length
+            tok = self.bound_tokens(iv["name"], cond)
+            if tok and isinstance(iv.get("bound"), dict) and iv["bound"].get("kind") not in ("none",):
+                iv["bound"]["tokens"] = tok
         if ind:
             o["induction"] = ind
+        # R-UNIT-3f: a worklist loop tests a container for emptiness (`while (!st.empty())`)
+        te = self.tests_empty(cond)
+        if te is not None:
+            o["condition_tests_empty"] = values.vid(te)
         # condition reads
         cr = self.condition_reads(cond, li, nest_ivars, elem_names)
         if cr:
@@ -3526,6 +3899,7 @@ class Extractor:
                 verdict = None
             if verdict is not None:
                 o["x_loop_convert"] = dict(verdict, lvl=self.tlvl)
+        self.cur_aliases = saved_aliases
         return o
 
     def stage_of_header(self, rng):
@@ -4123,7 +4497,8 @@ class Extractor:
         for x in self.body_nodes(part):
             if x.type == "subscript_expression":
                 idx = self.subscript_index_node(x)
-                if idx is None or not self.mentions(idx, nest_ivars | set(ctx["midpoints"])):
+                if idx is None or not self.mentions(idx, nest_ivars | set(ctx["midpoints"]) | (elem_set if not in_cond
+                                                                                              else set())):
                     continue
                 base = strip_parens(field(x, "argument"))
                 # a row base m[i] of m[i][j]: attributed to the loop that owns i (handled when visiting the base)
@@ -4135,7 +4510,8 @@ class Extractor:
                 if (is_row_base or cond_row) and ids and not (ids & own):
                     continue   # attributed to the outer loop that owns the index
                 mode, through = self.lvalue_mode_through(x)
-                acc = {"value": values.vid(base), "index": self.index_form(idx, nest_ivars, ctx),
+                acc = {"value": values.vid(base), "index": self.index_form(idx, nest_ivars | (elem_set & self.idents(idx)),
+                                                                          ctx),
                        "mode": mode, "syntax": "subscript", "anchor": self.anchor(self.subscript_bracket(x), "[")}
                 if through:
                     acc["through"] = through
@@ -4345,6 +4721,18 @@ class Extractor:
                         c["conditional"] = True
                     calls.append(c)
                     self.absorbed.add(self.key(x))
+            elif cp["syntax"] == "call" and cp["name"] not in self.tab.candidate_names and len(cp["args"]) >= 2 and \
+                    any(self.squash(strip_parens(a)) in srcs for a in cp["args"] if a is not None) and \
+                    any(self.bare_ivar_use(a, nest_ivars) for a in cp["args"] if a is not None):
+                # R-EXCL-8 (v2): `use_at(v, i)`: the index is handed to a callee together with the source it positions
+                src_arg = next(a for a in cp["args"] if a is not None and self.squash(strip_parens(a)) in srcs)
+                pos_arg = next(a for a in cp["args"] if a is not None and self.bare_ivar_use(a, nest_ivars))
+                c = {"value": values.vid(strip_parens(src_arg)), "name": cp["name"], "spelled": cp["spelled"],
+                     "args_from_elements": False, "anchor": self.anchor(cp["name_node"]),
+                     "position": self.index_form(pos_arg, nest_ivars, ctx), "syntax": "call", "x_free_call": True}
+                if self.is_conditional(x, L):
+                    c["conditional"] = True
+                calls.append(c)
             elif cp["syntax"] == "call" and cp["name"] in ("swap", "iter_swap") and cp["qualifier"] in ("std", None):
                 if all(strip_parens(a) is not None and self.key(strip_parens(a)) in self.absorbed for a in cp["args"]) and \
                         cp["args"]:

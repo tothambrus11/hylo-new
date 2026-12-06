@@ -423,61 +423,14 @@ def mark_selection(strata):
 
 # ------------------------------------------------------------------ analysis (P1 and P2)
 def analyze(a):
-    from cppfe import NAME, VERSION  # noqa: F401
     strata = load_units()
     todo = []
-    for s, rows in strata:
+    for s_, rows in strata:
         for r in rows:
             st = get_state(r["slug"])
             if st and st.get("outcome") == "OK" and st.get("selected"):
-                todo.append((r, st))
-    py = os.path.join(os.environ.get("CPPFE_VENV", "/home/user/research-work/analyzers-cpp/venv"), "bin", "python")
-    if not os.path.exists(py):
-        py = sys.executable
-
-    def one(item):
-        r, st = item
-        slug = r["slug"]
-        done = all(os.path.exists(os.path.join(RUNS_DIR, slug, L, "run.json")) for L in ("P1", "P2"))
-        if done and not a.force:
-            return
-        work = os.path.join(WORK, "awork", slug)
-        shutil.rmtree(work, ignore_errors=True)
-        os.makedirs(work)
-        co = os.path.join(UNITS_DIR, slug)
-        cmd = [py, "-I", os.path.join(HERE, "cppfe", "run.py"), "--level", "P1", "--also-level", "P2",
-               "--repo", co, "--repo-id", r["unit_key"], "--commit", st["pin"],
-               "--out", os.path.join(work, "unused.jsonl"), "--run-meta", os.path.join(work, "run.P1.json"),
-               "--work", work, "--keep-facts", os.path.join(work, "facts.P1.keep.jsonl"), "--facts-only",
-               "--time-limit", str(a.time_limit)]
-        t0 = time.time()
-        try:
-            subprocess.run(cmd, timeout=a.time_limit + 240, capture_output=True)
-            hard = False
-        except subprocess.TimeoutExpired:
-            hard = True
-        for L in ("P1", "P2"):
-            d = os.path.join(RUNS_DIR, slug, L)
-            os.makedirs(d, exist_ok=True)
-            mp = os.path.join(work, f"run.{L}.json")
-            meta = json.load(open(mp)) if os.path.exists(mp) else {
-                "level": L, "error": "analyzer killed at the hard time limit" if hard else "analyzer did not finish",
-                "outcome": "timeout" if hard else "failed", "wall_seconds": round(time.time() - t0, 1)}
-            fp = os.path.join(work, f"facts.{L}.jsonl")
-            if os.path.exists(fp):
-                with open(fp, "rb") as fi, gzip.open(os.path.join(d, "facts.jsonl.gz"), "wb") as fo:
-                    shutil.copyfileobj(fi, fo)
-            meta["unit_key"] = r["unit_key"]
-            meta["stratum"] = r["stratum"]
-            meta["stratum_rank"] = r["rank"]
-            meta["work_dir"] = "(deleted)"
-            with open(os.path.join(d, "run.json"), "w") as f:
-                json.dump(meta, f, indent=2)
-        shutil.rmtree(work, ignore_errors=True)
-        log("analysed", slug, f"{time.time() - t0:.0f}s", "(hard kill)" if hard else "")
-
-    with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
-        list(ex.map(one, todo))
+                todo.append((r, st, os.path.join(UNITS_DIR, r["slug"])))
+    run_p1p2(todo, RUNS_DIR, a)
 
 
 # ------------------------------------------------------------------ status
@@ -557,9 +510,73 @@ def status(a):
     print(json.dumps(summ, indent=1))
 
 
+def pilot(a):
+    """In-sample check: P1 and P2 (repaired front end) on the eligible pilot checkouts, pilot layout
+    (/home/user/research-work/pilot-runs-v2/cpp/<slug>/<LEVEL>/facts.jsonl.gz, run.json)."""
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "pilot", "runs", "cpp", "units-status.csv"))))
+    todo = []
+    for r in rows:
+        if r.get("eligibility") != "OK":
+            continue
+        co = os.path.join(a.pilot_units, r["slug"])
+        if os.path.isdir(co):
+            todo.append(({"slug": r["slug"], "unit_key": r["unit_key"], "stratum": r.get("frame_domain", ""),
+                          "rank": 0}, {"pin": r["head_sha"]}, co))
+    run_p1p2(todo, a.pilot_out, a)
+
+
+def run_p1p2(todo, out_root, a):
+    py = os.path.join(os.environ.get("CPPFE_VENV", "/home/user/research-work/analyzers-cpp/venv"), "bin", "python")
+    if not os.path.exists(py):
+        py = sys.executable
+
+    def one(item):
+        r, st, co = item
+        slug = r["slug"]
+        done = all(os.path.exists(os.path.join(out_root, slug, L, "run.json")) for L in ("P1", "P2"))
+        if done and not a.force:
+            return
+        work = os.path.join(WORK, "awork", slug)
+        shutil.rmtree(work, ignore_errors=True)
+        os.makedirs(work)
+        cmd = [py, "-I", os.path.join(HERE, "cppfe", "run.py"), "--level", "P1", "--also-level", "P2",
+               "--repo", co, "--repo-id", r["unit_key"], "--commit", st["pin"],
+               "--out", os.path.join(work, "unused.jsonl"), "--run-meta", os.path.join(work, "run.P1.json"),
+               "--work", work, "--facts-only", "--time-limit", str(a.time_limit)]
+        t0 = time.time()
+        try:
+            subprocess.run(cmd, timeout=a.time_limit + 60, capture_output=True)
+            hard = False
+        except subprocess.TimeoutExpired:
+            hard = True
+        for L in ("P1", "P2"):
+            d = os.path.join(out_root, slug, L)
+            os.makedirs(d, exist_ok=True)
+            mp = os.path.join(work, f"run.{L}.json")
+            meta = json.load(open(mp)) if os.path.exists(mp) and not hard else {
+                "level": L, "error": "analyzer killed at the hard time limit" if hard else "analyzer did not finish",
+                "outcome": "timeout" if hard else "error", "wall_seconds": round(time.time() - t0, 1)}
+            fp = os.path.join(work, f"facts.{L}.jsonl")
+            if os.path.exists(fp) and not hard:
+                with open(fp, "rb") as fi, gzip.open(os.path.join(d, "facts.jsonl.gz"), "wb") as fo:
+                    shutil.copyfileobj(fi, fo)
+                meta["facts_sha256"] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+            meta.update({"unit_key": r["unit_key"], "stratum": r["stratum"], "stratum_rank": r["rank"],
+                         "work_dir": "(deleted)"})
+            with open(os.path.join(d, "run.json"), "w") as f:
+                json.dump(meta, f, indent=2)
+        shutil.rmtree(work, ignore_errors=True)
+        log("analysed", slug, f"{time.time() - t0:.0f}s", "(hard kill)" if hard else "")
+
+    with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        list(ex.map(one, todo))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["walk", "analyze", "status", "all"])
+    ap.add_argument("cmd", choices=["walk", "analyze", "status", "all", "pilot"])
+    ap.add_argument("--pilot-units", default="/home/user/research-work/pilot-units/cpp")
+    ap.add_argument("--pilot-out", default="/home/user/research-work/pilot-runs-v2/cpp")
     ap.add_argument("--jobs", type=int, default=3)
     ap.add_argument("--strata", default=None, help="comma-separated strata (default: all C++ strata)")
     ap.add_argument("--time-limit", type=int, default=300, help="seconds for P1 and P2 together per unit")
@@ -573,6 +590,9 @@ def main():
         analyze(a)
     if a.cmd in ("status", "all"):
         status(a)
+    if a.cmd == "pilot":
+        a.jobs = min(a.jobs, 2)
+        pilot(a)
     return 0
 
 

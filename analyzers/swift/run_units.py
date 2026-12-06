@@ -4,6 +4,7 @@ pilot/run-protocol.md §2): fetch, eligibility, P1/P2 facts, platform for the fu
     python3 analyzers/swift/run_units.py walk   [--strata S ...] [--jobs 4]
     python3 analyzers/swift/run_units.py retry                 # the end-of-walk retry of failed URLs
     python3 analyzers/swift/run_units.py report                # units-status.csv and the counts
+    python3 analyzers/swift/run_units.py refacts               # P1/P2 again on the stored checkouts (no fetch)
     python3 analyzers/swift/run_units.py pilot  [--out DIR]    # P1/P2 again on the pilot checkouts
 
 For each stratum (rows of main-study/units.csv with language swift, in `stratum_rank` order) units are
@@ -468,6 +469,30 @@ def cmd_retry(a):
     save_state(state)
 
 
+def cmd_refacts(a):
+    """Run P1/P2 again on the stored source checkouts of the eligible units (no fetch), e.g. after a front-end
+    change made before the freeze; the walk's outcomes are unchanged."""
+    state = load_state()
+    keys = [k for k, u in state["units"].items() if u.get("outcome") in ("OK", "SURPLUS")]
+
+    def one(k):
+        u = state["units"][k]
+        repo = os.path.join(UNITS_DIR, u["slug"])
+        if not os.path.isdir(repo):
+            return k, None
+        return k, run_syntax_levels(repo, os.path.join(RUNS_DIR, u["slug"]), u["url"], u.get("pin"),
+                                    os.path.join(HELPER, "work"))
+    with cf.ThreadPoolExecutor(max_workers=a.jobs) as ex:
+        for k, res in ex.map(one, keys):
+            if res is not None:
+                with LOCK:
+                    state["units"][k]["levels"] = res
+                    state["units"][k]["refacts_at"] = now()
+                print(f"{state['units'][k]['slug']}: {res['outcome']} {res['wall_seconds']}s sites={res.get('sites')}",
+                      flush=True)
+    save_state(state)
+
+
 # ============================================================================ pilot re-run
 def cmd_pilot(a):
     src = f"{WORK_ROOT}/pilot-units/swift"
@@ -599,11 +624,13 @@ def main():
     w.add_argument("--strata", nargs="*")
     w.add_argument("--jobs", type=int, default=4)
     sub.add_parser("retry")
+    rf = sub.add_parser("refacts")
+    rf.add_argument("--jobs", type=int, default=3)
     sub.add_parser("report")
     p = sub.add_parser("pilot")
     p.add_argument("--out", default=f"{WORK_ROOT}/pilot-runs-v2/swift")
     a = ap.parse_args()
-    {"walk": cmd_walk, "retry": cmd_retry, "report": cmd_report, "pilot": cmd_pilot}[a.cmd](a)
+    {"walk": cmd_walk, "retry": cmd_retry, "report": cmd_report, "pilot": cmd_pilot, "refacts": cmd_refacts}[a.cmd](a)
 
 
 if __name__ == "__main__":

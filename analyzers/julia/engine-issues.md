@@ -117,3 +117,27 @@ The following failures also occur on the engine's own C++/Rust oracle facts (`an
 and are classified there (`analyzers/common/codebook-issues.md` §B): I11 and I12 `required_min`, I14, I15, I54, I69
 `required_min.size`, I28 `required.size`, I66 `required.order`, I75 `required.size`. They are listed in
 `conformance-results.md` as engine/codebook causes, not re-described here.
+
+## Repair round (spec v2, engine 2.0.0 in progress on 2026-12-06): facts emitted, records not yet right
+
+Observed with the engine snapshots of 2026-12-06 08:20-08:40 UTC while the engine was being updated; the facts are in
+`tests/test_repair_v2.py` (one test per item). Re-check after the engine freeze.
+
+- **E10 splat arguments are not read** (R-CANON-19; pilot field-042, I167): `[read_types..., FileSpec]` gives stage `vect`
+  with `{"kind": "splat", "value": v0}`; the engine maps `vect` to `collect` (additions row) but the record has no source
+  (the splatted value is not taken as an input). Same for `Dict(ps...)` (I167).
+- **E11 raw views from implicit conversions are not emitted** (F5, R-ANCHOR-8; I117, I118): `ccall(:strlen, Csize_t,
+  (Cstring,), s)` gives a `ccall` stage whose argument carries `implicit_conversion {to: pointer, param_type: Cstring,
+  anchor}`; no record is written.
+- **E12 a broadcast consumed by a call stays a separate record** (R-UNIT-1; pilot field-052, I192): facts link the
+  broadcast (`result.use: iterated`, `result.site`) to the `all` chain; the engine writes a broadcast record and an
+  `any_all` record whose source is the expression `y .== yg`.
+- **E13 accesses through destructured loop variables are separate access sites** (R-UNIT-3a; pilot anchor_differs-001/006):
+  the loop fact has `element.destructured [{names: [mm, nn], from: k, how: cartesian}]` and the accesses `ka[nn]`,
+  `dx[mm]` with terms in `nn`/`mm`; no separate chain facts exist, yet the engine writes two access records at those
+  anchors (they come from the loop's accesses whose terms name no induction variable).
+- **E14 comprehension accesses** (R13): `x_accesses` is not read, so the comprehension's sources lack `A`, `fx`.
+- **E15 destructuring pattern** (R-UNIT-11, I183): stage `=` with syntax `pattern`, arity 2, receiver `v` gives an
+  `index_read` record without `args.k` (expected `k: literal`).
+- **E16 header subscript by an outer variable** (I134): the inner loop's header stage `m[i]` now has the index
+  `{terms: [{i, 1}]}`; the outer `index_loop` record (I134.a) is not written (absorbed).

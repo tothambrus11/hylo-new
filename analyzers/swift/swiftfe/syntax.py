@@ -256,7 +256,7 @@ class FileFE:
     def file_fact(self):
         d = {"fact": "file", "path": self.path, "language": "swift", "lvl": "P0",
              "head_comments": self.lex["head_comments"], "analysed": True,
-             "code_lines": self.lex["code_lines"], "line_count": self.lex["line_count"],
+             "code_lines_rle": FF.rle_first_count(self.lex["code_lines"]), "line_count": self.lex["line_count"],
              "size_bytes": len(self.src)}
         if self.parse_error_regions:
             d["x_parse_error_regions"] = self.parse_error_regions
@@ -961,20 +961,26 @@ class FnCtx:
         if not calls:
             return
         recs = []
+        params = []
         for c in calls:
             e = c if isinstance(c, Expr) else ff.b.build(c)
             if e.kind != "call":
                 continue
+            first = None
             for _, a in e.args:
                 deriv = self.derivation(strip(a))
                 if deriv is not None:
-                    recs.append((e, deriv))
-                    break
+                    if first is None:
+                        first = deriv
+                    if deriv[0] not in params:
+                        params.append(deriv[0])
+            if first is not None:
+                recs.append((e, first))
         if not recs:
             return
         recs.sort(key=lambda x: x[0].callee.tok)
         param = recs[0][1][0]
-        self.recursion = {"param": param, "calls": recs}
+        self.recursion = {"param": param, "calls": recs, "params": params}
 
     def derivation(self, a):
         """argument derived from a parameter -> (param Var, derivation dict, copies, absorbed exprs)"""
@@ -1067,6 +1073,13 @@ class FnCtx:
         for e, (pp, deriv, copies, absorbed) in r["calls"]:
             calls.append({"anchor": ff.anchor(e.callee.tok, e.callee.name), "derivation": deriv, "copies": copies})
         body = {"param": vid, "calls": calls, "lvl": "P1"}
+        ps = r.get("params") or []
+        if len(ps) > 1:
+            # ir.md 16.6: every sequence parameter derived in the recursive call (lockstep comparison)
+            body["params"] = [self.value_for_var(s, x, x.name) for x in ps]
+        ex = self.recursion_exits(ps or [p])
+        if ex:
+            body["exits"] = ex
         s.result = {"use": "operand", "lvl": "P1"}
         base = self.base_case(p)
         if base:
@@ -1078,6 +1091,38 @@ class FnCtx:
         s.context = self.context()
         ff.commit(s)
         return s
+
+    def recursion_exits(self, params):
+        """Early returns of a recursive function whose condition reads an element of a sequence parameter
+        (`p.first != s.first`, `s[0] == x`): ir.md 16.6 recursion `exits` (R-REC, R-IDIOM)."""
+        ff = self.ff
+        out = []
+        names = [re.escape(p.name) for p in params]
+        if not names:
+            return out
+        elem_re = re.compile(r"(?<![\w.])(" + "|".join(names) + r")\s*(\.(first|last)\b|\[)")
+
+        def visit(n):
+            if n.type in ("if_statement", "guard_statement"):
+                cond = [ch for i, ch in enumerate(n.children) if n.field_name_for_child(i) == "condition"]
+                ctext = " ".join(ff.text(c) for c in cond)
+                if cond and elem_re.search(ctext):
+                    for ch in n.children:
+                        if ch.type == "statements":
+                            for st in ch.children:
+                                if st.type == "control_transfer_statement" and ff.text(st).startswith("return"):
+                                    res = st.child_by_field_name("result")
+                                    rv = "none" if res is None else ("const" if res.type in (
+                                        "boolean_literal", "integer_literal", "nil_literal", "real_literal")
+                                        else "other")
+                                    out.append({"kind": "return", "depends": ["element"], "returns": rv,
+                                                "conditional": True})
+            for k in n.children:
+                if k.type not in ("lambda_literal",) + tuple(FUNC_TYPES):
+                    visit(k)
+        if self.node is not None:
+            visit(self.node)
+        return out
 
     def base_case(self, p):
         t = self.ff.text(self.node)
@@ -1790,6 +1835,11 @@ class FnCtx:
             return None
         if k == "binary":
             op = e0.op
+            if op in ("<", ">", "<=", ">=", "==", "!=") and (self.is_zero(e0.lhs) or self.is_zero(e0.rhs)):
+                # R-CANON-14 (ir.md 16.6 `result.zero_test`): a size compared with zero
+                self.expr(e0.lhs, Ctx("compared_order" if op not in ("==", "!=") else "operand", zero_test=True))
+                self.expr(e0.rhs, Ctx("compared_order" if op not in ("==", "!=") else "operand", zero_test=True))
+                return None
             if op in ("<", ">", "<=", ">="):
                 c2 = Ctx("compared_order", other=e0)
                 self.expr(e0.lhs, c2)
@@ -1889,6 +1939,10 @@ class FnCtx:
             if e0.node.type == "macro_invocation":
                 pass
         return None
+
+    def is_zero(self, e):
+        e = strip(e)
+        return e is not None and e.kind == "literal" and e.lit == "int" and e.name.strip() == "0"
 
     def is_nil(self, e):
         e = strip(e)
@@ -2009,6 +2063,9 @@ class FnCtx:
             pass
         if use in ("unknown",):
             r = {"use": "unknown", "lvl": "P1"}
+        if ctx.kw.get("zero_test") and s.construct == "chain" and s.body.get("stages") and \
+                s.body["stages"][-1]["name"] in ("count", "endIndex", "underestimatedCount"):
+            r["zero_test"] = True
         return r
 
     def closure(self, cl, element_of=None):

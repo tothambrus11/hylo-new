@@ -36,10 +36,10 @@ def _generated(rel, lex, sib):
 
 def skipped_file_fact(rel, size, reason, lex=None):
     d = {"fact": "file", "path": rel, "language": "swift", "lvl": "P0", "analysed": False,
-         "not_analysed_reason": reason, "size_bytes": size}
+         "reason": reason, "size_bytes": size}
     if lex is not None:
         d["head_comments"] = lex["head_comments"]
-        d["code_lines"] = lex["code_lines"]
+        d["code_lines_rle"] = FF.rle_first_count(lex["code_lines"])
         d["line_count"] = lex["line_count"]
     return d
 
@@ -203,7 +203,7 @@ def main(argv=None):
             if a.level == "F" and rel not in typed:
                 # codebook 6.2: at F, files outside the build are not analysed (a coverage figure, not a status)
                 fd["analysed"] = False
-                fd["not_analysed_reason"] = "not_in_build"
+                fd["reason"] = "not_in_build"
                 continue
             facts.extend(s.fact() for s in ff.sites)
         facts.extend(skipped)

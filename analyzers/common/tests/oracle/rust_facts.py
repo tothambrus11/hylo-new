@@ -418,6 +418,138 @@ for iid, rec, var_, vt in (("I48", "a", "a", "i32"), ("I49", "a", "a", "i32"), (
     fname = [x for x in C.facts if x.get("id") == lid][0]["function"]["name"]
     C.add(f"r-{iid}{rec}len", C.anc(F, f"{iid}.{rec}", "len"), "chain", {"stages": [M("len", "v0")]}, fn=fn(fname),
           values=[pv(fname, var_, vec(vt))], result=R("loop_bound", site=lid))
+
+# ======================================================================== spec v2 idioms (subset), IR 2 facts
+def lv_(name, var_, t, vid, **kw):
+    return V(vid, var_, t, bid=b(name, var_), decl="local", **kw)
+
+
+def rng_(lo, hi, v="v0"):
+    return A("range", value=v, lo=lo, hi=hi)
+
+
+SL = T("&[i32]", "i32")
+n = "idiom_I111_bound_equals_creation_length"
+loop("I111", n, idxloop([IV("i", init=start(), bound={"kind": "var", "name": "n", "tokens": "n"}, updates=[{"delta": 1}])],
+                        [acc("v0", ix("i"))], [upd("s", vt="i64")]),
+     [lv_(n, "a", T("Vec<i64>", "i64"), "v0", init={"kind": "sized", "length": {"tokens": "n"}, "lvl": "P1"})])
+n = "idiom_I112_bound_unrelated_prefix"
+loop("I112", n, idxloop([IV("i", init=start(), bound={"kind": "var", "name": "n", "tokens": "n"}, updates=[{"delta": 1}])],
+                        [acc("v0", ix("i"))], [upd("s", vt="f64")]), [pv(n, "a", T("&[f64]", "f64"))])
+n = "idiom_I113_slice_local_multi"
+chain("I113", n, "[", [S("[", "subscript", receiver="v0", args=[rng_({"base": "var", "k": "variable"}, {"base": "var", "k": "variable"})],
+                         origin=None)], [pv(n, "v", vec())],
+      bound("s", b(n, "s"), [{"kind": "source_of", "site": "r-I113b"}, {"kind": "source_of", "site": "r-I113c"}]))
+loop("I113", n, foreach(effects=[upd("t", vt="i32")], binding="ref"),
+     [lv_(n, "s", SL, "v0", init={"kind": "site_result", "site": "r-I113a", "lvl": "P1"})], rec="b")
+chain("I113", n, "len", [M("len", "v0")], [lv_(n, "s", SL, "v0", init={"kind": "site_result", "site": "r-I113a", "lvl": "P1"})],
+      R("operand"), rec="c")
+n = "idiom_I114_slice_passed_unknown"
+chain("I114", n, "[", [S("[", "subscript", receiver="v0", args=[rng_({"base": "var", "k": "variable"}, {"base": "absent"})], origin=None)],
+      [pv(n, "v", vec())], R("passed", callee={"name": "consume_view", "origin": "repo", "known_library": False}))
+n = "idiom_I115_whole_range_view_trap"
+C.add("r-I115", C.ancl(F, "NOSITE I115", "["), "chain",
+      {"stages": [S("[", "subscript", receiver="v0", args=[rng_({"base": "absent"}, {"base": "absent"})], origin=None)]},
+      fn=fn(n), values=[pv(n, "v", vec())], result=R("passed", callee={"name": "consume_view", "origin": "repo"}))
+n = "idiom_I116_const_bounds_slice_sum"
+chain("I116", n, "sum", [S("[", "subscript", receiver="v0", args=[rng_({"base": "start", "offset": 2, "k": "literal"},
+                                                                       {"base": "start", "offset": 5, "k": "literal"})], origin=None),
+                         M("iter", "stage:0"), M("sum", "stage:1")], [pv(n, "v", vec())], R("returned"))
+n = "idiom_I125_string_replace_eager"
+chain("I125", n, "replace", [M("replace", "v0", [A("literal", literal='"ab"', literal_kind="string"),
+                                                 A("literal", literal='"x"', literal_kind="string")])],
+      [pv(n, "s", T("&str", "char"))], R("returned"))
+n = "idiom_I128_retraversal_branches"
+chain("I128", n, "contains", [M("contains", "v0", [var("x")])], [pv(n, "a", vec())], R("returned"))
+chain("I128", n, "any", [it_(), M("any", "stage:0", [clo()])], [pv(n, "a", vec())], R("returned"), rec="b")
+n = "idiom_I129_nested_rerun_other_source"
+C.add("r-I129a", C.anc(F, "I129.a", "for"), "loop", foreach("v0", body_sites=["r-I129b"], binding="ref"), fn=fn(n),
+      values=[pv(n, "a", vec())])
+C.add("r-I129b", C.anc(F, "I129.b", "for"), "loop", foreach("v0", effects=[upd("n", rhs="const", vt="i64", cond=True)], binding="ref"),
+      fn=fn(n), values=[pv(n, "b", vec())])
+n = "idiom_I131_secondary_cursor_compaction"
+loop("I131", n, idxloop([IV("i", init=start(), bound=end(), updates=[{"delta": 1}]),
+                         IV("k", init={"kind": "start", "of": "v1", "offset": 0}, bound={"kind": "none"},
+                            updates=[{"delta": 1, "conditional": True}]) | {"secondary": True}],
+                        [acc("v0", ix("i")), acc("v1", ix("k"), mode="write")]),
+     [pv(n, "a", vec()), pv(n, "out", vec(mut=True), vid="v1")])
+n = "idiom_I132_foreach_var_index"
+loop("I132", n, foreach("v1", effects=[upd("s", vt="i32")], accesses=[acc("v0", {"indirect": True})]),
+     [pv(n, "a", vec()), pv(n, "idxs", vec("usize"), vid="v1")])
+n = "idiom_I133_derived_local_index"
+loop("I133", n, idxloop([IV("r", init=start(), bound={"kind": "var", "name": "rows", "from_size_of": "v0"}, updates=[{"delta": 1}])], [],
+                        loops=[{"syntax": "for_in", "anchor": C.ancl(F, "for c in 0..cols", "for"), "lvl": "P1",
+                                "induction": [IV("c", init=start(), bound={"kind": "var", "name": "cols"}, updates=[{"delta": 1}])],
+                                "accesses": [acc("v0", ix(("r", "var"), "c"))], "effects": [upd("s", vt="i32")]}]),
+     [pv(n, "a", vec())])
+n = "idiom_I134_header_subscript_outer"
+ROW = V("v1", "m[i]", T("Vec<i32>", "i32"), derived={"from": "v0", "how": "index", "index": ix("i")})
+C.add("r-I134a", C.anc(F, "I134.a", "for"), "loop",
+      idxloop([IV("i", init=start(), bound=end(), updates=[{"delta": 1}])], [acc("v0", ix("i"))], body_sites=["r-I134b"]),
+      fn=fn(n), values=[pv(n, "m", vec("Vec<i32>")), ROW])
+C.add("r-I134b", C.anc(F, "I134.b", "for"), "loop", foreach("v1", effects=[upd("s", vt="i32")], binding="ref"), fn=fn(n),
+      values=[pv(n, "m", vec("Vec<i32>")), ROW])
+n = "idiom_I135_bounds_check_guard"
+chain("I135", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"var": True})], origin=None)], [pv(n, "a", vec())],
+      R("returned"))
+C.add("r-I135len", C.anc(F, "I135.a", "len"), "chain", {"stages": [M("len", "v0")]}, fn=fn(n), values=[pv(n, "a", vec())],
+      result=R("guard", site="r-I135a"))
+n = "idiom_I137_resize_vec"
+chain("I137", n, "resize", [M("resize", "v0", [var("n"), lit(0)])], [pv(n, "v", vec(mut=True))], R("discarded"))
+n = "idiom_I139_generic_element_only"
+loop("I139", n, foreach(effects=[upd("n", rhs="const", vt="usize")], binding="value"),
+     [pv(n, "v", T("Vec<T>", "T", spelled="&Vec<T>"))])
+n = "idiom_I142_assert_in_loop"
+loop("I142", n, foreach(effects=[upd("s", vt="i32")], exits=[{"kind": "assert", "depends": ["element"]}]), [pv(n, "v", vec())])
+n = "idiom_I146_counting_foreach_trap"
+C.add("r-I146", C.ancl(F, "NOSITE I146", "for_each"), "chain",
+      {"stages": [M("for_each", "v0", [clo("other")])]}, fn=fn(n),
+      values=[V("v0", "(0..3)", T("Range<i32>", "i32", via="literal", lvl="P1"))], result=R("discarded"))
+n = "idiom_I147_repo_wrapper_call_trap"
+C.add("r-I147", C.ancl(F, "NOSITE I147", "contains"), "chain",
+      {"stages": [S("contains", args=[val("v0"), var("x")]) | {"decl": {"qualified": "contains", "origin": "repo", "lvl": "P1"}}]},
+      fn=fn(n), values=[pv(n, "v", vec())], result=R("returned"))
+n = "idiom_I148_user_method_trap"
+C.add("r-I148", C.ancl(F, "NOSITE I148", "len"), "chain",
+      {"stages": [M("len", "v0") | {"decl": {"qualified": "Counter::len", "origin": "repo", "lvl": "P1"}}]}, fn=fn(n),
+      values=[pv(n, "c", T("Counter", spelled="&Counter") | {"origin": "repo", "defines": []})], result=R("returned"))
+n = "idiom_I151_const_index_named"
+chain("I151", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"var": True, "constant": True, "names": ["CENTER"]})],
+                         origin=None)], [pv(n, "v", vec())], R("returned"))
+n = "idiom_I156_fixed_pair_record"
+ARR2 = T("[usize; 2]", "usize") | {"extent": 2}
+for rec, c_ in (("a", 0), ("b", 1)):
+    chain("I156", n, "[", [S("[", "subscript", receiver="v0", args=[A("index", index={"terms": [], "const": c_})], origin=None)],
+          [lv_(n, "sp", ARR2, "v0", init={"kind": "literal"})], R("bound"), rec=rec)
+n = "idiom_I165_size_compare_zero"
+chain("I165", n, "len", [M("len", "v0")], [pv(n, "v", vec())], R("operand", zero_test=True))
+n = "idiom_I171_descending_interior_start"
+loop("I171", n, idxloop([IV("i", init={"kind": "param"}, bound={"kind": "start", "of": "v0", "offset": 0, "inclusive": True},
+                            updates=[{"delta": -1}])], [acc("v0", ix("i"))],
+                        calls=[{"value": "v1", "name": "push", "args_from_elements": True}]),
+     [pv(n, "a", vec()), pv(n, "out", vec(mut=True), vid="v1")])
+n = "idiom_I172_modulo_wrap_neighbour"
+loop("I172", n, idxloop([IV("i", init=start(), bound=end(via_local="n"), updates=[{"delta": 1}])],
+                        [acc("v0", ix("i")), acc("v0", {"unknown": True})], [upd("s", rhs="elements", vt="i64")]),
+     [pv(n, "a", vec("i64"))])
+n = "idiom_I173_reversed_lockstep"
+loop("I173", n, idxloop([IV("i", init=end(), bound={"kind": "start", "of": "v0", "offset": 0, "inclusive": True}, updates=[{"delta": -1}])],
+                        [acc("v0", ix("i", const=-1)), acc("v1", ix("i", const=-1))],
+                        calls=[{"value": "v2", "name": "push", "args_from_elements": True}]),
+     [pv(n, "a", vec()), pv(n, "b", vec(), vid="v1"), pv(n, "out", vec(mut=True), vid="v2")])
+n = "idiom_I175_escaping_loop_position"
+loop("I175", n, idxloop([IV("i", init=start(), bound=end(), updates=[{"delta": 1}])], [],
+                        effects=[{"kind": "call", "callee": "use_at", "origin": "repo"}],
+                        calls=[{"value": "v0", "name": "use_at", "position": ix("i"), "syntax": "call"}]), [pv(n, "v", vec())])
+for rec in ("a", "b"):
+    loop("I176", "idiom_I176_conditional_compilation", foreach(effects=[upd("s", vt="i32")]), [pv("idiom_I176_conditional_compilation", "v", vec())],
+         rec=rec, ctx={"conditional": True, "lvl": "P0"})
+n = "idiom_I185_shift_left_in_place"
+loop("I185", n, idxloop([IV("i", init=start(), bound=end(off=-1), updates=[{"delta": 1}])],
+                        [acc("v0", ix("i"), mode="write"), acc("v0", ix("i", const=1))]), [pv(n, "a", vec(mut=True))])
+n = "idiom_I187_text_case_map"
+chain("I187", n, "to_uppercase", [M("to_uppercase", "v0")], [pv(n, "s", T("&str", "char"))], R("returned"))
+
 for f in ("idioms.rs", "vendor/vendored.rs", "gen/generated_sum.rs"):
     C.file_fact(f)
 

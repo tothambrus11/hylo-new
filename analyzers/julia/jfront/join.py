@@ -314,6 +314,11 @@ class Joiner:
         reached = nm > 0 or bool(ex)
         ff["x_reached"] = {"value": reached, "lvl": self.level, "x_methods": nm,
                            **({"x_executed_lines": ex} if ex is not None else {})}
+        if self.level == "F" and not reached:
+            # IR 2 section 16.4: at F a source file the build did not load is not analysed (`not_in_build`); its
+            # syntactic sites are not part of the F output (the comparison counts the coverage loss)
+            ff["analysed"] = False
+            ff["reason"] = "not_in_build"
         self.stats["files_reached"] = self.stats.get("files_reached", 0) + (1 if reached else 0)
         self.stats["files_julia"] = self.stats.get("files_julia", 0) + 1
         self.reach[path] = reached
@@ -414,15 +419,30 @@ def read_coverage(copy_root):
 def join_files(facts_in, typed_path, level, repo_root, facts_out, coverage=None):
     T = Typed(typed_path)
     J = Joiner(T, level, repo_root, coverage)
+    # pass 1: which files the level reached (file facts precede their sites, but decide before writing anything)
+    with open(facts_in) as fi:
+        for line in fi:
+            if '"fact": "file"' in line:
+                d = json.loads(line)
+                if d.get("language") == "julia" and d.get("analysed", True):
+                    J.file_reach(dict(d))
+    dropped = 0
     with open(facts_in) as fi, open(facts_out, "w") as fo:
         for line in fi:
             d = json.loads(line)
+            if d.get("fact") in ("site", "function") and level == "F" and \
+                    J.reach.get((d.get("anchor") or {}).get("path") or d.get("path"), True) is False:
+                dropped += d.get("fact") == "site"
+                continue
             if d.get("fact") == "run":
                 d["level"] = level
-                d["front_end"] = {"name": "julia-typed", "version": "0.1.0"}
+                d["front_end"] = {"name": "julia-typed", "version": "0.2.0"}
             elif d.get("fact") == "site":
                 J.join_site(d)
             elif d.get("fact") == "file" and d.get("language") == "julia" and d.get("analysed", True):
                 J.file_reach(d)
             fo.write(json.dumps(d, ensure_ascii=False) + "\n")
+    J.stats["files_reached"] = sum(1 for v in J.reach.values() if v)
+    J.stats["files_julia"] = len(J.reach)
+    J.stats["sites_dropped_not_in_build"] = dropped
     return J.stats, T.status

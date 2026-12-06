@@ -191,7 +191,69 @@
    "source": "std/src/net/tcp.rs `pub fn incoming(&self) -> Incoming<'_>` (rustc 1.97.0 rust-src); provided-infinite source (spec v2 T6)"
   }
  ],
- "operations": [],
+ "operations": [
+  {
+   "names": [
+    "+"
+   ],
+   "op": "concat",
+   "form": "eager",
+   "syntax": [
+    "operator"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 string operator+ (R-CANON-20); Rust `impl Add<&str> for String` (alloc/src/string.rs); conformance I119/I120"
+  },
+  {
+   "names": [
+    "+="
+   ],
+   "op": "append",
+   "form": "in_place",
+   "syntax": [
+    "operator"
+   ],
+   "when": {
+    "receiver_class": [
+     "string"
+    ]
+   },
+   "status": "U",
+   "source": "spec/CHANGELOG.md v2 §7 T8 string operator+= (R-CANON-20); Rust `impl AddAssign<&str> for String`"
+  },
+  {
+   "names": [
+    "from_utf8_lossy",
+    "from_utf8",
+    "from_utf16",
+    "from_utf16_lossy"
+   ],
+   "op": "collect",
+   "form": "eager",
+   "syntax": [
+    "call"
+   ],
+   "status": "U",
+   "source": "decoding constructors of String (alloc/src/string.rs), conformance I122 (collect, eager)"
+  },
+  {
+   "names": [
+    "into_owned"
+   ],
+   "op": "view",
+   "form": "lazy",
+   "syntax": [
+    "method"
+   ],
+   "status": "U",
+   "source": "Cow::into_owned after a decoding constructor: no traversal of its own (identity for R-CANON-0), conformance I122"
+  }
+ ],
  "collisions": [],
  "types": []
 }

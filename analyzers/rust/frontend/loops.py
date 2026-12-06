@@ -706,6 +706,8 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                     pass
                 else:
                     nf = self.index_nf(cs[1], ivnames, midpoints, ctx, source_txt=text(unparen(cs[0])))
+                    if not nf.get("terms") and "midpoint" not in nf and "indirect" not in nf:
+                        nf["k"] = self.index_kind(cs[1], ctx)[0]  # IR 2 §16.3: accesses not tied to an ivar
                 mode = _access_mode(x)
                 acc = {"value": self.vid(site, cs[0], ctx), "index": nf, "mode": mode, "syntax": "subscript",
                        "anchor": self.a(self._bracket(x), "["), "lvl": "P1"}

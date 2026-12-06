@@ -33,3 +33,22 @@ front end emitted for this access).
 positions are not a unit-step sequence, `R-LOOP-2` last bullet / `R-ACC-1`, provided access is
 contiguous) or `unknown` if the engine treats an `unknown` index as undecidable; `early_exit: count`
 (the bound 65 is not the size of `dst`, `R-LOOP-4`). Not a crash.
+
+## Conformance at spec v2 (front end 0.3.0, engine 2.0.0, 2026-12-06): failures whose facts I believe are right
+
+Classified from the per-level reports in `conformance-results.md`. The facts are in
+`/home/user/research-work/main-cpp/conf*/w<LEVEL>/facts.<LEVEL>.jsonl`; the engine was being changed in parallel while
+these were taken, so some may already be fixed.
+
+| Idiom | Level | What fails | Facts the front end supplies |
+|---|---|---|---|
+| I113.a, I114.a | P2-F | class of the source of `std::span<const int>(v).subspan(...)` | the temporary's type `std::span<const int>` (P2, `via: constructor`) and `v` as its argument; whether the class is the span's (`slice_view`) or the viewed vector's is an engine/expected-record question (R-CANON-0 identity views) |
+| I117.a | P2-F | `std::strlen(s.c_str())` is not an access `raw_view` | stage `c_str` (method) whose result is `passed` to `strlen` with `callee` origin; the ISO C list (T3) is the engine's |
+| I129.b, I130.a/b, I141.a | P2-F | retraversal group / passes | both traversal sites with the same binding ids of their sources (R-PASS-2 P1-P5 are engine rules) |
+| I131.a, I133.a, I139.a, I171.a | P2-F | `idiom` (and for I139 `context.generic`) | loop facts with induction variables, accesses and effects as before |
+| I132.a | P2-F | loop over `idxs` with `a[idx]` | loop with `element.names: [idx]` and access `a` at index `{terms: [{ivar: idx, coef: 1}]}` (R-UNIT-3a: element variables are loop variables) |
+| I134.a | P2-F | no record for the outer index loop | outer loop with ivar `i` normalised against `m`; the inner range-for's header stage `m[i]` now carries the index in the outer induction variable (`{terms: [{ivar: i, coef: 1}]}`) |
+| I170.a | P2-F | worklist loop | `condition_tests_empty` = vid of `st`, body calls `back`/`pop_back`/`push_back` on `st` |
+| I174.a | F only | no record for `std::copy(..., std::ostream_iterator<int>(os, " "))` | identical to P2/P3 (which pass) except `decl` and `result_type` from the compiler (`std::ostream_iterator<int>`) |
+| I183.a | P2-F | `consumption.mode` of `auto [a, b] = arr` | stage `{name: "=", syntax: "pattern", arity: 2}` with a literal index argument, result `bound` |
+| I200.a | P2-F | `site_status` of `std::regex_search(s, std::regex(...))` | stage `regex_search` qualified `std`, argument `s` typed `std::string`, a `std::regex` temporary |

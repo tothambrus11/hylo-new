@@ -1,7 +1,8 @@
 # C++ analyzers: front ends P1, P2, P3 and F (plus P0 by delegation)
 
-Status: prototype, 2026-12-06. Contract: `analyzers/README.md`; facts format: `analyzers/common/ir.md`
-(IR 1); decisions: the shared engine in `analyzers/common/engine/` (never this directory).
+Status: front end 0.3.0 (repair round D-023, frozen with spec v2), 2026-12-06. Contract: `analyzers/README.md`;
+facts format: `analyzers/common/ir.md` (IR 2, section 16); decisions: the shared engine in `analyzers/common/engine/`
+(never this directory). What changed in the repair round: section 4.
 
 | File | Purpose |
 |---|---|
@@ -10,10 +11,13 @@ Status: prototype, 2026-12-06. Contract: `analyzers/README.md`; facts format: `a
 | `cppfe/syntax.py` | the syntax-tree front end (tree-sitter): candidates, chains, loops, recursion, results, macro bodies; P2 types |
 | `cppfe/clangsem.py` | the semantic oracle on libclang (Python bindings): declarations, types, macros, instantiations, clang-tidy verdicts |
 | `cppfe/semantic.py` | how the Clang front end is driven: P3 (guessed flags, no build) and F (the project's build, compile database) |
-| `cppfe/facts.py`, `cppfe/repo.py` | file discovery, lexical include graph, `file` facts, one facts file per run |
+| `cppfe/facts.py`, `cppfe/repo.py` | file discovery (R-LANG), lexical include graph, `file` and `function` facts, size cap, time limits, one facts file per level |
+| `cppfe/filectx.py` | lexical per-file facts: language by R-LANG-1/2, code lines, codebook v2 path/head-comment context rules |
+| `cppfe/preproc.py` | lexical conditional-compilation structure (F7, F-PREPROC parse variants), bare macro lines |
+| `run_units.py` | the main-study walk (checkout, eligibility, replacement) and P1/P2 runs; the pilot in-sample rerun |
 | `cppfe/run.py` | wrapper: front end, engine, `records.jsonl`, `run.json` |
 | `cppfe/typespell.py`, `cppfe/table.py` | type spellings (canonical form, element type); read-only access to `spec/tables/cpp.json` (+ additions) |
-| `tests/` | unit tests (`python -I -m unittest discover -s analyzers/cpp/tests`) |
+| `tests/` | unit tests (`python -I -m unittest discover -s analyzers/cpp/tests`); `test_regressions.py`: one test per front-end defect of the pilot error analysis, from its real case |
 | `conformance/run_conformance.sh` | every level on `spec/conformance/cpp`, compared with `compare.py` |
 | `pilot-runs/` | `run.json` of every level on the pilot units, `run_pilot.sh`, the pairwise comparisons |
 | `conformance-results.md`, `ir-requests.md`, `engine-issues.md` | results and the requests to the shared parts |

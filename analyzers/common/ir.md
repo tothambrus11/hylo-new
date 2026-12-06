@@ -13,7 +13,8 @@ entry keep working.
 | 2026-12-06 | IR 1, first complete version. |
 | 2026-12-06 | Added optional site field `instantiations` (F only: concrete type arguments seen for a generic site, §5.5), optional effect `rhs` value `index` (the update reads an induction variable or enumerate counter as a number, §7.6), optional `bound.from_size_of` (a bound variable computed from the size of a source, e.g. `rows = a.size() / cols`, §7.1), the `result.use` value `assignment_target` (§11: the construct, a subscript, is the target of an assignment, `v[k] = x`), optional `conditional` on body calls (§7.3: the call is under a condition in the body, needed by the `filter` idiom), and the convention that a loop fact **without** `effects` means the body was not analysed (§7). |
 | 2026-12-06 (spec v1 update) | Optional fields adopted from the front-end teams' requests (the `x_` spellings stay accepted; see §15): stage `mode` (`read`/`write`/`readwrite` for a subscript that is assigned or compound-assigned; Swift R1, Julia R8, Rust R6), stage `optional_chain`, `implicit_self` (Swift R2, R5), `decl.trait` (Rust R3), stage `comprehension_of` (Julia R1), closure `passes_param_to` (Swift R3), `file.imports` (Swift R4, Julia R9), loop `header_filter` (Swift R7), access `subscripts` (Julia R3), type `method_table` (Julia R4), result `from_closure` (Rust R8) and `compound_op` (Rust R6), body-call `syntax` (`method`/`call`; Julia E4); `var_type`, `receiver_is_iterator` and `element_ref` may be `{value, lvl}` boxes (Swift and Julia `var_type` request, Rust R2, R15; the spelling `<field>` + `x_<field>_lvl` is converted to a box). No field was removed or narrowed. |
-| 2026-12-06 (spec v2, IR 2) | Optional additions only, all in §16 (no field removed or narrowed; an IR 1 file is a valid IR 2 file). **Site status** (R-STATUS, §16.2): `binding.declared_in`, `binding.decl_at`; type `origin`, `module`, `decl_at`, `defines`, `tuple`, `element_is_reference`, `extent`; value `from_call`, `sequence_uses`, `searched`; stage `decl` gains `path`, `line`, `module`, `kind`, `owner`, `mutating` and origin `third_party`. **Index kind** (R-ACCESS, §16.3): index normal form `k`, `constant`, `names`, `key`, `value`; the engine reads the `index` of an `index` argument whether or not it carries `value` (E-RUSTIDX). **Language and files** (R-LANG, §16.4): run `repo_has_c_files`; file `cpp_only_token`, `analysed`, `not_analysed_reason`, `code_lines`, `line_count`, `size_bytes`; `language` admits `c` `objc` `objcpp` `other`. **Region frame** (§16.5, `main-study/region-frame.md` §2): new fact `function` (`id`, `path`, `kind`, `name`, `start`, `end`, `parent`, `outermost`); site `function.kind` admits `closure`, `accessor`, `short_form`. **Other v2 rules** (§16.6): creation lengths (`binding.init.length`, bound `tokens`), operand kinds (`literal_kind`, `operand_role`, `charset`), loop variables (`secondary`, `element.destructured`, loop `locals`), implicit conversions (`implicit_conversion`), conditional compilation (`context.conditional`, `context.compiled`), cursor continuation (ivar `continues`), guards and last-element tests (`result.use` `guard`, `last_element_test`), exits `assert`/`panic`/`abort`, element-storage facts for R-MUT (access `through`, call `mutating`), worklist/draining/re-sliced loops (`condition_tests_empty`, `drains`, `reslices`), conditional data flow (`result.use` `branch_of_conditional`), size compared with zero (`result.zero_test`), splats (argument kind `splat`), destructuring (stage syntax `pattern`), implicit constructions (stage `implicit`), macro facts (`macro.defined_in_repo` for arguments, `macro.expansion_time`). |
+| 2026-12-06 (spec v2, IR 2) | Optional additions only, all in §16 (no field removed or narrowed; an IR 1 file is a valid IR 2 file). **Site status** (R-STATUS, §16.2): `binding.declared_in`, `binding.decl_at`; type `origin`, `module`, `decl_at`, `defines`, `tuple`, `element_is_reference`, `extent`; value `from_call`, `sequence_uses`, `searched`; stage `decl` gains `path`, `line`, `module`, `kind`, `owner`, `mutating` and origin `third_party`. **Index kind** (R-ACCESS, §16.3): index normal form `k`, `constant`, `names`, `key`, `value`; the engine reads the `index` of an `index` argument whether or not it carries `value` (E-RUSTIDX). **Language and files** (R-LANG, §16.4): run `repo_has_c_files`; file `cpp_only_token`, `analysed`, `reason`, `code_lines` (list) / `code_lines_rle`, `line_count`, `size_bytes`; `language` admits `c` `objc` `objcpp` `other`. **Region frame** (§16.5, `main-study/region-frame.md` §2): new fact `function` (`id`, `path`, `kind`, `name`, `start`, `end`, `parent`, `outermost`); site `function.kind` admits `closure`, `accessor`, `short_form`. **Other v2 rules** (§16.6): creation lengths (`binding.init.length`, bound `tokens`), operand kinds (`literal_kind`, `operand_role`, `charset`), loop variables (`secondary`, `element.destructured`, loop `locals`), implicit conversions (`implicit_conversion`), conditional compilation (`context.conditional`, `context.compiled`), cursor continuation (ivar `continues`), guards and last-element tests (`result.use` `guard`, `last_element_test`), exits `assert`/`panic`/`abort`, element-storage facts for R-MUT (access `through`, call `mutating`), worklist/draining/re-sliced loops (`condition_tests_empty`, `drains`, `reslices`), conditional data flow (`result.use` `branch_of_conditional`), size compared with zero (`result.zero_test`), splats (argument kind `splat`), destructuring (stage syntax `pattern`), implicit constructions (stage `implicit`), recursion `params` and `exits` (R-REC, R-IDIOM), macro facts (`macro.defined_in_repo` for arguments, `macro.expansion_time`). |
+| 2026-12-06 (IR 2 correction, same day, before any front end shipped it) | **Renamed to match the v2 tooling** (`main-study/tools/build_regions.py`, `docs/validation.md`): file `code_lines` is now a **flat list of line numbers**; the run-length form is `code_lines_rle` = `[[first, count], …]` (the first IR 2 text used `code_lines` for `[[first, last], …]` ranges: do not emit that form); file `not_analysed_reason` is now `reason` (the old name stays accepted). `python3 -m engine --frame` now writes tool-readable `file` entries (with the engine's `code_role`, `vendored`, `generated` decisions) and the `function` facts, instead of a partition (the partition is `build_regions.py`'s job). Front ends still do not report `code_role`/`vendored`/`generated` (codebook decisions, §16.4). |
 
 ---
 
@@ -794,15 +795,18 @@ file of the checkout they examined, including the files they did not analyse.
 | `language` | file | as before, now any of `cpp rust swift julia c objc objcpp other`: the language the **front end** treated the file as (informative; the engine's R-LANG decision is what the records carry) |
 | `cpp_only_token` | file (`.h` files) | `{value: bool, token}`: a C++-only token was seen outside comments and string literals (`namespace`, `template`, `class`, `typename`, `constexpr`, `nullptr`, an access specifier, `::`, an `#include` of an extension-less standard header) (R-LANG-2 step 1); `token` = the first one seen |
 | `analysed` | file | `false` when the front end did not analyse the file; default `true` |
-| `not_analysed_reason` | file | `outside_population` (its extension is not one of the language's), `size_cap`, `time_limit`, `parse_failure`, `not_in_build` (F: no compile command / not loaded), `generated_excluded` |
-| `code_lines` | file | the in-scope code lines (non-blank and not only comment), as a run-length list of inclusive 1-based line ranges `[[first, last], …]` (region frame §1.1) |
+| `reason` | file | why not analysed (with `analysed: false`): `outside_population` (its extension is not one of the language's), `size_cap`, `time_limit`, `parse_failure`, `not_in_build` (F: no compile command / not loaded; F front ends must emit a file fact with this reason for every source file outside the build, so the comparison can count coverage), `generated_excluded`. (`not_analysed_reason` accepted as an alias.) |
+| `code_lines` | file | the in-scope code lines (non-blank and not only comment) as a **flat list of 1-based line numbers** (region frame §1.1) |
+| `code_lines_rle` | file | the same, run-length encoded: `[[first, count], …]` (use one of the two) |
 | `line_count`, `size_bytes` | file | the file's number of lines and size in bytes (the D-023 size cap) |
 
 `code_role`, `vendored` and `generated` are codebook decisions (R-CTX-ROLE, R-CTX-VENDOR,
 R-CTX-GEN): the engine derives them from `path`, `head_comments`, `is_submodule`,
 `identical_upstream` and `build_role` exactly as for site records, and writes them, with the
 function spans, into the region-frame output (`python3 -m engine --frame FRAME.jsonl`, §16.5), so
-that the frame and the records agree on scope.
+that the frame and the records agree on scope. The frame output is a JSON-lines file of `file` entries
+`{fact: "file", path, language, language_basis, code_lines_rle, code_role, vendored, generated, analysed, reason}` and the
+`function` facts, the input format of `main-study/tools/build_regions.py`.
 
 ### 16.5 Function facts (region frame, `main-study/region-frame.md` §2)
 
@@ -830,8 +834,9 @@ candidate (level P1 and above):
 
 Site facts keep `function.id`; site `function.kind` now also admits `closure`, `accessor` and
 `short_form`. The engine builds the region partition of region-frame §1 (function regions from
-`outermost` functions, 200-line parts, 50-line blocks of the remaining `code_lines`; a line shared by
-two definitions belongs to the first) with `python3 -m engine --frame` (module `engine/regions.py`).
+`outermost` functions, 200-line parts, 50-line blocks of the remaining code lines; a line shared by
+two definitions belongs to the first) in `main-study/tools/build_regions.py`, from these facts or from the engine's
+`--frame` output (module `engine/regions.py`).
 
 ### 16.6 Facts for the other version 2 rules
 
@@ -862,13 +867,14 @@ two definitions belongs to the first) with `python3 -m engine --frame` (module `
 | R-UNIT-3g | `reslices` | loop | vid of the local view that the body reassigns to a slice of itself |
 | R-CANON-19 | argument kind `splat` | argument | `xs...` passed as an argument (`value` = vid) |
 | R-UNIT-11 | stage syntax `pattern` | stage | destructuring a sequence into a fixed number of names (`a, b = v`, `let [a, b] = v[..]`); `arity` = number of names, `name` = `=` |
+| R-REC, R-IDIOM | `params`, `exits` | recursion | `params`: vids of every sequence parameter derived in the recursive call (two for a lockstep comparison of two sequences; `param` stays the first); `exits`: early returns, same shape as loop exits (§7.5), e.g. `{kind: "return", depends: ["element"], returns: "const"}` for a return on a mismatch |
 | R-ANCHOR-7 | `implicit` | stage | the stage is an implicit construction (no spelled token); its `anchor` is the enclosing call's name |
 
 ### 16.7 Front-end checklist for version 2 (CHANGELOG v2 §7, F1–F9)
 
 | Item | Facts |
 |---|---|
-| F1 language and files | a `file` fact per file examined, with `analysed`/`not_analysed_reason`, `cpp_only_token` for `.h`, `code_lines`, `line_count`, `size_bytes`; `run.repo_has_c_files` |
+| F1 language and files | a `file` fact per file examined, with `analysed`/`reason`, `cpp_only_token` for `.h`, `code_lines` or `code_lines_rle`, `line_count`, `size_bytes`; `run.repo_has_c_files`; at F a file fact with `analysed: false, reason: not_in_build` for each source file outside the build |
 | F2 creation lengths | `binding.init.length`, bound `tokens` |
 | F3 operand kinds | `literal_kind`, `charset`, `value` arguments with types |
 | F4 loop variables | `element`, `element.destructured`, ivar `secondary`, loop `locals` |

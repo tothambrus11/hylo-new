@@ -135,7 +135,10 @@ def build_loop_units(eng, s):
             owners = {owner[i] for i in ivs if i in owner}
             if owners:
                 min(owners, key=lambda x: x.depth).calls.append((c, n))
-            elif c.get("args_from_elements") or c.get("result_to_ivar") or c.get("element_ref") == "kept":
+            elif c.get("args_from_elements") or c.get("result_to_ivar") or c.get("element_ref") == "kept" or \
+                    (c.get("value") and c.get("value") in (n.loop.get("condition_tests_empty"), (n.loop.get("drains") or {}).get("value"),
+                                                           n.loop.get("reslices"))):
+                # R-UNIT-3f/g/i: the worklist / draining / re-sliced container's calls belong to the loop
                 n.calls.append((c, n))
             else:
                 stray.append(("call", c, n))
@@ -218,7 +221,7 @@ def body_order(eng, n, u, src_key=None):
         else:
             return "sequenced"
     for x in exits:
-        if x.get("kind") in ("return", "throw", "try", "goto"):
+        if x.get("kind") in ("return", "throw", "try", "goto") or (x.get("kind") == "condition" and "element" in (x.get("depends") or [])):
             return "sequenced"
         if x.get("kind") == "break" and not any(e.get("kind") == "assign" and e.get("rhs") == "const" for e in effects):
             return "sequenced"
@@ -340,6 +343,9 @@ def _build_node(eng, s, n, nodes):
                         for t in (a.get("index") or {}).get("terms", []) or []) or \
         any(iv.get("derived") for iv in n.ivars.values())
     if not integer_index and any(iv.get("kind") == "integer" for iv in n.ivars.values()) and n.acc:
+        integer_index = True
+    if not integer_index and any(n.ivars.get(t["ivar"], {}).get("kind") == "integer" for c, _ in n.calls
+                                 for t in (c.get("position") or {}).get("terms", []) or []):
         integer_index = True
     if integer_index:
         u.kind = "index_loop"
@@ -652,8 +658,11 @@ def _source_req(eng, u, n, src, info, vals, order, data_exit, prefix, lockstep_e
     rkeys = {_ixkey(a.get("index")) for a in reads}
     if writes and reads and any(_ixkey(w.get("index")) not in rkeys for w in writes):
         u.write_behind.add(src.key)
-        req["passes"] = ax_max("passes", req["passes"], "multi")     # read ahead and write behind: two positions
-        rules.add("R-PASS-4")
+        if used_ivars and all(_ivar_shape(ivars.get(nm, {}))[0] == "inc" for nm in used_ivars) and \
+                any((w.get("index") or {}).get("const", 0) < max((r.get("index") or {}).get("const", 0) for r in reads)
+                    for w in writes):
+            req["passes"] = ax_max("passes", req["passes"], "multi")   # forward: read ahead, write behind (two positions)
+            rules.add("R-PASS-4")
     # ---- exhaustion and size
     reading_calls = [c for c in calls if _call_op(eng, c) in ("back", "front", "erase") or
                      (_call_op(eng, c) is None and c.get("position") is not None)]
@@ -689,9 +698,11 @@ def _source_req(eng, u, n, src, info, vals, order, data_exit, prefix, lockstep_e
         if op in ("back", "front"):
             if op == "back":
                 req["direction"] = ax_max("direction", req["direction"], "reverse_only")
+                req["size"] = ax_max("size", req["size"], "finite")     # R-SIZE-2
             continue
         if op == "erase" and (ent.get("args") or {}).get("at_back"):
             req["direction"] = ax_max("direction", req["direction"], "reverse_only")
+            req["size"] = ax_max("size", req["size"], "finite")
         if op == "append":
             mut.append("append")
         elif op in ("insert", "erase"):

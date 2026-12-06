@@ -2,65 +2,78 @@
  "file": "/home/user/research/analyzers/common/tests/results/rust.p0.records.jsonl",
  "profile": "full",
  "schema_checker": "jsonschema 4.26.0",
- "lines": 144,
- "records": 144,
- "sites": 144,
+ "lines": 240,
+ "records": 240,
+ "sites": 236,
  "instantiations": 0,
- "errors": 0,
- "warnings": 2,
+ "files": 4,
+ "by_site_status": {
+  "undetermined": 233,
+  "site": 3
+ },
+ "by_access_class": {
+  "structural": 17,
+  "computed_index": 36,
+  "size_query": 25,
+  "raw_view": 1,
+  "const_index": 1
+ },
+ "errors": 38,
+ "warnings": 3,
  "by_code": {
-  "warning:RES-PARTLY-UNKNOWN": 2
+  "warning:RES-PARTLY-UNKNOWN": 3,
+  "error:INDEX-KIND": 38
  },
  "satisfaction_per_axis": {
   "passes": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   },
   "direction": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   },
   "access": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   },
   "size": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   },
   "position": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   },
   "stability": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   },
   "mutation": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   },
   "element": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   },
   "order": {
    "satisfied": 0,
    "not_satisfied": 0,
-   "undecidable": 144
+   "undecidable": 236
   }
  },
  "findings": [
   {
-   "line": 42,
+   "line": 72,
    "anchor": "idioms.rs:24:14",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
@@ -68,12 +81,324 @@
    "rule": "schema.md 6 (interpretation A3)"
   },
   {
-   "line": 116,
+   "line": 75,
+   "anchor": "idioms.rs:41:11",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (erase) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 85,
+   "anchor": "idioms.rs:81:7",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (insert) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 102,
+   "anchor": "idioms.rs:159:27",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 103,
+   "anchor": "idioms.rs:159:34",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 124,
+   "anchor": "idioms.rs:297:13",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 125,
+   "anchor": "idioms.rs:300:13",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 126,
+   "anchor": "idioms.rs:313:14",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 129,
+   "anchor": "idioms.rs:356:15",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (erase) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 130,
+   "anchor": "idioms.rs:368:15",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (insert) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 135,
+   "anchor": "idioms.rs:420:25",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 136,
+   "anchor": "idioms.rs:424:10",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 144,
    "anchor": "idioms.rs:451:32",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "op: partly unknown with resolution P0",
    "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 146,
+   "anchor": "idioms.rs:458:10",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 147,
+   "anchor": "idioms.rs:458:42",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 149,
+   "anchor": "idioms.rs:464:17",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 156,
+   "anchor": "idioms.rs:493:24",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 162,
+   "anchor": "idioms.rs:558:6",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 165,
+   "anchor": "idioms.rs:574:23",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 170,
+   "anchor": "idioms.rs:613:17",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 171,
+   "anchor": "idioms.rs:630:15",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 174,
+   "anchor": "idioms.rs:643:20",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 175,
+   "anchor": "idioms.rs:647:20",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 184,
+   "anchor": "idioms.rs:725:16",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 186,
+   "anchor": "idioms.rs:746:19",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 188,
+   "anchor": "idioms.rs:763:23",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 191,
+   "anchor": "idioms.rs:771:24",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 200,
+   "anchor": "idioms.rs:864:6",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 202,
+   "anchor": "idioms.rs:873:15",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 203,
+   "anchor": "idioms.rs:874:15",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 204,
+   "anchor": "idioms.rs:884:16",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 206,
+   "anchor": "idioms.rs:889:6",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 212,
+   "anchor": "idioms.rs:912:25",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 213,
+   "anchor": "idioms.rs:912:33",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 214,
+   "anchor": "idioms.rs:915:17",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 215,
+   "anchor": "idioms.rs:915:26",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 223,
+   "anchor": "idioms.rs:980:6",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 226,
+   "anchor": "idioms.rs:1005:30",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "op: partly unknown with resolution P0",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 230,
+   "anchor": "idioms.rs:1018:6",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 231,
+   "anchor": "idioms.rs:1018:17",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
+  },
+  {
+   "line": 233,
+   "anchor": "idioms.rs:1043:50",
+   "code": "INDEX-KIND",
+   "severity": "error",
+   "message": "stage 0 (index_read) of an access site without args.k",
+   "rule": "codebook R-ACCESS index kinds (V-5)"
   }
  ]
 }

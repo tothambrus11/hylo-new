@@ -272,7 +272,8 @@ class Engine:
             used.add(o)
         self.summary["duplicate_anchors"] = dup
         # one file record per examined file (schema §3.5, R-LANG)
-        for pth in sorted(p for p in files):
+        # also for files that hold candidates but have no file fact (analysed), so coverage is complete
+        for pth in sorted(set(files) | {p for p in self.file_lang if p}):
             lang_, basis_ = self.file_lang.get(pth) or V2.file_language(pth, files.get(pth), rhc)
             recs.append(V2.file_record(self, pth, files.get(pth), lang_, basis_))
         for r in recs:
@@ -559,8 +560,23 @@ class Engine:
                 self.multi_uses.pop(s["id"], None)
         self._canonicalise(u, s)
         if not u.stages:
-            self._reject_rule = "R-CANON-0"
+            self._reject_rule = "R-EXCL-12" if "R-EXCL-12" in u.rules else "R-CANON-0"
             return None       # only identity adaptors (R-CANON-0): nothing traverses here
+        if loop_terminal is None and len(u.stages) == 1 and u.stages[0].op == "collect" and \
+                (u.stages[0].raw or {}).get("syntax") == "constructor":
+            # R-EXCL-3 v2 boundary: a conversion of a named value to the same class and element unit
+            raw = u.stages[0].raw
+            args = [a for a in raw.get("args") or [] if a.get("kind") == "value"]
+            rt = type_info({"types": [{"canonical": raw.get("spelled") or raw.get("name")}]}, self.table)
+            ins = [x for k, x in u.stages[0].inputs if k == "src"]
+            if len(args) == 1 and len(ins) == 1 and rt.known and u.sources[ins[0]].ti.known and \
+                    u.sources[ins[0]].ti.cls == rt.cls and (u.sources[ins[0]].ti.unit or None) == (rt.unit or None):
+                self._reject_rule = "R-EXCL-3"
+                return None
+        if loop_terminal is None and len(u.stages) == 1 and u.stages[0].op == "for_each" and u.order and \
+                all(u.sources[k].ti.cls == "integer_range" for k in u.order):
+            self._reject_rule = "R-EXCL-8"      # R-EXCL-8 v2: a counting for_each over an integer range
+            return None
         self._kind_chain(u, s)
         self._result(u, s)
         self._requirements_chain(u, s)
@@ -658,7 +674,9 @@ class Engine:
                                                                    e.get("find_char_is_find") or e["op"] in ("search_subseq",
                                                                                                             "contains")):
                 kind_ = None
-                for a in st.get("args") or []:
+                rx = any(a.get("kind") == "literal" and (a.get("literal_kind") or V2.literal_kind(a.get("literal"))) == "regex"
+                         for a in st.get("args") or [])
+                for a in ([] if rx else (st.get("args") or [])):
                     k = a.get("kind")
                     if k == "literal":
                         lt = str(a.get("literal", ""))
@@ -681,6 +699,8 @@ class Engine:
                     if k == "variable" and e.get("find_char_is_find"):
                         kind_ = "elem"
                         break
+                if rx:
+                    kind_, pattern = "regex", None
                 recv_string = False
                 r_ = st.get("receiver")
                 if r_ and r_.startswith("stage:"):
@@ -825,6 +845,14 @@ class Engine:
                         u.rules.add("R-PAR")
                 elif k == "literal" and e["op"] == "search_subseq":
                     pass
+            if e["op"] == "replace" and stg.form != "in_place" and pattern is None:
+                # R-OP replace (eager, v2): a sequence pattern is a source (as search_subseq)
+                pa = next((a for a in st.get("args") or [] if a.get("kind") in ("literal", "value")), None)
+                if pa is not None and ((pa.get("kind") == "literal" and (pa.get("literal_kind") or V2.literal_kind(pa.get("literal"))) == "string")
+                                       or (pa.get("kind") == "value" and pa.get("value") in vals and
+                                           type_info(vals[pa["value"]], self.table).cls == "string")):
+                    pattern = pa
+                    stg.flags["seq_pattern"] = True
             if e.get("set_arg") and pattern is None:
                 # find with a set argument (R-OP v2): the set is a source, scanned again for every element
                 sa = next((a for a in st.get("args") or [] if a.get("kind") in ("literal", "value")), None)
@@ -1011,7 +1039,11 @@ class Engine:
         else:
             if lo.get("base") == "start" and lo.get("offset"):
                 x = Stage("drop", "lazy", native="range lo", implicit=True)
-                x.args["k"] = "literal"
+                x.args["k"] = "literal" if lo.get("k", "literal") == "literal" else "constant"
+                out.append(x)
+            if hi.get("base") == "start" and hi.get("offset") is not None:
+                x = Stage("take", "lazy", native="range hi", implicit=True)   # R-CANON-7 v2: two constant bounds
+                x.args["k"] = "literal" if hi.get("k", "literal") == "literal" else "constant"
                 out.append(x)
             if hi.get("base") == "end" and hi.get("offset"):
                 x = Stage("drop_last", "lazy", native="range hi", implicit=True)
@@ -1220,7 +1252,8 @@ class Engine:
                 if any(V2.from_end(ix) for ix in ixs):
                     st.args["from_end"] = True
                 u.res.use("op", max((lv(ix, st.lvl) for ix in ixs), key=lambda l: RANK[l]))
-                if st.op not in ("index_read", "index_write", "nth") or len(ixs) != 1 or kinds[0] != "literal":
+                if st.op not in ("index_read", "index_write", "nth") or len(ixs) != 1 or kinds[0] != "literal" or \
+                        st.syntax == "pattern":
                     if st.op == "nth" and k in ("literal", "constant"):
                         st.op, st.form = "index_read", "terminal"
                     continue
@@ -1920,6 +1953,11 @@ class Engine:
             req = base()
             exhausted = None
             pending_order = False
+            if src.flags.get("pattern") and path and u.stages[path[0]].op == "replace":
+                req.update(passes="multi", order="sequenced")      # the pattern of an eager replace: as search_subseq
+                src.role = "input"
+                u.req[key] = req
+                continue
             if src.flags.get("set"):
                 req["passes"] = "restartable"
                 src.role = "input"
@@ -1980,6 +2018,8 @@ class Engine:
                     st = u.stages[i]
                     if src.sink_kind == "append":
                         req["mutation"] = ax_max("mutation", req["mutation"], ["append"])
+                    elif src.sink_kind == "structural":
+                        req["mutation"] = ax_max("mutation", req["mutation"], ["structural"])
                     else:
                         req["mutation"] = ax_max("mutation", req["mutation"], ["assign"])
             # R-OP merge v2: sorted difference a - b: b is not exhausted
@@ -2050,7 +2090,7 @@ class Engine:
                     u.rules.add("R-SCOPE-TEXT")
             # inner_required for flatten
             for i in path:
-                if u.stages[i].op in ("flatten", "flat_map"):
+                if u.stages[i].op in ("flatten", "flat_map") and not (u.stages[i].entry or {}).get("text_op"):
                     u.inner[key] = delta("finite") if exhausted else base()
                     if req.get("order") == "sequenced" and u.stages[i].form == "eager":
                         u.inner[key]["order"] = "sequenced"     # R-OP flatten v2: the inner order is observable
@@ -2170,6 +2210,14 @@ class Engine:
         key = self._src(u, s, p, st)
         src = u.sources[key]
         st.inputs = [("src", key)]
+        extra = []
+        for pv in rec.get("params") or []:
+            if pv in vals and pv != rec.get("param"):
+                k2 = self._src(u, s, vals[pv], st)
+                st.inputs.append(("src", k2))
+                extra.append(k2)
+        exits = [x for x in rec.get("exits") or [] if x.get("kind") not in ("assert", "panic", "abort")]
+        data_exit = any("element" in (x.get("depends") or []) for x in exits)
         req = base()
         calls = rec.get("calls", []) or []
         kinds = {((c.get("derivation") or {}).get("kind")) for c in calls}
@@ -2177,8 +2225,8 @@ class Engine:
         if not calls:
             req = unknown_vec()
         elif kinds <= {"drop_front"}:
-            if rec.get("base_case") in ("empty", "size_le_1"):
-                req["size"] = "finite"
+            if rec.get("base_case") in ("empty", "size_le_1") and not data_exit:
+                req["size"] = "finite"         # R-REC v2: finite only without a data exit
         elif kinds <= {"drop_back"}:
             req.update(direction="reverse_only", size="finite")
         elif kinds & {"split_first", "split_second"}:
@@ -2208,15 +2256,24 @@ class Engine:
             if kinds <= {"drop_front", "drop_back"}:
                 u.idiom = "fold"
                 u.rules.add("R-IDIOM")
-        elif not sh:
+        elif not sh and not data_exit:
             req["order"] = U
         else:
             req["order"] = "sequenced"
+        if data_exit and kinds <= {"drop_front", "drop_back"} and calls:
+            # R-IDIOM v2 recursion list: compare (heads of two sequences), find/any_all (return on a matching head)
+            u.idiom = "compare" if extra else ("find" if any(x.get("returns") in ("element", "position") for x in exits)
+                                               else "any_all")
+            u.rules.add("R-IDIOM")
         src.role = "input"
         u.req[key] = req
+        for k2 in extra:
+            u.req[k2] = copy.deepcopy(req)
+            u.sources[k2].role = "input"
+            u.used[k2] = copy.deepcopy(req)
         res = s.get("result") or {}
         u.consumption = {"mode": "scalar", "into": None} if res else {"mode": U, "into": None}
-        u.early = "none"
+        u.early = "data" if data_exit else "none"
         u.used[key] = copy.deepcopy(req)
         self._finish_generic(u)
         return u

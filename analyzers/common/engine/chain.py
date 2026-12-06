@@ -34,7 +34,8 @@ class Stage:
         if self.native:
             d["native"] = self.native
         if self.syntax:
-            d["syntax"] = {"constructor": "call", "property": "method", "comprehension_clause": "comprehension"}.get(
+            d["syntax"] = {"constructor": "call", "property": "method", "comprehension_clause": "comprehension",
+                           "pattern": "subscript"}.get(
                 self.syntax, self.syntax)
         ins = []
         for kind, x in self.inputs:

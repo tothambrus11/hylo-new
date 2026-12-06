@@ -125,6 +125,16 @@
     "analysed": {
      "type": "boolean"
     },
+    "reason": {
+     "enum": [
+      "outside_population",
+      "size_cap",
+      "time_limit",
+      "parse_failure",
+      "not_in_build",
+      "generated_excluded"
+     ]
+    },
     "not_analysed_reason": {
      "enum": [
       "outside_population",
@@ -136,6 +146,13 @@
      ]
     },
     "code_lines": {
+     "type": "array",
+     "items": {
+      "type": "integer",
+      "minimum": 1
+     }
+    },
+    "code_lines_rle": {
      "type": "array",
      "items": {
       "type": "array",
@@ -2290,6 +2307,18 @@
     },
     "combine": {
      "$ref": "#/$defs/closure"
+    },
+    "params": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "exits": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/exit"
+     }
     },
     "lvl": {
      "$ref": "#/$defs/lvl"

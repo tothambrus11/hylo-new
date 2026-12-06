@@ -2,69 +2,90 @@
  "file": "/home/user/research/analyzers/common/tests/results/cpp.oracle.records.jsonl",
  "profile": "full",
  "schema_checker": "jsonschema 4.26.0",
- "lines": 114,
- "records": 114,
- "sites": 113,
+ "lines": 188,
+ "records": 188,
+ "sites": 177,
  "instantiations": 1,
+ "files": 10,
+ "by_site_status": {
+  "site": 176,
+  "undetermined": 1
+ },
+ "by_access_class": {
+  "structural": 6,
+  "size_query": 5,
+  "computed_index": 6,
+  "raw_view": 2,
+  "const_index": 11,
+  "slice": 3
+ },
  "errors": 0,
- "warnings": 1,
+ "warnings": 2,
  "by_code": {
-  "warning:RES-PARTLY-UNKNOWN": 1
+  "warning:RES-PARTLY-UNKNOWN": 2
  },
  "satisfaction_per_axis": {
   "passes": {
-   "satisfied": 126,
+   "satisfied": 204,
    "not_satisfied": 0,
-   "undecidable": 3
+   "undecidable": 5
   },
   "direction": {
-   "satisfied": 126,
+   "satisfied": 205,
    "not_satisfied": 0,
-   "undecidable": 3
+   "undecidable": 4
   },
   "access": {
-   "satisfied": 126,
+   "satisfied": 205,
    "not_satisfied": 0,
-   "undecidable": 3
+   "undecidable": 4
   },
   "size": {
-   "satisfied": 124,
+   "satisfied": 202,
    "not_satisfied": 2,
-   "undecidable": 3
+   "undecidable": 5
   },
   "position": {
-   "satisfied": 126,
+   "satisfied": 205,
    "not_satisfied": 0,
-   "undecidable": 3
+   "undecidable": 4
   },
   "stability": {
-   "satisfied": 125,
+   "satisfied": 203,
    "not_satisfied": 0,
-   "undecidable": 4
+   "undecidable": 6
   },
   "mutation": {
-   "satisfied": 125,
-   "not_satisfied": 0,
-   "undecidable": 4
+   "satisfied": 203,
+   "not_satisfied": 1,
+   "undecidable": 5
   },
   "element": {
-   "satisfied": 125,
+   "satisfied": 204,
    "not_satisfied": 0,
-   "undecidable": 4
+   "undecidable": 5
   },
   "order": {
-   "satisfied": 119,
-   "not_satisfied": 6,
-   "undecidable": 4
+   "satisfied": 195,
+   "not_satisfied": 8,
+   "undecidable": 6
   }
  },
  "findings": [
   {
    "line": 96,
-   "anchor": "idioms.cpp:545:3",
+   "anchor": "idioms.cpp:552:3",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "sources[0].provided: partly unknown with resolution P1",
+   "rule": "schema.md 6 (interpretation A3)"
+  },
+  {
+   "line": 152,
+   "anchor": "idioms.cpp:844:11",
+   "code": "RES-PARTLY-UNKNOWN",
+   "severity": "warning",
+   "message": "sources[0].provided: partly unknown with resolution P2",
    "rule": "schema.md 6 (interpretation A3)"
   }
  ]

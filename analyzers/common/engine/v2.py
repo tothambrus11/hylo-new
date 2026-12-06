@@ -190,7 +190,7 @@ def file_record(eng, path, ff, lang, basis):
            "analyzer": {"name": eng.name, "version": eng.version, "level": eng.level}, "path": path,
            "language": lang, "language_basis": basis}
     analysed = (ff or {}).get("analysed", True) is not False
-    reason = (ff or {}).get("not_analysed_reason")
+    reason = (ff or {}).get("reason") or (ff or {}).get("not_analysed_reason")
     if lang not in POPULATION:
         analysed, reason = False, "outside_population"
     rec["analysed"] = bool(analysed)

@@ -17,7 +17,7 @@ from . import cst
 from .cst import named, child_of_type, callee_parts, call_args, macro_name, macro_args, strip_parens
 from . import jtypes
 
-FRONT_END = {"name": "julia-syntax", "version": "0.1.0"}
+FRONT_END = {"name": "julia-syntax", "version": "0.2.0"}
 
 LOOP_TYPES = ("for_statement", "while_statement")
 FUNC_TYPES = ("function_definition", "macro_definition", "arrow_function_expression", "do_clause")
@@ -64,14 +64,12 @@ STD_MACROS = {"test", "test_throws", "test_broken", "test_skip", "testset", "tes
               "coalesce", "allocations", "timev", "task", "ccallable", "constprop", "assume_effects", "invoke", "dot"}
 # operations whose sequence parameters accept only sequences (R-STATUS-1.2(b)); qualified Iterators.* too
 SEQ_ONLY_CALLS = {"push!", "append!", "pop!", "popfirst!", "pushfirst!", "insert!", "deleteat!", "splice!", "resize!",
-                  "sort!", "sort", "sortperm", "reverse!", "unique!", "unique", "filter!", "map!", "cumsum", "cumsum!",
-                  "cumprod", "accumulate", "accumulate!", "enumerate", "zip", "eachindex", "firstindex", "lastindex",
-                  "collect", "permute!", "circshift", "circshift!", "empty!", "keepat!", "popat!", "prepend!",
-                  "searchsortedfirst", "searchsortedlast", "searchsorted", "issorted", "partialsort", "partialsort!",
-                  "eachslice", "eachrow", "eachcol", "vec", "skipmissing", "foreach", "mapreduce", "foldl", "foldr",
-                  "Iterators.reverse", "Iterators.filter", "Iterators.map", "Iterators.take", "Iterators.drop",
+                  "sort!", "sort", "sortperm", "reverse!", "unique!", "filter!", "map!", "cumsum!", "accumulate!",
+                  "enumerate", "zip", "eachindex", "firstindex", "lastindex", "permute!", "circshift!", "empty!",
+                  "keepat!", "popat!", "prepend!", "partialsort", "partialsort!", "eachslice", "eachrow", "eachcol",
+                  "view", "Iterators.reverse", "Iterators.filter", "Iterators.map", "Iterators.take", "Iterators.drop",
                   "Iterators.partition", "Iterators.flatten", "Iterators.product", "Iterators.cycle",
-                  "Iterators.takewhile", "Iterators.dropwhile", "Iterators.enumerate", "Iterators.zip", "view"}
+                  "Iterators.takewhile", "Iterators.dropwhile", "Iterators.enumerate", "Iterators.zip"}
 
 
 def lv(obj, level):
@@ -767,6 +765,12 @@ class FileAnalysis:
                 out["kind"] = "sized"
             else:
                 out["kind"] = "call"
+            ln = self.creation_length(r)
+            if ln is not None:
+                ln["invalidated_before"] = self.length_invalidations(ln.pop("_names"), name, byte, sc, site_node)
+                if not ln["invalidated_before"]:
+                    ln.pop("invalidated_before")
+                out["length"] = ln
         elif r.type in ("vector_expression", "matrix_expression", "tuple_expression") or r.type in LITERALS:
             out["kind"] = "literal"
         elif r.type == "index_expression" and self.is_typed_literal(r):
@@ -777,6 +781,136 @@ class FileAnalysis:
         first = self.first_use_after(name, byte + 1, sc)
         if first is not None:
             out["first_use_is_this_site"] = site_node.start_byte <= first.start_byte < site_node.end_byte
+        return out
+
+    SIZED_CTORS = {"zeros": 1, "ones": 1, "trues": 0, "falses": 0, "fill": 1, "rand": 1, "randn": 1, "Vector": 1,
+                   "Array": 1, "Matrix": 1, "BitVector": 1, "BitArray": 1}
+
+    def guarded_access(self, s, stages):
+        """`i <= length(a) ? a[i] : d`, `if i <= length(a) ... a[i]`, `i <= length(a) && a[i] > 0`: the id of the
+        guarded subscript site of the same source by the same index, else None."""
+        if len(stages) != 1 or stages[0].get("name") not in ("length", "lastindex", "size", "checkbounds") or \
+                s.node.type != "call_expression":
+            return None
+        pos, _, _ = call_args(self.src, s.node)
+        if not pos:
+            return None
+        src_t = self.t(strip_parens(pos[0]))
+        cmp_ = s.node.parent
+        while cmp_ is not None and cmp_.type == "parenthesized_expression":
+            cmp_ = cmp_.parent
+        if cmp_ is None or cmp_.type != "binary_expression" or cst.op_text(self.src, cmp_)[0] not in CMP_OPS:
+            return None
+        other = [strip_parens(x) for x in named(cmp_) if x.type != "operator" and strip_parens(x) != s.node]
+        if len(other) != 1 or other[0].type != "identifier":
+            return None
+        idx = self.t(other[0])
+        holder = cmp_.parent
+        while holder is not None and holder.type == "parenthesized_expression":
+            holder = holder.parent
+        if holder is None:
+            return None
+        if holder.type == "ternary_expression" and named(holder) and strip_parens(named(holder)[0]) == cmp_:
+            region = named(holder)[1:2]
+        elif holder.type in ("if_statement", "elseif_clause"):
+            region = [c for c in named(holder) if c != cmp_ and c.type not in ("else_clause", "elseif_clause")]
+        elif holder.type == "binary_expression" and cst.op_text(self.src, holder)[0] == "&&":
+            region = [x for x in named(holder) if x.type != "operator" and strip_parens(x) != cmp_]
+        else:
+            return None
+        for r in region:
+            for x in cst.walk(r):
+                if x.type == "index_expression" and len(named(x)) > 1 and self.t(named(x)[0]) == src_t:
+                    items = named(named(x)[1])
+                    if len(items) == 1 and self.t(strip_parens(items[0])) == idx:
+                        rs = self.root_site_at(x)
+                        if rs is not None:
+                            return rs.id
+        return None
+
+    def empty_tested(self, cond):
+        """The container whose emptiness a loop condition tests (`!isempty(x)`, `length(x) > 0`, `length(x) != 0`,
+        possibly as one operand of `&&`), or None."""
+        if cond is None:
+            return None
+        c = strip_parens(cond)
+        if c.type == "binary_expression":
+            op, _ = cst.op_text(self.src, c)
+            ops = [strip_parens(x) for x in named(c) if x.type != "operator"]
+            if op == "&&":
+                for o in ops:
+                    r = self.empty_tested(o)
+                    if r is not None:
+                        return r
+                return None
+            if op in (">", "!=", "≠", ">=", "≥") and len(ops) == 2 and ops[1].type == "integer_literal" and \
+                    self.t(ops[1]) == ("1" if op in (">=", "≥") else "0") and ops[0].type == "call_expression" and \
+                    callee_parts(self.src, ops[0])[0] == "length":
+                pos, _, _ = call_args(self.src, ops[0])
+                return strip_parens(pos[0]) if pos else None
+            return None
+        if c.type == "unary_expression" and cst.op_text(self.src, c)[0] == "!" and named(c):
+            inner = strip_parens(named(c)[-1])
+            if inner.type == "call_expression" and callee_parts(self.src, inner)[0] == "isempty":
+                pos, _, _ = call_args(self.src, inner)
+                return strip_parens(pos[0]) if pos else None
+        return None
+
+    def creation_length(self, call):
+        """IR 2 F2: the length operand(s) of a sized construction (`ones(Int, n)`, `zeros(m, n)`, `fill(x, n)`,
+        `Vector{T}(undef, n)`), as written; None when the call is not one."""
+        nm, sp, q, _ = callee_parts(self.src, call)
+        f = call.children[0] if call.children else None
+        head = nm
+        if f is not None and f.type == "parametrized_type_expression" and named(f):
+            head = self.t(named(f)[0])
+        if head not in self.SIZED_CTORS:
+            return None
+        pos, kw, _ = call_args(self.src, call)
+        dims = list(pos)
+        if head in ("Vector", "Array", "Matrix", "BitVector", "BitArray"):
+            if not dims or self.t(dims[0]) != "undef":
+                return None
+            dims = dims[1:]
+        elif head == "fill":
+            dims = dims[1:]
+        else:
+            # zeros/ones/rand(T, dims...) take an optional element type first
+            if dims and (dims[0].type in ("identifier", "parametrized_type_expression", "field_expression") and
+                         (self.t(dims[0])[:1].isupper() or self.t(dims[0]) in jtypes.CONCRETE_HEADS)):
+                dims = dims[1:]
+        if len(dims) == 1 and strip_parens(dims[0]).type == "tuple_expression":
+            dims = named(strip_parens(dims[0]))
+        if not dims:
+            return None
+        toks = [self.t(strip_parens(d))[:120] for d in dims]
+        names = {self.t(x) for d in dims for x in cst.walk(d) if x.type == "identifier"}
+        return {"tokens": toks[0] if len(toks) == 1 else " * ".join(f"({t})" for t in toks), "dims": toks,
+                "declared": False, "lvl": "P1", "_names": names}
+
+    def length_invalidations(self, names, src_name, byte, sc, site_node):
+        """Loop sites before which a variable of the length operand is reassigned, or the source structurally
+        mutated, after its creation (`binding.init.length.invalidated_before`)."""
+        root = sc.node if sc.node is not None else self.src.root
+        marks = []
+        for x in cst.walk(root):
+            if x.start_byte <= byte or x.start_byte >= site_node.start_byte:
+                continue
+            if x.type in ("assignment", "compound_assignment_expression") and named(x):
+                if any(nm in names for nm, _ in self.lhs_names(named(x)[0])):
+                    marks.append(x.start_byte)
+            elif x.type == "call_expression":
+                cn = callee_parts(self.src, x)[0]
+                pos, _, _ = call_args(self.src, x)
+                if cn in MUTATORS and cn not in ("empty!",) and pos and self.t(strip_parens(pos[0])) == src_name:
+                    marks.append(x.start_byte)
+        if not marks:
+            return []
+        first = min(marks)
+        out = []
+        for s2 in self.sites:
+            if s2.construct == "loop" and first < s2.node.start_byte <= site_node.start_byte:
+                out.append(s2.id)
         return out
 
     def first_use_after(self, name, byte, sc):
@@ -888,6 +1022,11 @@ class FileAnalysis:
         if ty == "quote_expression" and named(n) and named(n)[0].type == "identifier":
             # `:ToLower`: a Symbol literal (FE-tuple-literal-type)
             return [self.type_fact("Symbol", "literal")]
+        if ty == "identifier" and self.resolve(self.t(n), n)[0] is None and self.t(n) in self.table_section("globals"):
+            # a Base global listed by the table (`ENV`, `LOAD_PATH`): its documented type (P2, tables)
+            t = self.type_fact(self.table_section("globals")[self.t(n)], "library_return")
+            t["origin"] = "std"
+            return [t]
         if ty == "identifier" and self.resolve(self.t(n), n)[0] is None and \
                 (self.t(n) in jtypes.CONCRETE_HEADS or self.t(n) in jtypes.ABSTRACT_HEADS or self.t(n) in self.structs):
             # an unbound type name used as a value (`(Float32, Float64)`): a DataType (FE-tuple-literal-type)
@@ -1001,13 +1140,25 @@ class FileAnalysis:
             nm = named(n)
             if len(nm) == 2 and nm[1].type == "identifier":
                 base = self.expr_type_facts(nm[0], depth + 1)
+                ft = self.table_section("field_types")
                 for b in base:
                     h, _ = jtypes.head_params(b.get("canonical", ""))
+                    key = f"{h}.{self.t(nm[1])}"
+                    if key in ft:
+                        # a field of a Base type listed by the table (`Expr.args`, `IOBuffer.data`)
+                        return [self.type_fact(ft[key], "library_return")]
                     s = self.structs.get(h)
                     if s and self.t(nm[1]) in s["fields"] and s["fields"][self.t(nm[1])]:
                         return [self.type_fact(s["fields"][self.t(nm[1])], "declaration")]
             return []
         return []
+
+    def table_section(self, name):
+        sec = self.table.t.get(name) or {}
+        add = self.table.add.get(name) or {}
+        if isinstance(sec, dict):
+            return dict(sec, **add) if isinstance(add, dict) else sec
+        return sec
 
     def loop_var_iterable(self, name, at):
         """The iterable node of the innermost for-each loop, comprehension or generator that binds `name` (a
@@ -1193,6 +1344,9 @@ class FileAnalysis:
         ty = n.type
         if ty == "call_expression":
             nm, sp, q, nn = callee_parts(self.src, n)
+            if nm == "ccall" and self.ccall_conversions(n):
+                # arguments converted implicitly to C pointers (IR 2 F5, R-ACC-3 / R-ANCHOR-8)
+                return nm, sp, q, nn, "call"
             if nm and self.table.is_candidate(nm, sp):
                 if nm == "include":
                     return None
@@ -1254,6 +1408,31 @@ class FileAnalysis:
                for c in named(n)):
             return False
         return not any(self.is_scalar_literal(named(r)[0]) or named(r)[0].type in LITERALS for r in rows)
+
+    def ccall_conversions(self, n):
+        """[(argument node, declared C type)] of a `ccall(f, R, (T1, ...), a1, ...)` whose declared type is a pointer
+        (`Ptr{...}`, `Cstring`, `Cwstring`) and whose argument is a value Julia converts implicitly (not a literal,
+        `C_NULL`, or an explicit `pointer(...)`)."""
+        cache = self.__dict__.setdefault("_ccall_cache", {})
+        k = self.key(n)
+        if k in cache:
+            return cache[k]
+        pos, kw, _ = call_args(self.src, n)
+        out = []
+        if len(pos) >= 3:
+            tt = strip_parens(pos[2]) if pos[2].type != "tuple_expression" else pos[2]
+            types = named(tt) if tt.type == "tuple_expression" else [tt]
+            for ty_n, a in zip(types, pos[3:]):
+                ts = self.t(ty_n).replace(" ", "")
+                a0 = strip_parens(a)
+                if not (ts.startswith("Ptr{") or ts in ("Cstring", "Cwstring")):
+                    continue
+                if a0.type in LITERALS or self.t(a0) in ("C_NULL", "nothing") or (a0.type == "call_expression" and
+                                                                                 callee_parts(self.src, a0)[0] in ("pointer", "Ptr", "pointer_from_objref")):
+                    continue
+                out.append((a0, ts))
+        cache[k] = out
+        return out
 
     def string_concat_level(self, n):
         """'P1' when an operand of `*` is a string literal (or another such concatenation), 'P2' when an operand has
@@ -1325,6 +1504,13 @@ class FileAnalysis:
             if oname == "*":
                 return any(strip_parens(c) == inner for c in named(outer) if c.type != "operator")
             return named(outer)[-1] == inner
+        if syn == "operator" and name == "*" and osyn not in ("operator",):
+            # a concatenated string flows on only as the principal (first) argument of a sequence operation,
+            # not into keyed lookups such as `haskey(d, prefix * "rgb")`
+            if osyn != "call" or oname in self.table.coll_names:
+                return False
+            pos0, _, _ = call_args(self.src, outer)
+            return bool(pos0) and strip_parens(pos0[0]) == inner
         if oname in MUTATORS:
             # push!(out, v[1:3]) appends a sequence only for append!/prepend!
             if oname not in ("append!", "prepend!"):
@@ -1552,6 +1738,10 @@ class FileAnalysis:
             self.roots.append(("broadcast", n, None))
             self.collect_roots(n, loop_ctx)
             return
+        if ty == "assignment" and self.is_destructure(n):
+            self.roots.append(("chain", n, {"pattern": True}))
+            self.collect_roots(n, loop_ctx)
+            return
         if ty == "assignment" and self.is_tuple_swap(n):
             self.roots.append(("chain", n, {"swap": True}))
             for c in named(named(n)[-1]):
@@ -1614,6 +1804,24 @@ class FileAnalysis:
                 if used & self.comprehension_vars(a):
                     return a
         return None
+
+    def is_destructure(self, n):
+        """`a, b = v` (R-UNIT-11): names bound by destructuring one value that is not a tuple literal or a call."""
+        nm = named(n)
+        if len(nm) < 2 or self.is_short_def(n):
+            return False
+        lhs, rhs = nm[0], strip_parens(nm[-1])
+        if lhs.type not in ("open_tuple", "tuple_expression") or len(named(lhs)) < 2:
+            return False
+        if not all(x.type == "identifier" for x in named(lhs)):
+            return False
+        base = rhs
+        if base.type == "field_expression" and named(base) and self.t(named(base)[-1]) == "I":
+            base = named(base)[0]
+        if base.type == "identifier" and self.resolve(self.t(base), base)[0] == "loop_var":
+            return False        # destructuring a loop element or induction variable (`mm, nn = k.I`): R-UNIT-3a
+        return rhs.type in ("identifier", "field_expression") or (rhs.type == "index_expression" and
+                                                                  self.is_range_index(named(rhs)[1] if len(named(rhs)) > 1 else None))
 
     def is_tuple_swap(self, n):
         """`a[i], a[j] = a[j], a[i]` (R-CANON-8 is the engine's; this only recognises the shape)."""
@@ -2544,6 +2752,20 @@ class FileAnalysis:
 
     # ------------------------------------------------------------------ chains (ir.md section 6)
     def build_chain(self, s):
+        if (s.extra or {}).get("pattern"):
+            lhs, rhs = named(s.node)[0], named(s.node)[-1]
+            op, on = cst.op_text(self.src, s.node)
+            rs = strip_parens(rhs)
+            stages = []
+            recv = self.chain_stages(s, rs, stages) if self.stage_name(rs) is not None else s.vid_for(rs)
+            stages.append({"name": "=", "spelled": self.t(s.node)[:80], "syntax": "pattern", "receiver": recv,
+                           "args": [], "arity": len(named(lhs)), "anchor": self.src.anchor(on), "lvl": "P1"})
+            s.stage_anchor_nodes = getattr(s, "stage_anchor_nodes", []) + [on]
+            s.fact["chain"] = {"stages": stages, "lvl": "P1"}
+            s.anchor_node = on
+            s.fact["result"] = {"use": "bound", "lvl": "P1",
+                                "binding": {"name": ",".join(self.t(x) for x in named(lhs)), "lvl": "P1"}}
+            return
         if (s.extra or {}).get("swap"):
             lhs = named(s.node)[0]
             L = named(lhs)
@@ -2564,6 +2786,10 @@ class FileAnalysis:
         if last is not None:
             s.anchor_node = s.stage_anchor_nodes[-1]
         s.fact["result"] = self.result_of(s, s.node)
+        g = self.guarded_access(s, stages)
+        if g is not None:
+            # IR 2 F9: the size query only guards an access of the same source by the same index
+            s.fact["result"] = {"use": "guard", "site": g, "lvl": "P1"}
         into = self.into_p2(s, stages)
         if into is not None:
             s.fact["result"]["into"] = into
@@ -2632,11 +2858,30 @@ class FileAnalysis:
                     args.append(a)
                 elif e.type == "splat_expression":
                     args.append({"kind": "splat", "value": s.vid_for(inner)})
+                elif n.type == "vector_expression":
+                    # an element of `[xs..., y]` is an element, not a sequence source (R-CANON-19)
+                    args.append({"kind": "other", "text": self.t(e)[:80], "x_element": True})
                 else:
                     args.append(self.arg_obj(s, e))
             st["args"] = args
             st["arity"] = len(args)
             st["x_literal"] = "[...]" if n.type == "vector_expression" else "[;]"
+        elif name == "ccall" and syn == "call" and self.ccall_conversions(n):
+            conv = {self.key(a): ts for a, ts in self.ccall_conversions(n)}
+            pos, kw, do = call_args(self.src, n)
+            args = []
+            for x in pos[3:]:
+                xs = strip_parens(x)
+                a = self.arg_obj(s, x)
+                if self.key(xs) in conv:
+                    if a.get("kind") != "value":
+                        a = {"kind": "value", "value": s.vid_for(xs)}
+                    a["implicit_conversion"] = {"to": "pointer", "param_type": conv[self.key(xs)],
+                                                "anchor": self.src.anchor(xs, self.t(xs).split("(")[0][:40])}
+                args.append(a)
+            st["args"] = args
+            st["arity"] = len(pos)
+            st["x_ccall_target"] = self.t(pos[0])[:80] if pos else None
         else:
             pos, kw, do = call_args(self.src, n)
             args = []
@@ -3435,6 +3680,10 @@ class FileAnalysis:
                     ctx["ivars"][iv["name"]] = iv
             if creads:
                 lp["condition_reads"] = creads
+            ce = self.empty_tested(cond)
+            if ce is not None:
+                # `while !isempty(st)`: a worklist / draining loop over st (IR 2 R-UNIT-3f)
+                lp["condition_tests_empty"] = s.vid_for(ce)
             body = [c for c in named(node) if c != cond and c.type not in ("line_comment", "block_comment")]
             self.add_cursor_ivars(s, lp, node, ctx)
             if "element" in creads:
@@ -3515,6 +3764,9 @@ class FileAnalysis:
         else:
             iv["init"] = self.pos_of(s, lo, of, ctx, as_bound=False)
             iv["bound"] = self.pos_of(s, hi, of, ctx, as_bound=True)
+        # IR 2 F2 (R-LOOP-4.2): the bound and initial expressions as written
+        iv["bound"]["tokens"] = self.t(strip_parens(hi))[:200]
+        iv["init"]["tokens"] = self.t(strip_parens(lo))[:200]
         iv["updates"] = [{"delta": delta}]
         return iv
 
@@ -4508,7 +4760,8 @@ class FileAnalysis:
         # IR 2 section 16.4: size, line count and the in-scope code lines (non-blank, not only comment)
         f["size_bytes"] = len(self.src.data)
         f["line_count"] = self.src.data.count(b"\n") + (0 if self.src.data.endswith(b"\n") or not self.src.data else 1)
-        f["code_lines"] = code_line_ranges(self.src)
+        # IR 2 correction: run-length form [[first, count], ...]
+        f["code_lines_rle"] = [[a, b - a + 1] for a, b in code_line_ranges(self.src)]
         f["analysed"] = True
         return f
 

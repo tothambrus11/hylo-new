@@ -92,6 +92,9 @@ class Semantics:
         self.tu_args = {}       # main file path -> (args, cwd)
         self.cover_tu = {}      # rel -> main file path of the first unit that reached it
         self._lambda_cache = {}
+        self.field_types = {}   # qualified field name -> type info (F-P3MEMBER fallback through declarations)
+        self.tu_status = {}     # main file path -> add_tu stat
+        self.compiled = {}      # rel -> True when a unit without a fatal error reached it
 
     # ------------------------------------------------------------------ paths
     def rel(self, path):
@@ -129,13 +132,69 @@ class Semantics:
         if not canon:
             return None
         dependent = "type-parameter-" in canon or canon_t.kind in (ci.TypeKind.UNEXPOSED, ci.TypeKind.DEPENDENT) \
-            or "<dependent type>" in canon
+            or "<dependent type>" in canon or "<bound member function type>" in canon
         c = _clean(T.clean_compiler_spelling(canon))
         info = {"canonical": c, "spelled": _clean(T.squash(spelled)), "dependent": dependent}
         el = T.element_of(c)
         if el:
             info["element"] = el
+        try:
+            self._type_origin(canon_t, info)
+        except Exception:
+            pass
         return info
+
+    def _type_origin(self, canon_t, info):
+        """origin / module / decl_at / defines of a type (IR 2, 16.2), from its declaration."""
+        t = canon_t
+        for _ in range(3):
+            if t.kind in (ci.TypeKind.POINTER, ci.TypeKind.LVALUEREFERENCE, ci.TypeKind.RVALUEREFERENCE):
+                info["_indirect"] = True
+                t = t.get_pointee()
+            else:
+                break
+        if t.kind in (ci.TypeKind.CONSTANTARRAY, ci.TypeKind.INCOMPLETEARRAY, ci.TypeKind.VARIABLEARRAY):
+            info["origin"] = "builtin"
+            if t.kind == ci.TypeKind.CONSTANTARRAY:
+                info["extent"] = t.element_count
+            return
+        if 2 <= t.kind.value <= 40:          # builtin (void, integers, floating point, nullptr_t, ...)
+            info["origin"] = "builtin"
+            info.pop("_indirect", None)
+            return
+        d = t.get_declaration()
+        info.pop("_indirect", None)
+        if d is None or d.kind == ci.CursorKind.NO_DECL_FOUND or d.location.file is None:
+            return
+        q = self.qualified_name(d)
+        o = self.origin_of(d, q)
+        info["origin"] = {"dependency": "third_party"}.get(o, o)
+        if info["origin"] == "repo":
+            r = self.rel(d.location.file.name)
+            info["decl_at"] = {"path": r, "line": d.location.line}
+            names = set()
+            try:
+                defn = d.get_definition() or d
+                for ch in defn.get_children():
+                    if ch.kind in (ci.CursorKind.CXX_METHOD, ci.CursorKind.FUNCTION_TEMPLATE):
+                        names.add(ch.spelling)
+                    elif ch.kind == ci.CursorKind.CXX_BASE_SPECIFIER:
+                        names.add("<base>")
+                if defn is not d or names:
+                    dd = []
+                    if {"begin", "end"} <= names:
+                        dd.append("iteration_protocol")
+                    if "operator[]" in names:
+                        dd.append("int_subscript")
+                    if dd or "<base>" not in names:
+                        info["defines"] = dd
+            except Exception:
+                pass
+        elif info["origin"] == "third_party":
+            rp = os.path.realpath(d.location.file.name)
+            m = re.match(r"^/usr(?:/local)?/include/([^/]+)/", rp)
+            if m:
+                info["module"] = m.group(1)
 
     # ------------------------------------------------------------------ translation units
     def add_tu(self, path, args, cwd=None, unsaved=None):
@@ -180,7 +239,20 @@ class Semantics:
         self._index_tu(tu)
         stat["ok"] = stat["fatal"] == 0
         self.tu_log.append(stat)
+        self.tu_status[path] = stat
+        reached = [main_rel] if main_rel else []
+        try:
+            reached += [self.rel(inc.include.name) for inc in tu.get_includes() if inc.include]
+        except Exception:
+            pass
+        for r in reached:
+            if r:
+                self.compiled[r] = self.compiled.get(r, False) or stat["ok"]
         return stat
+
+    def compiled_files(self):
+        """Repository files reached by a translation unit that parsed without a fatal error."""
+        return {r for r, ok in self.compiled.items() if ok}
 
     def _index_tu(self, tu):
         CK = ci.CursorKind
@@ -223,16 +295,23 @@ class Semantics:
                     self._maybe_instantiation(c, rel)
                 if k in decl_kinds:
                     ti = self.type_info(c.type)
-                    if ti is not None:
+                    if ti is not None and not self._invalid(c):
                         local_decls[(rel, loc.line, loc.column)] = ti
+                        if k == CK.FIELD_DECL:
+                            try:
+                                self.field_types.setdefault(_clean(self.qualified_name(c)), ti)
+                            except Exception:
+                                pass
                 if k.is_expression():
                     ext = c.extent
                     if ext.start.file is not None and ext.end.file is not None:
                         key = (rel, ext.start.line, ext.start.column, ext.end.line, ext.end.column)
-                        if key not in local_exprs:
-                            ti = self.type_info(c.type)
-                            if ti is not None:
-                                local_exprs[key] = ti
+                        # F-P3DECAY: an implicit conversion (array-to-pointer decay, lvalue-to-rvalue) has the
+                        # extent of the expression it converts; the inner expression is visited later and wins
+                        ti = self.type_info(c.type)
+                        if ti is not None and (key not in local_exprs or k != CK.UNEXPOSED_EXPR or
+                                               local_exprs[key].get("dependent")):
+                            local_exprs[key] = ti
             elif c.kind == CK.NAMESPACE:
                 pass
             for ch in kids:
@@ -246,6 +325,30 @@ class Semantics:
             self.decl_types.setdefault(key, ti)
         for key, ti in local_exprs.items():
             self.expr_types.setdefault(key, ti)
+
+    @staticmethod
+    def _invalid(c):
+        try:
+            return bool(ci.conf.lib.clang_isInvalidDeclaration(c))
+        except Exception:
+            return False
+
+    def member_type(self, base_canonical, fld):
+        """Type of member `fld` of the class `base_canonical` (pointers, references and smart pointers stripped)
+        from the field declarations the compiler saw (any unit), or None."""
+        b = T.strip_cv_ref(base_canonical or "").rstrip("*").strip()
+        head, args = T.split_template(b)
+        if head.split("::")[-1] in ("shared_ptr", "unique_ptr", "intrusive_ptr", "weak_ptr") and args:
+            b = T.strip_cv_ref(args[0]).rstrip("*").strip()
+            head, args = T.split_template(b)
+        ti = self.field_types.get(f"{head}::{fld}") or self.field_types.get(f"{b}::{fld}")
+        if ti is not None:
+            return ti
+        tail = "::" + head.split("::")[-1] + "::" + fld
+        cands = [v for k, v in self.field_types.items() if k.endswith(tail) or k == tail[2:]]
+        if len({c["canonical"] for c in cands}) == 1:
+            return cands[0]
+        return None
 
     def qualified_name(self, cur):
         parts = []
@@ -279,6 +382,17 @@ class Semantics:
             ref = None
         if ref is None or ref.kind == ci.CursorKind.INVALID_FILE:
             return None
+        if ref.kind == ci.CursorKind.OVERLOADED_DECL_REF or c.kind == ci.CursorKind.OVERLOADED_DECL_REF:
+            # an unresolved call in a template definition (`std::sort(xs.begin(), xs.end())` with dependent
+            # arguments): the reference names an overload set; its first member tells where the name is declared
+            try:
+                n = ci.conf.lib.clang_getNumOverloadedDecls(c)
+                first = ci.conf.lib.clang_getOverloadedDecl(c, 0) if n else None
+            except Exception:
+                first = None
+            if first is None or first.kind == ci.CursorKind.INVALID_FILE:
+                return None
+            ref = first
         try:
             q = self.qualified_name(ref)
         except Exception:
@@ -286,6 +400,38 @@ class Semantics:
         if not q:
             return None
         info = {"qualified": _clean(q), "origin": self.origin_of(ref, q), "kind": str(ref.kind).split(".")[-1]}
+        try:
+            CK = ci.CursorKind
+            if ref.kind in (CK.VAR_DECL, CK.PARM_DECL, CK.FIELD_DECL) and not self._invalid(ref):
+                ti = self.type_info(ref.type)
+                if ti is not None and not ti["dependent"]:
+                    info["type"] = ti
+                    sp = ref.type.spelling
+                    if ref.kind == CK.VAR_DECL and (sp.startswith("const ") or "constexpr" in sp) and \
+                            ref.type.get_canonical().kind in (ci.TypeKind.INT, ci.TypeKind.UINT, ci.TypeKind.LONG,
+                                                              ci.TypeKind.ULONG, ci.TypeKind.LONGLONG,
+                                                              ci.TypeKind.ULONGLONG, ci.TypeKind.SHORT,
+                                                              ci.TypeKind.USHORT, ci.TypeKind.CHAR_S,
+                                                              ci.TypeKind.UCHAR):
+                        info["const_integral"] = True
+            if ref.location.file is not None:
+                r = self.rel(ref.location.file.name)
+                if r is not None:
+                    info["path"], info["line"] = r, ref.location.line
+                elif info["origin"] == "dependency":
+                    m = re.match(r"^/usr(?:/local)?/include/([^/]+)/", os.path.realpath(ref.location.file.name))
+                    if m:
+                        info["module"] = m.group(1)
+            if ref.kind in (CK.CXX_METHOD, CK.CONSTRUCTOR, CK.DESTRUCTOR, CK.CONVERSION_FUNCTION):
+                par = ref.semantic_parent
+                if par is not None:
+                    info["owner"] = _clean(self.qualified_name(par))
+                try:
+                    info["mutating"] = not ref.is_const_method() and not ref.is_static_method()
+                except Exception:
+                    pass
+        except Exception:
+            pass
         try:
             if ref.kind in (ci.CursorKind.FUNCTION_DECL, ci.CursorKind.CXX_METHOD, ci.CursorKind.FUNCTION_TEMPLATE):
                 rt = ref.result_type

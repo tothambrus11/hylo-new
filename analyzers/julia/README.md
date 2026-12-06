@@ -1,7 +1,7 @@
 # Julia analyzers (P0, P1, P2, P3, F)
 
 Front ends for Julia under the shared analyzer contract (`analyzers/README.md`): they report **site facts**
-(`analyzers/common/ir.md`, IR 1) and the shared engine (`analyzers/common/engine`) turns them into records
+(`analyzers/common/ir.md`, IR 2 since the repair round; see "Repair round" below) and the shared engine (`analyzers/common/engine`) turns them into records
 (`spec/record.schema.json`). Nothing here applies the codebook. Status of factual claims about Julia follows
 `CONVENTIONS.md`: **V** = verified in this work by a probe with Julia 1.13.4 (`tests/probes.jl`,
 `tests/typer_smoke.jl`, or the commands quoted), **U** = unverified.
@@ -56,7 +56,84 @@ Front ends for Julia under the shared analyzer contract (`analyzers/README.md`):
    (`--workload check.jl`: the corpus is not a package; its own script that calls every idiom is its "test suite".)
 5. Pilot: `analyzers/julia/tools/run_pilot.sh "P0 P1 P2 P3 F" name=url@sha ...` with shallow clones in
    `/home/user/research-work/analyzers-julia/clones/<name>`.
-6. Tests: `analyzers/julia/tests/run_tests.sh` (25 Python unit tests, 15 Julia probes, a typer smoke test).
+6. Tests: `analyzers/julia/tests/run_tests.sh` (54 Python unit tests, of which 29 in `tests/test_repair_v2.py` are the
+   repair round's regression tests, 15 Julia probes, a typer smoke test).
+7. Main-study walk: `analyzers/julia/run_units.py [--jobs 3]` (see "Main-study walk" below).
+
+## Repair round (D-023, 2026-12-06)
+
+The one repair round before the main study. Front end `julia-syntax 0.2.0`, analyzer `0.2.0`, IR 2.
+
+**Defects of the error analysis fixed** (`pilot/analysis/error-analysis/julia.md`, "Front end" list; each has a regression
+test in `tests/test_repair_v2.py` built from its pilot case):
+
+| defect | fix |
+|---|---|
+| literal keys (`d[:x]`, `d["k"]`; front-end part of ENG-excl1-literal-key) | index `{key: symbol/string/char/other}` (IR 2 §16.3), never `{var: true}` |
+| FE-typed-empty-literal (`CircuitGate[]`) | an empty bracket after an unbound CamelCase name is a typed empty literal (all-caps names such as `CACHE[]` stay subscripts); typed `Vector{T}` at P2 |
+| FE-interpolation-missing | candidates inside `$( … )` of strings and commands |
+| FE-vcat-literal (`[a; b]`) | candidate stage `vcat` (anchor `[`), slices inside flow into it |
+| FE-julia-pattern-arg (`endswith(s, ".json")`) | literal pattern operands are values with a literal String/Char type, `literal_kind`, `operand_role: pattern` |
+| FE-curried-predicate (`filter(endswith(".md"), xs)`) | function argument `curried: true`; the curried call keeps its own site with the pattern as a value |
+| FE-loopvar-element-type | loop and comprehension variables get the element type of a declared/literal container (P2 inference) |
+| FE-tuple-literal-type | Symbol literals and unbound type names are typed (`NTuple{4, Symbol}`, `NTuple{3, NTuple{2, DataType}}`), with `tuple` and `extent` |
+| FE-comprehension-dims | one `for` clause with N bindings types the comprehension as an N-dimensional array |
+| FE-numeric-juxtaposition (`6D`) | P2 scalar inference: range endpoints through undotted arithmetic, assignments of undotted arithmetic of numbers; `is_scalar` on a P2 value |
+| FE-derived-induction (`i = n + 2 - it`; `mm, nn = k.I`) | single-assignment locals derived from induction variables are substituted in index normal forms and their accesses attached to the loop (loop `locals`); destructured induction variables are loop variables (`element.destructured`) |
+| FE-index-nf-indirect-local (`a[ki+i]`, `ki = kdiag[i] - i`) | `{indirect: true}` |
+| FE-index-nf-variable-base (`D[r-j+2]`) | `{terms: [{j, -1}], x_offset_vars: ["r"]}` |
+| FE-bound-local-size (`ncols = length(colptr) - 1`) | bound `{end, of: colptr, offset: -1, via_local}` |
+| FE-sink-derivation (`push!(out, f)` with `f` built from the element) | `args_from_elements` follows locals derived from the element over several statements |
+| FE-held-position-destructure (`p, i = v[k]; popat!(w, i)`) | `position` argument pointing at the producing site |
+| FE-user-def-shadow (`accumulate` defined in the file or imported from the package) | `stage.decl {origin: repo, path, line}` at P1 for own unqualified definitions (not Base extensions), at P2 for names imported from the repository's own packages (names of its `Project.toml` files) |
+| FE-splat-not-traversal (`[read_types..., T]`) | candidate stage `vect` with a `splat` argument (R-CANON-19; table additions row `vect`) |
+| FE-broadcast-arg-not-split (`all(y .== yg)`) | broadcast `result.use: iterated`, `result.site` = the consuming chain (merging is the engine's: engine-issues.md E12) |
+| FE-comprehension-body-access | subscripts through integer-range comprehension variables are owned by the comprehension (`x_accesses`, ir-requests R13) |
+| FE-fancy-index-source (`A[numbering, numbering]`) | partly: the index's value is reported (`index.value`), so its type (P2/F) is visible; making it a source is the engine's |
+| FE-f-toplevel-untyped (F) | partly, see "Semantic levels" |
+
+**New facts (IR 2 §16):** a `function` fact for every function-like definition (long and short form functions, macros,
+anonymous functions, do-blocks; `start`, `end`, `kind`, `parent`, `outermost`, `parent_type`); per file `code_lines_rle`,
+`line_count`, `size_bytes`, `analysed`, `reason`, and a file fact for every file of another language that R-LANG-1 names
+(`reason: outside_population`, `.h` reported as `other` with a note), `run.repo_has_c_files`; site status facts
+(`binding.declared_in`/`decl_at`, `sequence_uses`, `searched`, `from_call`, type `origin`/`module`/`decl_at`/`defines`/
+`tuple`/`extent`, `stage.decl`, `macro.defined_in_repo` for arguments, `macro.expansion_time`); index kind (`k`,
+`constant` + `names` for Julia `const` globals, `key`, `value`); and for other v2 rules string concatenation candidates
+(`a * b` with a string literal operand at P1, a String-typed operand at P2), `ccall` arguments with
+`implicit_conversion`, destructuring (`a, b = v`, stage syntax `pattern`), table globals (`ENV`, `LOAD_PATH`) and Base
+field types (`Expr.args`) at P2. `code_role`, `vendored` and `generated` are not reported per file: ir.md §16.4 makes
+them engine decisions (`python3 -m engine --frame`); region-frame.md §2 item 2 is satisfied through that.
+
+**Robustness (D-023):** files above 1 MB (`size_cap`), files the shared engine's R-CTX-GEN rule marks generated, and
+data-like files (at least 256 KB with at least 80 % digits, number punctuation and brackets among non-blank bytes) are
+not analysed and are recorded (`reason`, `run.json → skipped_files`); P1 and P2 run as one pass with a 5-minute unit
+limit and a 2-minute per-file limit (remaining files `reason: time_limit`); P3 has a 15-minute limit, F 20 minutes for
+instantiate, load and test; a file whose analysis raises falls back to the shared lexical front end for the whole file
+(`x_fallback`), and error regions of tree-sitter keep the earlier P0 rescue. `analyze --level P2 --p1-out F
+--p1-run-meta R` writes the P1 facts of the same pass.
+
+**Semantic levels (cheap items):** P3 and F record per Julia file whether the level reached it (`file.x_reached`); at F
+an unreached file is `analysed: false, reason: not_in_build` and its sites are left out of the F facts (run.json
+`types.sites_dropped_not_in_build`). F now types global variables after the test suite: the run-time types of globals the
+suite left in `Main` (top-level script and test code outside `@testset`) and of the package modules' globals
+(`const TEMP_CLEANUP = Dict(...)`), as `via: trace` type facts on values that name them (argtools: resolved share 9 % ->
+20 %). Instantiation records are emitted as before (`instantiations`, F only). Not done, and why: locals of `@testset`
+blocks and of other top-level `let`/`begin` bodies are gone when the suite ends; typing them needs either re-running the
+test code wrapped in functions (changes what runs and doubles the test time) or an instrumented interpreter
+(JuliaInterpreter, a dependency and roughly 10-100x slower); both are beyond a cheap fix. P3 (no dependencies) still types
+only methods with concrete signatures.
+
+## Main-study walk (`run_units.py`)
+
+Processes the Julia rows of `main-study/units.csv` stratum by stratum in rank order until `n_h_planned` units are eligible
+and checked out (take-all strata whole), as `sampling-plan.md` §4.3 prescribes: pin (the provisional pin, or the remote
+HEAD by `git ls-remote` for rows the URL check did not reach), fetch at the pin with `git fetch --depth 1` into
+`/home/user/research-work/main-units/julia/<slug>/`, `.git` removed (source only), 300 MB cap (`NR-size`), eligibility E12,
+E7, E4, E3 of `pilot/run-protocol.md` §2 (E3 against units found eligible earlier in the walk), P1 and P2 from one pass,
+facts and run.json in `/home/user/research-work/main-runs/julia/<slug>/<LEVEL>/`; ineligible, size-capped and
+unreachable units are replaced by the next rank; unreachable units are retried once at the end. Batches never exceed
+the number of units a stratum still needs, so no unit is processed beyond the walk. Status:
+`main-study/runs/julia/units-status.csv`; summary: `main-study/runs/julia/README.md`.
 
 ## What each level means for Julia
 
@@ -127,7 +204,7 @@ its tests and precompile workload, supplemented by tracing while the test suite 
 5. for every concrete type seen, records method-table facts for R-PROV-JULIA (below);
 6. parses the coverage files of the copy (tracing: which lines the test suite executed);
 7. joins everything to the P2 facts, then runs the engine.
-The whole cycle (instantiate, load, test, collect) has a 20-minute limit; outcomes use the contract's closed list
+The whole cycle (instantiate, load, test, collect) has a 20-minute limit (P3: 15 minutes); outcomes use the contract's closed list
 (`ok`; `partial` = loaded but tests failed; `dependency-failure`; `toolchain-mismatch`; `build-script-failure`;
 `timeout`; `other`, e.g. nothing to load) with the first error, and `run.json` says that project code ran and the
 network was used.

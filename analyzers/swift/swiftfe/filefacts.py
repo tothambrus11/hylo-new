@@ -135,6 +135,11 @@ def scan_lexical(src):
             "line_count": src.count(b"\n") + (0 if src.endswith(b"\n") or not src else 1)}
 
 
+def rle_first_count(ranges):
+    """[[first, last], ...] -> ir.md 16.4 `code_lines_rle` = [[first, count], ...]."""
+    return [[a, b - a + 1] for a, b in ranges]
+
+
 def in_regions(byte, regions):
     return any(a <= byte < b for a, b in regions)
 

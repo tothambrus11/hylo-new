@@ -119,6 +119,21 @@
    ],
    "position_result": true,
    "text_op_if_string": true
+  },
+  {
+   "names": [
+    "vect"
+   ],
+   "op": "collect",
+   "form": "eager",
+   "status": "V-table",
+   "source": "codebook R-CANON-19 (v2): splatting a sequence into a literal `[xs..., y]` is `collect` with the splatted sequence as source. The Julia front end reports the literal as a stage named `vect` (what it lowers to: Julia 1.13.4 `Meta.parse(\"[xs..., y]\") == :([xs..., y])` with head `:vect`, V-table) with a `splat` argument; the row applies only when an argument is a sequence (a splat).",
+   "syntax": [
+    "call"
+   ],
+   "when": {
+    "has_sequence_input": true
+   }
   }
  ],
  "types": [

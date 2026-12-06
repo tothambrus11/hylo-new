@@ -127,7 +127,7 @@ def main(argv=None):
                               "language": "rust", "level": a.level, "lvl": "P0", "repo_has_c_files": repo_has_c}) + "\n")
         for p, lang in others:
             ff = {"fact": "file", "path": p, "language": lang if lang != "h" else "cpp", "lvl": "P0",
-                  "analysed": False, "not_analysed_reason": "outside_population",
+                  "analysed": False, "reason": "outside_population",
                   "size_bytes": _size(os.path.join(repo, p))}
             if lang == "h":
                 tok = cpp_only_token(os.path.join(repo, p))
@@ -150,7 +150,7 @@ def main(argv=None):
                 stats["skipped"][skip] = stats["skipped"].get(skip, 0) + 1
                 out.write(json.dumps({"fact": "file", "path": p, "language": "rust", "lvl": "P0",
                                       "head_comments": heads, "is_submodule": sub, "analysed": False,
-                                      "not_analysed_reason": skip, "size_bytes": size}, ensure_ascii=False) + "\n")
+                                      "reason": skip, "size_bytes": size}, ensure_ascii=False) + "\n")
                 continue
             try:
                 with _alarm(deadline):
@@ -165,14 +165,14 @@ def main(argv=None):
                 stats["failed"].append({"path": p, "error": "%s: %s" % (type(e).__name__, str(e)[:200])})
                 out.write(json.dumps({"fact": "file", "path": p, "language": "rust", "lvl": "P0",
                                       "head_comments": heads, "is_submodule": sub, "analysed": False,
-                                      "not_analysed_reason": reason, "size_bytes": size}, ensure_ascii=False) + "\n")
+                                      "reason": reason, "size_bytes": size}, ensure_ascii=False) + "\n")
                 continue
             if covered is not None and p not in covered:
                 # semantic levels: the compiler did not reach this file. At F it is outside the build and not
                 # analysed (codebook 6.2: a coverage figure); at P3 the syntax facts stay, marked uncovered.
                 if a.level == "F":
                     ff = next(f for f in facts if f.get("fact") == "file")
-                    ff.update(analysed=False, not_analysed_reason="not_in_build")
+                    ff.update(analysed=False, reason="not_in_build")
                     for k in ("code_lines",):
                         pass
                     facts = [ff] + [f for f in facts if f.get("fact") == "function"]

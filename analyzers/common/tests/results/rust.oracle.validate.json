@@ -2,10 +2,22 @@
  "file": "/home/user/research/analyzers/common/tests/results/rust.oracle.records.jsonl",
  "profile": "full",
  "schema_checker": "jsonschema 4.26.0",
- "lines": 106,
- "records": 106,
- "sites": 105,
+ "lines": 142,
+ "records": 142,
+ "sites": 138,
  "instantiations": 1,
+ "files": 3,
+ "by_site_status": {
+  "site": 138
+ },
+ "by_access_class": {
+  "structural": 5,
+  "size_query": 5,
+  "computed_index": 4,
+  "raw_view": 1,
+  "const_index": 4,
+  "slice": 2
+ },
  "errors": 0,
  "warnings": 1,
  "by_code": {
@@ -13,55 +25,55 @@
  },
  "satisfaction_per_axis": {
   "passes": {
-   "satisfied": 118,
+   "satisfied": 157,
    "not_satisfied": 0,
    "undecidable": 1
   },
   "direction": {
-   "satisfied": 118,
+   "satisfied": 157,
    "not_satisfied": 0,
    "undecidable": 1
   },
   "access": {
-   "satisfied": 118,
+   "satisfied": 157,
    "not_satisfied": 0,
    "undecidable": 1
   },
   "size": {
-   "satisfied": 117,
+   "satisfied": 156,
    "not_satisfied": 1,
    "undecidable": 1
   },
   "position": {
-   "satisfied": 118,
+   "satisfied": 157,
    "not_satisfied": 0,
    "undecidable": 1
   },
   "stability": {
-   "satisfied": 117,
+   "satisfied": 156,
    "not_satisfied": 0,
    "undecidable": 2
   },
   "mutation": {
-   "satisfied": 118,
+   "satisfied": 157,
    "not_satisfied": 0,
    "undecidable": 1
   },
   "element": {
-   "satisfied": 118,
+   "satisfied": 157,
    "not_satisfied": 0,
    "undecidable": 1
   },
   "order": {
-   "satisfied": 114,
+   "satisfied": 152,
    "not_satisfied": 4,
-   "undecidable": 1
+   "undecidable": 2
   }
  },
  "findings": [
   {
    "line": 91,
-   "anchor": "idioms.rs:541:5",
+   "anchor": "idioms.rs:547:5",
    "code": "RES-PARTLY-UNKNOWN",
    "severity": "warning",
    "message": "sources[0].provided: partly unknown with resolution P1",

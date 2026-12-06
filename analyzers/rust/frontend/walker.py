@@ -50,7 +50,8 @@ TABLE_NAMES, LIB_RETURNS = _load_table_names()
 
 # Free functions that start an iterator chain (`std::iter::repeat(x).take(n)`): reported as a
 # stage of syntax `call` when they are the base of a chain.
-FREE_SEQ_FNS = {"repeat", "repeat_with", "once", "once_with", "empty", "from_fn", "successors", "zip"}
+FREE_SEQ_FNS = {"repeat", "repeat_with", "once", "once_with", "empty", "from_fn", "successors", "zip",
+                "from_utf8_lossy", "from_utf8", "from_utf16", "from_utf16_lossy"}
 
 # Methods whose call on a plain receiver inside a loop body is reported as a loop `call`
 # (ir.md 7.3) rather than as a chain of its own; this is a syntactic filter (table names).
@@ -130,7 +131,7 @@ class FileWalker:
         # comments that start within the first 20 lines anywhere (nested in items too)
         heads = [text(n) for n in walk(root) if n.type in ("line_comment", "block_comment") and n.start_point[0] < 20]
         ff = {"fact": "file", "path": self.path, "language": "rust", "lvl": "P0", "head_comments": heads,
-              "is_submodule": self.is_submodule, "analysed": True, "code_lines": code_lines(root),
+              "is_submodule": self.is_submodule, "analysed": True, "code_lines_rle": code_lines(root),
               "line_count": self.src.count(b"\n") + (0 if self.src.endswith(b"\n") or not self.src else 1),
               "size_bytes": len(self.src)}
         if self.oracle is not None:
@@ -431,10 +432,16 @@ class FileWalker:
         for n, c in self._iter_exprs(root, ctx):
             if n.id in self.consumed:
                 continue
+            if n.type in ("match_expression", "let_declaration"):
+                self._destructure_site(n, c)          # spec v2 R-UNIT-11 (slice patterns)
+            if n.id in self.consumed:
+                continue
             if n.type == "call_expression" and self._is_chain_top(n):
                 self._chain_site(n, c)
             elif n.type == "index_expression" and self._is_free_subscript(n):
                 self._chain_site(n, c)
+            elif n.type in ("binary_expression", "compound_assignment_expr") and self._is_string_concat(n, c):
+                self._concat_site(n, c)               # spec v2 R-CANON-20 (string `+`, `+=`)
         # 3. recursion
         if fn.kind in ("function", "method"):
             self._recursion(fn, ctx)
@@ -512,6 +519,8 @@ class FileWalker:
         attrs = list(ctx.attrs)
         if attrs:
             o["enclosing_attrs"] = attrs
+            if any(a.startswith("cfg(") for a in attrs):
+                o["conditional"] = True          # IR 2 §16.6 (F7): inside an item under #[cfg(...)]
         if ctx.macro:
             o["macro"] = dict(ctx.macro)
         else:
@@ -673,6 +682,18 @@ class FileWalker:
                 v["types"] = [rtypes.type_fact(sp, "library_return", "P2")]
         if node.type == "call_expression" and self.want("P2"):
             rt = self._same_file_return(node, ctx)
+            if rt is None:
+                rt = self._init_type(node, ctx)      # `a.clone()`, `s.to_owned()`, constructors, library returns
+                if rt is None:
+                    f, _ = self._method_parts(node)
+                    if f is not None and f.type == "field_expression" and text(field(f, "field")) in \
+                            ("to_owned", "to_string") and not named_children(field(node, "arguments")):
+                        r = unparen(field(f, "value"))
+                        if r is not None and r.type == "identifier":
+                            d = resolve(ctx.fn.decls, text(r), r.start_byte)
+                            if d is not None and any(rtypes.strip_refs(t.get("canonical") or "") in ("&str", "str", "String")
+                                                     for t in self._decl_types(d, ctx) if t.get("lvl") == "P2"):
+                                rt = rtypes.type_fact("String", "library_return", "P2")
             if rt is not None:
                 v.setdefault("types", []).append(rt)
         if node.type in ("integer_literal", "float_literal", "boolean_literal", "char_literal"):
@@ -1434,6 +1455,129 @@ class FileWalker:
             return self.vid(site, n, ctx)
         return self.vid(site, n, ctx)
 
+    STRINGY_CALLS = {"to_string", "to_owned", "clone", "into_owned", "to_uppercase", "to_lowercase", "trim",
+                     "repeat", "replace"}
+
+    def _stringy(self, e, ctx, depth=0):
+        """The syntax (P1) or the same-file declaration (P2) shows a string operand."""
+        e = unparen(e)
+        if e is None or depth > 4:
+            return False
+        if e.type in ("string_literal", "raw_string_literal"):
+            return True
+        if e.type == "macro_invocation" and macro_name(e).split("::")[-1] == "format":
+            return True
+        if e.type == "reference_expression" and named_children(e):
+            return self._stringy(named_children(e)[-1], ctx, depth + 1)
+        if e.type == "call_expression":
+            f, _ = self._method_parts(e)
+            if f is not None and f.type == "scoped_identifier" and text(f) in ("String::from", "String::new"):
+                return True
+            if f is not None and f.type == "field_expression" and text(field(f, "field")) in ("to_string",):
+                return True
+        if e.type == "binary_expression" and text(e.child_by_field_name("operator")) == "+":
+            return self._stringy(field(e, "left"), ctx, depth + 1)
+        if self.want("P2"):
+            base = e
+            if base.type == "call_expression":
+                f, _ = self._method_parts(base)
+                if f is not None and f.type == "field_expression" and text(field(f, "field")) in self.STRINGY_CALLS:
+                    base = unparen(field(f, "value"))
+            if base is not None and base.type == "identifier":
+                d = resolve(ctx.fn.decls, text(base), base.start_byte)
+                if d is not None:
+                    for tf in self._decl_types(d, ctx):
+                        c = rtypes.strip_refs(tf.get("canonical") or "") or ""
+                        if tf.get("lvl") == "P2" and c in ("String", "&str", "str", "Cow<str>"):
+                            return True
+        return False
+
+    def _is_string_concat(self, n, ctx):
+        op = text(n.child_by_field_name("operator"))
+        if op not in ("+", "+="):
+            return False
+        if n.type == "binary_expression":
+            p = n.parent
+            while p is not None and p.type == "parenthesized_expression":
+                p = p.parent
+            if p is not None and p.type == "binary_expression" and text(p.child_by_field_name("operator")) == "+" and \
+                    unparen(field(p, "left")) is not None and unparen(field(p, "left")).id == n.id:
+                return False          # inner `+` of `a + b + c`: part of the outer site
+        return self._stringy(field(n, "left"), ctx) or self._stringy(field(n, "right"), ctx)
+
+    def _concat_site(self, n, ctx):
+        """`a.clone() + b`, `s.to_owned() + ".txt"`, `s += t` on strings: one operator stage per `+` in
+        data-flow order (inner first), anchored on the outermost operator token."""
+        spine = []
+        x = n
+        while x is not None and x.type in ("binary_expression", "compound_assignment_expr") and \
+                text(x.child_by_field_name("operator")) in ("+", "+="):
+            spine.append(x)
+            if x.type == "compound_assignment_expr":
+                break
+            l = unparen(field(x, "left"))
+            if l is None or l.type != "binary_expression" or text(l.child_by_field_name("operator")) != "+":
+                break
+            x = l
+        spine.reverse()
+        opn = n.child_by_field_name("operator")
+        site = self.new_site("chain", opn, ctx)
+        recv = self.vid(site, field(spine[0], "left"), ctx)
+        stages = []
+        for k, b in enumerate(spine):
+            o = b.child_by_field_name("operator")
+            st = {"name": text(o), "spelled": text(o), "syntax": "operator", "anchor": self.a(o),
+                  "receiver": recv if k == 0 else "stage:%d" % (k - 1), "lvl": "P1",
+                  "args": [self._arg(site, field(b, "right"), ctx, stages)], "arity": 1}
+            a0 = st["args"][0]
+            if a0.get("kind") == "literal" and a0.get("literal", "").startswith(("\"", "r\"", "r#")):
+                a0["literal_kind"] = "string"
+            stages.append(st)
+        site["chain"] = {"stages": stages, "lvl": "P1"}
+        self.site_of_node[n.id] = site["id"]
+        site["result"] = self._result(site, n, ctx) if n.type == "binary_expression" else {"use": "discarded",
+                                                                                           "lvl": "P1"}
+        self._emit(site, n)
+
+    def _destructure_site(self, n, ctx):
+        """Slice patterns (`match v.as_slice() { [a, b] => .. }`, `let [a, b] = v[..]`): one access site per
+        destructured value, stage syntax `pattern` (IR 2 §16.6), anchored on the first token of the
+        destructured expression (schema R-ANCHOR-9)."""
+        if n.type == "let_declaration":
+            pats = [field(n, "pattern")]
+            val = field(n, "value")
+        else:
+            val = field(n, "value")
+            body = field(n, "body")
+            pats = []
+            for arm in named_children(body) if body is not None else []:
+                if arm.type == "match_arm":
+                    mp = field(arm, "pattern")
+                    pats.extend(named_children(mp) if mp is not None and mp.type == "match_pattern" else [mp])
+        sl = [p for p in pats if p is not None and p.type == "slice_pattern"]
+        if not sl or val is None:
+            return
+        names = [c for c in named_children(sl[0]) if c.type not in ("remaining_field_pattern",) and text(c) != ".."]
+        first = val
+        while first.child_count and first.type != "identifier":
+            first = first.children[0]
+        site = self.new_site("chain", first, ctx)
+        stages = []
+        recv = self._collect(site, val, ctx, stages)
+        st = {"name": "=", "spelled": "=", "syntax": "pattern", "anchor": self.a(first), "receiver": recv,
+              "arity": len(names), "lvl": "P1",
+              "args": [{"kind": "index", "index": {"terms": [], "const": 0, "k": "literal"}, "lvl": "P1"}]}
+        stages.append(st)
+        site["chain"] = {"stages": stages, "lvl": "P1"}
+        site["result"] = {"use": "bound", "lvl": "P1", "x_pattern": text(sl[0])}
+        if n.type == "match_expression":
+            site["result"]["x_length_tested"] = True
+        top = unparen(val)
+        if top is not None:
+            self.consumed.add(top.id)
+            self.site_of_node[top.id] = site["id"]
+        self._emit(site, val)
+
     def _const_of(self, e, ctx):
         """Value node of a same-file `const` named by identifier `e` (not shadowed by a local)."""
         e = unparen(e)
@@ -1475,6 +1619,9 @@ class FileWalker:
                     continue
                 if self._const_of(x, ctx) is not None:
                     has_const = True
+                    continue
+                if x.type == "identifier" and text(x) in (getattr(self, "_sizes_tmp", None) or {}):
+                    from_end = True
                     continue
                 if x.type == "identifier" and x.parent is not None and x.parent.type == "field_expression":
                     # receiver of `.len()`: end-relative form
@@ -1923,8 +2070,12 @@ class FileWalker:
                 stages, _ = self._stages(site, top, ctx)
             else:
                 recv = self.vid(site, cs[0], ctx)
-                k, from_end = self.index_kind(cs[1], ctx)
-                ix = self.index_nf(cs[1], set(), {}, ctx)
+                self._sizes_tmp = self._local_sizes(cs[1], ctx)     # `let n = v.len(); v[n - 1]` (I197)
+                try:
+                    k, from_end = self.index_kind(cs[1], ctx)
+                    ix = self.index_nf(cs[1], set(), {}, ctx, source_txt=text(unparen(cs[0])))
+                finally:
+                    self._sizes_tmp = None
                 ix["k"] = k                      # IR 2 §16.3 (R-ACCESS index kind)
                 if k == "constant" and ix.get("var"):
                     ix["constant"] = True
@@ -1954,13 +2105,18 @@ class FileWalker:
         site["result"] = self._result(site, top, ctx)
         if site["result"].get("use") == "assignment_target" and stages and stages[-1].get("syntax") == "subscript":
             stages[-1]["mode"] = "readwrite" if site["result"].get("compound_op") else "write"
-        if top.type == "call_expression" and stages and stages[-1]["name"] in ("collect", "to_vec", "concat", "join"):
+        if top.type == "call_expression" and stages and stages[-1]["name"] in ("collect", "to_vec", "concat", "join",
+                                                                                 "to_string", "to_owned"):
             into = self._into_type(top, stages[-1], ctx)
             if into:
                 site["result"]["into"] = into
                 el = into.get("element") or ""
                 if el.startswith("&"):
                     site["result"]["element_refs"] = True
+        if any(st.get("name", "").startswith("from_utf") and st.get("qualifier", "").split("::")[-1] == "String"
+               for st in stages) and "into" not in site["result"]:
+            # `String::from_utf8_lossy(b).into_owned()`: the spelled constructor's type (R-ANCHOR-7 analogue)
+            site["result"]["into"] = {"spelled": "String", "canonical": "String", "via": "constructor", "lvl": "P1"}
         self._closure_body_sites(site)
         self._emit(site, top)
 
@@ -1983,6 +2139,20 @@ class FileWalker:
                     rt = field(fnn, "return_type") if fnn is not None and fnn.type == "function_item" else None
                     if rt is not None:
                         into = self._type_from_node(rt, "declaration", ctx)
+                elif p is not None and p.type == "arguments" and p.parent is not None and \
+                        p.parent.type == "call_expression":
+                    # passed to a same-file function: the declared parameter type (`consume_vec(v.iter()..collect())`)
+                    item = None
+                    fnode = field(p.parent, "function")
+                    if fnode is not None and fnode.type == "identifier":
+                        item = getattr(self, "_fn_items", {}).get(text(fnode))
+                    if item is not None and field(item, "type_parameters") is None:
+                        args = [c for c in named_children(p) if c.type not in ("line_comment", "block_comment")]
+                        prms = [c for c in named_children(field(item, "parameters")) if c.type == "parameter"]
+                        k = next((i for i, c in enumerate(args) if unparen(c) is not None and
+                                  unparen(c).id == unparen(top).id), None)
+                        if k is not None and k < len(prms) and field(prms[k], "type") is not None:
+                            into = self._type_from_node(field(prms[k], "type"), "declaration", ctx)
         if self.oracle is not None and not (ctx.macro and ctx.macro.get("role") == "body"):
             t = self.oracle.expr_type(self.path, top)
             if t and "{type error}" not in t:
@@ -2694,6 +2864,9 @@ class FileWalker:
             nm = text(e)
             if nm in ivars:
                 return ({nm: 1}, 0, "start", None)
+            sizes = getattr(self, "_sizes_tmp", None)
+            if sizes and nm in sizes:
+                return ({}, 0, "end", sizes[nm])
             if consts and nm in consts:
                 return ({}, consts[nm], "start", None)
             return ({}, 0, "start", "var:" + nm)
@@ -2798,6 +2971,23 @@ class FileWalker:
             out["base"] = "end"
         return out
 
+    def _local_sizes(self, e, ctx):
+        """Immutable, never reassigned locals initialised with `X.len()` (R-UNIT-5 size locals): name -> X."""
+        out = {}
+        for x in walk(e):
+            if x.type != "identifier":
+                continue
+            d = resolve(ctx.fn.decls, text(x), x.start_byte)
+            if d is None or d.kind != "local" or d.mutable or d.init is None or ctx.fn.assigns.get(d.id):
+                continue
+            i = unparen(d.init)
+            if i is not None and i.type == "call_expression":
+                f, _ = self._method_parts(i)
+                if f is not None and f.type == "field_expression" and text(field(f, "field")) == "len" and \
+                        not named_children(field(i, "arguments")):
+                    out[text(x)] = text(unparen(field(f, "value")))
+        return out
+
     def _local_consts(self, e, ctx):
         """Immutable locals initialised with an integer literal, and SCREAMING_CASE constants
         with a literal value in this file (compile-time constants visible in the tree)."""
@@ -2816,7 +3006,7 @@ class FileWalker:
 
 
 def code_lines(root):
-    """In-scope code lines (non-blank, not only comment) as inclusive 1-based ranges (IR 2 §16.4): every line
+    """In-scope code lines (non-blank, not only comment), run-length encoded [[first, count], ...] (IR 2 §16.4): every line
     that holds part of a token other than a comment; a multi-line token (string literal) covers its lines."""
     lines = set()
     stack = [root]
@@ -2833,12 +3023,12 @@ def code_lines(root):
             lines.update(range(n.start_point[0] + 1, n.end_point[0] + 2))
             continue
         stack.extend(n.children)
-    out = []
+    out = []                     # IR 2 correction: `code_lines_rle` = [[first, count], ...]
     for ln in sorted(lines):
-        if out and out[-1][1] == ln - 1:
-            out[-1][1] = ln
+        if out and out[-1][0] + out[-1][1] == ln:
+            out[-1][1] += 1
         else:
-            out.append([ln, ln])
+            out.append([ln, 1])
     return out
 
 

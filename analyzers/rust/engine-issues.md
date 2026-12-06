@@ -145,3 +145,25 @@ fact (a field of a struct defined in another file). Observed: `resolution.struct
 whose value is unknown must have resolution unknown"; "a source may override site-level
 resolution"): `sources[1].resolution = {"structure": "unknown", "provided": "unknown"}` (or the
 site-level value computed per source).
+
+## Main-study repair (D-023): conformance v2 differences seen from correct facts
+
+Engine versions change during the repair round; these were seen with engine 2.0.0 on
+`spec/conformance/rust` (re-check before acting on them):
+
+- **I183** (`match v.as_slice() { [a, b] => .. }`): facts give a `pattern` stage with index
+  `{terms: [], const: 0, k: literal}` (the C++ oracle's form); the record has `front` (R-CANON-12
+  applied to a destructuring), expected `index_read` with `args.k: literal` (codebook R-UNIT-11).
+- **I130, I133, I144, I175**: loop facts are present (cursor `while let`, index loop over `0..rows`,
+  `for n in 0u64..`, `for i in 0..v.len()`), no record is written.
+- **I161** (`*v.iter().next_back().unwrap()`): chain facts anchored on the last spelled stage
+  (`unwrap`); no record (E-ANCHORTAIL family).
+- **I146** (`(0..3).for_each(|_| sink_call())`, NOSITE): a record is written (R-EXCL-8 on the
+  `for_each`-over-range path).
+- **I99** (`gen/generated_sum.rs`): no facts by design since the repair: files flagged generated are
+  skipped by the front end (D-023 / region frame §1.1), the corpus expects a record with
+  `context.generated: true`.
+- **I124, I182** (`s.trim().to_string()`, `s[a..b].to_string()`): facts give the chain `[trim|[, to_string]`
+  with `result.use: returned` and the function's return type; the record turns `to_string` into a second
+  `input` source (`expr: "to_string"`) and makes the site `lazy_escape`; expected one source, consumption
+  `materialize` into `string` (a table row mapping `to_string` to `collect` did not change it; withdrawn).

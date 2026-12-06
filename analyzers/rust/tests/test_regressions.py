@@ -312,7 +312,7 @@ macro_rules! m { ($x:expr) => { $x.iter().count() }; }
     def test_file_fact_code_lines(self):
         src = "// header\n\nfn a() {\n    /* c */\n    let x = 1; // t\n}\n"
         ff = run(src, kinds=("file",))[0]
-        self.assertEqual(ff["code_lines"], [[3, 3], [5, 6]])
+        self.assertEqual(ff["code_lines_rle"], [[3, 1], [5, 2]])
         self.assertEqual(ff["line_count"], 6)
 
 

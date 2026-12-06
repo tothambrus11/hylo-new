@@ -42,3 +42,15 @@ Not an `x_` field but a convention I rely on: macro-body sites carry no type fac
 ir.md has no instantiation form for macro expansions). Request R18: an optional
 `expansions` list for macro-body sites, analogous to `instantiations`, so that F could report
 the concrete types each invocation gives the metavariables.
+
+## Main-study repair (D-023, front end 0.2.0): `x_` fields added
+
+| Id | Field | Level | Meaning | Why IR 2 has no field |
+|---|---|---|---|---|
+| R19 | `x_offset: "variable"` (index normal form) | P1 | a strided term with a variable coefficient plus a loop-invariant variable offset (`a[(w * i + w - 1) as usize]`, F-INDEXNORM) | §7.4 has no slot for a variable offset; dropping it would claim a known start |
+| R20 | `x_named_constant` (range argument) | P1 | the name of the same-file `const` range used as a subscript (`&out[MSG_RANGE]`, F-CONSTRANGE); the bounds carry `k: constant` | audit only |
+| R21 | `x_k` (argument of kind `literal`/`variable`) | P1/P2 | index kind of a method argument used as a position (`v.remove(0)`, `v.swap(i, K)`) | §16.3 puts `k` in the index normal form only; arguments of method stages are not `index` arguments |
+| R22 | `x_k_basis: "declaration_not_read"` (argument of kind `variable` with `constant: true`) | P1 | a SCREAMING_CASE name not declared in the file: its constness is not visible at P1/P2 | `constant: true` (IR 1) was a guess for these; kept for compatibility, marked |
+| R23 | `x_field_write` (result, `use: assignment_target`) | P1 | the assignment writes a field of the element (`array[len]._type = x`, F-FIELDWRITE) | §16.6 `through` is defined for loop accesses and stages with `mode`; this is a free subscript site (the stage also carries `mode: write`) |
+| R24 | `x_compiler_reached` (`{value, lvl}`, file) | P3 | whether the driver compiled the file at P3 (at F a file outside the build is `analysed: false, reason: not_in_build`) | §16.4 `not_in_build` is defined for F; P3 keeps the syntax facts of files the driver did not reach |
+| R25 | `x_length_tested`, `x_pattern` (result of a `pattern` stage site) | P1 | the slice pattern is a `match` arm (it also tests the length, R-UNIT-11 `Δ{}`) and its spelling | §16.6 gives the stage syntax `pattern` but no field for the length test |

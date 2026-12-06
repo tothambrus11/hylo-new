@@ -32,6 +32,7 @@ B = {"type": "boolean"}
 I = {"type": "integer"}
 REF = lambda n: {"$ref": f"#/$defs/{n}"}  # noqa: E731
 IDS = arr(S)
+REASON = {"enum": ["outside_population", "size_cap", "time_limit", "parse_failure", "not_in_build", "generated_excluded"]}
 ORIGIN = {"enum": ["std", "repo", "dependency", "third_party", "unknown"]}
 
 defs = {
@@ -167,7 +168,8 @@ defs = {
                                                                              "other"]},
                                                            "k": I, "at": {"enum": ["midpoint", "var"]}}, ["kind"]),
                                         "copies": B})),
-                      "base_case": {"enum": ["empty", "size_le_1", "other"]}, "combine": REF("closure")}),
+                      "base_case": {"enum": ["empty", "size_le_1", "other"]}, "combine": REF("closure"),
+                      "params": IDS, "exits": arr(REF("exit"))}),
     "result": obj({"use": {"enum": ["discarded", "returned", "stored", "bound", "passed", "absence_test",
                                     "deref_after_end_test", "compared_order", "condition", "operand", "iterated",
                                     "loop_bound", "ivar_init", "index_expr", "arg_with_raw_view",
@@ -202,9 +204,9 @@ filef = obj({"fact": {"const": "file"}, "path": S,
              "head_comments": IDS, "is_submodule": B, "included_by": IDS, "sibling_templates": IDS,
              "identical_upstream": REF("valuebox"), "build_role": REF("valuebox"), "imports": REF("valuebox"),
              "cpp_only_token": obj({"value": B, "token": S}, ["value"]), "analysed": B,
-             "not_analysed_reason": {"enum": ["outside_population", "size_cap", "time_limit", "parse_failure",
-                                              "not_in_build", "generated_excluded"]},
-             "code_lines": arr({"type": "array", "items": I, "minItems": 2, "maxItems": 2}),
+             "reason": REASON, "not_analysed_reason": REASON,
+             "code_lines": arr({"type": "integer", "minimum": 1}),
+             "code_lines_rle": arr({"type": "array", "items": I, "minItems": 2, "maxItems": 2}),
              "line_count": I, "size_bytes": I},
             ["fact", "path", "lvl"])
 run = obj({"fact": {"const": "run"}, "ir_version": S,

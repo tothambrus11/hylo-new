@@ -58,7 +58,7 @@ class Loops(unittest.TestCase):
         iv = lp["induction"][0]
         self.assertEqual(iv["kind"], "integer")
         self.assertEqual(iv["init"]["kind"], "start")
-        self.assertEqual(iv["bound"], {"kind": "end", "of": iv["init"]["of"], "offset": 0})
+        self.assertEqual(iv["bound"], {"kind": "end", "of": iv["init"]["of"], "offset": 0, "tokens": "a.size()"})
         self.assertEqual(iv["updates"], [{"delta": 1}])
         self.assertEqual(lp["accesses"][0]["index"], {"terms": [{"ivar": "i", "coef": 1}], "const": 0})
         self.assertEqual(lp["effects"][0]["kind"], "update")

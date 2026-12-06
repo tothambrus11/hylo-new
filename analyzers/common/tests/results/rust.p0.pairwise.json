@@ -2,12 +2,12 @@
  "mode": "pairwise",
  "analyzer_ref": {
   "name": "oracle-rust",
-  "version": "1; engine 1.1.0+2026-12-06.4726eeb08697",
+  "version": "1; engine 2.0.0+2026-12-06.fa4ee22d8619",
   "level": "F"
  },
  "analyzer_test": {
   "name": "p0-lexical",
-  "version": "1; engine 1.1.0+2026-12-06.4726eeb08697",
+  "version": "1; engine 2.0.0+2026-12-06.fa4ee22d8619",
   "level": "P0"
  },
  "repos_compared": 1,
@@ -17,138 +17,570 @@
  "scopes": {
   "all": {
    "pooled": {
-    "ref": 105,
-    "test": 144,
-    "exact": 96,
-    "near": 6,
+    "ref": 138,
+    "test": 3,
+    "exact": 2,
+    "near": 0,
+    "outside_reach": 0,
     "precision": 0.6666666666666666,
-    "recall": 0.9142857142857143,
-    "near_rate_of_ref": 0.05714285714285714
+    "recall": 0.014492753623188406,
+    "near_rate_of_ref": 0.0
    },
    "per_kind_family": {
     "access": {
-     "ref": 11,
-     "test": 38,
-     "exact_test_side": 10,
-     "exact_ref_side": 9,
-     "near": 1,
-     "precision": 0.2631578947368421,
-     "recall": 0.8181818181818182
+     "ref": 21,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "near": 0,
+     "precision": null,
+     "recall": 0.0
     },
     "library": {
-     "ref": 54,
-     "test": 64,
-     "exact_test_side": 46,
-     "exact_ref_side": 47,
-     "near": 5,
-     "precision": 0.71875,
-     "recall": 0.8703703703703703
+     "ref": 58,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "near": 0,
+     "precision": null,
+     "recall": 0.0
     },
     "loop": {
-     "ref": 38,
-     "test": 40,
-     "exact_test_side": 38,
-     "exact_ref_side": 38,
+     "ref": 57,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
      "near": 0,
-     "precision": 0.95,
-     "recall": 1.0
+     "precision": null,
+     "recall": 0.0
     },
     "recursion": {
      "ref": 2,
-     "test": 2,
+     "test": 3,
      "exact_test_side": 2,
      "exact_ref_side": 2,
      "near": 0,
-     "precision": 1.0,
+     "precision": 0.6666666666666666,
      "recall": 1.0
     }
    },
+   "per_population": {
+    "traversal": {
+     "ref": 117,
+     "test": 3,
+     "exact_test_side": 2,
+     "exact_ref_side": 2,
+     "precision": 0.6666666666666666,
+     "recall": 0.017094017094017096
+    },
+    "access": {
+     "ref": 21,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    }
+   },
+   "per_access_class": {
+    "computed_index": {
+     "ref": 4,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "const_index": {
+     "ref": 4,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "raw_view": {
+     "ref": 1,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "size_query": {
+     "ref": 5,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "slice": {
+     "ref": 2,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "structural": {
+     "ref": 5,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    }
+   },
+   "outside_reach_by_family": {},
    "per_repo": {
     "conformance": {
      "precision": 0.6666666666666666,
-     "recall": 0.9142857142857143,
-     "ref": 105,
-     "test": 144,
-     "exact": 96,
-     "near": 6
+     "recall": 0.014492753623188406,
+     "ref": 138,
+     "test": 3,
+     "exact": 2,
+     "near": 0,
+     "outside_reach": 0
     }
    },
    "mean_over_repos": {
     "precision": 0.6666666666666666,
-    "recall": 0.9142857142857143
+    "recall": 0.014492753623188406
    }
   },
   "primary": {
    "pooled": {
-    "ref": 102,
-    "test": 140,
-    "exact": 93,
-    "near": 6,
-    "precision": 0.6642857142857143,
-    "recall": 0.9117647058823529,
-    "near_rate_of_ref": 0.058823529411764705
+    "ref": 135,
+    "test": 3,
+    "exact": 2,
+    "near": 0,
+    "outside_reach": 0,
+    "precision": 0.6666666666666666,
+    "recall": 0.014814814814814815,
+    "near_rate_of_ref": 0.0
    },
    "per_kind_family": {
     "access": {
-     "ref": 11,
-     "test": 37,
-     "exact_test_side": 10,
-     "exact_ref_side": 9,
-     "near": 1,
-     "precision": 0.2702702702702703,
-     "recall": 0.8181818181818182
+     "ref": 21,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "near": 0,
+     "precision": null,
+     "recall": 0.0
     },
     "library": {
-     "ref": 54,
-     "test": 64,
-     "exact_test_side": 46,
-     "exact_ref_side": 47,
-     "near": 5,
-     "precision": 0.71875,
-     "recall": 0.8703703703703703
+     "ref": 58,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "near": 0,
+     "precision": null,
+     "recall": 0.0
     },
     "loop": {
-     "ref": 35,
-     "test": 37,
-     "exact_test_side": 35,
-     "exact_ref_side": 35,
+     "ref": 54,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
      "near": 0,
-     "precision": 0.9459459459459459,
+     "precision": null,
+     "recall": 0.0
+    },
+    "recursion": {
+     "ref": 2,
+     "test": 3,
+     "exact_test_side": 2,
+     "exact_ref_side": 2,
+     "near": 0,
+     "precision": 0.6666666666666666,
+     "recall": 1.0
+    }
+   },
+   "per_population": {
+    "traversal": {
+     "ref": 114,
+     "test": 3,
+     "exact_test_side": 2,
+     "exact_ref_side": 2,
+     "precision": 0.6666666666666666,
+     "recall": 0.017543859649122806
+    },
+    "access": {
+     "ref": 21,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    }
+   },
+   "per_access_class": {
+    "computed_index": {
+     "ref": 4,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "const_index": {
+     "ref": 4,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "raw_view": {
+     "ref": 1,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "size_query": {
+     "ref": 5,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "slice": {
+     "ref": 2,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    },
+    "structural": {
+     "ref": 5,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 0,
+     "precision": null,
+     "recall": 0.0
+    }
+   },
+   "outside_reach_by_family": {},
+   "per_repo": {
+    "conformance": {
+     "precision": 0.6666666666666666,
+     "recall": 0.014814814814814815,
+     "ref": 135,
+     "test": 3,
+     "exact": 2,
+     "near": 0,
+     "outside_reach": 0
+    }
+   },
+   "mean_over_repos": {
+    "precision": 0.6666666666666666,
+    "recall": 0.014814814814814815
+   }
+  }
+ },
+ "scopes_undetermined_as_site": {
+  "all": {
+   "pooled": {
+    "ref": 138,
+    "test": 236,
+    "exact": 127,
+    "near": 6,
+    "outside_reach": 0,
+    "precision": 0.538135593220339,
+    "recall": 0.9202898550724637,
+    "near_rate_of_ref": 0.043478260869565216
+   },
+   "per_kind_family": {
+    "access": {
+     "ref": 21,
+     "test": 80,
+     "exact_test_side": 20,
+     "exact_ref_side": 19,
+     "near": 1,
+     "precision": 0.25,
+     "recall": 0.9047619047619048
+    },
+    "library": {
+     "ref": 58,
+     "test": 83,
+     "exact_test_side": 48,
+     "exact_ref_side": 49,
+     "near": 5,
+     "precision": 0.5783132530120482,
+     "recall": 0.8448275862068966
+    },
+    "loop": {
+     "ref": 57,
+     "test": 70,
+     "exact_test_side": 57,
+     "exact_ref_side": 57,
+     "near": 0,
+     "precision": 0.8142857142857143,
      "recall": 1.0
     },
     "recursion": {
      "ref": 2,
-     "test": 2,
+     "test": 3,
      "exact_test_side": 2,
      "exact_ref_side": 2,
      "near": 0,
-     "precision": 1.0,
+     "precision": 0.6666666666666666,
      "recall": 1.0
     }
    },
+   "per_population": {
+    "traversal": {
+     "ref": 117,
+     "test": 156,
+     "exact_test_side": 107,
+     "exact_ref_side": 108,
+     "precision": 0.6858974358974359,
+     "recall": 0.9230769230769231
+    },
+    "access": {
+     "ref": 21,
+     "test": 80,
+     "exact_test_side": 20,
+     "exact_ref_side": 19,
+     "precision": 0.25,
+     "recall": 0.9047619047619048
+    }
+   },
+   "per_access_class": {
+    "computed_index": {
+     "ref": 4,
+     "test": 36,
+     "exact_test_side": 8,
+     "exact_ref_side": 3,
+     "precision": 0.2222222222222222,
+     "recall": 0.75
+    },
+    "const_index": {
+     "ref": 4,
+     "test": 1,
+     "exact_test_side": 0,
+     "exact_ref_side": 3,
+     "precision": 0.0,
+     "recall": 0.75
+    },
+    "raw_view": {
+     "ref": 1,
+     "test": 1,
+     "exact_test_side": 1,
+     "exact_ref_side": 1,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "size_query": {
+     "ref": 5,
+     "test": 25,
+     "exact_test_side": 5,
+     "exact_ref_side": 5,
+     "precision": 0.2,
+     "recall": 1.0
+    },
+    "slice": {
+     "ref": 2,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 2,
+     "precision": null,
+     "recall": 1.0
+    },
+    "structural": {
+     "ref": 5,
+     "test": 17,
+     "exact_test_side": 6,
+     "exact_ref_side": 5,
+     "precision": 0.35294117647058826,
+     "recall": 1.0
+    }
+   },
+   "outside_reach_by_family": {},
    "per_repo": {
     "conformance": {
-     "precision": 0.6642857142857143,
-     "recall": 0.9117647058823529,
-     "ref": 102,
-     "test": 140,
-     "exact": 93,
-     "near": 6
+     "precision": 0.538135593220339,
+     "recall": 0.9202898550724637,
+     "ref": 138,
+     "test": 236,
+     "exact": 127,
+     "near": 6,
+     "outside_reach": 0
     }
    },
    "mean_over_repos": {
-    "precision": 0.6642857142857143,
-    "recall": 0.9117647058823529
+    "precision": 0.538135593220339,
+    "recall": 0.9202898550724637
+   }
+  },
+  "primary": {
+   "pooled": {
+    "ref": 135,
+    "test": 231,
+    "exact": 124,
+    "near": 6,
+    "outside_reach": 0,
+    "precision": 0.5367965367965368,
+    "recall": 0.9185185185185185,
+    "near_rate_of_ref": 0.044444444444444446
+   },
+   "per_kind_family": {
+    "access": {
+     "ref": 21,
+     "test": 79,
+     "exact_test_side": 20,
+     "exact_ref_side": 19,
+     "near": 1,
+     "precision": 0.25316455696202533,
+     "recall": 0.9047619047619048
+    },
+    "library": {
+     "ref": 58,
+     "test": 83,
+     "exact_test_side": 48,
+     "exact_ref_side": 49,
+     "near": 5,
+     "precision": 0.5783132530120482,
+     "recall": 0.8448275862068966
+    },
+    "loop": {
+     "ref": 54,
+     "test": 66,
+     "exact_test_side": 54,
+     "exact_ref_side": 54,
+     "near": 0,
+     "precision": 0.8181818181818182,
+     "recall": 1.0
+    },
+    "recursion": {
+     "ref": 2,
+     "test": 3,
+     "exact_test_side": 2,
+     "exact_ref_side": 2,
+     "near": 0,
+     "precision": 0.6666666666666666,
+     "recall": 1.0
+    }
+   },
+   "per_population": {
+    "traversal": {
+     "ref": 114,
+     "test": 152,
+     "exact_test_side": 104,
+     "exact_ref_side": 105,
+     "precision": 0.6842105263157895,
+     "recall": 0.9210526315789473
+    },
+    "access": {
+     "ref": 21,
+     "test": 79,
+     "exact_test_side": 20,
+     "exact_ref_side": 19,
+     "precision": 0.25316455696202533,
+     "recall": 0.9047619047619048
+    }
+   },
+   "per_access_class": {
+    "computed_index": {
+     "ref": 4,
+     "test": 35,
+     "exact_test_side": 8,
+     "exact_ref_side": 3,
+     "precision": 0.22857142857142856,
+     "recall": 0.75
+    },
+    "const_index": {
+     "ref": 4,
+     "test": 1,
+     "exact_test_side": 0,
+     "exact_ref_side": 3,
+     "precision": 0.0,
+     "recall": 0.75
+    },
+    "raw_view": {
+     "ref": 1,
+     "test": 1,
+     "exact_test_side": 1,
+     "exact_ref_side": 1,
+     "precision": 1.0,
+     "recall": 1.0
+    },
+    "size_query": {
+     "ref": 5,
+     "test": 25,
+     "exact_test_side": 5,
+     "exact_ref_side": 5,
+     "precision": 0.2,
+     "recall": 1.0
+    },
+    "slice": {
+     "ref": 2,
+     "test": 0,
+     "exact_test_side": 0,
+     "exact_ref_side": 2,
+     "precision": null,
+     "recall": 1.0
+    },
+    "structural": {
+     "ref": 5,
+     "test": 17,
+     "exact_test_side": 6,
+     "exact_ref_side": 5,
+     "precision": 0.35294117647058826,
+     "recall": 1.0
+    }
+   },
+   "outside_reach_by_family": {},
+   "per_repo": {
+    "conformance": {
+     "precision": 0.5367965367965368,
+     "recall": 0.9185185185185185,
+     "ref": 135,
+     "test": 231,
+     "exact": 124,
+     "near": 6,
+     "outside_reach": 0
+    }
+   },
+   "mean_over_repos": {
+    "precision": 0.5367965367965368,
+    "recall": 0.9185185185185185
    }
   }
  },
+ "status_table": {
+  "site": {
+   "site": 2,
+   "undetermined": 125,
+   "absent": 11
+  },
+  "undetermined": {
+   "site": 0,
+   "undetermined": 0,
+   "absent": 0
+  },
+  "absent": {
+   "site": 1,
+   "undetermined": 108,
+   "absent": 0
+  }
+ },
  "field_scope": "all",
- "exact_matches_for_fields": 96,
+ "exact_matches_for_fields": 2,
  "field_order": [
+  "site_status",
   "kind",
   "kind_family",
+  "access_class",
   "stages.ops",
   "stages.forms",
+  "stages.args.k",
   "terminal_op",
   "uses",
   "consumption.mode",
@@ -162,6 +594,7 @@
   "nest_depth",
   "joint",
   "retraversal_group",
+  "rerun",
   "needed_class",
   "sources.count",
   "context.code_role",
@@ -170,6 +603,7 @@
   "context.generated",
   "context.header",
   "context.text_op",
+  "context.conditional",
   "context.generic.in_generic_definition",
   "context.generic.dynamic",
   "sources.role",
@@ -238,560 +672,300 @@
   "sources.satisfied.stability",
   "sources.satisfied.mutation",
   "sources.satisfied.element",
-  "sources.satisfied.order"
+  "sources.satisfied.order",
+  "sources.structure.class.site_record",
+  "sources.provided.passes.site_record",
+  "sources.provided.direction.site_record",
+  "sources.provided.access.site_record",
+  "sources.provided.size.site_record",
+  "sources.provided.position.site_record",
+  "sources.provided.stability.site_record",
+  "sources.provided.mutation.site_record",
+  "sources.provided.element.site_record",
+  "sources.provided.order.site_record"
  ],
  "fields": {
-  "kind": {
-   "n": 96,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.3958333333333333,
-   "confusion": {
-    "call": {
-     "call": 31,
-     "access": 1,
-     "pipeline": 2
-    },
-    "access": {
-     "access": 9
-    },
-    "foreach_loop": {
-     "unknown": 17
-    },
-    "pipeline": {
-     "pipeline": 12,
-     "call": 1
-    },
-    "index_loop": {
-     "unknown": 20
-    },
-    "cursor_loop": {
-     "unknown": 1
-    },
-    "recursion": {
-     "recursion": 2
-    }
-   },
-   "raw": {
-    "est": 0.5625
-   },
-   "kappa": {
-    "est": 0.48650025471217523
-   },
-   "ac1": {
-    "est": 0.5065302911093628
-   },
-   "raw_known": 0.9310344827586207
-  },
-  "kind_family": {
-   "n": 96,
-   "n_both_present": 96,
+  "site_status": {
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
-    "library": {
-     "library": 46,
-     "access": 1
-    },
-    "access": {
-     "access": 9
-    },
-    "loop": {
-     "loop": 38
-    },
+    "site": {
+     "site": 2
+    }
+   },
+   "raw": {
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "kind": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
     "recursion": {
      "recursion": 2
     }
    },
    "raw": {
-    "est": 0.9895833333333334
+    "est": 1.0
    },
    "kappa": {
-    "est": 0.9825960841189268
+    "est": null
    },
    "ac1": {
-    "est": 0.9869874618773298
+    "est": null
    },
-   "raw_known": 0.9895833333333334
+   "raw_known": 1.0
   },
-  "stages.ops": {
-   "n": 96,
-   "n_both_present": 96,
+  "kind_family": {
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.03125,
+   "test_unknown_share": 0.0,
    "confusion": {
-    "fold": {
-     "fold": 3
-    },
-    "count": {
-     "count": 1,
-     "split/count": 1
-    },
-    "find": {
-     "find": 2
-    },
-    "erase": {
-     "erase": 2
-    },
-    "any_all": {
-     "any_all": 2
-    },
-    "contains": {
-     "contains": 2
-    },
-    "sort": {
-     "sort": 3
-    },
-    "binary_search": {
-     "binary_search": 1
-    },
-    "insert": {
-     "insert": 1
-    },
-    "reverse": {
-     "reverse": 2
-    },
-    "reverse/for_each": {
-     "for_each": 1
-    },
-    "rotate": {
-     "rotate": 1
-    },
-    "dedup": {
-     "dedup": 1
-    },
-    "retain": {
-     "retain": 1
-    },
-    "fill": {
-     "fill": 1
-    },
-    "append": {
-     "append": 2
-    },
-    "zip/map/fold": {
-     "zip/map/fold": 1
-    },
-    "zip": {
-     "zip": 1
-    },
-    "zip/reverse/for_each": {
-     "for_each": 1
-    },
-    "enumerate/for_each": {
-     "for_each": 1
-    },
-    "map/take": {
-     "map/take": 1
-    },
-    "step/fold": {
-     "step/fold": 1
-    },
-    "chunk/map": {
-     "chunk/map": 1
-    },
-    "window/map": {
-     "window/map": 2
-    },
-    "flatten": {
-     "flatten": 1
-    },
-    "group/count": {
-     "group/count": 1
-    },
-    "concat/for_each": {
-     "for_each": 1
-    },
-    "filter/map": {
-     "filter/map": 1
-    },
-    "filter": {
-     "filter": 3
-    },
-    "filter/reverse/for_each": {
-     "for_each": 1
-    },
-    "filter/for_each": {
-     "for_each": 1
-    },
-    "map": {
-     "map": 3,
-     "unknown": 1
-    },
-    "filter/fold": {
-     "filter/fold": 1
-    },
-    "for_each": {
-     "for_each": 33
-    },
-    "size": {
-     "size": 2
-    },
-    "drop/drop_last/fold": {
-     "index_read/fold": 1
-    },
-    "nth": {
-     "nth": 1
-    },
-    "raw_view": {
-     "raw_view": 1
-    },
-    "search_subseq": {
-     "unknown": 2
-    },
-    "merge": {
-     "unknown/collect": 1
-    },
-    "zip/for_each": {
-     "for_each": 1
-    },
-    "filter_map/fold": {
-     "flatten/fold": 1
-    },
-    "index_write": {
-     "index_read": 1
-    },
-    "slice/fold": {
-     "index_read/fold": 1
-    },
-    "is_empty": {
-     "is_empty": 1
+    "recursion": {
+     "recursion": 2
     }
    },
    "raw": {
-    "est": 0.8333333333333334
+    "est": 1.0
    },
    "kappa": {
-    "est": 0.8032030749519539
+    "est": null
    },
    "ac1": {
-    "est": 0.8304695639889099
+    "est": null
    },
-   "raw_known": 0.8602150537634409
+   "raw_known": 1.0
   },
-  "stages.forms": {
-   "n": 96,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.03125,
-   "confusion": {
-    "terminal": {
-     "terminal": 49,
-     "unknown": 2,
-     "lazy/terminal": 1
-    },
-    "in_place": {
-     "in_place": 12,
-     "terminal": 1
-    },
-    "eager": {
-     "in_place": 1,
-     "eager": 6,
-     "unknown/eager": 1,
-     "unknown": 1
-    },
-    "lazy/terminal": {
-     "terminal": 5,
-     "lazy/terminal": 4,
-     "terminal/terminal": 1
-    },
-    "lazy/lazy/terminal": {
-     "lazy/lazy/terminal": 1,
-     "terminal": 2,
-     "terminal/terminal": 1
-    },
-    "lazy/eager": {
-     "eager/eager": 1,
-     "lazy/eager": 4
-    },
-    "lazy": {
-     "lazy": 3
-    }
-   },
-   "raw": {
-    "est": 0.8229166666666666
-   },
-   "kappa": {
-    "est": 0.7255297679112007
-   },
-   "ac1": {
-    "est": 0.8107496955992346
-   },
-   "raw_known": 0.8494623655913979
-  },
-  "terminal_op": {
-   "n": 96,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.03125,
-   "confusion": {
-    "fold": {
-     "fold": 9
-    },
-    "count": {
-     "count": 3
-    },
-    "find": {
-     "find": 2
-    },
-    "erase": {
-     "erase": 2
-    },
-    "any_all": {
-     "any_all": 2
-    },
-    "contains": {
-     "contains": 2
-    },
-    "sort": {
-     "sort": 3
-    },
-    "binary_search": {
-     "binary_search": 1
-    },
-    "insert": {
-     "insert": 1
-    },
-    "reverse": {
-     "reverse": 2
-    },
-    "for_each": {
-     "for_each": 40
-    },
-    "rotate": {
-     "rotate": 1
-    },
-    "dedup": {
-     "dedup": 1
-    },
-    "retain": {
-     "retain": 1
-    },
-    "fill": {
-     "fill": 1
-    },
-    "append": {
-     "append": 2
-    },
-    "zip": {
-     "zip": 1
-    },
-    "take": {
-     "take": 1
-    },
-    "map": {
-     "map": 7,
-     "unknown": 1
-    },
-    "flatten": {
-     "flatten": 1
-    },
-    "filter": {
-     "filter": 3
-    },
-    "size": {
-     "size": 2
-    },
-    "nth": {
-     "nth": 1
-    },
-    "raw_view": {
-     "raw_view": 1
-    },
-    "search_subseq": {
-     "unknown": 2
-    },
-    "merge": {
-     "collect": 1
-    },
-    "index_write": {
-     "index_read": 1
-    },
-    "is_empty": {
-     "is_empty": 1
-    }
-   },
-   "raw": {
-    "est": 0.9479166666666666
-   },
-   "kappa": {
-    "est": 0.9352401511063141
-   },
-   "ac1": {
-    "est": 0.9464828252608497
-   },
-   "raw_known": 0.978494623655914
-  },
-  "uses": {
-   "n": 96,
-   "n_both_present": 96,
+  "access_class": {
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "-": {
-     "-": 95
-    },
-    "count:terminal/fold:terminal": {
-     "-": 1
+     "-": 2
     }
    },
    "raw": {
-    "est": 0.9895833333333334
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "stages.ops": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "for_each": {
+     "for_each": 2
+    }
+   },
+   "raw": {
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "stages.forms": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "terminal": {
+     "terminal": 2
+    }
+   },
+   "raw": {
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "stages.args.k": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "-": {
+     "-": 2
+    }
+   },
+   "raw": {
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "terminal_op": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "for_each": {
+     "for_each": 2
+    }
+   },
+   "raw": {
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "uses": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "-": {
+     "-": 2
+    }
+   },
+   "raw": {
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "consumption.mode": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "scalar": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": 0.9894742612795352
+    "est": -1.0
    },
-   "raw_known": 0.9895833333333334
-  },
-  "consumption.mode": {
-   "n": 96,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.46875,
-   "confusion": {
-    "scalar": {
-     "unknown": 24,
-     "in_place": 1
-    },
-    "position": {
-     "unknown": 3
-    },
-    "in_place": {
-     "in_place": 11,
-     "unknown": 1
-    },
-    "materialize": {
-     "in_place": 1,
-     "unknown": 13
-    },
-    "loop": {
-     "loop": 38
-    },
-    "multi_use": {
-     "unknown": 1
-    },
-    "lazy_escape": {
-     "unknown": 3
-    }
-   },
-   "raw": {
-    "est": 0.5104166666666666
-   },
-   "kappa": {
-    "est": 0.40756302521008403
-   },
-   "ac1": {
-    "est": 0.45178563679756994
-   },
-   "raw_known": 0.9607843137254902
+   "raw_known": null
   },
   "consumption.into": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "None": {
-     "None": 82
-    },
-    "contiguous_growable": {
-     "None": 13
-    },
-    "fixed_array": {
-     "None": 1
+     "None": 2
     }
    },
    "raw": {
-    "est": 0.8541666666666666
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "early_exit": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "none": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": 0.8435344451235484
+    "est": -1.0
    },
-   "raw_known": 0.8541666666666666
-  },
-  "early_exit": {
-   "n": 96,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4583333333333333,
-   "confusion": {
-    "none": {
-     "none": 42,
-     "unknown": 37
-    },
-    "data": {
-     "data": 7,
-     "unknown": 7
-    },
-    "count": {
-     "none": 2,
-     "count": 1
-    }
-   },
-   "raw": {
-    "est": 0.5208333333333334
-   },
-   "kappa": {
-    "est": 0.2168824259620501
-   },
-   "ac1": {
-    "est": 0.41926575342465755
-   },
-   "raw_known": 0.9615384615384616
+   "raw_known": null
   },
   "mutation": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4583333333333333,
+   "test_unknown_share": 1.0,
    "confusion": {
     "none": {
-     "none": 38,
-     "swap": 1,
-     "unknown": 35
-    },
-    "structural": {
-     "structural": 5,
-     "unknown": 2
-    },
-    "swap": {
-     "swap": 3
-    },
-    "assign": {
-     "assign": 2,
-     "unknown": 5,
-     "none": 1
-    },
-    "append": {
-     "append": 2,
      "unknown": 2
     }
    },
    "raw": {
-    "est": 0.5208333333333334
+    "est": 0.0
    },
    "kappa": {
-    "est": 0.2944559833839272
+    "est": 0.0
    },
    "ac1": {
-    "est": 0.45645885900670813
+    "est": -1.0
    },
-   "raw_known": 0.9615384615384616
+   "raw_known": null
   },
   "execution": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "sequential": {
-     "sequential": 96
+     "sequential": 2
     }
    },
    "raw": {
@@ -806,389 +980,356 @@
    "raw_known": 1.0
   },
   "escapes": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.9791666666666666,
+   "test_unknown_share": 0.0,
    "confusion": {
     "False": {
-     "unknown": 90,
      "False": 2
-    },
-    "True": {
-     "unknown": 4
     }
    },
    "raw": {
-    "est": 0.020833333333333332
+    "est": 1.0
    },
    "kappa": {
-    "est": 0.0008857395925597878
+    "est": null
    },
    "ac1": {
-    "est": -0.3233611966564013
+    "est": null
    },
    "raw_known": 1.0
   },
   "escape_kinds": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "-": {
-     "-": 92
-    },
-    "returned": {
-     "-": 2
-    },
-    "passed_unknown": {
      "-": 2
     }
    },
    "raw": {
-    "est": 0.9583333333333334
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "idiom": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "fold": {
+     "None": 1
+    },
+    "None": {
+     "None": 1
+    }
+   },
+   "raw": {
+    "est": 0.5
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": 0.9574609504818877
+    "est": 0.2
    },
-   "raw_known": 0.9583333333333334
-  },
-  "idiom": {
-   "n": 96,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.3958333333333333,
-   "confusion": {
-    "None": {
-     "None": 57,
-     "unknown": 15
-    },
-    "fold": {
-     "unknown": 16,
-     "None": 1
-    },
-    "find": {
-     "unknown": 1
-    },
-    "map": {
-     "unknown": 3
-    },
-    "compare": {
-     "unknown": 1
-    },
-    "binary_search": {
-     "unknown": 1
-    },
-    "count": {
-     "unknown": 1
-    }
-   },
-   "raw": {
-    "est": 0.59375
-   },
-   "kappa": {
-    "est": 0.2571428571428571
-   },
-   "ac1": {
-    "est": 0.5628903806863195
-   },
-   "raw_known": 0.9827586206896551
+   "raw_known": 0.5
   },
   "nest_depth": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "1": {
-     "1": 94
-    },
-    "2": {
      "1": 2
     }
    },
    "raw": {
-    "est": 0.9791666666666666
+    "est": 1.0
    },
    "kappa": {
-    "est": 0.0
+    "est": null
    },
    "ac1": {
-    "est": 0.9787281187680035
+    "est": null
    },
-   "raw_known": 0.9791666666666666
+   "raw_known": 1.0
   },
   "joint": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "null": {
-     "null": 95
-    },
-    "{\"finiteness\": \"any\"}": {
-     "null": 1
+     "null": 2
     }
    },
    "raw": {
-    "est": 0.9895833333333334
+    "est": 1.0
    },
    "kappa": {
-    "est": 0.0
+    "est": null
    },
    "ac1": {
-    "est": 0.9894742612795352
+    "est": null
    },
-   "raw_known": 0.9895833333333334
+   "raw_known": 1.0
   },
   "retraversal_group": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "False": {
-     "False": 88
-    },
-    "True": {
-     "False": 8
+     "False": 2
     }
    },
    "raw": {
-    "est": 0.9166666666666666
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "rerun": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "False": {
+     "False": 2
+    }
+   },
+   "raw": {
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "needed_class": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "single": {
+     "unknown": 1
+    },
+    "random": {
+     "unknown": 1
+    }
+   },
+   "raw": {
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": 0.9094339622641509
+    "est": -0.45454545454545453
    },
-   "raw_known": 0.9166666666666666
-  },
-  "needed_class": {
-   "n": 96,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4583333333333333,
-   "confusion": {
-    "single": {
-     "single": 34,
-     "random": 3,
-     "unknown": 27
-    },
-    "multipass": {
-     "single": 6,
-     "multipass": 2,
-     "unknown": 8
-    },
-    "random": {
-     "random": 5,
-     "unknown": 3
-    },
-    "bidirectional": {
-     "bidirectional": 2,
-     "unknown": 6
-    }
-   },
-   "raw": {
-    "est": 0.4479166666666667
-   },
-   "kappa": {
-    "est": 0.22249388753056235
-   },
-   "ac1": {
-    "est": 0.34361091401664196
-   },
-   "raw_known": 0.8269230769230769
+   "raw_known": null
   },
   "sources.count": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "1": {
-     "1": 83
-    },
-    "2": {
-     "1": 12
-    },
-    "3": {
-     "1": 1
+     "1": 2
     }
    },
    "raw": {
-    "est": 0.8645833333333334
+    "est": 1.0
    },
    "kappa": {
-    "est": 0.0
+    "est": null
    },
    "ac1": {
-    "est": 0.8554091238233165
+    "est": null
    },
-   "raw_known": 0.8645833333333334
+   "raw_known": 1.0
   },
   "context.code_role": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "src": {
-     "src": 95
-    },
-    "test": {
-     "test": 1
+     "src": 2
     }
    },
    "raw": {
     "est": 1.0
    },
    "kappa": {
-    "est": 1.0
+    "est": null
    },
    "ac1": {
-    "est": 1.0
+    "est": null
    },
    "raw_known": 1.0
   },
   "context.macro": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "none": {
-     "none": 93
-    },
-    "argument": {
-     "argument": 2
-    },
-    "body": {
-     "body": 1
+     "none": 2
     }
    },
    "raw": {
     "est": 1.0
    },
    "kappa": {
-    "est": 1.0
+    "est": null
    },
    "ac1": {
-    "est": 1.0
+    "est": null
    },
    "raw_known": 1.0
   },
   "context.vendored": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "False": {
-     "False": 95
-    },
-    "True": {
-     "True": 1
+     "False": 2
     }
    },
    "raw": {
     "est": 1.0
    },
    "kappa": {
-    "est": 1.0
+    "est": null
    },
    "ac1": {
-    "est": 1.0
+    "est": null
    },
    "raw_known": 1.0
   },
   "context.generated": {
-   "n": 96,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "False": {
-     "False": 95
-    },
-    "True": {
-     "True": 1
+     "False": 2
     }
    },
    "raw": {
     "est": 1.0
    },
    "kappa": {
-    "est": 1.0
+    "est": null
    },
    "ac1": {
-    "est": 1.0
+    "est": null
    },
    "raw_known": 1.0
   },
   "context.header": {
-   "n": 96,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 96
+     "(absent)": 2
     }
    }
   },
   "context.text_op": {
-   "n": 96,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 93
-    },
-    "True": {
-     "(absent)": 3
+     "(absent)": 2
     }
    }
   },
-  "context.generic.in_generic_definition": {
-   "n": 96,
-   "n_both_present": 96,
+  "context.conditional": {
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "False": {
-     "False": 95
-    },
-    "True": {
-     "False": 1
+     "False": 2
     }
    },
    "raw": {
-    "est": 0.9895833333333334
+    "est": 1.0
    },
    "kappa": {
-    "est": 0.0
+    "est": null
    },
    "ac1": {
-    "est": 0.9894742612795352
+    "est": null
    },
-   "raw_known": 0.9895833333333334
+   "raw_known": 1.0
   },
-  "context.generic.dynamic": {
-   "n": 96,
-   "n_both_present": 96,
+  "context.generic.in_generic_definition": {
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "False": {
-     "False": 96
+     "False": 2
+    }
+   },
+   "raw": {
+    "est": 1.0
+   },
+   "kappa": {
+    "est": null
+   },
+   "ac1": {
+    "est": null
+   },
+   "raw_known": 1.0
+  },
+  "context.generic.dynamic": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "False": {
+     "False": 2
     }
    },
    "raw": {
@@ -1203,1797 +1344,2676 @@
    "raw_known": 1.0
   },
   "sources.role": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.36363636363636365,
+   "test_unknown_share": 1.0,
    "confusion": {
     "input": {
-     "input": 42,
-     "inout": 1,
-     "unknown": 33,
-     "(no source)": 12
-    },
-    "inout": {
-     "inout": 9,
-     "unknown": 5
-    },
-    "sink": {
-     "sink": 3,
-     "unknown": 2,
-     "(no source)": 2,
-     "input": 1
-    }
-   },
-   "raw": {
-    "est": 0.5625
-   },
-   "kappa": {
-    "est": 0.3036269430051814
-   },
-   "ac1": {
-    "est": 0.46327069420717504
-   },
-   "raw_known": 0.9642857142857143
-  },
-  "sources.structure.class": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.01818181818181818,
-   "test_unknown_share": 0.8727272727272727,
-   "confusion": {
-    "contiguous_growable": {
-     "unknown": 81,
-     "(no source)": 10
-    },
-    "integer_range": {
-     "(no source)": 1,
-     "unknown": 1
-    },
-    "string": {
-     "unknown": 4,
-     "(no source)": 2
-    },
-    "sorted_set": {
-     "unknown": 1,
-     "(no source)": 1
-    },
-    "slice_view": {
-     "unknown": 2
-    },
-    "fixed_array": {
-     "unknown": 1
-    },
-    "hash_map": {
-     "unknown": 1
-    },
-    "sorted_map": {
-     "unknown": 1
-    },
-    "linked_list": {
-     "unknown": 1
-    },
-    "io": {
-     "unknown": 1
-    },
-    "unknown": {
      "unknown": 2
     }
    },
    "raw": {
-    "est": 0.020833333333333332
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.037336766599227515
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.structure.class": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "slice_view": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.structure.element_unit": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 92,
-     "(no source)": 12
-    },
-    "scalar": {
-     "(absent)": 4,
-     "(no source)": 2
+     "(absent)": 2
     }
    }
   },
   "sources.access_pattern": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 75,
-     "(no source)": 11
-    },
-    "inc_unit": {
-     "(absent)": 12,
-     "(no source)": 3
-    },
-    "inc_const": {
-     "(absent)": 1
-    },
-    "dec_unit": {
      "(absent)": 2
-    },
-    "converging": {
-     "(absent)": 1
-    },
-    "halving": {
-     "(absent)": 1
-    },
-    "two_cursor_forward": {
-     "(absent)": 1
-    },
-    "nested_storage_order": {
-     "(absent)": 1
-    },
-    "nested_cross_order": {
-     "(absent)": 1
-    },
-    "inc_data": {
-     "(absent)": 1
     }
    }
   },
   "sources.provided.passes": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.00909090909090909,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "multi": {
-     "unknown": 94,
-     "(no source)": 14
-    },
-    "single": {
-     "unknown": 1
-    },
-    "unknown": {
-     "unknown": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.32389765922700064
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.provided.direction": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.00909090909090909,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "reverse_step": {
-     "unknown": 85,
-     "(no source)": 10
-    },
-    "forward": {
-     "(no source)": 1,
-     "unknown": 3
-    },
-    "double_ended": {
-     "unknown": 7,
-     "(no source)": 3
-    },
-    "unknown": {
-     "unknown": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.21035169210351698
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.provided.access": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.00909090909090909,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "contiguous": {
-     "unknown": 85,
-     "(no source)": 10
-    },
-    "random": {
-     "(no source)": 1,
-     "unknown": 1
-    },
-    "sequential": {
-     "unknown": 9,
-     "(no source)": 3
-    },
-    "unknown": {
-     "unknown": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.21003051612047235
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.provided.size": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.00909090909090909,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "exact": {
-     "unknown": 89,
-     "(no source)": 11
-    },
-    "infinite": {
-     "(no source)": 1,
-     "unknown": 1
-    },
-    "finite": {
-     "unknown": 4,
-     "(no source)": 2
-    },
-    "none": {
-     "unknown": 1
-    },
-    "unknown": {
-     "unknown": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.1405346256057527
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.provided.position": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.00909090909090909,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "ordered": {
-     "unknown": 89,
-     "(no source)": 12
-    },
-    "none": {
-     "(no source)": 2,
-     "unknown": 6
-    },
-    "unknown": {
-     "unknown": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.3453807855430573
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.provided.stability": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.01818181818181818,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "none": {
-     "unknown": 94,
-     "(no source)": 14
-    },
-    "unknown": {
      "unknown": 2
     }
    },
    "raw": {
-    "est": 0.020833333333333332
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.957483731019523
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.provided.mutation": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.00909090909090909,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
-    "[swap,assign,append,structural]": {
-     "unknown": 82,
-     "(no source)": 10
-    },
     "[]": {
-     "(no source)": 3,
-     "unknown": 9
-    },
-    "[structural]": {
-     "unknown": 1,
-     "(no source)": 1
-    },
-    "[swap,assign]": {
-     "unknown": 1
-    },
-    "[assign,structural]": {
      "unknown": 2
-    },
-    "unknown": {
-     "unknown": 1
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.11439673501307461
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.provided.element": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.00909090909090909,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "reference": {
-     "unknown": 89,
-     "(no source)": 11
-    },
-    "value": {
-     "(no source)": 3,
-     "unknown": 6
-    },
-    "unknown": {
-     "unknown": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.3453807855430573
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.provided.order": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.00909090909090909,
-   "test_unknown_share": 0.8727272727272727,
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "sequenced": {
-     "unknown": 91,
-     "(no source)": 12
-    },
-    "sorted": {
-     "(no source)": 2,
-     "unknown": 3
-    },
-    "none": {
-     "unknown": 1
-    },
-    "unknown": {
-     "unknown": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.19700748129675813
+    "est": -1.0
    },
    "raw_known": null
   },
   "sources.required.passes": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
+   "test_unknown_share": 1.0,
    "confusion": {
     "single": {
-     "single": 41,
-     "multi": 1,
-     "unknown": 32,
-     "(no source)": 12
+     "unknown": 1
     },
     "multi": {
-     "single": 5,
-     "multi": 4,
-     "unknown": 5,
-     "(no source)": 2
-    },
-    "restartable": {
-     "single": 1,
-     "unknown": 7
-    }
-   },
-   "raw": {
-    "est": 0.46875
-   },
-   "kappa": {
-    "est": 0.1362032462949894
-   },
-   "ac1": {
-    "est": 0.35245233109225177
-   },
-   "raw_known": 0.8653846153846154
-  },
-  "sources.required.direction": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
-   "confusion": {
-    "forward": {
-     "forward": 48,
-     "reverse_step": 1,
-     "(no source)": 13,
-     "unknown": 38
-    },
-    "reverse_step": {
-     "reverse_step": 1,
      "unknown": 1
-    },
-    "double_ended": {
-     "double_ended": 1,
-     "unknown": 1
-    },
-    "reverse_only": {
-     "unknown": 4,
-     "(no source)": 1,
-     "reverse_only": 1
     }
    },
    "raw": {
-    "est": 0.53125
-   },
-   "kappa": {
-    "est": 0.14098230264466094
-   },
-   "ac1": {
-    "est": 0.47161618786979986
-   },
-   "raw_known": 0.9807692307692307
-  },
-  "sources.required.access": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
-   "confusion": {
-    "sequential": {
-     "sequential": 44,
-     "random": 3,
-     "unknown": 41,
-     "(no source)": 14
-    },
-    "random": {
-     "random": 4,
-     "unknown": 3
-    },
-    "contiguous": {
-     "contiguous": 1
-    }
-   },
-   "raw": {
-    "est": 0.5104166666666666
-   },
-   "kappa": {
-    "est": 0.14771439365319233
-   },
-   "ac1": {
-    "est": 0.4196038075636737
-   },
-   "raw_known": 0.9423076923076923
-  },
-  "sources.required.size": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
-   "confusion": {
-    "finite": {
-     "finite": 27,
-     "exact": 1,
-     "unknown": 34,
-     "(no source)": 7,
-     "none": 2
-    },
-    "none": {
-     "none": 16,
-     "(no source)": 6,
-     "finite": 1,
-     "unknown": 7
-    },
-    "exact": {
-     "exact": 5,
-     "unknown": 3,
-     "(no source)": 1
-    }
-   },
-   "raw": {
-    "est": 0.5
-   },
-   "kappa": {
-    "est": 0.33640552995391704
-   },
-   "ac1": {
-    "est": 0.3576805129634792
-   },
-   "raw_known": 0.9230769230769231
-  },
-  "sources.required.position": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
-   "confusion": {
-    "none": {
-     "none": 47,
-     "unknown": 42,
-     "(no source)": 14
-    },
-    "equality": {
-     "none": 5
-    },
-    "ordered": {
-     "unknown": 2
-    }
-   },
-   "raw": {
-    "est": 0.4895833333333333
-   },
-   "kappa": {
-    "est": -0.02528334786399296
-   },
-   "ac1": {
-    "est": 0.409379119844309
-   },
-   "raw_known": 0.9038461538461539
-  },
-  "sources.required.stability": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
-   "confusion": {
-    "none": {
-     "none": 52,
-     "unknown": 44,
-     "(no source)": 14
-    }
-   },
-   "raw": {
-    "est": 0.5416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": 0.29127516778523477
+    "est": -0.45454545454545453
    },
-   "raw_known": 1.0
+   "raw_known": null
   },
-  "sources.required.mutation": {
-   "n": 110,
-   "n_both_present": 96,
+  "sources.required.direction": {
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
+   "test_unknown_share": 1.0,
    "confusion": {
-    "[]": {
-     "[]": 38,
-     "[swap]": 1,
-     "unknown": 37,
-     "(no source)": 12
-    },
-    "[structural]": {
-     "[structural]": 5,
+    "forward": {
      "unknown": 2
-    },
-    "[swap]": {
-     "[swap]": 3
-    },
-    "[assign]": {
-     "[assign]": 2,
-     "unknown": 5,
-     "[]": 1
-    },
-    "[append]": {
-     "[append]": 2,
-     "(no source)": 2
     }
    },
    "raw": {
-    "est": 0.5208333333333334
+    "est": 0.0
    },
    "kappa": {
-    "est": 0.2860145513338724
+    "est": 0.0
    },
    "ac1": {
-    "est": 0.45791340854130097
+    "est": -1.0
    },
-   "raw_known": 0.9615384615384616
+   "raw_known": null
   },
-  "sources.required.element": {
-   "n": 110,
-   "n_both_present": 96,
+  "sources.required.access": {
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
+   "test_unknown_share": 1.0,
    "confusion": {
-    "value": {
-     "value": 50,
-     "unknown": 44,
-     "(no source)": 14
+    "sequential": {
+     "unknown": 1
     },
-    "reference": {
-     "reference": 1,
-     "value": 1
+    "random": {
+     "unknown": 1
     }
    },
    "raw": {
-    "est": 0.53125
+    "est": 0.0
    },
    "kappa": {
-    "est": 0.022624434389140448
+    "est": 0.0
    },
    "ac1": {
-    "est": 0.42240197880803554
+    "est": -0.45454545454545453
    },
-   "raw_known": 0.9807692307692307
+   "raw_known": null
   },
-  "sources.required.order": {
-   "n": 110,
-   "n_both_present": 96,
+  "sources.required.size": {
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4090909090909091,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "finite": {
+     "unknown": 1
+    },
+    "exact": {
+     "unknown": 1
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -0.45454545454545453
+   },
+   "raw_known": null
+  },
+  "sources.required.position": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
    "confusion": {
     "none": {
-     "sequenced": 4,
-     "none": 24,
-     "unknown": 22,
-     "(no source)": 6
-    },
-    "sequenced": {
-     "unknown": 21,
-     "sequenced": 20,
-     "(no source)": 7,
-     "none": 2
-    },
-    "sorted": {
-     "sorted": 1,
-     "unknown": 2,
-     "(no source)": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.46875
+    "est": 0.0
    },
    "kappa": {
-    "est": 0.2884755122801918
+    "est": 0.0
    },
    "ac1": {
-    "est": 0.3171071901806262
+    "est": -1.0
    },
-   "raw_known": 0.8823529411764706
+   "raw_known": null
+  },
+  "sources.required.stability": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "none": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.required.mutation": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "[]": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.required.element": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "value": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.required.order": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "none": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
   },
   "sources.used.passes": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "single": {
-     "(absent)": 67,
-     "(no source)": 10
+     "(absent)": 1
     },
     "multi": {
-     "(absent)": 10
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
-    },
-    "restartable": {
-     "(absent)": 4
+     "(absent)": 1
     }
    }
   },
   "sources.used.direction": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "forward": {
-     "(absent)": 73,
-     "(no source)": 9
-    },
-    "reverse_step": {
-     "(absent)": 3
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
-    },
-    "reverse_only": {
-     "(absent)": 4,
-     "(no source)": 1
-    },
-    "double_ended": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.used.access": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "sequential": {
-     "(absent)": 52,
-     "(no source)": 7
+     "(absent)": 1
     },
     "random": {
-     "(absent)": 28,
-     "(no source)": 3
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
-    },
-    "contiguous": {
      "(absent)": 1
     }
    }
   },
   "sources.used.size": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "finite": {
-     "(absent)": 43,
-     "(no source)": 4
-    },
-    "none": {
-     "(absent)": 16,
-     "(no source)": 2
+     "(absent)": 1
     },
     "exact": {
-     "(absent)": 22,
-     "(no source)": 4
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
+     "(absent)": 1
     }
    }
   },
   "sources.used.position": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "none": {
-     "(absent)": 74,
-     "(no source)": 10
-    },
-    "equality": {
-     "(absent)": 5
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
-    },
-    "ordered": {
      "(absent)": 2
     }
    }
   },
   "sources.used.stability": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "none": {
-     "(absent)": 81,
-     "(no source)": 10
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
+     "(absent)": 2
     }
    }
   },
   "sources.used.mutation": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "[]": {
-     "(absent)": 64,
-     "(no source)": 8
-    },
-    "[structural]": {
-     "(absent)": 7
-    },
-    "[swap]": {
-     "(absent)": 1
-    },
-    "[assign]": {
-     "(absent)": 7
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
-    },
-    "[append]": {
-     "(absent)": 2,
-     "(no source)": 2
+     "(absent)": 2
     }
    }
   },
   "sources.used.element": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "value": {
-     "(absent)": 79,
-     "(no source)": 10
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
-    },
-    "reference": {
      "(absent)": 2
     }
    }
   },
   "sources.used.order": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "none": {
-     "(absent)": 46,
-     "(no source)": 6
-    },
-    "sequenced": {
-     "(absent)": 33,
-     "(no source)": 4
-    },
-    "sorted": {
      "(absent)": 2
-    },
-    "(absent)": {
-     "(absent)": 15,
-     "(no source)": 4
     }
    }
   },
   "sources.required_min.passes": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
+   "test_unknown_share": 1.0,
    "confusion": {
     "single": {
-     "single": 42,
-     "multi": 1,
-     "unknown": 40,
-     "(no source)": 14
-    },
-    "multi": {
-     "single": 5,
-     "multi": 4,
-     "unknown": 3
-    },
-    "restartable": {
-     "unknown": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.4791666666666667
+    "est": 0.0
    },
    "kappa": {
-    "est": 0.08658420551855374
+    "est": 0.0
    },
    "ac1": {
-    "est": 0.3796713119520969
+    "est": -1.0
    },
-   "raw_known": 0.8846153846153846
+   "raw_known": null
   },
   "sources.required_min.direction": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
+   "test_unknown_share": 1.0,
    "confusion": {
     "forward": {
-     "forward": 52,
-     "unknown": 44,
-     "(no source)": 14
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.5416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": 0.29127516778523477
+    "est": -1.0
    },
-   "raw_known": 1.0
+   "raw_known": null
   },
   "sources.required_min.access": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
+   "test_unknown_share": 1.0,
    "confusion": {
     "sequential": {
-     "sequential": 51,
-     "unknown": 44,
-     "(no source)": 14
-    },
-    "contiguous": {
-     "contiguous": 1
-    }
-   },
-   "raw": {
-    "est": 0.5416666666666666
-   },
-   "kappa": {
-    "est": 0.03340961098398159
-   },
-   "ac1": {
-    "est": 0.43792415169660676
-   },
-   "raw_known": 1.0
-  },
-  "sources.required_min.size": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
-   "confusion": {
-    "finite": {
-     "finite": 31,
-     "unknown": 36,
-     "(no source)": 8,
-     "none": 2
-    },
-    "none": {
-     "none": 17,
-     "(no source)": 6,
-     "finite": 1,
-     "unknown": 8
-    },
-    "exact": {
-     "exact": 1
-    }
-   },
-   "raw": {
-    "est": 0.5104166666666666
-   },
-   "kappa": {
-    "est": 0.30723169046522336
-   },
-   "ac1": {
-    "est": 0.3839852549662093
-   },
-   "raw_known": 0.9423076923076923
-  },
-  "sources.required_min.position": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
-   "confusion": {
-    "none": {
-     "none": 47,
-     "unknown": 42,
-     "(no source)": 14
-    },
-    "equality": {
-     "none": 5
-    },
-    "ordered": {
      "unknown": 2
     }
    },
    "raw": {
-    "est": 0.4895833333333333
-   },
-   "kappa": {
-    "est": -0.02528334786399296
-   },
-   "ac1": {
-    "est": 0.409379119844309
-   },
-   "raw_known": 0.9038461538461539
-  },
-  "sources.required_min.stability": {
-   "n": 110,
-   "n_both_present": 96,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
-   "confusion": {
-    "none": {
-     "none": 52,
-     "unknown": 44,
-     "(no source)": 14
-    }
-   },
-   "raw": {
-    "est": 0.5416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": 0.29127516778523477
+    "est": -1.0
    },
-   "raw_known": 1.0
+   "raw_known": null
+  },
+  "sources.required_min.size": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "finite": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.required_min.position": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "none": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.required_min.stability": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "none": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
   },
   "sources.required_min.mutation": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
+   "test_unknown_share": 1.0,
    "confusion": {
     "[]": {
-     "[]": 38,
-     "[swap]": 1,
-     "unknown": 37,
-     "(no source)": 12
-    },
-    "[structural]": {
-     "[structural]": 5,
      "unknown": 2
-    },
-    "[swap]": {
-     "[swap]": 4
-    },
-    "[assign]": {
-     "[assign]": 1,
-     "unknown": 5,
-     "[]": 1
-    },
-    "[append]": {
-     "[append]": 2,
-     "(no source)": 2
     }
    },
    "raw": {
-    "est": 0.5208333333333334
+    "est": 0.0
    },
    "kappa": {
-    "est": 0.28612997090203696
+    "est": 0.0
    },
    "ac1": {
-    "est": 0.45790009943408505
+    "est": -1.0
    },
-   "raw_known": 0.9615384615384616
+   "raw_known": null
   },
   "sources.required_min.element": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4,
+   "test_unknown_share": 1.0,
    "confusion": {
     "value": {
-     "value": 50,
-     "unknown": 44,
-     "(no source)": 14
-    },
-    "reference": {
-     "reference": 1,
-     "value": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.53125
+    "est": 0.0
    },
    "kappa": {
-    "est": 0.022624434389140448
+    "est": 0.0
    },
    "ac1": {
-    "est": 0.42240197880803554
+    "est": -1.0
    },
-   "raw_known": 0.9807692307692307
+   "raw_known": null
   },
   "sources.required_min.order": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.4090909090909091,
+   "test_unknown_share": 1.0,
    "confusion": {
     "none": {
-     "sequenced": 4,
-     "none": 24,
-     "unknown": 22,
-     "(no source)": 6
-    },
-    "sequenced": {
-     "unknown": 21,
-     "sequenced": 20,
-     "(no source)": 7,
-     "none": 2
-    },
-    "sorted": {
-     "sorted": 1,
-     "unknown": 2,
-     "(no source)": 1
+     "unknown": 2
     }
    },
    "raw": {
-    "est": 0.46875
+    "est": 0.0
    },
    "kappa": {
-    "est": 0.2884755122801918
+    "est": 0.0
    },
    "ac1": {
-    "est": 0.3171071901806262
+    "est": -1.0
    },
-   "raw_known": 0.8823529411764706
+   "raw_known": null
   },
   "sources.inner_required.passes": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "single": 1
-    },
-    "single": {
-     "single": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.inner_required.direction": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "forward": 1
-    },
-    "forward": {
-     "forward": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.inner_required.access": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "sequential": 1
-    },
-    "sequential": {
-     "sequential": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.inner_required.size": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "finite": 1
-    },
-    "finite": {
-     "finite": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.inner_required.position": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "none": 1
-    },
-    "none": {
-     "none": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.inner_required.stability": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "none": 1
-    },
-    "none": {
-     "none": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.inner_required.mutation": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "[]": 1
-    },
-    "[]": {
-     "[]": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.inner_required.element": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "value": 1
-    },
-    "value": {
-     "value": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.inner_required.order": {
-   "n": 110,
-   "n_both_present": 1,
-   "ref_unknown_share": 0.0,
-   "test_unknown_share": 0.0,
-   "confusion": {
-    "(absent)": {
-     "(absent)": 94,
-     "(no source)": 14,
-     "none": 1
-    },
-    "none": {
-     "none": 1
-    }
-   },
-   "raw": {
-    "est": 1.0
-   },
-   "kappa": {
-    "est": null
-   },
-   "ac1": {
-    "est": null
-   },
-   "raw_known": 1.0
-  },
-  "sources.declared.passes": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "multi": {
-     "(absent)": 1
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.inner_required.direction": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.inner_required.access": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.inner_required.size": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.inner_required.position": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.inner_required.stability": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.inner_required.mutation": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.inner_required.element": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.inner_required.order": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
+    }
+   }
+  },
+  "sources.declared.passes": {
+   "n": 2,
+   "n_both_present": 0,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 0.0,
+   "confusion": {
+    "(absent)": {
+     "(absent)": 2
     }
    }
   },
   "sources.declared.direction": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "reverse_step": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.declared.access": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "contiguous": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.declared.size": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "exact": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.declared.position": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "ordered": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.declared.stability": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
-   "ref_unknown_share": 0.00909090909090909,
+   "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "unknown": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.declared.mutation": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "[]": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.declared.element": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "reference": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.declared.order": {
-   "n": 110,
+   "n": 2,
    "n_both_present": 0,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "(absent)": {
-     "(absent)": 95,
-     "(no source)": 14
-    },
-    "sequenced": {
-     "(absent)": 1
+     "(absent)": 2
     }
    }
   },
   "sources.satisfied.passes": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 95,
-     "(no source)": 14
-    },
-    "undecidable": {
-     "undecidable": 1
+     "undecidable": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.9789519366388196
+    "est": -1.0
    },
-   "raw_known": 0.010416666666666666
+   "raw_known": 0.0
   },
   "sources.satisfied.direction": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 95,
-     "(no source)": 14
-    },
-    "undecidable": {
-     "undecidable": 1
+     "undecidable": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.9789519366388196
+    "est": -1.0
    },
-   "raw_known": 0.010416666666666666
+   "raw_known": 0.0
   },
   "sources.satisfied.access": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 95,
-     "(no source)": 14
-    },
-    "undecidable": {
-     "undecidable": 1
+     "undecidable": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.9789519366388196
+    "est": -1.0
    },
-   "raw_known": 0.010416666666666666
+   "raw_known": 0.0
   },
   "sources.satisfied.size": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 94,
-     "(no source)": 14
-    },
-    "False": {
-     "undecidable": 1
-    },
-    "undecidable": {
-     "undecidable": 1
+     "undecidable": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.32389765922700064
+    "est": -1.0
    },
-   "raw_known": 0.010416666666666666
+   "raw_known": 0.0
   },
   "sources.satisfied.position": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 95,
-     "(no source)": 14
-    },
-    "undecidable": {
-     "undecidable": 1
+     "undecidable": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.9789519366388196
+    "est": -1.0
    },
-   "raw_known": 0.010416666666666666
+   "raw_known": 0.0
   },
   "sources.satisfied.stability": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 94,
-     "(no source)": 14
-    },
-    "undecidable": {
      "undecidable": 2
     }
    },
    "raw": {
-    "est": 0.020833333333333332
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.957483731019523
+    "est": -1.0
    },
-   "raw_known": 0.020833333333333332
+   "raw_known": 0.0
   },
   "sources.satisfied.mutation": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 95,
-     "(no source)": 14
-    },
-    "undecidable": {
-     "undecidable": 1
+     "undecidable": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.9789519366388196
+    "est": -1.0
    },
-   "raw_known": 0.010416666666666666
+   "raw_known": 0.0
   },
   "sources.satisfied.element": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 95,
-     "(no source)": 14
-    },
-    "undecidable": {
-     "undecidable": 1
+     "undecidable": 2
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.9789519366388196
+    "est": -1.0
    },
-   "raw_known": 0.010416666666666666
+   "raw_known": 0.0
   },
   "sources.satisfied.order": {
-   "n": 110,
-   "n_both_present": 96,
+   "n": 2,
+   "n_both_present": 2,
    "ref_unknown_share": 0.0,
    "test_unknown_share": 0.0,
    "confusion": {
     "True": {
-     "undecidable": 93,
-     "(no source)": 14
-    },
-    "False": {
      "undecidable": 2
-    },
-    "undecidable": {
-     "undecidable": 1
     }
    },
    "raw": {
-    "est": 0.010416666666666666
+    "est": 0.0
    },
    "kappa": {
     "est": 0.0
    },
    "ac1": {
-    "est": -0.3283326657684886
+    "est": -1.0
    },
-   "raw_known": 0.010416666666666666
+   "raw_known": 0.0
+  },
+  "sources.structure.class.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "slice_view": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.passes.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "multi": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.direction.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "reverse_step": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.access.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "contiguous": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.size.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "exact": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.position.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "ordered": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.stability.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "none": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.mutation.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "[]": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.element.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "reference": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  },
+  "sources.provided.order.site_record": {
+   "n": 2,
+   "n_both_present": 2,
+   "ref_unknown_share": 0.0,
+   "test_unknown_share": 1.0,
+   "confusion": {
+    "sequenced": {
+     "unknown": 2
+    }
+   },
+   "raw": {
+    "est": 0.0
+   },
+   "kappa": {
+    "est": 0.0
+   },
+   "ac1": {
+    "est": -1.0
+   },
+   "raw_known": null
+  }
+ },
+ "generic_sites": {},
+ "exact_matches_undetermined": 125,
+ "fields_undetermined": {
+  "site_status": {
+   "n": 125,
+   "raw": 0.0,
+   "kappa": 0.0,
+   "raw_known": 0.0
+  },
+  "kind": {
+   "n": 125,
+   "raw": 0.512,
+   "kappa": 0.4506484149855908,
+   "raw_known": 0.9411764705882353
+  },
+  "kind_family": {
+   "n": 125,
+   "raw": 0.992,
+   "kappa": 0.9870385732061385,
+   "raw_known": 0.992
+  },
+  "access_class": {
+   "n": 125,
+   "raw": 0.952,
+   "kappa": 0.8301245753114381,
+   "raw_known": 0.952
+  },
+  "stages.ops": {
+   "n": 125,
+   "raw": 0.832,
+   "kappa": 0.7924080664294187,
+   "raw_known": 0.8524590163934426
+  },
+  "stages.forms": {
+   "n": 125,
+   "raw": 0.84,
+   "kappa": 0.7253049115481814,
+   "raw_known": 0.860655737704918
+  },
+  "stages.args.k": {
+   "n": 125,
+   "raw": 0.936,
+   "kappa": 0.2614475627769574,
+   "raw_known": 0.936
+  },
+  "terminal_op": {
+   "n": 125,
+   "raw": 0.928,
+   "kappa": 0.9071322436849927,
+   "raw_known": 0.9508196721311475
+  },
+  "uses": {
+   "n": 125,
+   "raw": 0.992,
+   "kappa": 0.0,
+   "raw_known": 0.992
+  },
+  "consumption.mode": {
+   "n": 125,
+   "raw": 0.552,
+   "kappa": 0.42594718714121704,
+   "raw_known": 0.971830985915493
+  },
+  "consumption.into": {
+   "n": 125,
+   "raw": 0.872,
+   "kappa": 0.0,
+   "raw_known": 0.872
+  },
+  "early_exit": {
+   "n": 125,
+   "raw": 0.488,
+   "kappa": 0.17021055907063584,
+   "raw_known": 0.953125
+  },
+  "mutation": {
+   "n": 125,
+   "raw": 0.496,
+   "kappa": 0.25938117182356807,
+   "raw_known": 0.96875
+  },
+  "execution": {
+   "n": 125,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "escapes": {
+   "n": 125,
+   "raw": 0.0,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "escape_kinds": {
+   "n": 125,
+   "raw": 0.96,
+   "kappa": 0.0,
+   "raw_known": 0.96
+  },
+  "idiom": {
+   "n": 125,
+   "raw": 0.544,
+   "kappa": 0.2609687791722851,
+   "raw_known": 1.0
+  },
+  "nest_depth": {
+   "n": 125,
+   "raw": 0.976,
+   "kappa": 0.0,
+   "raw_known": 0.976
+  },
+  "joint": {
+   "n": 125,
+   "raw": 0.992,
+   "kappa": 0.0,
+   "raw_known": 0.992
+  },
+  "retraversal_group": {
+   "n": 125,
+   "raw": 0.92,
+   "kappa": 0.0,
+   "raw_known": 0.92
+  },
+  "rerun": {
+   "n": 125,
+   "raw": 0.992,
+   "kappa": 0.0,
+   "raw_known": 0.992
+  },
+  "needed_class": {
+   "n": 125,
+   "raw": 0.4,
+   "kappa": 0.18929436181252163,
+   "raw_known": 0.78125
+  },
+  "sources.count": {
+   "n": 125,
+   "raw": 0.856,
+   "kappa": 0.0,
+   "raw_known": 0.856
+  },
+  "context.code_role": {
+   "n": 125,
+   "raw": 1.0,
+   "kappa": 1.0,
+   "raw_known": 1.0
+  },
+  "context.macro": {
+   "n": 125,
+   "raw": 1.0,
+   "kappa": 1.0,
+   "raw_known": 1.0
+  },
+  "context.vendored": {
+   "n": 125,
+   "raw": 1.0,
+   "kappa": 1.0,
+   "raw_known": 1.0
+  },
+  "context.generated": {
+   "n": 125,
+   "raw": 1.0,
+   "kappa": 1.0,
+   "raw_known": 1.0
+  },
+  "context.header": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "context.text_op": {
+   "n": 2,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "context.conditional": {
+   "n": 125,
+   "raw": 0.984,
+   "kappa": 0.0,
+   "raw_known": 0.984
+  },
+  "context.generic.in_generic_definition": {
+   "n": 125,
+   "raw": 0.992,
+   "kappa": 0.0,
+   "raw_known": 0.992
+  },
+  "context.generic.dynamic": {
+   "n": 125,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.role": {
+   "n": 125,
+   "raw": 0.528,
+   "kappa": 0.25271050765021796,
+   "raw_known": 0.9705882352941176
+  },
+  "sources.structure.class": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.structure.element_unit": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.access_pattern": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.provided.passes": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.direction": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.access": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.size": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.position": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.stability": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.mutation": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.element": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.order": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.required.passes": {
+   "n": 125,
+   "raw": 0.448,
+   "kappa": 0.10165607749192795,
+   "raw_known": 0.875
+  },
+  "sources.required.direction": {
+   "n": 125,
+   "raw": 0.504,
+   "kappa": 0.11052450361528754,
+   "raw_known": 0.984375
+  },
+  "sources.required.access": {
+   "n": 125,
+   "raw": 0.456,
+   "kappa": 0.14124065467771266,
+   "raw_known": 0.890625
+  },
+  "sources.required.size": {
+   "n": 125,
+   "raw": 0.464,
+   "kappa": 0.31403063313948726,
+   "raw_known": 0.90625
+  },
+  "sources.required.position": {
+   "n": 125,
+   "raw": 0.488,
+   "kappa": -0.006922592825676571,
+   "raw_known": 0.953125
+  },
+  "sources.required.stability": {
+   "n": 125,
+   "raw": 0.512,
+   "kappa": 0.0,
+   "raw_known": 1.0
+  },
+  "sources.required.mutation": {
+   "n": 125,
+   "raw": 0.496,
+   "kappa": 0.24227845665351683,
+   "raw_known": 0.96875
+  },
+  "sources.required.element": {
+   "n": 125,
+   "raw": 0.504,
+   "kappa": 0.015748031496062992,
+   "raw_known": 0.984375
+  },
+  "sources.required.order": {
+   "n": 125,
+   "raw": 0.448,
+   "kappa": 0.26282051282051283,
+   "raw_known": 0.8888888888888888
+  },
+  "sources.used.passes": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.used.direction": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.used.access": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.used.size": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.used.position": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.used.stability": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.used.mutation": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.used.element": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.used.order": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.required_min.passes": {
+   "n": 125,
+   "raw": 0.48,
+   "kappa": 0.08738627428956523,
+   "raw_known": 0.9375
+  },
+  "sources.required_min.direction": {
+   "n": 125,
+   "raw": 0.512,
+   "kappa": 0.0,
+   "raw_known": 1.0
+  },
+  "sources.required_min.access": {
+   "n": 125,
+   "raw": 0.512,
+   "kappa": 0.02393753200204809,
+   "raw_known": 1.0
+  },
+  "sources.required_min.size": {
+   "n": 125,
+   "raw": 0.472,
+   "kappa": 0.2816091954022989,
+   "raw_known": 0.921875
+  },
+  "sources.required_min.position": {
+   "n": 125,
+   "raw": 0.488,
+   "kappa": -0.006922592825676571,
+   "raw_known": 0.953125
+  },
+  "sources.required_min.stability": {
+   "n": 125,
+   "raw": 0.512,
+   "kappa": 0.0,
+   "raw_known": 1.0
+  },
+  "sources.required_min.mutation": {
+   "n": 125,
+   "raw": 0.496,
+   "kappa": 0.2424242424242424,
+   "raw_known": 0.96875
+  },
+  "sources.required_min.element": {
+   "n": 125,
+   "raw": 0.504,
+   "kappa": 0.015748031496062992,
+   "raw_known": 0.984375
+  },
+  "sources.required_min.order": {
+   "n": 125,
+   "raw": 0.448,
+   "kappa": 0.26282051282051283,
+   "raw_known": 0.8888888888888888
+  },
+  "sources.inner_required.passes": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.inner_required.direction": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.inner_required.access": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.inner_required.size": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.inner_required.position": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.inner_required.stability": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.inner_required.mutation": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.inner_required.element": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.inner_required.order": {
+   "n": 1,
+   "raw": 1.0,
+   "kappa": null,
+   "raw_known": 1.0
+  },
+  "sources.declared.passes": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.declared.direction": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.declared.access": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.declared.size": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.declared.position": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.declared.stability": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.declared.mutation": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.declared.element": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.declared.order": {
+   "n": 0,
+   "raw": null,
+   "kappa": null,
+   "raw_known": null
+  },
+  "sources.satisfied.passes": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": 0.008
+  },
+  "sources.satisfied.direction": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": 0.008
+  },
+  "sources.satisfied.access": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": 0.008
+  },
+  "sources.satisfied.size": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": 0.008
+  },
+  "sources.satisfied.position": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": 0.008
+  },
+  "sources.satisfied.stability": {
+   "n": 125,
+   "raw": 0.016,
+   "kappa": 0.0,
+   "raw_known": 0.016
+  },
+  "sources.satisfied.mutation": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": 0.008
+  },
+  "sources.satisfied.element": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": 0.008
+  },
+  "sources.satisfied.order": {
+   "n": 125,
+   "raw": 0.016,
+   "kappa": 0.0,
+   "raw_known": 0.016
+  },
+  "sources.structure.class.site_record": {
+   "n": 125,
+   "raw": 0.016,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.passes.site_record": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.direction.site_record": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.access.site_record": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.size.site_record": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.position.site_record": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.stability.site_record": {
+   "n": 125,
+   "raw": 0.016,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.mutation.site_record": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.element.site_record": {
+   "n": 125,
+   "raw": 0.008,
+   "kappa": 0.0,
+   "raw_known": null
+  },
+  "sources.provided.order.site_record": {
+   "n": 125,
+   "raw": 0.016,
+   "kappa": 0.0,
+   "raw_known": null
+  }
+ },
+ "fields_by_population": {
+  "traversal": {
+   "site_status": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "kind": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "kind_family": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "access_class": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "stages.ops": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "stages.forms": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "stages.args.k": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "terminal_op": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "uses": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "consumption.mode": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "consumption.into": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "early_exit": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "mutation": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "execution": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "escapes": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "escape_kinds": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "idiom": {
+    "n": 2,
+    "raw": 0.5,
+    "kappa": 0.0,
+    "raw_known": 0.5
+   },
+   "nest_depth": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "joint": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "retraversal_group": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "rerun": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "needed_class": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.count": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "context.code_role": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "context.macro": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "context.vendored": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "context.generated": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "context.header": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "context.text_op": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "context.conditional": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "context.generic.in_generic_definition": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "context.generic.dynamic": {
+    "n": 2,
+    "raw": 1.0,
+    "kappa": null,
+    "raw_known": 1.0
+   },
+   "sources.role": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.structure.class": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.structure.element_unit": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.access_pattern": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.provided.passes": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.direction": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.access": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.size": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.position": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.stability": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.mutation": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.element": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.order": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.passes": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.direction": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.access": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.size": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.position": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.stability": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.mutation": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.element": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required.order": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.used.passes": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.used.direction": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.used.access": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.used.size": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.used.position": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.used.stability": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.used.mutation": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.used.element": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.used.order": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.required_min.passes": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required_min.direction": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required_min.access": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required_min.size": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required_min.position": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required_min.stability": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required_min.mutation": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required_min.element": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.required_min.order": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.inner_required.passes": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.inner_required.direction": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.inner_required.access": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.inner_required.size": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.inner_required.position": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.inner_required.stability": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.inner_required.mutation": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.inner_required.element": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.inner_required.order": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.passes": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.direction": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.access": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.size": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.position": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.stability": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.mutation": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.element": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.declared.order": {
+    "n": 0,
+    "raw": null,
+    "kappa": null,
+    "raw_known": null
+   },
+   "sources.satisfied.passes": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.satisfied.direction": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.satisfied.access": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.satisfied.size": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.satisfied.position": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.satisfied.stability": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.satisfied.mutation": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.satisfied.element": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.satisfied.order": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": 0.0
+   },
+   "sources.structure.class.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.passes.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.direction.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.access.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.size.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.position.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.stability.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.mutation.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.element.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   },
+   "sources.provided.order.site_record": {
+    "n": 2,
+    "raw": 0.0,
+    "kappa": 0.0,
+    "raw_known": null
+   }
+  },
+  "access": {}
+ },
+ "by_ref_confidence": {
+  "(none)": {
+   "ref": 138,
+   "found": 127,
+   "class_pairs": 2,
+   "class_agree": 0,
+   "recall": 0.9202898550724637,
+   "needed_class_raw": 0.0
   }
  },
  "instantiations": {

@@ -2,9 +2,9 @@
 
 Per run: one `run` fact (`ir_version: "2"`, `repo_has_c_files`); one `file` fact for every file examined (every
 file whose extension R-LANG-1 maps to a language or to c/objc/objcpp/cuda, plus `.h`), with `language`,
-`analysed` and `not_analysed_reason`; for C++ files also `code_lines`, `line_count`, `size_bytes`, `cpp_only_token`
-(`.h`), and the informative `x_code_role`/`x_vendored`/`x_generated` (the engine derives these itself, ir.md
-16.4); one `function` fact per function-like definition (16.5); the `site` facts.
+`analysed` and `reason`; for C++ files also `line_count`, `size_bytes`, `cpp_only_token`
+(`.h`), `code_lines_rle` ([[first, count], ...]), and the informative `x_code_role`/`x_vendored`/`x_generated`
+(the engine derives these itself, ir.md 16.4; the x_ copies let the eligibility screen and audits read them); one `function` fact per function-like definition (16.5); the `site` facts.
 
 Robustness (D-023): files above 1 MiB (`size_cap`) and files flagged generated (`generated_excluded`) are not
 analysed; a deadline for the whole run (`time_limit`: remaining files are recorded, not analysed); a per-file
@@ -94,7 +94,7 @@ def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_byt
                 reason = "size_cap" if os.path.exists(os.path.join(repo, rel)) else "parse_failure"
             if lang != "cpp":
                 ff = {"fact": "file", "path": rel, "language": lang, "lvl": "P0", "analysed": False,
-                      "not_analysed_reason": reason}
+                      "reason": reason}
                 for L in lvls:
                     out[L].append(ff)
                 continue
@@ -109,7 +109,7 @@ def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_byt
             if data is not None:
                 ctx = FC.file_context(rel, data, has_c, ff["is_submodule"], ff.get("head_comments"))
                 ff["line_count"] = data.count(b"\n") + (0 if data.endswith(b"\n") or not data else 1)
-                ff["code_lines"] = FC.rle(ctx["code_lines"])
+                ff["code_lines_rle"] = [[a, b - a + 1] for a, b in FC.rle(ctx["code_lines"])]
                 if rel.lower().endswith(".h"):
                     tok = cpp_only_token(data)
                     ff["cpp_only_token"] = {"value": tok is not None, **({"token": tok} if tok else {})}
@@ -121,6 +121,11 @@ def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_byt
                 br = sem.build_role(rel) if hasattr(sem, "build_role") else None
                 if br:
                     ff["build_role"] = {"value": br, "lvl": level}
+                if hasattr(sem, "compiled"):
+                    # whether the level actually analysed the file with the compiler: reached by a translation
+                    # unit that parsed without a fatal error (P3: guessed flags; F: the project's commands)
+                    ff["x_compiled"] = {"value": bool(sem.compiled.get(rel)), "lvl": level}
+                    ff["x_reached_by_unit"] = rel in getattr(sem, "covered", set())
             if reason is None and size > max_file_bytes:
                 reason = "size_cap"
             if reason is None and ff.get("x_generated"):
@@ -134,7 +139,9 @@ def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_byt
             if reason is None:
                 try:
                     if use_alarm:
-                        signal.setitimer(signal.ITIMER_REAL, per_file_seconds)
+                        lim = per_file_seconds if deadline is None else max(1.0, min(per_file_seconds,
+                                                                                    deadline - time.time()))
+                        signal.setitimer(signal.ITIMER_REAL, lim)
                     for L in lvls:
                         per_level[L] = extract_file(rel, data, L, sem if L in ("P3", "F") else None, stats)
                 except FileTimeout:
@@ -151,7 +158,7 @@ def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_byt
                         signal.setitimer(signal.ITIMER_REAL, 0)
             if reason is not None:
                 ff["analysed"] = False
-                ff["not_analysed_reason"] = reason
+                ff["reason"] = reason
                 stats["files_not_analysed"][reason] = stats["files_not_analysed"].get(reason, 0) + 1
                 if reason == "parse_failure":
                     stats["files_failed"] += 1

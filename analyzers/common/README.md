@@ -34,13 +34,14 @@ Files:
 |---|---|
 | `ir.md`, `ir.schema.json` | the IR (contract for front ends); `engine/make_ir_schema.py` regenerates the schema |
 | `engine/core.py` | linking, chain units, canonical forms, requirements from the operation table, records |
+| `engine/v2.py`, `engine/regions.py` | v2 rules: site status, index kinds, access classes, R-LANG and file records, creation lengths; region-frame input |
 | `engine/loops.py` | loop rules: nests, body attribution, induction-variable shapes, R-RW, R-ORDER-3, R-IDIOM, R-STAB |
 | `engine/chain.py` | stage model, operation mapping with table conditions |
 | `engine/tables.py`, `caps.py`, `facts.py`, `context.py`, `common.py` | tables and type patterns, capability vectors, level filter, context rules |
 | `engine/validate_ir.py` | validates a facts file against `ir.schema.json` |
 | `p0/` | reference P0 front end (tokenizer, no parser) for C++, Rust, Swift, Julia |
 | `tests/oracle/` | hand-written ideal level-F facts for the conformance corpus (C++, Rust) and their generators |
-| `tests/run_oracle.py`, `tests/run_p0.py` | the two end-to-end tests; outputs in `tests/results/` |
+| `tests/run_oracle.py`, `tests/run_p0.py`, `tests/run_regressions.py` | end-to-end tests; outputs in `tests/results/`; `tests/extract_case.py`, `tests/show_case.py` build and inspect regression cases from stored pilot facts |
 | `codebook-issues.md` | every ambiguity found, what was implemented, and the classification of every oracle failure |
 | `compare.py`, `validate.py`, `metrics.py`, `docs/` | shared validation tooling (written by a colleague; used, not changed here) |
 
@@ -83,7 +84,42 @@ depend on the body become `unknown`); induction variables are normalised relativ
 are in data-flow order and include identity adaptors; a lazy pipeline bound to a local is its own fact, linked to its
 uses through `result.binding.uses` and the uses' `binding.init.site`.
 
-## Frozen version for the pilot
+## Frozen version for the main study (spec version 2)
+
+**`2.0.0+2026-12-06.fa4ee22d8619`** (`python3 -m engine --version`). The hash covers `engine/*.py` and `spec/tables/*.json`
+(base tables and the teams' `*.additions.json`); any change to either changes the version, and every record carries it in
+`analyzer.version` (`"<front-end version>; engine <version>"`), as does the run summary. Records of the v1 engine
+(1.1.0, pilot) and of this engine must not be pooled. Records are `schema_version: "2"` (site, instantiation and `file`
+records) with `site_status` (+ `status_basis`, `status_checked`), `access_class`, stage `args.k`/`from_end`/`lo`/`hi`,
+`retraversal_with`, `rerun`, `continues`, per-file `language` and `language_basis`, `context.conditional`,
+`structure.extent`. The fact format is IR 2 (`ir.md` §16; IR 1 files remain valid).
+
+Batch run over stored facts (gzip in and out):
+
+```
+python3 -m engine --facts FACTS.jsonl.gz --language LANG --level LEVEL --repo UNIT --commit SHA \
+                  --out records.jsonl.gz --summary run-summary.json [--frame frame.jsonl]
+```
+
+The engine never drops a site because of an internal error (a schema-valid record with the affected fields `unknown`,
+rule `ENGINE-ERROR`, status `undetermined`); the summary counts sites in, records out (site, instantiation, file), sites
+absorbed and rejected by rule (including `R-STATUS-2` for `not_site`), sites in files outside the population, counts by
+`site_status`, `status_basis` and `access_class`, duplicate anchors, unreadable lines and internal errors. `--frame`
+writes the region-frame input of `main-study/tools/build_regions.py` (file entries with the engine's context decisions,
+and the `function` facts).
+
+Tests: `tests/run_oracle.py` (v2 comparator and validator), `tests/run_regressions.py` (20 defects of the pilot root-cause
+analyses, real facts), `tests/run_p0.py`, `tests/run_pilot_check.py`.
+
+## Results (2026-12-06, spec version 2)
+
+- Oracle: **C++ 167/167, Rust 128/158 (295/325)**; every Rust failure is an idiom without hand-written facts
+  (`codebook-issues.md` §J). 0 validator errors.
+- Pilot facts, P2, all four languages (140 units, `research-work/pilot-records-v2/`): 0 internal errors, 0 unreadable
+  lines. In-sample accuracy against the adjudicated pilot labels: `codebook-issues.md` §I and the run report.
+- P0 reference front end: unchanged (not used in the main study).
+
+## Frozen version for the pilot (history)
 
 **`1.1.0+2026-12-06.4726eeb08697`** (`python3 -m engine --version`). The hash covers `engine/*.py` and `spec/tables/*.json` (base tables and the
 teams' `*.additions.json`); any change to either changes the version (so the teams' additions files are frozen with it), and every record carries it in
@@ -101,7 +137,7 @@ rule `ENGINE-ERROR`, and a JSON note); the summary counts sites in, records out,
 rejected by exclusion rules (by rule id), duplicate anchors renumbered by ordinal, unreadable fact lines and internal
 errors. `tests/run_pilot_check.py` runs this over every stored pilot facts file and validates every records file.
 
-## Results (2026-12-06, spec version 1)
+## Results (2026-12-06, spec version 1, history)
 
 - Oracle (ideal level-F facts → engine → compare.py): **C++ 105/105, Rust 96/96 (201/201)**; under spec v0 the same
   facts gave 171/201, every failure then being a codebook or expected-record issue now resolved in spec v1

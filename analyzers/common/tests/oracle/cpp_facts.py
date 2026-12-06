@@ -417,7 +417,7 @@ call("I75", n, "transform", [S("transform", q="std", args=[A("exec_policy", name
      [pv(n, "a", vec("double")), pv(n, "out", vec("double", const=False), vid="v1")], R("discarded"))
 n = "idiom_I77_recursive_sum"
 C.add("c-I77a", C.anc(F, "I77.a", "idiom_I77_recursive_sum", nth=0), "recursion",
-      {"param": "v0", "lvl": "P1", "calls": [{"derivation": {"kind": "drop_front", "k": 1}}], "base_case": "empty",
+      {"param": "v0", "params": ["v0", "v1"], "lvl": "P1", "calls": [{"derivation": {"kind": "drop_front", "k": 1}}], "base_case": "empty",
        "combine": {"shape": {"kind": "binop", "op": "+"}}},
       fn=fn(n), values=[pv(n, "s", T("std::span<const int>", "int"))], result=R("returned"))
 C.add("c-I77empty", C.anc(F, "I77.a", "empty"), "chain", {"stages": [S("empty", "method", receiver="v0")]}, fn=fn(n),
@@ -680,8 +680,8 @@ n = "idiom_I139_generic_element_only"
 loop("I139", n, foreach(effects=[upd("n", rhs="const", vt="std::size_t")], binding="ref"),
      [pv(n, "v", T("std::vector<T>", "T", spelled="const std::vector<T>&"))])
 n = "idiom_I141_reference_element_field_write"
-loop("I141", n, foreach(effects=[{"kind": "other", "text": "w->alpha = 0"}], accesses=[acc("v0", None, mode="write", syntax="element",
-                                                                                          through="field")]),
+loop("I141", n, foreach(effects=[{"kind": "other", "text": "w->alpha = 0"}], accesses=[{"value": "v0", "mode": "write", "syntax": "element",
+                                                                                     "through": "field"}]),
      [pv(n, "ws", T("std::vector<Obj*>", "Obj*", spelled="const std::vector<Obj*>&") | {"element_is_reference": True})])
 n = "idiom_I142_assert_in_loop"
 loop("I142", n, foreach(effects=[upd("s")], exits=[{"kind": "assert", "depends": ["element"]}]), [pv(n, "v", vec())])
@@ -749,7 +749,7 @@ n = "idiom_I165_size_compare_zero"
 call("I165", n, "size", [S("size", "method", receiver="v0")], [pv(n, "v", vec())], R("operand", zero_test=True))
 n = "is_prefix"
 C.add("c-I169a", C.anc(F, "I169.a", "is_prefix"), "recursion",
-      {"param": "v0", "lvl": "P1", "calls": [{"derivation": {"kind": "drop_front", "k": 1}}], "base_case": "empty",
+      {"param": "v0", "params": ["v0", "v1"], "lvl": "P1", "calls": [{"derivation": {"kind": "drop_front", "k": 1}}], "base_case": "empty",
        "combine": {"shape": {"kind": "other"}}, "exits": [{"kind": "return", "depends": ["element"], "returns": "const"}]},
       fn=fn(n), values=[pv(n, "p", SPAN), pv(n, "s", SPAN, vid="v1")], result=R("returned"))
 n = "idiom_I170_worklist_loop"

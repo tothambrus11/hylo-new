@@ -256,7 +256,7 @@ def run_repo(repo, out_path, level, max_file_bytes=SIZE_CAP, time_limit=UNIT_TIM
                 continue
             full = os.path.join(repo, f)
             emit({"fact": "file", "path": f, "language": lang if lang in ("cpp", "rust", "swift", "c", "objc", "objcpp")
-                  else "other", "lvl": "P0", "analysed": False, "not_analysed_reason": "outside_population",
+                  else "other", "lvl": "P0", "analysed": False, "reason": "outside_population",
                   "size_bytes": os.path.getsize(full), "is_submodule": any(f == s or f.startswith(s + "/") for s in subs),
                   **({"x_note": "a .h file: R-LANG-2 decides its language"} if lang == "h" else {})})
         for k, f in enumerate(files):
@@ -274,12 +274,12 @@ def run_repo(repo, out_path, level, max_file_bytes=SIZE_CAP, time_limit=UNIT_TIM
             if deadline is not None and time.time() > deadline:
                 stats["time_limit_hit"] = True
                 stats["skipped"].append({"path": f, "reason": "time_limit"})
-                emit(dict(base, size_bytes=size, analysed=False, not_analysed_reason="time_limit"))
+                emit(dict(base, size_bytes=size, analysed=False, reason="time_limit"))
                 continue
             if size > max_file_bytes:
                 data = open(full, "rb").read(65536)
                 stats["skipped"].append({"path": f, "reason": "size_cap", "size_bytes": size})
-                emit(dict(base, size_bytes=size, analysed=False, not_analysed_reason="size_cap",
+                emit(dict(base, size_bytes=size, analysed=False, reason="size_cap",
                           head_comments=lexical_head_comments(data)))
                 continue
             data = open(full, "rb").read()
@@ -287,12 +287,12 @@ def run_repo(repo, out_path, level, max_file_bytes=SIZE_CAP, time_limit=UNIT_TIM
             if is_generated(f, hc):
                 stats["skipped"].append({"path": f, "reason": "generated", "size_bytes": size})
                 emit(dict(base, size_bytes=size, line_count=count_lines(data), analysed=False,
-                          not_analysed_reason="generated_excluded", head_comments=hc))
+                          reason="generated_excluded", head_comments=hc))
                 continue
             if is_data_like(data):
                 stats["skipped"].append({"path": f, "reason": "data_like", "size_bytes": size})
                 emit(dict(base, size_bytes=size, line_count=count_lines(data), analysed=False,
-                          not_analysed_reason="generated_excluded", head_comments=hc, x_data_like=True))
+                          reason="generated_excluded", head_comments=hc, x_data_like=True))
                 continue
             try:
                 if use_alarm:
@@ -306,7 +306,7 @@ def run_repo(repo, out_path, level, max_file_bytes=SIZE_CAP, time_limit=UNIT_TIM
             except _FileTimeout:
                 stats["skipped"].append({"path": f, "reason": "time_limit", "size_bytes": size})
                 emit(dict(base, size_bytes=size, line_count=count_lines(data), analysed=False,
-                          not_analysed_reason="time_limit", head_comments=hc))
+                          reason="time_limit", head_comments=hc))
                 continue
             except Exception as e:  # noqa: BLE001 - failures are data: fall back to the lexical front end
                 stats["files_failed"] += 1
@@ -315,7 +315,7 @@ def run_repo(repo, out_path, level, max_file_bytes=SIZE_CAP, time_limit=UNIT_TIM
                 stats["fallback_files"].append({"path": f, "sites": len(rescued) if rescued is not None else None})
                 if rescued is None:
                     emit(dict(base, size_bytes=size, line_count=count_lines(data), analysed=False,
-                              not_analysed_reason="parse_failure", head_comments=hc))
+                              reason="parse_failure", head_comments=hc))
                     continue
                 emit(dict(base, size_bytes=size, line_count=count_lines(data), analysed=True, head_comments=hc,
                           x_fallback="p0-lexical: the syntax front end failed on this file"))
