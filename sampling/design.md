@@ -1,0 +1,549 @@
+# D3 Sampling design (all four languages)
+
+Status: **version 1, provisional** (written 2026-12-06). This document governs the
+frames for C++, Rust, Swift and Julia (`frames/*.md`) and every draw from them.
+Changes after the pilot are recorded in the change log at the end; nothing below may
+be changed after the main-study draw without a logged deviation.
+
+Notation: `U` population of repositories, `s` sample, `h` stratum, `N_h` frame units
+in stratum `h`, `n_h` sampled, `pi_i` inclusion probability, `w_i = 1/pi_i`.
+For a repository `i`: `n_i` traversal sites (as defined in `spec/`), `y_i` sites with
+the property of interest, `p_i = y_i / n_i`, `L_i` lines of in-scope code (definition
+in section 4.3), `D_i` dependents (section 1.3).
+
+---
+
+## 1. Target population and estimands
+
+### 1.1 Populations (target, frame, sampled)
+
+- **Target population** for language `X`: all source code in `X` that is maintained
+  or used as of the freeze date, written by anyone. This is what we would like to
+  describe, and it includes closed-source industrial code.
+- **Inferential population** (what the study can actually claim to describe): every
+  **publicly readable repository at a pinned commit** on the freeze date that passes
+  the eligibility rules of section 5, contains at least the minimum in-scope `X`
+  code, and is reachable through at least one of the frame sources of section 3.
+  Closed source is out of reach; this is the "open source is not industry" limit in
+  `PLAN.md` D3 and bias B1 below.
+- **Sampled population**: the inferential population minus units that are
+  unreachable at clone time (recorded, section 6.5).
+
+Freeze date for the pilot frames: the snapshot date stamped in each `frames/*.md`
+(2026-12-06 for Rust, Swift, Julia). The main study re-snapshots and records a new
+freeze date.
+
+### 1.2 Estimands
+
+Every headline quantity is reported under three weightings, side by side, because
+they answer different questions and can disagree sharply.
+
+| Weighting | Estimand | Question it answers | Estimator (Hajek / ratio form) |
+|---|---|---|---|
+| per repository | `theta_R = (1/N) sum_U p_i` (over repos with `n_i > 0`) | "What does a typical *project* look like?" Every project counts once, so the long tail of small projects dominates. | `sum_s w_i p_i / sum_s w_i` |
+| per line of code | `theta_L = sum_U L_i p_i / sum_U L_i` | "What does a typical *line of code someone wrote* look like?" Large code bases dominate. | `sum_s w_i L_i p_i / sum_s w_i L_i` |
+| per dependents/downloads | `theta_D = sum_U D_i p_i / sum_U D_i` | "What does the code that *other code relies on* look like?" A handful of foundational libraries dominate; applications get weight 0 by definition. | `sum_s w_i D_i p_i / sum_s w_i D_i` |
+
+A fourth, the **pooled per-site** share `theta_S = sum_U y_i / sum_U n_i`, is reported
+as a secondary estimand because it is what a naive pooled analysis computes; it
+weights repositories by their site count, which is close to `theta_L` but not equal.
+Density estimands (sites per KLOC, `sum y_i / sum L_i`) use the same weights.
+
+Variance: stratified (with-replacement approximation within stratum, finite
+population correction where `n_h/N_h > 0.05`), linearisation for ratios, and a
+cluster bootstrap over repositories within strata as a check. Site-level models are
+hierarchical (sites within repositories); the design weights enter as repository
+weights (`PLAN.md` D7).
+
+### 1.3 Definition of `D_i` (dependents) and downloads
+
+- **Cross-language standard: `D_i` = number of distinct registry packages whose
+  latest non-yanked release declares a direct (non-dev, non-build) dependency on any
+  package hosted in repository `i`.** All three registries with a dependency graph
+  (crates.io, Julia General, and for Swift the dependency data on
+  packages.ecosyste.ms) support it. For C++, Conan and vcpkg recipes give a
+  (much smaller) graph; repositories outside every registry get `D_i = 0`.
+- **Language-specific sensitivity: downloads** (crates.io 90-day downloads; Julia
+  package-server request counts if obtainable; none for Swift). Never compared
+  across languages because download counting differs by client (CI, mirrors, bots).
+- Both are extremely heavy-tailed, so `theta_D` is dominated by the top 1% of
+  libraries. The main study therefore uses a **take-all (certainty) stratum** of the
+  top `K` repositories by `D_i` (section 6.3); the pilot does not.
+- `theta_D` is only defined over the part of the population that has a registry;
+  repositories from application and host-level sources contribute `D_i = 0`. This is
+  a definition, not an error, and is stated with every `theta_D` result.
+
+---
+
+## 2. Unit of sampling
+
+**The unit is a repository at a pinned commit.** Rules:
+
+1. **Canonical identity.** URLs are canonicalised (`scripts/common.py:canonical_url`):
+   lower-case host and owner/name, strip `.git`, trailing `/`, `www.`, `/tree/...`
+   suffixes and fragments; `http` to `https`; `git@host:` to `https://host/`. The
+   canonical URL is the frame key. Redirects discovered at clone time (renamed or
+   transferred repositories) merge units; the merge is logged.
+2. **One repository hosting many registry packages** (Cargo workspaces publishing
+   many crates, Julia monorepos with subdirectory packages, Swift repos with several
+   products). All packages map to one frame unit; package-level attributes are
+   aggregated: downloads summed, `D_i` = distinct dependents of the union, first
+   release = earliest, last release = latest, categories/keywords = union, package
+   count recorded. Without this, a repository publishing 80 crates would have 80
+   times the selection probability of a single-crate repository (bias B8).
+3. **Pinned commit.** The commit is the default-branch head at clone time, and the
+   clone happens as soon as possible after the freeze date; the SHA and commit date
+   are recorded in the sample file. Registry packages without a repository URL use the
+   **source archive of the latest release** as the unit (`frame_source = registry-tarball`;
+   for crates.io this is the `.crate` file), identified by package and version.
+4. **Multi-language repositories.** Eligible if in-scope `X` code is at least
+   `L_min` lines (section 5, rule E4). Only `X` files are analysed. The `X` share of
+   all code is recorded as a covariate. A repository can belong to the frames of two
+   languages; it is then an independent unit in each language's sample.
+5. **Monorepos and very large repositories.** If in-scope `X` code exceeds
+   `L_cap = 500,000` lines, the repository is analysed by **second-stage
+   subsampling**: its top-level packages/modules (Cargo workspace members, SwiftPM
+   targets, Julia subpackages, CMake targets or top-level source directories for
+   C++) are listed, and a seeded simple random sample of them is analysed until
+   `L_cap` lines are covered. Second-stage weights (`M_i / m_i` by module count) are
+   recorded. Below the cap, everything is analysed.
+6. **Workspaces with many packages** below the cap are analysed whole; the workspace
+   is one unit.
+7. **Language implementations** (`rust-lang/rust`, `swiftlang/swift`,
+   `JuliaLang/julia`, LLVM `libc++`, GCC `libstdc++`, MSVC STL) are excluded from
+   the probability sample and analysed as **named reference cases**, reported
+   separately. They define the protocols and would be extreme, influential
+   observations in a small sample.
+
+---
+
+## 3. Frames: a union of sources per language
+
+Each language's frame is the union of several sources. To keep inclusion
+probabilities simple, sources are made **disjoint by a priority rule** before drawing:
+a unit belongs to the *first* source in the language's priority list in which it
+appears, and its membership in the other sources is recorded as covariates
+(`in_registry`, `in_hostlist`, `in_applist`). The disjoint source part ("frame
+domain") is an explicit stratum (section 4). This avoids multiplicity adjustment and
+keeps `pi_i` exactly computable from the frame.
+
+Priority order (all languages): **registry > application sources > host-level
+listing**. Rationale: registry metadata is richest, application lists carry the
+library/application signal, the host-level listing is the catch-all.
+
+| Source type | Rust | Swift | Julia | C++ |
+|---|---|---|---|---|
+| Package registry | crates.io dump | Swift Package Index list | General registry | Conan Center, vcpkg (see `frames/cpp.md`) |
+| Application sources | see `frames/applications.md` (distribution packages, curated app lists, research-software indexes) | same; open-source iOS/macOS app lists | same; research code | same |
+| Host-level listing | see `frames/host-level.md` | same | same | same |
+
+### Coverage bias per source type
+
+- **Package registries** cover reusable, open-source libraries whose authors chose
+  to publish. **Missing:** applications and services (rarely published as packages:
+  web back ends, iOS apps, games, internal tools), closed source entirely, research
+  code (scripts, notebooks, paper artefacts), embedded firmware (vendored, not
+  published), code in monorepos that publish nothing, and in C++ almost everything
+  (no central registry). **Over-represented:** small utility libraries, name
+  squatting and placeholders (crates.io), libraries by authors active in the
+  ecosystem's community (more likely expert-written). Registries are where
+  ecosystem-idiomatic, "library-grade" code concentrates; a registry-only sample
+  would overstate generic, abstraction-heavy code (bias B6).
+- **Swift Package Index** is narrower still: only SwiftPM packages that someone
+  submitted, so it misses CocoaPods/Carthage-era code and nearly all application
+  code (most Swift code is iOS/macOS applications in Xcode projects).
+- **Julia General** covers registered packages; much Julia code is unregistered
+  research code, scripts and notebooks.
+- **Application sources** (distribution packages, curated lists) are biased toward
+  successful, packaged, popular end-user tools and toward Linux.
+- **Host-level listings** reach unpublished code but include massive amounts of
+  coursework, forks, abandoned experiments and mirrors; the eligibility rules exist
+  mostly for this source. Without the GitHub API the listing depends on secondary
+  indexes (Software Heritage, ecosyste.ms), whose own crawl coverage is a bias.
+- All sources: **GitHub-centric** (bias B10), **public only** (B1),
+  **currently existing only** (B3).
+
+---
+
+## 4. Stratification variables and covariates
+
+Variables used **for selection** (strata) must be known for every frame unit *before*
+drawing; the others are recorded covariates measured after drawing. Strata must
+never be derived from the outcome (protocol usage), to avoid selection on the
+dependent variable.
+
+| Variable | Role in pilot | Role in main study |
+|---|---|---|
+| Frame domain (registry / application / host-level) | explicit stratum | explicit stratum |
+| Popularity tier (4 levels, incl. long tail) | explicit stratum | explicit stratum (+ take-all) |
+| Provisional domain label | implicit stratum (sort order) | explicit if pilot shows labels are reliable (kappa >= 0.6 against human labels), else implicit |
+| Size class | implicit stratum where a pre-clone proxy exists (Rust); else covariate | same |
+| Age / language-version era | covariate (pilot); | implicit stratum if pilot shows it predicts the outcome |
+| Library vs application | coincides largely with frame domain; final label is a covariate | same |
+| Organisation type | covariate | covariate (possibly post-stratification) |
+| Expert-involvement flag | covariate | covariate |
+| Industry of owning organisation | covariate (company-owned only) | covariate |
+
+**Implicit stratification**: within each explicit stratum, frame units are sorted by
+(provisional domain, size proxy, PRN) and a systematic sample is taken with a seeded
+random start. Inclusion probability is still exactly `n_h / N_h`; balance on domain
+and size is improved without creating cells of 0 or 1 units. For the pilot draw
+(small `n`), the PRN-order rule of section 6.2 is used instead and domain balance is
+checked afterwards.
+
+### 4.1 Domain taxonomy (fixed, 11 + unclassified, all languages)
+
+| Code | Domain | Includes | Typical signals |
+|---|---|---|---|
+| `core` | General-purpose libraries | data structures, algorithms, collections, iterators, text/strings, error handling, concurrency primitives, language-extension utilities, date/time | categories `data-structures`, `algorithms`, `rust-patterns`, `text-processing`, `concurrency`, `no-std` (alone) |
+| `systems` | Systems, embedded, hardware | OS, kernels, drivers, embedded/firmware, memory allocators, FFI bindings to system libraries, virtualisation | `embedded`, `hardware-support`, `os`, `no-std::no-alloc`, `-sys` crates, `external-ffi-bindings` |
+| `net` | Networking, web, distributed | HTTP, web frameworks, network protocols, RPC, async I/O runtimes, cloud and service clients, distributed systems | `web-programming`, `network-programming`, `asynchronous`, `api-bindings` (web APIs), `email` |
+| `data` | Data storage and formats | databases, storage engines, serialisation, file formats, compression, encoding, parsers for data formats | `database`, `database-implementations`, `encoding`, `parser-implementations`, `compression`, `filesystem` |
+| `science` | Scientific and numerical computing | linear algebra, numerics, simulation, HPC, physics/chemistry/biology/geo, optimisation, differential equations | `science`, `mathematics`, `simulation`; most of Julia |
+| `ml` | Machine learning and data analysis | ML frameworks and models, statistics, data frames, analytics, NLP | `science::ml`, `machine-learning`, dataframes, statistics |
+| `devtools` | Developer and language tooling | compilers, interpreters, language parsers, build and package tools, linters, formatters, testing, benchmarking, macros/code generation, debugging, CLI frameworks | `development-tools*`, `compilers`, `parsing`, `command-line-interface`, `config`, `template-engine` |
+| `media` | Graphics, UI, games, multimedia | GUI toolkits, iOS UI components, rendering, games and game engines, audio/video, image processing, visualisation/plotting | `gui`, `graphics`, `game-development`, `game-engines`, `multimedia*`, `rendering*`, `visualization` |
+| `security` | Security and cryptography | cryptographic primitives, TLS, authentication, security tooling | `cryptography`, `authentication` |
+| `fin` | Finance and blockchain | cryptocurrency, blockchain, smart contracts, trading, payments, accounting | `cryptography::cryptocurrencies`, `finance` |
+| `vertical` | Industry-specific applications | health, commerce, education, automotive, robotics, aerospace, logistics, productivity and other end-user application domains | `aerospace`, `automotive`(none), `science::robotics`, `science::bioinformatics` (no: `science`), end-user apps |
+| `unknown` | Unclassified | no usable signal | — |
+
+Rules for ambiguous cases (part of the codebook): a crypto library used by a
+blockchain project is `security`, a blockchain node is `fin`; a parser for a
+programming language is `devtools`, a parser for a data format is `data`; a plotting
+library is `media`; a robotics control stack is `vertical`; an async runtime is
+`net`; a generic numerical array library is `science`.
+
+**Domain is a technical domain, not an industry.** Industry is recorded separately
+for company-owned repositories as a coarse sector (software/internet, finance,
+telecom, automotive/aerospace, health/biotech, games/media, hardware/semiconductors,
+consulting, other), from the owning organisation's public description, by the same
+two-labeller procedure. Slicing "by industry" in the owner's sense must use this
+covariate, and its coverage (company-owned repositories only) must be stated.
+
+**Labelling procedure.**
+1. *Provisional label (whole frame, mechanical)*: a versioned rule table
+   (`scripts/domain_rules.py`) maps registry categories, keywords, topics and
+   description words to a domain, first match wins in a fixed precedence (`fin`,
+   `security`, `ml`, `science`, `media`, `systems`, `data`, `net`, `devtools`,
+   `vertical`, `core`). The rule id that fired is stored. These labels are used only
+   for (implicit) stratification; weights stay valid regardless of label accuracy
+   because selection depends only on the stored label.
+2. *Final label (sampled units only)*: two labellers independently assign one
+   primary and optionally one secondary domain from the README, description and
+   top-level source layout, following the codebook rules above; disagreements are
+   adjudicated by a third person; Cohen's kappa is reported. Analysis uses final
+   labels. The confusion matrix provisional-vs-final is a pilot output.
+
+### 4.2 Library versus application
+
+- **Definition.** *Library*: the primary artefact is meant to be depended on by other
+  code. *Application*: the primary artefact is an executable, service, app or
+  script collection meant to be run. *Mixed*: both, substantively (e.g. a CLI tool
+  that also publishes its core as a library). *Research/analysis code* is a fourth
+  value (scripts, notebooks, paper artefacts).
+- **Measurement.** Pre-clone: frame domain (registry implies library-leaning);
+  Rust: `bin_names` of the latest version non-empty and `D_i = 0` suggests
+  application; Swift: executable products (not available in the list; from
+  `Package.swift` after clone); Julia: registered packages are libraries by
+  construction (apps are rare). Post-clone: manifest targets (Cargo `[lib]`/`[[bin]]`,
+  SwiftPM product types or `.xcodeproj` app targets, Julia `Project.toml` with or
+  without a module, CMake `add_library`/`add_executable`), then the labeller's final
+  call.
+
+### 4.3 Size
+
+- `L_i` = non-blank, non-comment lines of `X` source, excluding tests, examples,
+  benchmarks, vendored and generated files (definitions in `spec/` codebook), counted
+  by one pinned counting tool at the pinned commit. Test code is counted separately
+  (`L_test_i`) and analysed as a separate scope (bias B13).
+- Classes: `S` < 2,000; `M` 2,000 to 20,000; `L` 20,000 to 200,000; `XL` > 200,000.
+- Pre-clone proxy: Rust: compressed `.crate` size of the latest version (dump
+  `versions.crate_size`); others: none reliable (the GitHub repository size includes
+  history and assets), so size is a covariate there.
+
+### 4.4 Age and language-version era
+
+- *Age*: first registry release date or, without a registry, the first commit date
+  (needs history; a shallow clone gives only the pinned commit's date, so first
+  commit comes from Software Heritage visit data or a `--filter=blob:none` clone).
+- *Activity*: date of the pinned commit; last release date.
+- *Language-version era*, recorded from manifests at the pinned commit:
+  Rust `edition` (2015/2018/2021/2024) and `rust-version` (MSRV);
+  Swift `swift-tools-version` in `Package.swift` (eras: <5.0, 5.0-5.4, 5.5-5.8
+  (concurrency), 5.9-5.10 (macros), 6.x);
+  Julia lower bound of the `julia` compat entry (eras: 0.x, 1.0-1.5, 1.6-1.9 (LTS 1.6),
+  1.10+);
+  C++ `CMAKE_CXX_STANDARD` / `-std=` / `cxx_std_NN` (98/03, 11, 14, 17, 20, 23).
+  Where the registry already records it (crates.io `versions.edition`,
+  `versions.rust_version`; Julia `Compat.toml`), it is available pre-clone.
+
+### 4.5 Organisation type
+
+Values: `company`, `foundation-or-community-org` (non-profit, open-source
+foundations, language organisations, volunteer GitHub organisations), `academic`
+(university, research institute, government lab), `government`, `individual`.
+Measurement: owner is a user account or an organisation (packages.ecosyste.ms
+`repo_metadata.owner` / repos.ecosyste.ms owner record; without either, the URL alone
+cannot tell); organisation accounts are then classified by two labellers from the
+organisation's name, website and description, with lists of known foundations and
+academic domains (`.edu`, `.ac.*`) as aids. Covariate only.
+
+### 4.6 Popularity tier
+
+- Popularity score `P_i` per language, the best available usage measure, in this
+  order: registry downloads in the last 90 days (Rust); registry dependents `D_i`
+  (Julia, Swift via ecosyste.ms if available); stars (fallback only, recorded as
+  such). The measure used is recorded per language in `frames/<lang>.md`.
+- Tiers by percentile of `P_i` **within the frame domain**: `T1 head` top 1%;
+  `T2` 1% to 10%; `T3` 10% to 50%; `T4 long tail` bottom 50% (ties at zero go to
+  `T4`). Units without any usage measure form `T4`.
+- The long tail is an explicit stratum so that never-depended-on, rarely downloaded
+  code is guaranteed in the sample.
+
+---
+
+## 5. Eligibility rules (fixed in advance)
+
+Each rule has an id; every excluded or ineligible unit is recorded with the id. "Pre"
+rules are applied mechanically to the frame from metadata; "post" rules are applied
+to sampled units after cloning and lead to replacement (section 6.4).
+
+| Id | Rule | When | Mechanical test | Reasoning |
+|---|---|---|---|---|
+| E1 | Exclude forks | pre (host frames), post (all) | ecosyste.ms `fork` flag; registry-declared repositories are kept even if forks, flag recorded | forks duplicate upstream code; a registry-published fork is a distinct published artefact |
+| E2 | Merge mirrors and renamed repos | pre + post | canonical URL equality; redirect target at clone; known mirror hosts map to upstream | one unit per code base |
+| E3 | Remove near-duplicates | post | Jaccard similarity of the sets of normalised-content hashes of `X` files >= 0.8 with a unit earlier in draw order (or with a reference case) | vendored copies, templates and re-uploads would double-count |
+| E4 | Minimum size | post (pre proxy for Rust: `crate_size` < 1 KB excluded as placeholder) | `L_i >= L_min = 300` | below this there are almost no traversal sites; removes placeholders and name squatting |
+| E5 | Minimum relevance in time | pre where dated, else post | last release or pinned-commit date on or after the language's stability date: Rust 2015-05-15 (1.0), Swift 2016-09-13 (Swift 3), Julia 2018-08-08 (1.0), C++ 2011-09-01 (C++11 published) | pre-stability code uses obsolete protocol designs; old but still-used code stays (no "recently active" rule, which would bias toward new code) |
+| E6 | Exclude tutorials, coursework, exercise solutions, book companion code | pre (name/description keyword list) + post (labeller confirms) | keywords: `advent-of-code`, `aoc`, `exercism`, `leetcode`, `homework`, `assignment`, `course`, `tutorial`, `learning-`, `-examples`, `kata`, `practice`; confirmed manually | not production code; counted, so their share is known; the host-level frame may keep them as a flagged sensitivity stratum |
+| E7 | Generated or vendored code | post, file level | codebook detector (generated headers, `linguist-generated`, `vendor/`, `third_party/`, `*.pb.*`, bindgen output); if the rest is `< L_min`, ineligible | protocol usage of generators is not human usage |
+| E8 | Archived repositories are **kept** | — | flag recorded | archived code is still depended on; excluding it adds temporal bias |
+| E9 | Yanked / withdrawn packages | pre | all versions yanked (Rust); registry-deleted | not available for use |
+| E10 | Unreachable | post | clone fails twice, 24 h apart, with 404/403/auth | dead links are out of the population (recorded; survivorship bias B3) |
+| E11 | Language implementations | pre | fixed list (section 2.7) | named reference cases |
+| E12 | Non-`X` repository | post | `X` code below `L_min` although another language dominates | registry metadata can be wrong |
+
+---
+
+## 6. Selection procedure
+
+### 6.1 Frame preparation (mechanical, scripted)
+1. Snapshot every source; record date, URL and content hash of each input.
+2. Canonicalise URLs, aggregate packages into repository units (section 2.2).
+3. Apply pre-rules (E1, E2, E5, E6, E9, E11); count exclusions per rule.
+4. Assign frame domain, popularity tier, provisional domain, size proxy.
+5. Write the frame as a CSV under `/home/user/research-work/sampling/frames/`
+   with its SHA-256 recorded in `frames/<lang>.md`.
+
+### 6.2 Seeded random order (permanent random numbers)
+Each unit gets a permanent random number
+`u_i = int(sha256(f"{seed}|{language}|{canonical_url}"))/2**256`.
+Within each stratum, units are ordered by `u_i`. Taking the first `n_h` units in
+this order is a simple random sample without replacement of size `n_h` from
+stratum `h`, so `pi_i = n_h / N_h`. Hash-based PRNs make the draw reproducible from
+the frame alone, independent of row order, and stable when the frame is refreshed
+(a unit keeps its number), which allows coordination between pilot and main sample.
+Seeds: pilot `D3-pilot-2026-12-06`; main study: a new seed published in the
+pre-registration before the main frame snapshot.
+
+### 6.3 Allocation
+- **Pilot**: equal allocation across popularity tiers within the registry frame
+  domain (10 per tier for 40 units), because the pilot's job is to estimate
+  within-stratum variances in every tier, including the head. Domain balance is
+  checked, not forced.
+- **Main study**: (a) take-all stratum: the top `K` units by `D_i` (`K` set from the
+  pilot so that the take-all stratum holds a fixed share, provisionally 50%, of total
+  `D` in the registry frame, capped at 15% of the sample); (b) the remaining sample
+  allocated across strata by power allocation `n_h proportional to N_h^q * S_h`
+  (Bankier 1988) with `q = 0.5` as the compromise between the per-repository
+  estimand (wants proportional, `q = 1`) and the per-dependents estimand (wants the
+  head oversampled); `S_h` from the pilot; minimum 5 per explicit stratum.
+- Across frame domains: allocation is decided per language once the colleague's
+  frames give `N_h`; provisionally registry 50%, application 25%, host-level 25%
+  of each language's sample, with weights correcting the disproportion.
+
+### 6.4 Walking the order: replacements and ineligibles
+For each stratum, units are processed in PRN order. Each processed unit receives one
+outcome code, recorded in the sample file and never deleted:
+
+| Code | Meaning | Counts toward `n_h`? | Replaced? |
+|---|---|---|---|
+| `OK` | eligible, cloned, analysed | yes | no |
+| `INEL-Ek` | ineligible under rule Ek | no | yes, next in order |
+| `NR-clone` | eligible but clone failed (size limit, LFS, timeout) | no | yes, next in order |
+| `BUILD-FAIL` | phase-2 build failed | yes (it is an outcome) | **no** |
+| `PILOT` | unit was in the pilot (main study only) | no | yes |
+
+Because ineligible units are replaced by the next unit in random order, the
+eligible sample is a simple random sample of the eligible units in the stratum and
+`pi_i = n_h / N_h^elig`, with `N_h^elig = N_h * (eligible processed / processed)`
+estimated from the walk (its variance is propagated). Non-response (`NR-clone`) is
+treated by a within-stratum weighting-class adjustment and reported per stratum; it
+is assumed missing at random within stratum, an assumption checked by comparing
+frame metadata of responders and non-responders.
+
+### 6.5 What every sample row must carry
+language, frame source, frame domain, canonical URL, package names, stratum values,
+`N_h`, `n_h`, `pi_i`, `w_i`, PRN, seed, draw order, outcome code, pinned SHA and
+commit date (when cloned), and the frame snapshot hash.
+
+---
+
+## 7. Two-phase structure
+
+- **Phase 1 (all sampled units)**: clone, size count, proxy analyzers (token,
+  syntax tree, syntax plus local inference). Additionally a **build attempt** with
+  a fixed recipe and time budget (Rust `cargo check`, Swift `swift build` on Linux
+  or macOS CI, Julia `Pkg.instantiate` + precompile, C++ CMake configure with
+  compile-commands export) is made on every unit if the per-unit cost measured in the
+  pilot allows; otherwise only on the phase-2 subsample.
+- **Phase 2 (random subsample)**: within each phase-1 stratum, the units with the
+  smallest second PRN `v_i = sha256(f"{seed}|phase2|{language}|{url}")` are
+  selected, `m_h` per stratum (pilot: at least 10 per language, `m_h` proportional to
+  `n_h`, at least 2 per stratum). Phase-2 inclusion probability is
+  `pi_i * m_h / n_h`. **Every phase-2 unit gets the full type-resolved analysis
+  attempt; failures are not replaced**; the failure stage (dependency resolution,
+  configure, compile, analyzer crash, platform unavailable) is the recorded outcome.
+- **Comparisons** between buildable and unbuildable units (using phase-1 data for
+  both): proxy-estimated site densities and capability shares, size, age, era,
+  domain, organisation type, number of dependencies, platform-specificity
+  (Apple-only, Windows-only). The buildability bias of a full-analyzer-only
+  estimate is estimated as (difference in proxy metric) x (unbuildable share).
+- **Calibration** of proxies against the full analyzer uses buildable phase-2
+  units; transport of the calibration to unbuildable units is an assumption, tested
+  with **hand-labelled gold sites drawn from unbuildable units** (labelling needs no
+  build).
+
+---
+
+## 8. Bias register
+
+Direction is the probable effect on the headline outcomes: share of sites using
+higher capability levels (random access, bidirectional), share of library/pipeline
+style versus hand-written loops, and the provided-versus-needed gap. "Up" means the
+sample probably shows more advanced/generic protocol use than the target population.
+
+| # | Bias | Probable direction | Mitigation / measurement |
+|---|---|---|---|
+| B1 | **Public-only coverage** (closed industrial code missing) | up: open source over-represents libraries and enthusiasts; industrial code is likelier conservative | cannot be fixed; state limit; compare company-owned public repos with others as a weak proxy; industry covariate |
+| B2 | **Registry coverage**: libraries over applications | up (library code is more generic) | application and host-level frame domains; lib/app covariate; report by lib/app |
+| B3 | **Survivorship**: only code still online on the freeze date | up or unknown (abandoned code removed) | E8 keeps archived; record dead-link rate per stratum (E10); Software Heritage archive could recover deleted repos as a sensitivity check |
+| B4 | **Popularity**: selecting by stars/downloads favours polished, expert code | up | explicit long-tail stratum, tiers as strata with weights; never sample by stars alone |
+| B5 | **Buildability**: full analysis only on code that builds | probably up (well-maintained code builds) | build failure recorded as outcome; phase-1 proxies on all; buildable-vs-unbuildable comparison (section 7) |
+| B6 | **Expert-author skew**: registry and popular code written by protocol experts | up | expert-involvement covariate; report with and without flagged repos; long tail |
+| B7 | **Corporate open-source skew**: companies open-source infrastructure, not product code | domain-dependent | org-type and industry covariates; report by org type |
+| B8 | **Multiplicity**: many packages per repository, same repo in many sources | up for workspace-heavy expert projects | aggregation to repository unit; disjoint frame domains |
+| B9 | **Duplication**: forks, vendored copies, templates | toward whatever is copied | E1-E3, E7 |
+| B10 | **Platform**: GitHub-centric frames; Linux-only builds | GitHub: unknown; Linux builds bias Swift against Apple-only apps (down for UI-heavy code) | record host; Swift Apple-only projects via macOS CI; platform-specificity covariate |
+| B11 | **Temporal**: snapshot at one date; old code underweighted by activity rules | language-specific | no recency rule (E5 uses only stability dates); era covariate; report by era |
+| B12 | **Language-version**: newer protocol features only in newer code | up in active repos | era recorded pre-clone where possible; stratify implicitly on era in main study if predictive |
+| B13 | **Test code**: tests use collections differently (literals, small loops) | either | test code a separate scope, reported separately and in combination |
+| B14 | **Generated code**: bindings, protobufs, macros' output | depends on generator | E7 file-level exclusion; macro expansion counted separately in the full analyzer |
+| B15 | **Domain composition of registries** (e.g. crates.io's crypto/blockchain share, Julia's science share) | domain-specific | domain labels; report by domain; post-stratify to a common domain mix for cross-language comparison as a sensitivity analysis |
+| B16 | **Cross-language comparability**: the four frames reach different strata of their ecosystems (C++ has no registry; Swift index is small; Julia is mostly science) | confounds language with domain and author type | compare within domain and lib/app strata; same eligibility rules and size floors |
+| B17 | **Placeholder / name squatting packages** (crates.io) | dilutes per-repository estimates toward zero sites | E4, E9, pre-clone size proxy |
+| B18 | **Label error** in provisional domain/size/era | affects efficiency only, not validity of weights | provisional-vs-final confusion matrix |
+| B19 | **Non-response** (clone failures, huge repositories) | up if large monorepos fail | `NR` codes, weighting-class adjustment, second-stage subsampling for large repos |
+| B20 | **Second-stage subsampling** inside huge repositories | small; variance | recorded second-stage weights |
+| B21 | **Analyzer coverage differs by language/idiom** (macros in Rust, Julia dynamic dispatch) | site detection, not sampling; interacts with B5 | validation (D5): precision/recall per stratum, differential-error tests |
+| B22 | **Ecosystem tooling defaults** (e.g. SPI only lists packages that build on its CI) | up (buildable, maintained) | recorded in the Swift frame; compare SPI with host-level Swift |
+| B23 | **Researcher degrees of freedom** in strata and rules | any | this document frozen before the main draw; deviations logged |
+| B24 | **Download inflation** by CI and bots | affects tiering only | downloads only for tiering and a sensitivity weighting; `D_i` is the standard |
+| B25 | **Record-linkage error** in the expert flag | attenuates covariate effects (false negatives) or creates spurious ones (false positives) | precision measured by hand verification; report flag effects with error bounds |
+| B26 | **Selection on outcome** (strata related to protocol usage) | any | strata limited to metadata unrelated to code content |
+
+---
+
+## 9. Covariate plan
+
+| Covariate | Source (pre-clone) | Source (post-clone) | Notes |
+|---|---|---|---|
+| frame domain, source memberships | frame | — | |
+| popularity: downloads, `D_i`, stars | registry dump; ecosyste.ms (`downloads`, `dependent_packages_count`, `repo_metadata.stargazers_count`) | — | GitHub API unavailable |
+| domain (provisional / final) | rule table | labellers | |
+| library/application | registry hints | manifests + labellers | |
+| size `L_i`, `L_test_i`, file counts | Rust `crate_size` proxy | counter | |
+| first release, last release | registry dates (Rust), ecosyste.ms (Swift, Julia) | pinned-commit date | |
+| first commit, history length | Software Heritage visits / partial clone | | |
+| language version era | Rust dump, Julia `Compat.toml` | manifests | |
+| contributor count, commit count | ecosyste.ms `repo_metadata` if present | partial clone `git shortlog` (blob-less) | |
+| organisation type | ecosyste.ms owner record | labellers | |
+| industry (company-owned) | — | labellers | |
+| build system | — | manifests (Cargo, SwiftPM/Xcode, Pkg, CMake/Meson/Bazel/Make) | |
+| key dependencies (itertools, rayon, swift-algorithms, swift-collections, Transducers.jl, range-v3, Boost, Abseil, ...) | registry dependency lists | manifests/lockfiles | |
+| platform-specificity | — | manifests (Apple frameworks, `cfg(target_os)`), CI config | |
+| archived, fork flags | ecosyste.ms | — | |
+| expert-involvement flag | — | linkage (9.1) | repository-level only |
+
+### 9.1 Expert-involvement flag
+
+Definition: the repository's **main contributors** (the smallest set of authors
+covering 50% of commits touching `X` files in the last three years before the pinned
+commit, at most 5 people; from a blob-less clone) include at least one person who is
+(a) a member of the language's governing teams or standards committee,
+(b) an author of an accepted language proposal, or (c) a speaker at a major
+conference of the language in 2015-2026. Three sub-flags are stored separately
+(`flag_committee`, `flag_proposal`, `flag_speaker`) plus the linkage confidence.
+
+Candidate sources (to verify before use; status **unverified**):
+- Rust: `rust-lang/team` repository (`people/*.toml` with GitHub handles); RFC
+  authors from `rust-lang/rfcs` history; RustConf, EuroRust, RustNation programme
+  pages.
+- Swift: `swiftlang/swift-evolution` proposal headers (authors with GitHub links);
+  swift.org workgroup pages; ServerSide.swift, try! Swift, Swift Heroes programmes.
+- Julia: JuliaCon programmes (pretalx exports, recorded speaker names); Julia
+  committers; Julep authors.
+- C++: WG21 paper author lists (open-std.org paper index); CppCon, C++Now, Meeting
+  C++, ACCU programmes.
+
+Linkage and expected error: sources with GitHub handles (Rust teams, Swift Evolution)
+link to commit authors with high precision but miss authors who commit under another
+address (false negatives). Name-only sources (conference programmes, WG21 papers)
+link by normalised full name to git author names: common names give false positives,
+transliteration and nicknames give false negatives; matching one person across
+email aliases is itself error-prone. Precision is measured by hand-verifying a random
+sample of matches (target >= 0.9 before use); recall is estimated on the
+handle-bearing subset. Expect the speaker flag to be the noisiest.
+
+Privacy: person-level match tables exist only transiently under
+`/home/user/research-work/`, are never committed, and are deleted after the
+repository-level flags are computed; only the flags and confidence are stored.
+
+---
+
+## 10. Pilot versus main study
+
+**The pilot is for** (a) failure discovery (clone, build, analyzer, eligibility
+rules, labelling procedure) and (b) estimating the quantities needed to size the
+main study:
+1. within-stratum standard deviation `S_h` of each primary repository-level metric
+   (capability shares, gap share, sites per KLOC), per language and tier;
+2. intra-repository correlation of site-level outcomes (design effect for
+   site-level and per-LOC estimates);
+3. eligibility rate and clone non-response rate per stratum;
+4. build success rate per stratum and the time cost per unit for phase 1 and
+   phase 2;
+5. proxy-versus-full agreement and the variance of calibration error;
+6. provisional-label accuracy (domain, lib/app) and labeller kappa;
+7. expert-flag linkage precision;
+8. the share of total `D` in the top `K` (to set the take-all stratum).
+
+Main sample size per language and estimand:
+`n = (sum_h W_h S_h)^2 / (e^2 / z^2 + sum_h W_h S_h^2 / N)`, inflated by the design
+effect for ratio estimands, divided by (eligibility rate x response rate), with
+`e` the target half-width fixed in the pre-registration.
+
+**Keeping the pilot out of the confirmatory sample.** All pilot units (every unit
+processed in the pilot walk, including ineligibles) are listed by canonical URL and
+removed from the main frame before the main draw (outcome code `PILOT` if they recur
+under a new URL). The main study uses a new seed. Because the pilot is a random
+subset, the reduced frame remains representative; the excluded units are reported.
+Codebook, eligibility rules and analyzers are frozen after the pilot and before the
+main draw. Pilot results are exploratory only.
+
+---
+
+## Change log
+- v1 (2026-12-06): first version, written before the frames were finished; the
+  numbers in section 6.3 and the size threshold are provisional.
