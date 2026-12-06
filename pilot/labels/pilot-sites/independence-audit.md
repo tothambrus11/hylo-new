@@ -35,12 +35,14 @@ Produced by `pilot/labels/audit_independence.py` after all sixteen labelling run
   both reference `lab.py`: each wrote its own helper to the same path in the shared
   folder, and one overwrote the other's. The helpers format labels and compute byte
   columns; they hold no labels.
-- **Self-reported exposure**, recorded in the labellers' `gaps.md` files: eleven of
-  the sixteen runs report that a helper write collided with a same-named file, or
-  that they saw the shared folder's file names or the first lines of another
-  session's helper script. One run saw the first record of a leftover analyzer test
-  file. None reports seeing another labeller's labels or analyzer output for its own
-  tasks.
+- **Self-reported exposure**, recorded in the labellers' `gaps.md` files: thirteen of
+  the sixteen runs address the shared folder in their notes. Twelve report that a
+  helper write collided with a same-named file, or that they saw the folder's file
+  names or the first lines of another session's helper script; one of those saw the
+  first record of a leftover analyzer test file. One reports keeping to a private
+  sub-folder throughout. None reports seeing another labeller's labels or analyzer
+  output for its own tasks. The three runs that do not mention the folder finished
+  before the coordinator's notice.
 
 ## Limits
 
