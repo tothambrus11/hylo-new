@@ -5,3 +5,6 @@
 {"task_id": "T3093da62297f", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 8}
 {"task_id": "T4fcbcd55fd5b", "status": "nosite", "rules": ["R-SCOPE-TEXT", "R-CANON-20", "R-EXCL-11"], "minutes": 4, "notes": "only concatenation of string literals (constant operands, no source) and RxSwift calls (unlisted third-party)"}
 {"task_id": "Tae4e0b80ab7c", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 9}
+{"task_id": "T00d19fc8ec6a", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 7}
+{"task_id": "Td5b476893eb9", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "property declarations only; [CAEmitterLayer]() is construction without traversal"}
+{"task_id": "T09575b266e8a", "status": "nosite", "rules": [], "minutes": 3, "notes": "line ranges hold imports, doc comments, enum cases and stored properties only; no candidate"}

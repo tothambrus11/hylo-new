@@ -10,4 +10,6 @@
 {"task_id":"T04e937047aef","status":"nosite","rules":["R-EXCL-11","R-EXCL-3","R-EXCL-5","R-EXCL-2"],"minutes":3,"notes":"aws-sdk builder calls (external, not sequence operations); to_string on &str copies, on integer formats; map_err on Result"}
 {"task_id":"T38c189af5a22","status":"nosite","rules":["R-EXCL-7"],"minutes":4,"notes":"users.filter(..).count().first(conn) are diesel QueryDsl/RunQueryDsl methods defined in this repository (diesel/src/query_dsl); users is a table struct, not a sequence"}
 {"task_id":"Te2ef6d6b1c27","status":"labelled","minutes":20,"notes":"outer pagination loop {} traverses no sequence (R-EXCL-8)","sites":5,"undetermined":0}
+{"task_id":"Te13cf5eec317","status":"labelled","minutes":4,"notes":"messages.clone() is a whole copy (R-EXCL-3); transform_messages is a repository method","sites":1,"undetermined":0}
+{"task_id":"T10322b0bd7d5","status":"labelled","minutes":8,"notes":"toolset! is a repository proc macro (output not recorded)","sites":4,"undetermined":0}
 {"task_id":"T6ca860a87040","status":"nosite","rules":[],"minutes":2,"notes":"field assignment and return of self only; no candidate"}

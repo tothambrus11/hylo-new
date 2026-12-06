@@ -20,3 +20,7 @@
 {"task_id": "T52689558f6e8", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 12, "notes": "warn! formatting R-EXCL-5"}
 {"task_id": "Tf2372f9b6977", "status": "nosite", "rules": [], "minutes": 1, "notes": "integer subtraction in a trait impl for i32: no candidate"}
 {"task_id": "T04a02fef41d3", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "for layer in 0..3 is a counting loop (layer only passed to a repository method with self, not a sequence) R-EXCL-8; mills.insert keyed R-EXCL-1"}
+{"task_id": "T02091f7fedbf", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8, "notes": "commented-out block ignored; bind is a repository trait method R-EXCL-7; assert_eq! comparison R-EXCL-5"}
+{"task_id": "Tfc66ddbb86a9", "status": "nosite", "rules": [], "minutes": 1, "notes": "enum variant construction moving a String field: no candidate"}
+{"task_id": "T108625ec2bc5", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "T174fa879d210", "status": "nosite", "rules": [], "minutes": 1, "notes": "use declarations and a const: no candidate"}
