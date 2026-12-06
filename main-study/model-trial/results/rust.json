@@ -1,0 +1,133 @@
+{
+ "language": "rust",
+ "interim": {
+  "regions_with_all_three": 3,
+  "regions_total": 50,
+  "M1-M2": {
+   "status": {
+    "n": 22,
+    "raw": {
+     "est": 1.0
+    },
+    "kappa": {
+     "est": 1.0
+    },
+    "ac1": {
+     "est": 1.0
+    }
+   },
+   "site_existence": {
+    "n": 22,
+    "raw": {
+     "est": 1.0
+    },
+    "kappa": {
+     "est": NaN
+    },
+    "ac1": {
+     "est": NaN
+    }
+   },
+   "needed_class": {
+    "n": 19,
+    "raw": {
+     "est": 0.9473684210526315
+    },
+    "kappa": {
+     "est": 0.776470588235294
+    },
+    "ac1": {
+     "est": 0.940392156862745
+    }
+   },
+   "nine_axes": {
+    "n": 19,
+    "share_identical": 0.9473684210526315
+   }
+  },
+  "T-M1": {
+   "status": {
+    "n": 22,
+    "raw": {
+     "est": 1.0
+    },
+    "kappa": {
+     "est": 1.0
+    },
+    "ac1": {
+     "est": 1.0
+    }
+   },
+   "site_existence": {
+    "n": 22,
+    "raw": {
+     "est": 1.0
+    },
+    "kappa": {
+     "est": NaN
+    },
+    "ac1": {
+     "est": NaN
+    }
+   },
+   "needed_class": {
+    "n": 19,
+    "raw": {
+     "est": 0.9473684210526315
+    },
+    "kappa": {
+     "est": 0.776470588235294
+    },
+    "ac1": {
+     "est": 0.940392156862745
+    }
+   },
+   "nine_axes": {
+    "n": 19,
+    "share_identical": 0.9473684210526315
+   }
+  },
+  "T-M2": {
+   "status": {
+    "n": 22,
+    "raw": {
+     "est": 1.0
+    },
+    "kappa": {
+     "est": 1.0
+    },
+    "ac1": {
+     "est": 1.0
+    }
+   },
+   "site_existence": {
+    "n": 22,
+    "raw": {
+     "est": 1.0
+    },
+    "kappa": {
+     "est": NaN
+    },
+    "ac1": {
+     "est": NaN
+    }
+   },
+   "needed_class": {
+    "n": 19,
+    "raw": {
+     "est": 1.0
+    },
+    "kappa": {
+     "est": 1.0
+    },
+    "ac1": {
+     "est": 1.0
+    }
+   },
+   "nine_axes": {
+    "n": 19,
+    "share_identical": 1.0
+   }
+  }
+ }
+}
