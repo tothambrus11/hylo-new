@@ -4353,8 +4353,7 @@ public struct Typer {
     return resolve(n, declaredIn: es, applyingTo: q, in: scopeOfUse, statically: selectionIsStatic)
   }
 
-  /// For each declaration in `es` that applies to `q`, adds to `result` the members of that
-  /// declaration that are named `n`.
+  /// Returns the members named `n` of the declarations in `extensions` that apply to `q`.
   private mutating func resolve<S: Sequence<ExtensionDeclaration.ID>>(
     _ n: Name,
     declaredIn extensions: S, applyingTo q: AnyTypeIdentity, in scopeOfUse: ScopeIdentity,
@@ -4362,6 +4361,10 @@ public struct Typer {
   ) -> [NameResolutionCandidate] {
     var candidates: [NameResolutionCandidate] = []
     for e in extensions where !declarationsOnStack.contains(.init(e)) {
+      // The type of the extendee is computed even if the extension is skipped below, so that the
+      // order in which extensions are typed does not depend on the name being resolved.
+      _ = extendeeType(e)
+
       // Deciding whether an extension applies may involve implicit resolution, which is costly.
       // There is no need to do it if the extension declares no member named `n`.
       let ms = declarations(lexicallyIn: .init(node: e))[n.identifier] ?? []
