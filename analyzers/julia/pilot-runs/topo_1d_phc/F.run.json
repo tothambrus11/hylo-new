@@ -1,0 +1,69 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/kabume/topo_1d_phc",
+ "commit": "52a18ccf7facb1a47a8a4a419745f37a9d6b09d7",
+ "started": "2026-12-06T02:31:38+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 11,
+  "analysed": 11,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 1,
+  "error_nodes": 1,
+  "error_files": [
+   {
+    "path": "first_project_ABA_back_bone/topo_2d_ABA.jl",
+    "error_nodes": 1,
+    "lines": [
+     177
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": {
+  "exit": 0,
+  "message": [
+   "engine: 1884 candidate facts -> 1884 records (julia, level F)"
+  ]
+ },
+ "ended": "2026-12-06T02:31:42+00:00",
+ "wall_seconds": 3.59,
+ "cpu_seconds": 3.61,
+ "peak_memory_mb": 54.0,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 1884,
+ "candidate_facts": 1895,
+ "build": {
+  "outcome": "other",
+  "first_error": "no package (Project.toml with name, uuid and src/<name>.jl), no environment and no test suite: nothing to load",
+  "environment_instantiated": false,
+  "package_loaded": false,
+  "tests_ran": false,
+  "tests_passed": null
+ },
+ "types": {
+  "sites": 1895,
+  "resolved": 0,
+  "abstract": 0,
+  "unreached": 1895,
+  "share_resolved": 0.0,
+  "share_abstract": 0.0,
+  "share_unreached": 1.0,
+  "note": "no typed facts: every site keeps only its syntactic (P2) facts"
+ }
+}
