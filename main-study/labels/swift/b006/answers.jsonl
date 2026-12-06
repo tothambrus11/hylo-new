@@ -2,3 +2,4 @@
 {"task_id": "T2f96341450bb", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
 {"task_id": "T2dd2352b537d", "status": "nosite", "minutes": 2, "notes": "declarations and braces only (import, struct headers); no candidate in the line ranges"}
 {"task_id": "T1678378d1007", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10}
+{"task_id": "Te87fb2670ef6", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 3, "notes": "SwiftUI view builder only; string interpolation at line 29 is R-EXCL-5"}
