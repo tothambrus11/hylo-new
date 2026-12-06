@@ -39,3 +39,4 @@
 {"task_id": "T23630259e036", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "repository constructor RowByRowCursor::new; no candidate"}
 {"task_id": "T8e181175eea5", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "value.to_string() / format! excluded (R-EXCL-5)"}
 {"task_id": "Tec532415c78e", "status": "nosite", "rules": ["R-EXCL-11"], "minutes": 2, "notes": "title() accessors of rss/atom types; no sequence-operation candidate"}
+{"task_id": "T0f7eccc70b0c", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 15}
