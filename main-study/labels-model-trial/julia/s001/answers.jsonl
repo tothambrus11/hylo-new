@@ -30,11 +30,21 @@
 {"task_id": "S3e593728d1d", "status": "labelled", "sites": 15, "undetermined": 0, "minutes": 30}
 {"task_id": "S5b73901603b", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
 {"task_id": "S94dbf7afd94", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 25}
+{"task_id": "S8f7127d01f0", "status": "labelled", "sites": 8, "undetermined": 1, "minutes": 35}
 {"task_id": "S381f71e6108", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "constructor assigns fields and creates an empty Dict"}
+{"task_id": "S3064e43817e", "status": "labelled", "sites": 7, "undetermined": 2, "minutes": 40}
 {"task_id": "Sfc3f4558ee1", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
 {"task_id": "S3e867043418", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
-{"task_id": "S8f7127d01f0", "status": "labelled", "sites": 8, "undetermined": 1, "minutes": 35}
-{"task_id": "S3064e43817e", "status": "labelled", "sites": 7, "undetermined": 2, "minutes": 40}
 {"task_id": "S6ec282f463a", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
 {"task_id": "S166ffd69113", "status": "labelled", "sites": 24, "undetermined": 1, "minutes": 60}
 {"task_id": "S651091f8d0a", "status": "labelled", "sites": 4, "undetermined": 1, "minutes": 25}
+{"task_id": "Sce21d9748d9", "status": "labelled", "sites": 0, "undetermined": 3, "minutes": 30}
+{"task_id": "Sbce7113dbf5", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 25}
+{"task_id": "Sb41ce1b9a28", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-4"], "minutes": 3}
+{"task_id": "S2d5e7dfaa91", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "ranges are docstrings and a struct declaration"}
+{"task_id": "S4c2ae00c4d2", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "S301e8d887d4", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 25}
+{"task_id": "Scc4bb86ab0e", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 10}
+{"task_id": "S437e9b37e28", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 15}
+{"task_id": "S3b11829f754", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 30}
+{"task_id": "S22ae79ebec8", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
