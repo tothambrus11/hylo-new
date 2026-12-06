@@ -39,3 +39,34 @@ effect. Departures that happened before the freeze are in section 0.5 of the pre
   Reworded in `main-study/labeller-brief.md`. Labellers already running keep the old wording.
 - **Effect.** None on the estimates. Training results are not used as an accuracy measure;
   label accuracy comes from the doubled quarter.
+
+## DV-4 (2026-12-06) Three defects in the frozen estimators fixed before any label was analysed
+
+Found while the analysis driver was tested on synthetic labels; no real label had been read by
+the analysis code. Each fix has a test in `main-study/analysis/tests/test_estimators.py`.
+
+1. `domain_contrasts` omitted the second-stage variance term, so contrasts inside take-all or
+   census strata had zero variance. Fixed; affects only the exploratory covariate contrasts.
+2. `greg_totals` could leave a rounding residue (about 1e-15) as the total of a fully labelled
+   repository with no site, which made the variance explode. Such totals are now zero.
+3. `greg_totals` could give a repository share above 1. The property total is now clipped to
+   the site total. This changes the model-assisted variant (a secondary estimate); the
+   primary design-based estimator is unchanged.
+
+## DV-5 (2026-12-06) Known small-sample bias of the per-repository estimator, found by simulation
+
+- **Finding.** In a simulation with three regions per repository (300 replicates, the real Rust
+  manifests, synthetic labels), the per-repository P1 estimate ran about 0.04 above the truth
+  (0.397 against 0.358, about 0.65 standard errors). With every region labelled the bias
+  vanishes. The cause is ratio bias in each repository's share: three regions give a ratio of
+  two noisy totals, and the oversampled R stratum is enriched for the property. The pooled
+  per-site estimate was unbiased in both designs. Coverage of the 95% intervals was 0.88 to
+  0.92 for the main estimands (`main-study/analysis/README.md`).
+- **Decision.** The primary estimator stays as pre-registered. The report states this bias and
+  its simulated size next to every per-repository estimate, and shows the pooled per-site
+  estimate beside it as the check; a gap between the two that is larger than the simulated
+  bias is discussed. The size of the bias on real data is unknown, because it depends on how
+  the property is spread over regions.
+- **Why not change the estimator now.** A bias-corrected form would itself need validation, and
+  changing the primary estimator after the freeze would be a larger departure than reporting
+  a known, quantified bias.
