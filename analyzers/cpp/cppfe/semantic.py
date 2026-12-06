@@ -386,12 +386,24 @@ def f_build(repo, work, log, timeout=1200, jobs=2):
     return info
 
 
-def _cpp_entries(path):
+def _cpp_entries(path, within=None):
+    """C++ entries of a compile database (only those whose file lies under `within`, if given; CMake's own
+    compiler checks under CMakeFiles never count)."""
     try:
         db = json.load(open(path))
     except (OSError, ValueError):
         return 0
-    return sum(1 for e in db if str(e.get("file", "")).endswith(CPP_EXT))
+    n = 0
+    w = os.path.realpath(within) + "/" if within else None
+    for e in db:
+        f = str(e.get("file", ""))
+        if not f.endswith(CPP_EXT) or "/CMakeFiles/" in f:
+            continue
+        full = os.path.realpath(f if os.path.isabs(f) else os.path.join(e.get("directory", "."), f))
+        if w and not full.startswith(w):
+            continue
+        n += 1
+    return n
 
 
 def project_options(src):
@@ -474,8 +486,8 @@ def registry_build(repo, work, log, registry, packages, timeout=1200, jobs=2):
             info.update(outcome="timeout", first_error="conan build timed out")
         elif rc != 0:
             info.update(outcome=classify_failure(log, "build"), first_error=_first_error(log))
-        elif _cpp_entries(info["compile_db"]) == 0:
-            info.update(outcome="other", first_error="the recipe compiled no C++ translation unit")
+        elif _cpp_entries(info["compile_db"], within=src) == 0:
+            info.update(outcome="other", first_error="the recipe compiled no C++ translation unit of the checkout")
         else:
             info.update(outcome="ok", first_error=None)
         return info
@@ -582,7 +594,12 @@ def f_semantics(repo, work, log, timeout=1200, jobs=2, run_tidy=True, c_for_inde
             # the recipe did not build: the ordinary sequence, within the remaining time
             first = info
             rest = max(60, timeout - int(first.get("seconds") or 0))
-            info = f_build(repo, work, log, timeout=rest, jobs=jobs)
+            log2 = log + ".sequence"
+            open(log2, "w").close()
+            info = f_build(repo, work, log2, timeout=rest, jobs=jobs)
+            with open(log, "a") as lf, open(log2, errors="replace") as l2:
+                lf.write("\n[cppfe] registry recipe did not build; the project's own build follows\n")
+                lf.write(l2.read())
             info["registry_attempt"] = {k: first.get(k) for k in ("outcome", "first_error", "system", "commands", "recipe")}
     if info is None:
         info = f_build(repo, work, log, timeout=timeout, jobs=jobs)

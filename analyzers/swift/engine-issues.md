@@ -16,7 +16,7 @@ section F: **E-a** (I69 `consumption.mode`) is fixed in the engine (a raw view t
 closure that passes it to a project function is `lazy_escape`, `passed_unknown`); **E-b** (I91) was
 a front-end error, as the engine owner found: the front end replaced the `$` of the additions'
 pseudo type `$StandardInputLines` by `_`; corrected in `syntax.py` (`library_return`), I91 passes.
-Conformance at v1: P2 83/85, P3 84/85, F 84/85 (`conformance-results.md`).
+Conformance at v1: P2 84/85, P3 84/85, F 84/85 (`conformance-results.md`).
 
 ### Former open items (state of 02:40 UTC)
 

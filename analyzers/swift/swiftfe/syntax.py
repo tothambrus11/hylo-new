@@ -1167,7 +1167,7 @@ class FnCtx:
         ts = self.var_types(v, s)
         if ts:
             obj["types"] = ts
-        if v.element_of:
+        if isinstance(v.element_of, dict):      # "loop-element" is an internal marker, not a fact
             obj["element_of"] = v.element_of
         vid = s.values.add(key, obj)
         if expr is not None:
