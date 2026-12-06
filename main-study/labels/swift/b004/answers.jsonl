@@ -24,3 +24,6 @@
 {"task_id":"T6eae25aaca48","status":"nosite","rules":["R-EXCL-5"],"minutes":3,"notes":"NSString doubleValue parsing; validator and formatting calls are not sequence operations"}
 {"task_id":"T94bdf0be0294","status":"labelled","sites":1,"undetermined":0,"minutes":10}
 {"task_id":"T86c94708d173","status":"labelled","sites":2,"undetermined":0,"minutes":7}
+{"task_id":"Tb5f13ddabe4b","status":"nosite","rules":[],"minutes":1,"notes":"import and conditional-compilation directives only"}
+{"task_id":"T1fb8aff44417","status":"labelled","sites":2,"undetermined":0,"minutes":8}
+{"task_id":"T657c804fc2f1","status":"nosite","rules":[],"minutes":1,"notes":"imports, declarations and SwiftUI preview construction"}

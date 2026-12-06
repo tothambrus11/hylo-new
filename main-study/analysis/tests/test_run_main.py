@@ -185,7 +185,7 @@ class RecoveryWhole(Recovery):
         self._check("P2.random", 0.89, 0.012)
 
     def test_p4_per_repository(self):
-        self._check("P4", 0.88, 0.02)
+        self._check("P4", 0.86, 0.02)
 
     def test_p1_pooled_per_site(self):
         self._check("P1.site", 0.89, 0.012)

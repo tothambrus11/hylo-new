@@ -30,3 +30,4 @@
 {"task_id": "T5c4b8f2759b7", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 12}
 {"task_id": "T08737e414e3c", "status": "labelled", "sites": 0, "undetermined": 10, "minutes": 15}
 {"task_id": "T97c25c0cce1e", "status": "labelled", "sites": 1, "undetermined": 2, "minutes": 12}
+{"task_id": "Tb6bd287d4465", "status": "labelled", "sites": 17, "undetermined": 0, "minutes": 35, "notes": "rand(...), ones(...), literals are constructions (R-EXCL-3); wsum/wsum! are repository functions; dot is excluded (R-EXCL-9)"}
