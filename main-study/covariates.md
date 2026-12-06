@@ -161,4 +161,166 @@ linked by full name (method 4) because commit authors' handles are known only fr
 noreply addresses (GitHub user pages and API are blocked); this departs from "by
 handle where the source has handles" and is visible in `linkage_confidence`.
 
-EXPERT_RESULTS_PLACEHOLDER
+### 6.3 Results and checked precision
+
+242 positive person-unit-subflag links (committee 79, proposal 79, speaker 84).
+Precision check: seeded random sample of 40 links per sub-flag
+(`random.Random('COV-PREC-2026-12-06-<flag>')`), each checked by hand. Evidence used,
+since GitHub profile pages and API are blocked: identifier equality (noreply handle or
+e-mail equal to the source's handle/e-mail), the contributor's e-mail local part or
+the repository owner equal to the source handle, the handle appearing in the
+checkout's README/manifests/CODEOWNERS, the speaker's own programme biography or talk
+title matching the repository's project or the e-mail's employer, WG21 paper titles
+matching the library, and, for the remaining few, the reviewer's knowledge of the
+project's maintainers.
+
+| Sub-flag | Links | Checked | Correct | Precision | Composition of the check sample |
+|---|---|---|---|---|---|
+| `flag_committee` | 79 | 40 | 40 | 1.00 | 16 e-mail, 3 handle, 1 name=handle, 20 full name; Rust 10, Swift 20, Julia 10 |
+| `flag_proposal` | 79 | 40 | 40 | 1.00 | 9 e-mail, 7 handle, 24 full name; Rust 10, Swift 19, C++ 11 |
+| `flag_speaker` | 84 | 40 | 40 | 1.00 | 40 full name; Julia 33, Swift 5, C++ 2 |
+
+The per-item check record named people and was deleted with the private directory;
+only these counts remain. All three sub-flags pass the 0.9 threshold, so none is marked `unreliable`. Caveats:
+the sample is dominated by maintainers of prominent repositories with distinctive
+names, where homonyms are rare; one item (a common name, corroborated only by employer
+and topic) is the weakest; one reviewer did the check. Recall was not measured and is
+certainly low and uneven (see §10, B25).
+
+Repository-level result (share of units with history; value 1):
+
+| | C++ | Rust | Swift | Julia |
+|---|---|---|---|---|
+| `flag_committee` | unknown | 23/180 | 22/213 | 21/158 |
+| `flag_proposal` | 22/258 | 20/180 | 22/213 | 1/158 |
+| `flag_speaker` | 4/258 | 0/180 | 11/213 | 57/158 |
+| `flag_expert_any` | 23/258 | 23/180 | 30/213 | 61/158 |
+
+The sub-flags are **not comparable across languages**: the sources differ in kind and
+size (1,143 JuliaCon speaker names against 79 Rust and 43 Swift speaker strings; no C++
+committee source; Julia "committee" is a merge-rights proxy).
+
+## 7. Domain agreement
+
+- Double labelling (60 units, two passes by the same reviewer): 59/60 identical primary
+  labels, Cohen's kappa 0.98 (the one disagreement: a WSL virtual-machine CLI,
+  devtools vs systems). This is **intra-rater** agreement, with both passes done on the
+  same day; 13 of the 60 units had also been labelled in the judgement pass of the
+  rule-unknown units, so memory inflates the figure. It is not the two-independent-
+  labeller kappa of design 4.1 and should not be cited as such.
+- Rule table against the reviewer's pass-1 label on the 47 of the 60 units where the
+  rule table gives a domain: 26/47 agree (0.55). The rule-table label is a weak proxy
+  for the reviewer's judgement; `domain_covariate` inherits that weakness for 79% of
+  units.
+- Rule table gives `unknown` for 169 units (21%; C++ 82, Swift 47, Rust 20, Julia 20);
+  judgement labels for them: 162 assigned (confidence high 80, medium 61, low 21;
+  `data/domain_judgement.csv`), 7 left `unknown`.
+
+## 8. Coverage (share `unknown`/empty per column and language)
+
+Columns not listed have no unknown values (`build_other`, dependency flags,
+platform columns, `size_class`, `domain_rule_id/source`, `org_type_basis`).
+Language-specific columns are `na` elsewhere.
+
+| Column | C++ | Rust | Swift | Julia | All |
+|---|---|---|---|---|---|
+| `build_systems` = none | 0.19 | 0.01 | 0.01 | 0.11 | 0.08 |
+| `lang_era` | 0.55 | 0.01 | 0.08 | 0.20 | 0.23 |
+| `rust_edition` / `rust_version` | na | 0.01 | na | na | |
+| `swift_tools_version` | na | na | 0.59 | na | (0.08 after Xcode fallback, `lang_era`) |
+| `julia_compat_lb` | na | na | na | 0.20 | |
+| `cxx_standard` | 0.55 | na | na | na | |
+| `lib_app_manifest` | 0.20 | 0.01 | 0.05 | 0.12 | 0.10 |
+| `domain_rule` | 0.32 | 0.10 | 0.22 | 0.13 | 0.21 |
+| `domain_frame` (empty) | 0.52 | 0.16 | 0.43 | 0.27 | 0.36 |
+| `domain_covariate` | 0.02 | 0.00 | 0.00 | 0.00 | 0.01 |
+| `org_type` | 0.08 | 0.19 | 0.07 | 0.03 | 0.09 |
+| history columns (`pin_date` … `main_contributors_n`) | 0.00 | 0.07 | 0.00 | 0.00 | 0.02 |
+| `flag_committee` | 1.00 | 0.07 | 0.00 | 0.00 | 0.33 |
+| `flag_proposal`, `flag_speaker`, `flag_expert_any`, `linkage_confidence` | 0.00 | 0.07 | 0.00 | 0.00 | 0.02 |
+
+History: all 823 units were processed (no budget stop); 809 history fetches succeeded
+(no timeout, size or pin failure); the 14 unknown are the Rust registry-tarball units
+(`crate:…`) that have no repository. `org_type` unknown = no owner record (57 units: the 14 tarball units, owners answering
+404 at repos.ecosyste.ms, and 2 owners not fetched) or organisation records with no
+signal after hand review (20 units).
+
+## 9. Changes made after a first run (before any use of the values)
+
+1. `swift_xcode_version` fallback added after the first checkout run showed 125/213
+   Swift units without `Package.swift` (Xcode-only); this is a coverage fix, decided
+   from the unknown count, not from any value distribution.
+2. Rule R5 of `orgtype.py` first tested only the login for the `Julia…` pattern; some
+   records carry a lower-case login, so it now tests login or display name (bug fix).
+3. Known errors of the mechanical organisation rules found when listing their output
+   were **left in place** (no tuning): one community organisation classified `company`
+   by the word "technologies"; one education non-profit classified `academic`; one
+   organisation with an empty description classified `academic` from its record.
+
+## 10. Known biases per covariate
+
+- **Build systems**: presence anywhere in the tree, so examples and sub-projects
+  count (`make` and `other` are over-counted, e.g. a Makefile used only for docs);
+  vendored directories with non-standard names are not excluded.
+- **Key dependencies**: manifests only; C++ dependencies installed system-wide and
+  found by a plain `-I`/`-l` are seen only through `include-only`; header-only
+  copies under non-standard paths count as use; `lock-only` mixes transitive use with
+  stale lockfiles. The flags undercount Swift packages pulled in by Xcode only via
+  CocoaPods/Carthage.
+- **Platform**: Apple-framework detection is by import, so cross-platform Swift code
+  that guards Apple imports with `#if canImport(UIKit)` but has no non-Apple guard is
+  `apple-only`; C++ Windows-only projects with a CMake file are `unspecific`.
+  Linux-only build environments of the main study (B10) interact with this column.
+- **Era**: newest standard requested anywhere in the build files (a test target that
+  asks for C++20 sets the unit to 20); 55% of C++ units request no standard (compiler
+  default), which is not missing at random (older, Makefile-only, Arduino code).
+  Swift `<5.0` is mostly Xcode `SWIFT_VERSION` 3/4 from old app projects, a language
+  mode rather than a tools version. Julia compat lower bounds are often stale (set
+  once, never raised), so they overstate age.
+- **Library/application**: manifest signals only; workspaces with a CLI crate are
+  `mixed` although the primary artefact may be one or the other; Xcode demo apps
+  outside auxiliary directories make libraries `mixed`; registry Julia packages are
+  `library` by construction. Not the labeller's final call of design 4.2.
+- **Size class**: inherits all properties of `L_i` (excludes tests, generated,
+  vendored code).
+- **Domain**: the rule table matches generic words (e.g. "server", "client", "image")
+  and agrees with judgement on only about half of the checked units; README-based
+  labels depend on README quality, which correlates with popularity and
+  organisation type; judgement labels come from one reviewer, with the intra-rater
+  caveat of §7.
+- **Organisation type**: owner account at the freeze date, not the authors'
+  affiliation; company employees publishing under personal accounts count as
+  `individual` (B7 direction: company share understated); volunteer organisations
+  named after a person's project count as community; Julia organisations are
+  community by rule; repos.ecosyste.ms records are partly stale (last sync dates vary).
+- **History**: pinned-commit date is a committer date (rebases and squash merges move
+  it); first-commit date is left-censored for imported/migrated histories and
+  inflated by commits imported from older systems; author counts split people who
+  use several names and addresses and merge different people who share a name;
+  bot accounts count as authors.
+- **Expert flag (B6, B25)**: false negatives dominate: contributor handles are known
+  only from noreply addresses; speaker lists cover few events and years
+  (JuliaCon 2020-2026, RustConf 2024-26, EuroRust 2022-25, one ServerSide.swift page,
+  CppCon file names); RFCs not merged by GitHub merge commits are missed; Julia
+  committee is a proxy; C++ proposal includes any WG21 paper author (false positives
+  relative to "accepted proposal"); main contributors are computed over all files,
+  so a multi-language repository can be flagged through work in another language.
+  The flag is strongly correlated with take-all/T1 popularity and with organisation
+  type, so its "effect" in §7.6 contrasts is confounded with both.
+
+## 11. Departures from the brief and the design
+
+- C++ `flag_committee` is `unknown` (no reachable roster). C++ `flag_proposal` uses all
+  WG21 paper authors, not accepted proposals; Julia `flag_committee` uses PR mergers of
+  `JuliaLang/julia`; Juleps have no acceptance status.
+- Handle-bearing sources are linked by full name too (§6.2).
+- Precision was checked on 40 links per sub-flag (120 in all), not 40 in total.
+- Domain double labelling is intra-rater (one reviewer, two passes), not two
+  independent labellers; no third-person adjudication.
+- `org_type` folds government laboratories into `academic`; industry of company
+  owners (design 4.1) was not collected.
+- Organisation type came from repos.ecosyste.ms owner records, not from GitHub owner
+  pages (blocked); READMEs were not needed.
+- Commit counts exclude merge commits; no `.mailmap` resolution.
+- First release dates and last release dates (design 9) were not added: they are
+  already in the frame files (`first_release`, `last_release`) for registry units.

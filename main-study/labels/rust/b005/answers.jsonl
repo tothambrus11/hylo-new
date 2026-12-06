@@ -8,3 +8,5 @@
 {"task_id": "Tdd6bca0ccc23", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-3", "R-EXCL-2"], "minutes": 4}
 {"task_id": "T9135125ffe29", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 7}
 {"task_id": "T894d2765a3ac", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 2}
+{"task_id": "Tf9c759638994", "status": "nosite", "rules": [], "minutes": 1, "notes": "module declarations only"}
+{"task_id": "T182d3cc3cb80", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
