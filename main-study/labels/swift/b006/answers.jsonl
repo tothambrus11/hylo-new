@@ -45,3 +45,5 @@
 {"task_id": "T2dad80d28b60", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 12, "notes": "String(repeating:count:) is a construction with a size (R-EXCL-3); max of scalars is not a site"}
 {"task_id": "Tc7ec02f99884", "status": "labelled", "sites": 3, "undetermined": 0, "rules": ["R-EXCL-1", "R-EXCL-7", "R-EXCL-5"], "minutes": 12, "notes": "d[p] = pragmas and found.keys.contains(p) are keyed (R-EXCL-1); db.exec is a repository method; SQL interpolation R-EXCL-5"}
 {"task_id": "Tbb2e0d30f40f", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 7, "notes": "Package(...) manifest literal: array literals passed as arguments, no candidate"}
+{"task_id": "T13aa03f4b722", "status": "labelled", "sites": 11, "undetermined": 0, "rules": ["R-EXCL-5", "R-EXCL-7"], "minutes": 25, "notes": "interpolations (removePath, messages) R-EXCL-5; getRehashFilename/dumpToFile are repository functions"}
+{"task_id": "T2cc913236d14", "status": "nosite", "minutes": 2, "notes": "declarations only in the line ranges (enum cases, stored properties, #if/#endif); no candidate"}

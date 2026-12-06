@@ -47,3 +47,4 @@
 {"task_id": "T97e33a16ac4e", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "the line ranges hold imports and docstrings only (the function bodies lie between the ranges)"}
 {"task_id": "Tc4ab659b7e8a", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 10}
 {"task_id": "T1d0b3f7143d7", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "Tc6fb1d84c8ee", "status": "labelled", "sites": 18, "undetermined": 0, "minutes": 14}

@@ -24,3 +24,14 @@
 {"task_id": "Sc8286d4e495", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 10}
 {"task_id": "S9f84357b2a2", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 20}
 {"task_id": "S906ddd9ea48", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "both ranges are docstrings"}
+{"task_id": "S7bb46ffcb7d", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "S9ef907b0b67", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "recode/categorical/\u2245 are repository functions; the rest is I/O and test macros"}
+{"task_id": "Sc092253e83c", "status": "nosite", "rules": ["R-EXCL-4"], "minutes": 8, "notes": "the loops in the ranges sit inside :( ... ) quotations handed to LoopVectorization.loopset as data (not executed); line 410 iterates a tuple of two different types (Float32, Float64)"}
+{"task_id": "S3e593728d1d", "status": "labelled", "sites": 15, "undetermined": 0, "minutes": 30}
+{"task_id": "S5b73901603b", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "S94dbf7afd94", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 25}
+{"task_id": "S381f71e6108", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "constructor assigns fields and creates an empty Dict"}
+{"task_id": "Sfc3f4558ee1", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "S3e867043418", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "S8f7127d01f0", "status": "labelled", "sites": 8, "undetermined": 1, "minutes": 35}
+{"task_id": "S3064e43817e", "status": "labelled", "sites": 7, "undetermined": 2, "minutes": 40}

@@ -3,4 +3,8 @@
 {"task_id":"T56642db8f267","status":"nosite","rules":["R-EXCL-7","R-EXCL-5"],"minutes":3,"notes":"push_str and into() resolve to StringBuilder methods/impls in the repository; assert_eq! string comparison"}
 {"task_id":"T2416c00b4302","status":"labelled","minutes":5,"sites":1,"undetermined":0}
 {"task_id":"T7736cbe92355","status":"labelled","minutes":25,"notes":"rustc_hash FxHashMap/FxHashSet not in tables -> keyed calls undetermined; repository methods (trait_declares_method, dotted_str, note_bound_event, interner.resolve) are not sites","sites":1,"undetermined":5}
+{"task_id":"T5b2dd9c59b88","status":"labelled","minutes":5,"notes":"ToBytes::write, Digest::digest, FromBytes::read are external calls receiving the container (not sites)","sites":1,"undetermined":0}
+{"task_id":"T262d96512f68","status":"nosite","rules":["R-EXCL-7","R-EXCL-3","R-EXCL-2"],"minutes":2,"notes":"test calls repository fn cut_of with literal slices; unwrap on Option; operator() repository method"}
+{"task_id":"T7cdd7b1065ee","status":"labelled","minutes":5,"notes":"PathBuf::join, fs::write, repository parse/accessor methods are not sites","sites":1,"undetermined":0}
+{"task_id":"Tc36135bef529","status":"labelled","minutes":25,"notes":"for _ in 0..100_000 is a counting loop (R-EXCL-8); engine.decode is a repository trait method; #[apply(all_engines)] attribute treated as macro none","sites":7,"undetermined":0}
 {"task_id":"T6ca860a87040","status":"nosite","rules":[],"minutes":2,"notes":"field assignment and return of self only; no candidate"}

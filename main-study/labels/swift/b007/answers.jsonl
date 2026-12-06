@@ -1,1 +1,4 @@
 {"task_id": "T41439923b52b", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "Tdc05b57586af", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-2"], "minutes": 5, "notes": "FifoQueue.push/blockingPop and atomic.update are repository methods; .map on the Optional<CoChannelError> returned by Coroutine.await"}
+{"task_id": "T10d1c26dbbae", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
+{"task_id": "T13e735bacf40", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
