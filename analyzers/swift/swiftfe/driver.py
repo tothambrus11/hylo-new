@@ -364,8 +364,6 @@ def first_log_error(log):
 def swiftpm_build(pkg, work, opts, log_path):
     scratch = os.path.join(work, "scratch")
     base = [tool("swift"), "build", "--package-path", pkg, "--scratch-path", scratch, "-j", str(opts.jobs), "-v"]
-    if not opts.allow_network:
-        base.insert(2, "--disable-automatic-resolution") if False else None
     rc, secs = run_logged(base + ["--build-tests"], pkg, opts.timeout, log_path)
     tests = rc == 0
     if rc != 0 and rc != -9:
@@ -527,7 +525,10 @@ def full(repo, ffs, work, opts):
     if rc == -9:
         stats["build_outcome"] = "timeout"
     elif rc == 0:
-        stats["build_outcome"] = "ok" if stats.get("built_tests", True) else "partial"
+        # partial: the SwiftPM build of the test targets failed and only the library targets built
+        partial = stats.get("build_system") == "swiftpm" and not stats.get("built_tests", True)
+        failed_extra = any(b.get("rc") not in (0, None) for b in builds if b.get("system") == "xcodebuild-nested")
+        stats["build_outcome"] = "partial" if (partial or failed_extra) else "ok"
     else:
         stats["build_outcome"] = "partial" if by_mod and "BUILD SUCCEEDED" in log else classify_failure(log)
     stats["first_error"] = first_log_error(log) if rc != 0 else None

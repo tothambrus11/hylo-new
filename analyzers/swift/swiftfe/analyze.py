@@ -148,6 +148,14 @@ def main(argv=None):
     meta["wall_seconds"] = round(time.time() - t0, 3) + (front.get("ci_wall_seconds") or 0 if a.from_facts else 0)
     meta["cpu_seconds"] = round(cpu, 3)
     meta["peak_memory_mb"] = round(peak / 1e6, 1)
+    ci = front.get("ci") if a.from_facts else None
+    if ci:
+        # the front end (and the build) ran on a CI runner: costs are the sum (CPU) and maximum (memory)
+        meta["cpu_seconds"] = round(cpu + (ci.get("cpu_seconds") or 0), 3)
+        meta["peak_memory_mb"] = max(meta["peak_memory_mb"], ci.get("peak_memory_mb") or 0)
+        meta["wall_seconds"] = round((time.time() - t0) + (ci.get("wall_seconds") or 0), 3)
+        meta["costs_note"] = ("front end and build on the CI runner (front_end_run); engine locally; "
+                              "wall/cpu = runner + local engine; runner wall including setup in front_end_run")
     if a.from_facts and front.get("ci"):
         meta["front_end_run"] = front.get("ci")
     meta["files_seen"] = front.get("files_seen")
