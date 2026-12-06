@@ -8,7 +8,17 @@ position none, stability none, no mutation, value, order none).
 
 Naturalness codes: "y" natural; "n:<reason>" no natural form (not implemented, not
 compared); "a:<reason>" implemented but awkward/unusual (compared).
+
+Spec version 2: a stage may carry a third element, its `args` (index kind `k`, `from_end`,
+`lo`/`hi`); access sites get `access_class` derived by gen_expected.py (codebook R-ACCESS);
+records may set `status`/`basis` (codebook R-STATUS). Source flags: `inf` (provided
+infinite: no R-SIZE-1 finite), `pattern` (a pattern operand: no R-RESULT position
+requirement), `positional` (read only at computed positions: order none, O3).
 """
+LIT = {"k": "literal"}
+LIT_END = {"k": "literal", "from_end": True}
+CONST = {"k": "constant"}
+VAR = {"k": "variable"}
 
 L4 = ("cpp", "rust", "swift", "julia")
 
@@ -21,8 +31,9 @@ def src(role, cls, req, **kw):
 
 def rec(sub, fam, stages, sources, mode, *, kind=None, into=None, early="none", execution="sequential",
         escapes=False, escape_kinds=None, idiom=None, ctx=None, joint=None, nest=None, retrav=None,
-        uses=None, overrides=None, record_type="site", body=None):
-    return dict(body=body, sub=sub, fam=fam, kind=kind, stages=stages, sources=sources, mode=mode, into=into,
+        uses=None, overrides=None, record_type="site", body=None, status=None, basis=None):
+    return dict(status=status, basis=basis,
+                body=body, sub=sub, fam=fam, kind=kind, stages=stages, sources=sources, mode=mode, into=into,
                 early=early, execution=execution, escapes=escapes, escape_kinds=escape_kinds, idiom=idiom,
                 ctx=ctx or {}, joint=joint, nest=nest, retrav=retrav, uses=uses, overrides=overrides or {},
                 record_type=record_type)
@@ -63,7 +74,7 @@ idiom("I05", "find_index_returned", "Return the position (index or iterator) of 
       "escaping position, R-SCOPE, R-RESULT")
 idiom("I06", "find_then_erase", "Find the first occurrence of a value and erase it at the found position.", nat(),
       [rec("a", "library", [("find", T)], [src("input", CG, "multi equality sequenced")], "position", early="data"),
-       rec("b", "access", [("erase", "in_place")], [src("inout", CG, "multi equality structural")], "in_place")],
+       rec("b", "access", [("erase", "in_place", VAR)], [src("inout", CG, "multi equality structural")], "in_place")],
       "position used later, R-UNIT-6, erase")
 idiom("I07", "any_negative", "Does any element satisfy a predicate?", nat(),
       [rec("a", "library", [("any_all", T)], [src("input", CG, "")], "scalar", early="data")], "any_all, baseline vector")
@@ -94,7 +105,7 @@ idiom("I15", "sorted_insert", "Insert a value into a sorted array at the positio
       nat(swift="n:no binary search in the standard library"),
       [rec("a", "library", [("binary_search", T)], [src("input", CG, "multi random exact equality sorted")], "position",
            early="data"),
-       rec("b", "access", [("insert", "in_place")], [src("inout", CG, "multi equality structural")], "in_place")],
+       rec("b", "access", [("insert", "in_place", VAR)], [src("inout", CG, "multi equality structural")], "in_place")],
       "binary search position result, insert at held position")
 idiom("I16", "reverse_in_place", "Reverse an array in place.", nat(),
       [rec("a", "library", [("reverse", "in_place")], [src("inout", CG, "double_ended finite swap sequenced")], "in_place")],
@@ -177,9 +188,9 @@ idiom("I34", "moving_sum_k", "Sums of all windows of runtime length k, collected
        rec("b", "library", [("fold", T)], [src("input", "slice_view", "finite")], "scalar")],
       "window variable k -> multi")
 idiom("I35", "flatten_nested", "Concatenate an array of arrays into one array.", nat(),
-      [rec("a", "library", [("flatten", "eager")], [src("input", CG, "finite sequenced", inner="finite")], "materialize",
+      [rec("a", "library", [("flatten", "eager")], [src("input", CG, "finite sequenced", inner="finite sequenced")], "materialize",
            into=CG)],
-      "flatten, inner_required")
+      "flatten, inner_required (v2: inner order observable, +sequenced)")
 idiom("I36", "count_runs", "Number of runs of equal adjacent elements.",
       nat(swift="n:no adjacent grouping in the standard library", julia="n:no adjacent grouping in Base (IterTools.groupby)"),
       [rec("a", "library", [("group", "lazy"), ("count", T)], [src("input", CG, "finite sequenced")], "scalar")], "group")
@@ -307,9 +318,9 @@ idiom("I66", "subrange_sum_const_ends", "Sum of all elements except the first an
       [rec("a", "library", [("drop", "lazy"), ("drop_last", "lazy"), ("fold", T)], [src("input", CG, "finite sequenced")], "scalar")],
       "C++ iterator-pair arithmetic, R-CANON-7; trap: not random access")
 idiom("I67", "kth_character", "The k-th character of a string, k a runtime value.", nat(),
-      [rec("a", None, [("index_read", T)], [src("input", "string", "")], "scalar",
+      [rec("a", None, [("index_read", T, VAR)], [src("input", "string", "")], "scalar",
            overrides={"cpp": {"sources.0.required": "random"},
-                      "rust": {"stages": [("nth", T)]}})],
+                      "rust": {"stages": [("nth", T, VAR)]}})],
       "Swift index(_:offsetBy:); R-ACC-1 on a sequential source (codebook 8.3)")
 idiom("I68", "insertion_sort", "Hand-written insertion sort: outer forward loop, inner backward loop shifting elements.", nat(),
       [rec("a", "loop", [("for_each", T)], [src("input", CG, "restartable finite sequenced")], "loop", kind="index_loop",
@@ -318,10 +329,10 @@ idiom("I68", "insertion_sort", "Hand-written insertion sort: outer forward loop,
            kind="index_loop", early="data", retrav="g1")],
       "reverse_step from an interior position")
 idiom("I69", "pass_to_c_api", "Pass the array's storage as pointer + length to a project function.", nat(),
-      [rec("a", "access", [("raw_view", T)], [src("input", CG, "contiguous exact reference")], "lazy_escape",
+      [rec("a", "access", [("raw_view", T)], [src("input", CG, "contiguous exact reference")], "position",
            kind="access", escapes=True, escape_kinds=["passed_unknown"],
            overrides={"julia": {"ctx.macro": "argument"}})],
-      "contiguous, reference")
+      "contiguous, reference; v2: raw_view consumption is position (R-RESULT)")
 idiom("I70", "collect_refs", "Collect references/pointers to the elements satisfying a predicate.",
       nat(swift="n:Swift has no element references", julia="n:Julia arrays yield values"),
       [rec("a", None, [("filter", "eager")], [src("input", CG, "finite reference sequenced")], "materialize", into=CG,
@@ -356,8 +367,9 @@ idiom("I75", "parallel_map", "Parallel element-wise map from one array into an e
       [rec("a", None, [("map", "in_place")],
            [src("input", CG, "multi random exact"), src("sink", CG, "multi random exact assign")], "in_place",
            execution="parallel",
-           overrides={"julia": {"stages": [("for_each", T)], "mode": "loop", "ctx.macro": "argument"}})],
-      "R-PAR (judgement J10)")
+           overrides={"julia": {"stages": [("for_each", T)], "mode": "loop", "ctx.macro": "argument",
+                                "idiom": "map"}})],
+      "R-PAR (judgement J10); v2: Julia loop form is idiom map (engine view G3)")
 idiom("I76", "async_stream_sum", "Sum the integers delivered by an asynchronous stream.",
       nat(cpp="n:no async sequence in std", rust="n:no async iteration in std", julia="n:Channel iteration is synchronous"),
       [rec("a", "loop", [("for_each", T)], [src("input", "generator", "finite")], "loop", kind="foreach_loop",
@@ -380,8 +392,8 @@ idiom("I79", "broadcast_axpy_inplace", "y := a*x + y element-wise, in place (a s
       "Julia fused broadcast; kinds differ across languages")
 idiom("I80", "broadcast_scalar_map", "Add 1 to every element producing a new array.", nat(),
       [rec("a", "library", [("map", "eager")], [src("input", CG, "finite sequenced")], "materialize", into=CG,
-           overrides={"julia": {"kind": "broadcast"}})],
-      "Julia v .+ 1: scalar is not a source")
+           overrides={"julia": {"kind": "broadcast", "sources.0.required": "finite"}})],
+      "Julia v .+ 1: scalar is not a source; v2: a broadcast is positional (O2, none), the maps of the other languages enumerative (O4)")
 idiom("I81", "skip_absent_sum", "Sum of the present values of an array of optional/missing integers.", nat(),
       [rec("a", "library", [("filter_map", "lazy"), ("fold", T)], [src("input", CG, "finite")], "scalar")],
       "Julia skipmissing (shares parent indices, no cache), R-CANON-11")
@@ -441,7 +453,7 @@ idiom("I94", "generic_overconstrained", "Generic sum whose declared constraint i
       "R-CTX-GENERIC; declared vs required; instantiation record")
 idiom("I95", "generic_unconstrained_index", "Generic middle element: c[size(c)/2] with an unconstrained (or minimally constrained) parameter.",
       nat(rust="n:no indexable-container trait in std"),
-      [rec("a", "access", [("index_read", T)],
+      [rec("a", "access", [("index_read", T, VAR)],
            [src("input", "unknown", "random exact", declared="DECL", sem_exact=True)], "scalar", kind="access",
            ctx={"generic": True})],
       "R-ACC-CONV, absorbed size (R-UNIT-5)")
@@ -470,17 +482,17 @@ idiom("I100", "header_dedup", "Inline function with a loop in a header included 
            ctx={"header": True})],
       "R-CTX-HEADER")
 idiom("I101", "index_write_single", "Write one element at a runtime index.", nat(),
-      [rec("a", "access", [("index_write", "in_place")], [src("sink", CG, "random assign")], "in_place", kind="access")],
+      [rec("a", "access", [("index_write", "in_place", VAR)], [src("sink", CG, "random assign")], "in_place", kind="access")],
       "index write")
 idiom("I102", "swap_two", "Swap the elements at two runtime indices.", nat(),
-      [rec("a", "access", [("swap_elements", "in_place")], [src("inout", CG, "multi random swap")], "in_place",
+      [rec("a", "access", [("swap_elements", "in_place", VAR)], [src("inout", CG, "multi random swap")], "in_place",
            kind="access")],
       "R-CANON-8, swap only")
 idiom("I103", "slice_variable_sum", "Sum of the elements between two runtime indices.", nat(),
       [rec("a", "library", [("slice", "lazy"), ("fold", T)], [src("input", CG, "random sequenced")], "scalar", early="count")],
       "slice with variable bounds -> random (R-ACC-1)")
 idiom("I104", "back_access", "Read the last element.", nat(),
-      [rec("a", "access", [("back", T)], [src("input", CG, "reverse_only finite")], "scalar", kind="access")],
+      [rec("a", "access", [("back", T, LIT_END)], [src("input", CG, "reverse_only finite")], "scalar", kind="access")],
       "back; Julia v[end] (R-CANON-12)")
 idiom("I105", "prealloc_then_fill", "Allocate an output of len(a) elements, then fill it by index with f(a[i]).", nat(),
       [rec("a", "access", [("size", T)], [src("input", CG, "exact")], "scalar", kind="access",
@@ -489,7 +501,7 @@ idiom("I105", "prealloc_then_fill", "Allocate an output of len(a) elements, then
            kind="index_loop", idiom="map")],
       "length before traversal")
 idiom("I106", "pop_back", "Remove the last element.", nat(),
-      [rec("a", "access", [("erase", "in_place")], [src("inout", CG, "reverse_only finite structural")], "in_place",
+      [rec("a", "access", [("erase", "in_place", LIT_END)], [src("inout", CG, "reverse_only finite structural")], "in_place",
            kind="access", overrides={"rust": {"mode": "scalar"}, "julia": {"mode": "scalar"}})],
       "structural at the back")
 idiom("I107", "push_back", "Append one element.", nat(),

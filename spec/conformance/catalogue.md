@@ -40,7 +40,7 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I32 | `chunks_sum` | y | y | – | y | a: chunk(lazy),map(eager) → input contiguous_growable Δ{finite, sequenced} [overrides: julia]<br>b: fold(terminal) → input slice_view Δ{finite} | chunk consumed once (R-OP chunk), closure is its own site (R-UNIT-4); Julia Iterators.partition trap |
 | I33 | `adjacent_diffs` | y | y | y | y | a: window(lazy),map(eager) → input contiguous_growable Δ{finite, sequenced} | window k=2 literal (R-RW-7); Swift self-zip (R-CANON-3); Julia diff (R-CANON-6) |
 | I34 | `moving_sum_k` | y | y | – | – | a: window(lazy),map(eager) → input contiguous_growable Δ{multi, finite, sequenced}<br>b: fold(terminal) → input slice_view Δ{finite} | window variable k -> multi |
-| I35 | `flatten_nested` | y | y | y | y | a: flatten(eager) → input contiguous_growable Δ{finite, sequenced} | flatten, inner_required |
+| I35 | `flatten_nested` | y | y | y | y | a: flatten(eager) → input contiguous_growable Δ{finite, sequenced} | flatten, inner_required (v2: inner order observable, +sequenced) |
 | I36 | `count_runs` | y | y | – | – | a: group(lazy),count(terminal) → input contiguous_growable Δ{finite, sequenced} | group |
 | I37 | `concat_loop` | – | y | y | y | a: concat(lazy),for_each(terminal) → input contiguous_growable Δ{finite, sequenced}; input contiguous_growable Δ{finite, sequenced} | concat; Swift [a,b].joined() and Julia Iterators.flatten((a,b)) -> concat (R-CANON-10) |
 | I38 | `filter_map_collect` | y | y | y | y | a: filter(lazy),map(eager) → input contiguous_growable Δ{finite, sequenced} [overrides: julia] | pipeline; Julia comprehension kind |
@@ -74,18 +74,18 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I66 | `subrange_sum_const_ends` | y | y | y | y | a: drop(lazy),drop_last(lazy),fold(terminal) → input contiguous_growable Δ{finite, sequenced} | C++ iterator-pair arithmetic, R-CANON-7; trap: not random access |
 | I67 | `kth_character` | y | y | y | y | a: index_read(terminal) → input string Δ{} [overrides: cpp, rust] | Swift index(_:offsetBy:); R-ACC-1 on a sequential source (codebook 8.3) |
 | I68 | `insertion_sort` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{restartable, finite, sequenced}<br>b: for_each(terminal) → inout contiguous_growable Δ{restartable, reverse_step, assign, sequenced} | reverse_step from an interior position |
-| I69 | `pass_to_c_api` | y | y | y | y | a: raw_view(terminal) → input contiguous_growable Δ{contiguous, exact, reference} [overrides: julia] | contiguous, reference |
+| I69 | `pass_to_c_api` | y | y | y | y | a: raw_view(terminal) → input contiguous_growable Δ{contiguous, exact, reference} [overrides: julia] | contiguous, reference; v2: raw_view consumption is position (R-RESULT) |
 | I70 | `collect_refs` | y | y | – | – | a: filter(eager) → input contiguous_growable Δ{finite, reference, sequenced} [overrides: cpp] | element reference required; C++ natural form is a loop |
 | I71 | `bitvector_count` | y | – | – | y | a: count(terminal) → input bit_array Δ{finite} | proxy provided |
 | I72 | `compare_substring_positions` | y | y | y | y | a: search_subseq(terminal) → input string Δ{multi, ordered, sequenced}; input string Δ{multi, sequenced}<br>b: search_subseq(terminal) → input string Δ{multi, ordered, sequenced}; input string Δ{multi, sequenced} | position ordered required (R-POS-2) |
 | I73 | `string_contains_char` | y | y | y | y | a: contains(terminal) → input string Δ{} | R-CANON-1 find != npos; trap |
 | I74 | `sorted_intersection` | y | y | – | – | a: merge(terminal) → input contiguous_growable Δ{sorted}; input contiguous_growable Δ{sorted}; sink contiguous_growable Δ{append} [overrides: rust] | merge: order sorted; joint finiteness |
-| I75 | `parallel_map` | y | – | – | y | a: map(in_place) → input contiguous_growable Δ{multi, random, exact}; sink contiguous_growable Δ{multi, random, exact, assign} [overrides: julia] | R-PAR (judgement J10) |
+| I75 | `parallel_map` | y | – | – | y | a: map(in_place) → input contiguous_growable Δ{multi, random, exact}; sink contiguous_growable Δ{multi, random, exact, assign} [overrides: julia] | R-PAR (judgement J10); v2: Julia loop form is idiom map (engine view G3) |
 | I76 | `async_stream_sum` | – | – | y | – | a: for_each(terminal) → input generator Δ{finite} | execution async |
 | I77 | `recursive_sum` | y | y | y | y | a: for_each(terminal) → input slice_view Δ{finite} [overrides: julia] | R-REC constant drop from the front |
 | I78 | `recursive_max_split` | y | y | y | y | a: for_each(terminal) → input slice_view Δ{multi, random, exact} [overrides: julia] | R-REC midpoint split |
 | I79 | `broadcast_axpy_inplace` | y | y | y | y | a: zip(lazy),map(in_place) → inout contiguous_growable Δ{finite, assign}; input contiguous_growable Δ{finite} [overrides: rust, swift, julia] | Julia fused broadcast; kinds differ across languages |
-| I80 | `broadcast_scalar_map` | y | y | y | y | a: map(eager) → input contiguous_growable Δ{finite, sequenced} [overrides: julia] | Julia v .+ 1: scalar is not a source |
+| I80 | `broadcast_scalar_map` | y | y | y | y | a: map(eager) → input contiguous_growable Δ{finite, sequenced} [overrides: julia] | Julia v .+ 1: scalar is not a source; v2: a broadcast is positional (O2, none), the maps of the other languages enumerative (O4) |
 | I81 | `skip_absent_sum` | y | y | y | y | a: filter_map(lazy),fold(terminal) → input contiguous_growable Δ{finite} | Julia skipmissing (shares parent indices, no cache), R-CANON-11 |
 | I82 | `eachline_reverse` | – | – | – | y | a: reverse(lazy),for_each(terminal) → input io Δ{reverse_only, finite, sequenced}; sink contiguous_growable Δ{append} | single pass yet reversible (Julia eachline) |
 | I83 | `heterogeneous_tuple_trap` | y | – | – | y | no record (trap) | R-EXCL-4; trap |
