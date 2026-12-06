@@ -90,3 +90,16 @@
 {"task_id":"T6a4f77ca862a","status":"nosite","rules":["R-EXCL-3"],"minutes":3,"notes":"conf=low; String(self) on a StringProtocol value: conversion between string containers of the same elements (R-EXCL-3); the contrast case (construction from a range or iterator = collect) was considered"}
 {"task_id":"Td24f759558d4","status":"labelled","labels":6,"minutes":10,"notes":"control.conflicts != conflicts is a whole-array comparison (R-EXCL-5)"}
 {"task_id":"T060964e21bdf","status":"labelled","labels":4,"minutes":14}
+{"task_id":"T5d7b1241fc55","status":"nosite","rules":["R-EXCL-2"],"minutes":2,"notes":"MACCursorScale(rawValue:).flatMap(...) is Optional.flatMap"}
+{"task_id":"T2c1fdd86cbdf","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T31140ac0fcb4","status":"nosite","rules":[],"minutes":1,"notes":"coercion assertions only"}
+{"task_id":"T6aa863aeaa19","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T844e651b2628","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T768d15256e83","status":"labelled","labels":0,"minutes":3,"notes":"the only site in range (138:20 forEach) is the site of sample-A task T5ea111253e9f and is written once, under that task"}
+{"task_id":"Te6c8e8955e69","status":"labelled","labels":1,"minutes":2}
+{"task_id":"T4a609cce5b79","status":"nosite","rules":[],"minutes":1,"notes":"doc comment and struct header only"}
+{"task_id":"T890d946fc7f5","status":"nosite","rules":["R-EXCL-3"],"minutes":2,"notes":"conf=low; String(self) on a StringProtocol value, conversion between string containers (R-EXCL-3)"}
+{"task_id":"T3726659293e7","status":"labelled","labels":1,"minutes":3}
+{"task_id":"T0d71ca7c3694","status":"labelled","labels":1,"minutes":3}
+{"task_id":"Tf1393240ee3b","status":"labelled","labels":5,"minutes":12,"notes":"commit of this repo taken from the sample-A tasks"}
+{"task_id":"T1b7b3b35ac66","status":"labelled","labels":1,"minutes":4}

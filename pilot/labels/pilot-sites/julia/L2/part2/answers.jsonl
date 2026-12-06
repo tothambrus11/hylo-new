@@ -48,3 +48,6 @@
 {"task_id": "T927f313d92ac", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "Te190e317bec6", "status": "labelled", "labels": 3, "minutes": 12, "notes": "isempty(x)/isempty(y) at 103: values of keyed lookups not otherwise shown to be sequences (R-EXCL-7); all pa[...]/get/haskey are keyed (R-EXCL-1)"}
 {"task_id": "T291fea6e8e6e", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T8377d61d194d", "status": "labelled", "labels": 10, "minutes": 25, "notes": "for nl in nles (59) iterates a number (R-EXCL-7); ntuple(...) constructions not treated as sites"}
+{"task_id": "Ta0d74f3e88eb", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T756e49c82150", "status": "labelled", "labels": 15, "minutes": 35, "notes": "eltype.(parts) at 14 and parts[partix] subscripts excluded (heterogeneous tuple, R-EXCL-4)"}

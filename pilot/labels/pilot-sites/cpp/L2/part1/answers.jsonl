@@ -68,3 +68,23 @@
 {"task_id": "Ta00ab150bd84", "status": "nosite", "minutes": 1, "notes": "pragmas and includes only"}
 {"task_id": "Td83341181910", "status": "labelled", "labels": 1, "minutes": 8, "notes": "diagonal()/matrixT() products and norms are linear algebra (R-EXCL-9)"}
 {"task_id": "T2366d973deb1", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tc74c9f0b3b19", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "anchor col 16 is the subscript of noisy_poses (std::map keyed by TimestampNSec); stamps[2]/stamps[1] subscripts on the same line are separate sites at other columns, not at this anchor"}
+{"task_id": "Te024aeda2028", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "Te5844d2f4691", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "m_sortProxy->sort(2, ...) on QSortFilterProxyModel"}
+{"task_id": "T8f713e37f14f", "status": "nosite", "minutes": 1, "notes": "macros, includes and stub class declarations"}
+{"task_id": "T1fb6d7c285e7", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T606c69901a23", "status": "labelled", "labels": 6, "minutes": 18}
+{"task_id": "T81b1d2caa997", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T84b135d4e656", "status": "labelled", "labels": 1, "minutes": 8}
+{"task_id": "T5ee7c0e27366", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T8a180d640031", "status": "labelled", "labels": 7, "minutes": 12, "notes": "appends meta += ... belong to the while loop at 173 (outside the range) as its sink; char_at/matches_at are project helpers not named like sequence operations"}
+{"task_id": "T4b9678e606de", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T55b59829162c", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "rotate(uint32_t, uint32_t) is a local bit-rotation helper on scalars"}
+{"task_id": "Tb11203734f68", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T87cbc145ab24", "status": "nosite", "minutes": 1, "notes": "generated function prototypes only"}
+{"task_id": "T31f2ca6dfd74", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T5c747c1da0d8", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T1f317814d689", "status": "nosite", "minutes": 1, "notes": "struct and enum declarations with comments"}
+{"task_id": "Ted5b622ef1cc", "status": "labelled", "labels": 3, "minutes": 7, "notes": "std::ifstream file{filename} passes the container; not a site"}
+{"task_id": "T695f173a45af", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "visited.insert(current) on std::unordered_set<size_t> (keyed insertion)"}
+{"task_id": "Tf662cb4702c4", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "this->display->resize(width, height) on a render target"}
