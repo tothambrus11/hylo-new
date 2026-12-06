@@ -612,7 +612,7 @@ EoP §12.2 acknowledges the cost without adding a concept.
   relational operators on iterators ... It makes it impossible to have a set of iterators
   into a list. Yes, it is impossible to assure the topological ordering of such iterators
   ... but such a property is unneeded for sorting". He had omitted them to prevent
-  `i < mylist.end()` loops: "It was a mistake" (Lecture 3 pp.27-28). This separates a
+  `i < mylist.end()` loops: "It was a mistake" (Lecture 3 p.28). This separates a
   default order (for containers of iterators) from a traversal-consistent order (needed
   for bounds checks of the kind Flux wants).
 - Regular types: "One of the most shameful mistakes of my technical career is that I did
@@ -655,7 +655,7 @@ and linear/binary search; I could not check whether it says anything about categ
 ## Disagreements between sources
 
 1. EoP requires no order on positions below random access (§6.3 p.93, §6.9 p.109); Notes
-   p.27-28 calls the omission of relational operators on all STL iterators a mistake (as a
+   p.28 calls the omission of relational operators on all STL iterators a mistake (as a
    default order); Flux 1.0 requires a traversal-consistent total order on all collection
    positions (`survey/seed-flux-242.md`). Three positions on the same question.
 2. EoP keeps `DistanceType` on single-pass `Iterator` (§6.2 p.89); C++20 also has

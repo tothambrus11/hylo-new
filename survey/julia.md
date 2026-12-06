@@ -83,7 +83,7 @@ Consequences for measuring "which protocol level a type provides":
 3. **Positions.**
    No public position concept. The state "is generally considered an implementation
    detail private to the iterable object" (`J: doc/src/manual/interfaces.md:33-34`), and
-   "may be anything" (`J: doc/src/base/collections.md:26`). In practice it is often a
+   "may be anything" (`J: doc/src/base/collections.md:25`). In practice it is often a
    position: an `Int` index for `Array` (`J: base/array.jl:901`), a byte index for
    `String` (`J: base/strings/string.jl:430`), a slot index for `Dict`
    (`J: base/dict.jl:700-703`), a tuple holding the state of the `eachindex` iterator for
@@ -655,7 +655,11 @@ over bytes, a `BidirectionalIterator` over characters).
 5. **Direction.** `OrderedDict`/`OrderedSet` support `Iterators.reverse`
    (`OC: src/ordered_dict.jl:487-495`, `src/ordered_set.jl:66`); sorted containers have
    `regress`; `Deque` has reverse iteration (`DS: src/deque.jl:156`). `Dict`/`Set`: no
-   specialised reverse method found.
+   specialised reverse method found. **Verified by the coordinator** on Julia 1.13.4:
+   `collect(Iterators.reverse(Dict(1=>2, 3=>4)))` throws a `MethodError` (no method
+   matching `keys(::Base.KeySet{...})`), so the lazy wrapper is constructed but fails
+   when iterated. The same run confirms `Base.IteratorSize` returns `HasLength()` for a
+   bare user-defined struct.
 
 6. **Jumps and distance.** Sorted-container tokens only (O(j + log n)).
 
