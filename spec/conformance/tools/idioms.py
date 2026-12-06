@@ -52,7 +52,8 @@ idiom("I02", "fold_float_closure", "Left fold of a growable array of doubles wit
       "fold with non-commutative operation -> sequenced")
 idiom("I03", "count_if", "Count elements greater than zero.", nat(),
       [rec("a", "library", [("count", T)], [src("input", CG, "finite")], "scalar")], "count")
-idiom("I04", "find_element", "Find the first element satisfying a predicate and return a copy of it (or a default).", nat(),
+idiom("I04", "find_element", "Find the first element satisfying a predicate and return a copy of it (or a default).",
+      nat(julia="n:Base has no element-returning find (findfirst returns an index)"),
       [rec("a", "library", [("find", T)], [src("input", CG, "sequenced")], "scalar", early="data")],
       "find element result, R-RESULT immediate dereference")
 idiom("I05", "find_index_returned", "Return the position (index or iterator) of the first negative element; the position leaves the function.",
@@ -94,10 +95,10 @@ idiom("I15", "sorted_insert", "Insert a value into a sorted array at the positio
        rec("b", "access", [("insert", "in_place")], [src("inout", CG, "multi equality structural")], "in_place")],
       "binary search position result, insert at held position")
 idiom("I16", "reverse_in_place", "Reverse an array in place.", nat(),
-      [rec("a", "library", [("reverse", "in_place")], [src("inout", CG, "reverse_consume finite swap sequenced")], "in_place")],
+      [rec("a", "library", [("reverse", "in_place")], [src("inout", CG, "double_ended finite swap sequenced")], "in_place")],
       "reverse in place: double-ended consumption + swap")
 idiom("I17", "reverse_view_loop", "For-each over a lazy reversed view of an array, summing with a non-commutative update.", nat(),
-      [rec("a", "loop", [("reverse", "lazy"), ("for_each", T)], [src("input", CG, "reverse_consume finite sequenced")], "loop",
+      [rec("a", "loop", [("reverse", "lazy"), ("for_each", T)], [src("input", CG, "reverse_only finite sequenced")], "loop",
            kind="foreach_loop")],
       "lazy reverse, loop over pipeline is one site")
 idiom("I18", "reverse_copy", "Reversed copy of an array.", nat(),
@@ -140,8 +141,8 @@ idiom("I27", "zip_with_infinite_counter", "Pair each element with an unbounded c
       "zip of different capabilities; provided infinite input")
 idiom("I28", "zip_reverse_loop", "Iterate pairs of two arrays from the back.", nat(),
       [rec("a", "loop", [("zip", "lazy"), ("reverse", "lazy"), ("for_each", T)],
-           [src("input", CG, "reverse_consume exact finite sequenced"),
-            src("input", CG, "reverse_consume exact finite sequenced")], "loop", kind="foreach_loop",
+           [src("input", CG, "reverse_only exact finite sequenced"),
+            src("input", CG, "reverse_only exact finite sequenced")], "loop", kind="foreach_loop",
            overrides={"swift": {"stages": [("zip", "lazy"), ("reverse", "eager"), ("for_each", T)],
                                 "sources.0.required": "finite sequenced", "sources.1.required": "finite sequenced"}})],
       "R-ZIP-REV; Swift zip is a Sequence (codebook 8.2)")
@@ -160,7 +161,7 @@ idiom("I31", "step_by_2_sum", "Sum of every second element with a library stride
 idiom("I32", "chunks_sum", "Sum of each consecutive chunk of 3 elements, collected; inner sum per chunk.",
       nat(swift="n:no chunking in the standard library (swift-algorithms chunks(ofCount:))"),
       [rec("a", "library", [("chunk", "lazy"), ("map", "eager")], [src("input", CG, "finite sequenced")], "materialize",
-           into=CG),
+           into=CG, overrides={"julia": {"kind": "comprehension"}}),
        rec("b", "library", [("fold", T)], [src("input", "slice_view", "finite")], "scalar")],
       "chunk consumed once (R-OP chunk), closure is its own site (R-UNIT-4); Julia Iterators.partition trap")
 idiom("I33", "adjacent_diffs", "Differences of adjacent elements collected into an array.", nat(),
@@ -187,10 +188,10 @@ idiom("I37", "concat_loop", "For-each over the concatenation of two arrays.",
       "concat; Swift [a,b].joined() and Julia Iterators.flatten((a,b)) -> concat (R-CANON-10)")
 idiom("I38", "filter_map_collect", "Squares of the even elements, collected.", nat(),
       [rec("a", "library", [("filter", "lazy"), ("map", "eager")], [src("input", CG, "finite sequenced")], "materialize",
-           into=CG)],
+           into=CG, overrides={"julia": {"kind": "comprehension"}})],
       "pipeline; Julia comprehension kind")
 idiom("I39", "lazy_multi_use", "A lazy filter bound to a local and consumed twice (count, then sum).", nat(),
-      [rec("a", "library", [("filter", "lazy")], [src("input", CG, "multi finite")], "multi_use",
+      [rec("a", "library", [("filter", "lazy")], [src("input", CG, "restartable finite")], "multi_use",
            uses=[("count", T), ("fold", T)])],
       "R-UNIT-2 multi_use, lazy pipeline iterated twice")
 idiom("I40", "lazy_map_indexed", "A lazy transform view indexed at a runtime position.",
@@ -199,7 +200,7 @@ idiom("I40", "lazy_map_indexed", "A lazy transform view indexed at a runtime pos
       "lazy pipeline later indexed")
 idiom("I41", "lazy_filter_reversed_loop", "For-each over a lazy filter, from the back.", nat(),
       [rec("a", "loop", [("filter", "lazy"), ("reverse", "lazy"), ("for_each", T)],
-           [src("input", CG, "reverse_consume finite sequenced")], "loop", kind="foreach_loop")],
+           [src("input", CG, "reverse_only finite sequenced")], "loop", kind="foreach_loop")],
       "reverse of filter (casebook item)")
 idiom("I42", "lazy_local_single_use", "A lazy filter bound to a local, then iterated once by a loop.", nat(),
       [rec("a", "loop", [("filter", "lazy"), ("for_each", T)], [src("input", CG, "finite sequenced")], "loop",
@@ -207,7 +208,7 @@ idiom("I42", "lazy_local_single_use", "A lazy filter bound to a local, then iter
       "R-UNIT-2 single use merges; trap for proxies that emit two sites")
 idiom("I43", "lazy_returned", "Return a lazy mapped view of the argument.", nat(),
       [rec("a", "library", [("map", "lazy")], [src("input", CG, "")], "lazy_escape", escapes=True,
-           escape_kinds=["returned"])],
+           escape_kinds=["returned"], overrides={"julia": {"kind": "comprehension"}})],
       "escaping lazy pipeline (lower bound)")
 idiom("I44", "lazy_passed_unknown", "Pass a lazy filter to a project-defined function.", nat(),
       [rec("a", "library", [("filter", "lazy")], [src("input", CG, "")], "lazy_escape", escapes=True,
@@ -237,11 +238,11 @@ idiom("I50", "index_loop_stride", "Index loop with constant stride 3 summing a[i
       "R-RW-2")
 idiom("I51", "index_loop_backward", "Index loop from n-1 down to 0 appending a[i] to an output.", nat(),
       [rec("a", "loop", [("for_each", T)],
-           [src("input", CG, "reverse_consume finite sequenced"), src("sink", CG, "append")], "loop",
+           [src("input", CG, "reverse_only finite sequenced"), src("sink", CG, "append")], "loop",
            kind="index_loop", idiom="map")],
       "R-RW-5")
 idiom("I52", "palindrome_two_index", "Two indices converging from both ends comparing elements.", nat(),
-      [rec("a", "loop", [("for_each", T)], [src("input", CG, "reverse_consume finite sequenced")], "loop",
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "double_ended finite sequenced")], "loop",
            kind="index_loop", idiom="compare", early="data")],
       "R-RW-6 two-pointer converging: single pass")
 idiom("I53", "neighbors_diff_loop", "Index loop from 1 appending a[i] - a[i-1].", nat(),
@@ -266,9 +267,9 @@ idiom("I57", "dense_storage_order", "Sum of a dense 2-D array visited in storage
            idiom="fold", overrides={"julia": {"sources.0.class": "multidim_array"}})],
       "loop nest jointly indexing one source")
 idiom("I58", "dense_cross_order", "Sum of a dense 2-D array visited against storage order.", nat(),
-      [rec("a", "loop", [("for_each", T)], [src("input", CG, "multi random finite")], "loop", kind="index_loop", nest=2,
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "restartable random finite")], "loop", kind="index_loop", nest=2,
            idiom="fold", overrides={"julia": {"sources.0.class": "multidim_array"}})],
-      "cross-order nest: random + multi")
+      "cross-order nest: random + restartable")
 idiom("I59", "erase_while_iterating", "Erase elements satisfying a predicate while traversing (erase returns the next position / index not advanced).",
       nat(),
       [rec("a", "loop", [("for_each", T)], [src("inout", CG, "finite structural")], "loop")],
@@ -284,9 +285,9 @@ idiom("I61", "list_insert_stable", "Insert before each matching element of a lin
       "R-STAB stable")
 idiom("I62", "mean_variance_twice", "Mean then variance of doubles: a size query and two loops over the same array.", nat(),
       [rec("a", "access", [("size", T)], [src("input", CG, "exact")], "scalar", kind="access"),
-       rec("b", "loop", [("for_each", T)], [src("input", CG, "multi finite sequenced")], "loop", kind="foreach_loop",
+       rec("b", "loop", [("for_each", T)], [src("input", CG, "restartable finite sequenced")], "loop", kind="foreach_loop",
            idiom="fold", retrav="g1"),
-       rec("c", "loop", [("for_each", T)], [src("input", CG, "multi finite sequenced")], "loop", kind="foreach_loop",
+       rec("c", "loop", [("for_each", T)], [src("input", CG, "restartable finite sequenced")], "loop", kind="foreach_loop",
            idiom="fold", retrav="g1")],
       "loop that traverses twice (R-PASS-2), size taken separately (R-UNIT-5)")
 idiom("I63", "len_bound_absorbed", "n = len(a) computed before an index loop and used only as its bound.", nat(),
@@ -308,14 +309,15 @@ idiom("I67", "kth_character", "The k-th character of a string, k a runtime value
                       "rust": {"stages": [("nth", T)]}})],
       "Swift index(_:offsetBy:); R-ACC-1 on a sequential source (codebook 8.3)")
 idiom("I68", "insertion_sort", "Hand-written insertion sort: outer forward loop, inner backward loop shifting elements.", nat(),
-      [rec("a", "loop", [("for_each", T)], [src("input", CG, "multi finite sequenced")], "loop", kind="index_loop",
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "restartable finite sequenced")], "loop", kind="index_loop",
            retrav="g1"),
-       rec("b", "loop", [("for_each", T)], [src("inout", CG, "multi reverse_step assign sequenced", wb=True)], "loop",
+       rec("b", "loop", [("for_each", T)], [src("inout", CG, "restartable reverse_step assign sequenced", wb=True)], "loop",
            kind="index_loop", early="data", retrav="g1")],
       "reverse_step from an interior position")
 idiom("I69", "pass_to_c_api", "Pass the array's storage as pointer + length to a project function.", nat(),
       [rec("a", "access", [("raw_view", T)], [src("input", CG, "contiguous exact reference")], "lazy_escape",
-           kind="access", escapes=True, escape_kinds=["passed_unknown"])],
+           kind="access", escapes=True, escape_kinds=["passed_unknown"],
+           overrides={"julia": {"ctx.macro": "argument"}})],
       "contiguous, reference")
 idiom("I70", "collect_refs", "Collect references/pointers to the elements satisfying a predicate.",
       nat(swift="n:Swift has no element references", julia="n:Julia arrays yield values"),
@@ -349,7 +351,7 @@ idiom("I75", "parallel_map", "Parallel element-wise map from one array into an e
       [rec("a", None, [("map", "in_place")],
            [src("input", CG, "multi random exact finite"), src("sink", CG, "multi random exact assign")], "in_place",
            execution="parallel",
-           overrides={"julia": {"stages": [("for_each", T)], "mode": "loop"}})],
+           overrides={"julia": {"stages": [("for_each", T)], "mode": "loop", "ctx.macro": "argument"}})],
       "R-PAR (judgement J10)")
 idiom("I76", "async_stream_sum", "Sum the integers delivered by an asynchronous stream.",
       nat(cpp="n:no async sequence in std", rust="n:no async iteration in std", julia="n:Channel iteration is synchronous"),
@@ -368,10 +370,12 @@ idiom("I79", "broadcast_axpy_inplace", "y := a*x + y element-wise, in place (a s
       [rec("a", None, [("map", "in_place")],
            [src("inout", CG, "finite assign"), src("input", CG, "finite")], "in_place",
            overrides={"rust": {"stages": [("zip", "lazy"), ("for_each", T)], "mode": "loop"},
-                      "swift": {"stages": [("for_each", T)], "mode": "loop"}})],
+                      "swift": {"stages": [("for_each", T)], "mode": "loop"},
+                      "julia": {"kind": "broadcast"}})],
       "Julia fused broadcast; kinds differ across languages")
 idiom("I80", "broadcast_scalar_map", "Add 1 to every element producing a new array.", nat(),
-      [rec("a", "library", [("map", "eager")], [src("input", CG, "finite sequenced")], "materialize", into=CG)],
+      [rec("a", "library", [("map", "eager")], [src("input", CG, "finite sequenced")], "materialize", into=CG,
+           overrides={"julia": {"kind": "broadcast"}})],
       "Julia v .+ 1: scalar is not a source")
 idiom("I81", "skip_absent_sum", "Sum of the present values of an array of optional/missing integers.", nat(),
       [rec("a", "library", [("filter_map", "lazy"), ("fold", T)], [src("input", CG, "finite")], "scalar")],
@@ -379,7 +383,7 @@ idiom("I81", "skip_absent_sum", "Sum of the present values of an array of option
 idiom("I82", "eachline_reverse", "Process the lines of a file from last to first.",
       nat(cpp="n:streams are not reversible", rust="n:BufRead::lines is not double-ended",
           swift="n:no reversible line reader"),
-      [rec("a", "loop", [("reverse", "lazy"), ("for_each", T)], [src("input", "io", "reverse_consume finite sequenced")],
+      [rec("a", "loop", [("reverse", "lazy"), ("for_each", T)], [src("input", "io", "reverse_only finite sequenced")],
            "loop", kind="foreach_loop")],
       "single pass yet reversible (Julia eachline)")
 idiom("I83", "heterogeneous_tuple_trap", "Map a function over a heterogeneous tuple: not a site.",
@@ -404,7 +408,7 @@ idiom("I88", "hashmap_values_sum_loop", "For-each over a hash map summing intege
 idiom("I89", "sorted_map_keys", "Keys of a sorted map collected into an array.",
       nat(swift="n:no sorted map in the standard library", julia="n:no sorted dictionary in Base"),
       [rec("a", "library", [("map", "eager")], [src("input", "sorted_map", "finite sequenced")], "materialize", into=CG)],
-      "provided sorted_unique")
+      "provided sorted + distinct")
 idiom("I90", "list_sum", "Sum of a linked list.",
       nat(swift="n:no linked list in the standard library", julia="n:no linked list in Base"),
       [rec("a", "library", [("fold", T)], [src("input", "linked_list", "finite")], "scalar")], "non-random source")
@@ -468,15 +472,16 @@ idiom("I103", "slice_variable_sum", "Sum of the elements between two runtime ind
       [rec("a", "library", [("slice", "lazy"), ("fold", T)], [src("input", CG, "random")], "scalar", early="count")],
       "slice with variable bounds -> random (R-ACC-1)")
 idiom("I104", "back_access", "Read the last element.", nat(),
-      [rec("a", "access", [("back", T)], [src("input", CG, "reverse_consume finite")], "scalar", kind="access")],
+      [rec("a", "access", [("back", T)], [src("input", CG, "reverse_only finite")], "scalar", kind="access")],
       "back; Julia v[end] (R-CANON-12)")
 idiom("I105", "prealloc_then_fill", "Allocate an output of len(a) elements, then fill it by index with f(a[i]).", nat(),
-      [rec("a", "access", [("size", T)], [src("input", CG, "exact")], "scalar", kind="access"),
+      [rec("a", "access", [("size", T)], [src("input", CG, "exact")], "scalar", kind="access",
+           overrides={"rust": {"ctx.macro": "argument"}}),
        rec("b", "loop", [("for_each", T)], [src("input", CG, "finite"), src("sink", CG, "assign")], "loop",
            kind="index_loop", idiom="map")],
       "length before traversal")
 idiom("I106", "pop_back", "Remove the last element.", nat(),
-      [rec("a", "access", [("erase", "in_place")], [src("inout", CG, "reverse_consume finite structural")], "in_place",
+      [rec("a", "access", [("erase", "in_place")], [src("inout", CG, "reverse_only finite structural")], "in_place",
            kind="access")],
       "structural at the back")
 idiom("I107", "push_back", "Append one element.", nat(),
@@ -486,9 +491,9 @@ idiom("I108", "matrix_column_sums", "Column sums of a 2-D integer array with a l
       [rec("a", "library", [("fold", T)], [src("input", "multidim_array", "finite")], "materialize", into="multidim_array")],
       "Julia sum(A; dims=1)")
 idiom("I109", "nested_pairs_loop", "Count pairs i<j with a[i]+a[j]==t via nested index loops over the same array.", nat(),
-      [rec("a", "loop", [("for_each", T)], [src("input", CG, "multi finite sequenced")], "loop", kind="index_loop",
+      [rec("a", "loop", [("for_each", T)], [src("input", CG, "restartable finite sequenced")], "loop", kind="index_loop",
            retrav="g1"),
-       rec("b", "loop", [("for_each", T)], [src("input", CG, "multi finite")], "loop", kind="index_loop",
+       rec("b", "loop", [("for_each", T)], [src("input", CG, "restartable finite")], "loop", kind="index_loop",
            idiom="count", retrav="g1")],
       "R-RW-11 restart, nested retraversal")
 idiom("I110", "is_empty_check", "Branch on whether an array is empty.", nat(),

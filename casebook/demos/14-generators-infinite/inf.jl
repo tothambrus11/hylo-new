@@ -1,0 +1,12 @@
+# Case 14: Julia infinite iterators, size traits, overflow and restartability.
+c = Iterators.countfrom(0)
+println("A. IteratorSize(countfrom(0)) = $(Base.IteratorSize(c)); collect(countfrom()): ", try collect(c) catch e; sprint(showerror, e)[1:min(end, 80)] end)
+println("   collect(take(countfrom(Int8(126)), 4)) = $(collect(Iterators.take(Iterators.countfrom(Int8(126)), 4))) (silent wraparound)")
+e = Iterators.cycle(Int[])
+println("B. IteratorSize(cycle(Int[])) = $(Base.IteratorSize(e)); but collect(take(cycle(Int[]), 3)) = $(collect(Iterators.take(e, 3))); isempty = $(isempty(e))")
+println("   collect(take(cycle(String[]), 3)) = $(repr(collect(Iterators.take(Iterators.cycle(String[]), 3))))")
+println("   Iterators.reverse(countfrom(0)): ", try first(Iterators.reverse(c)) catch err; typeof(err) end)
+ch = Channel{Int}(c -> foreach(i -> put!(c, i), 1:3))
+println("C. Channel: first pass $(collect(ch)), second pass $(collect(ch))")
+g = (x * 10 for x in 1:3)
+println("   generator over a range: first pass $(collect(g)), second pass $(collect(g))")

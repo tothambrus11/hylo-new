@@ -7,15 +7,15 @@ cap = {
   "type": "object", "additionalProperties": False,
   "required": ["passes","direction","access","size","position","stability","mutation","element","order"],
   "properties": {
-    "passes": enum("single","multi"),
-    "direction": enum("forward","reverse_consume","reverse_step"),
+    "passes": enum("single","restartable","multi"),
+    "direction": enum("forward","reverse_only","double_ended","reverse_step"),
     "access": enum("sequential","random","contiguous"),
     "size": enum("none","finite","exact","infinite"),
     "position": enum("none","equality","ordered"),
     "stability": enum("none","stable"),
     "mutation": {"type":"array","uniqueItems":True,"items":{"enum":["swap","assign","append","structural",U]}},
-    "element": enum("value","proxy","reference"),
-    "order": enum("none","sequenced","sorted","sorted_unique"),
+    "element": enum("transient","value","proxy","reference"),
+    "order": enum("none","sequenced","sorted"),
   }}
 basis = {"type":"object","additionalProperties":False,
   "properties":{k:{"enum":["type","doc","assumption",U]} for k in cap["properties"]}}
@@ -44,7 +44,7 @@ stage = {"type":"object","required":["op","form"],"additionalProperties":False,
   "args":{"type":"object","properties":{"k":enum("literal","constant","variable","absent"),
      "stable":{"type":"boolean"},"key":{"type":"boolean"},"commutative":{"type":"boolean"},
      "dims":{"type":"boolean"},"hashed":{"type":"boolean"}},"additionalProperties":True},
-  "anchor":{"$ref":"#/$defs/anchor"}}}
+  "evaluation":enum("recompute","memoize"),"anchor":{"$ref":"#/$defs/anchor"}}}
 PATTERNS = ["inc_unit","inc_const","inc_var","inc_data","dec_unit","dec_const","dec_var","dec_data","converging",
  "two_cursor_forward","constant","halving","nested_storage_order","nested_cross_order","random","whole","none",U]
 resolution = {"type":"object","additionalProperties":LEVEL}
@@ -54,7 +54,7 @@ source = {"type":"object","required":["id","role","structure","provided","requir
   "provided":{"$ref":"#/$defs/cap"},"provided_basis":{"$ref":"#/$defs/basis"},
   "required":{"$ref":"#/$defs/cap"},"used":{"$ref":"#/$defs/cap"},"required_min":{"$ref":"#/$defs/cap"},
   "inner_required":{"$ref":"#/$defs/cap"},"declared":{"$ref":"#/$defs/cap"},"declared_native":{"type":"string"},
-  "access_pattern":{"enum":PATTERNS},"resolution":{"$ref":"#/$defs/resolution"}}}
+  "access_pattern":{"enum":PATTERNS},"provided_traits":{"$ref":"#/$defs/traits"},"resolution":{"$ref":"#/$defs/resolution"}}}
 context = {"type":"object","required":["code_role","macro","vendored","generated"],"additionalProperties":False,
   "properties":{"generic":{"type":"object","additionalProperties":False,"properties":{
       "in_generic_definition":{"type":"boolean"},"type_params":{"type":"array","items":{"type":"string"}},"dynamic":{"type":"boolean"}}},
@@ -97,11 +97,15 @@ inst = {"type":"object","additionalProperties":False,
       "properties":{"id":{"type":"string"},"native_type":{"type":"string"},"structure":{"$ref":"#/$defs/structure"},
       "provided":{"$ref":"#/$defs/cap"},"provided_basis":{"$ref":"#/$defs/basis"}}}},
    "resolution":{"$ref":"#/$defs/resolution"},"notes":{"type":"string"}}}
+traits = {"type":"object","additionalProperties":False,"properties":{
+  "costs":{"type":"array","items":{"enum":["linear_first","cached_first","linear_end","departure",U]}},
+  "size_hint":{"type":"boolean"},"splittable":enum("none","unbalanced","balanced"),
+  "segmented":{"type":"boolean"},"const_iterable":{"enum":[True,False,"n/a",U]},"distinct":{"type":"boolean"}}}
 schema = {"$schema":"https://json-schema.org/draft/2020-12/schema",
   "$id":"https://example.invalid/research/spec/record.schema.json",
   "title":"Neutral traversal-site record, version 0 (see spec/schema.md)",
   "oneOf":[{"$ref":"#/$defs/site"},{"$ref":"#/$defs/instantiation"}],
-  "$defs":{"cap":cap,"basis":basis,"anchor":anchor,"structure":structure,"stage":stage,"source":source,
+  "$defs":{"traits":traits,"cap":cap,"basis":basis,"anchor":anchor,"structure":structure,"stage":stage,"source":source,
     "context":context,"resolution":resolution,"site":site,"instantiation":inst,
     "analyzer":{"type":"object","required":["name","version","level"],"additionalProperties":False,
       "properties":{"name":{"type":"string"},"version":{"type":"string"},"level":{"enum":["P0","P1","P2","P3","F","L"]}}}}}

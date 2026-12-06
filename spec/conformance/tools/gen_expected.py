@@ -13,14 +13,15 @@ from idioms import IDIOMS, DECLARED_I94, L4  # noqa: E402
 AXES = ["passes", "direction", "access", "size", "position", "stability", "mutation", "element", "order"]
 BASE = {"passes": "single", "direction": "forward", "access": "sequential", "size": "none", "position": "none",
         "stability": "none", "mutation": [], "element": "value", "order": "none"}
-VAL2AX = {"multi": "passes", "reverse_consume": "direction", "reverse_step": "direction", "random": "access",
+VAL2AX = {"multi": "passes", "restartable": "passes", "reverse_only": "direction", "double_ended": "direction",
+          "reverse_step": "direction", "transient": "element", "random": "access",
           "contiguous": "access", "finite": "size", "exact": "size", "infinite": "size", "equality": "position",
           "ordered": "position", "stable": "stability", "proxy": "element", "reference": "element",
-          "sequenced": "order", "sorted": "order", "sorted_unique": "order"}
+          "sequenced": "order", "sorted": "order"}
 MUT = ["swap", "assign", "append", "structural"]
-ORDER = {"passes": ["single", "multi"], "direction": ["forward", "reverse_consume", "reverse_step"],
+ORDER = {"passes": ["single", "restartable", "multi"], "direction": ["forward", "reverse_only", "double_ended", "reverse_step"],
          "access": ["sequential", "random", "contiguous"], "size": ["none", "finite", "exact"],
-         "position": ["none", "equality", "ordered"], "order": ["none", "sequenced", "sorted", "sorted_unique"]}
+         "position": ["none", "equality", "ordered"], "order": ["none", "sequenced", "sorted"]}
 
 
 def delta(s, unknown=()):
@@ -113,8 +114,11 @@ def build(idm, r, lang=None):
         ctx["macro"] = ov["ctx.macro"]
     e = {"idiom": idm["id"], "record": r["sub"], "record_type": "site",
          "kind_family": r["fam"], "stages": [{"op": o, "form": f} for o, f in stages]}
-    if r["kind"]:
-        e["kind"] = r["kind"]
+    kind = ov.get("kind", r["kind"])
+    if kind is None and r["fam"] == "library":
+        kind = "call" if len(stages) + len(r["uses"] or []) == 1 else "pipeline"
+    if kind:
+        e["kind"] = kind
     if r["uses"]:
         e["uses"] = [{"op": o, "form": f} for o, f in r["uses"]]
     e["sources"] = expand_sources(srcs, stages, lang, idm["id"])
@@ -168,18 +172,20 @@ def check(idm, e, lang):
         infinite_ok = s["structure"]["class"] == "integer_range"  # provided infinite in this corpus
         if exhaustive and not infinite_ok and not ge("size", q["size"], "finite"):
             errs.append(f"{tag}: R-SIZE-1 exhaustive but size {q['size']}")
-        if q["direction"] == "reverse_consume" and not ge("size", q["size"], "finite"):
-            errs.append(f"{tag}: R-SIZE-2 reverse_consume needs finite")
+        if q["direction"] in ("reverse_only", "double_ended") and not ge("size", q["size"], "finite"):
+            errs.append(f"{tag}: R-SIZE-2 reverse direction needs finite")
         if e["consumption"]["mode"] == "position" and not (q["passes"] == "multi" and q["position"] != "none"):
             errs.append(f"{tag}: R-RESULT position result needs multi+equality")
-        if e.get("retraversal_group") and q["passes"] != "multi":
-            errs.append(f"{tag}: R-PASS-2 retraversal needs multi")
+        if e.get("retraversal_group") and q["passes"] == "single":
+            errs.append(f"{tag}: R-PASS-2 retraversal needs restartable")
+        if e["consumption"]["mode"] == "multi_use" and q["passes"] == "single":
+            errs.append(f"{tag}: R-PASS-2 multi_use needs restartable")
         if ("binary_search" in ops or e.get("idiom_field") == "binary_search" or "merge" in ops) and q["order"] != "sorted" \
                 and s["role"] != "sink":
             errs.append(f"{tag}: R-ORDER-4 sorted")
         if fam == "loop" and q["order"] == "none" and s["role"] != "sink":
             if e.get("idiom_field") not in ORDER_FREE_IDIOMS and "structural" not in q["mutation"] \
-                    and q["passes"] != "multi":
+                    and q["passes"] == "single":
                 errs.append(f"{tag}: R-ORDER-3 loop with order none but idiom {e.get('idiom_field')}")
         if "swap" in q["mutation"] and s["required_min"]["passes"] != "multi":
             errs.append(f"{tag}: R-REQ-MIN swap needs multi")
@@ -298,6 +304,45 @@ def write_catalogue():
     for idm in IDIOMS:
         miss = "; ".join(f"{l}: {idm['natural'][l][2:]}" for l in L4 if idm["natural"][l] != "y")
         L.append(f"- **{idm['id']} {idm['name']}.** {idm['desc']}" + (f" *Not natural / awkward:* {miss}." if miss else ""))
+    cov = {ax: {} for ax in AXES}
+    kinds = {}
+    for idm in IDIOMS:
+        for r in idm["records"]:
+            if r["record_type"] != "site":
+                continue
+            for lang in L4:
+                if idm["natural"][lang].startswith("n:"):
+                    continue
+                k = build(idm, r, lang).get("kind", "(not prescribed)")
+                kinds[k] = kinds.get(k, 0) + 1
+            for s in r["sources"]:
+                v = delta(s["required"])
+                for ax in AXES:
+                    vals = v[ax] if ax == "mutation" else [v[ax]]
+                    for x in (vals or ["[]"]):
+                        cov[ax][x] = cov[ax].get(x, 0) + 1
+    L += ["", "## Coverage of required values (number of expected source vectors with each value)", ""]
+    for ax in AXES:
+        L.append(f"- **{ax}**: " + ", ".join(f"{k} {n}" for k, n in sorted(cov[ax].items())))
+    L += ["", "Expected site kinds, counted per (record, language): " + ", ".join(f"{k} {n}" for k, n in sorted(kinds.items())) + ".",
+          "Provided-only values are exercised by the source types of the implementations: `infinite` "
+          "(I27, I30), `proxy` (I71 `std::vector<bool>`, C++ `views::zip` in I27/I28), `sorted` + distinct "
+          "(I74 Rust `BTreeSet`, I89), order `none` (I87, I88), `stable` (I61 `std::list`). Not covered: "
+          "provided `transient` (no idiom uses a lending iterator) and `restartable` provided sources "
+          "(Swift `StrideTo` appears only in I50 as an index range).", ""]
+    L += ["## Checks", "",
+          "- `python3 -I tools/gen_expected.py` regenerates this file and `expected.jsonl`, validates every "
+          "expected record (wrapped into a full record) against `../record.schema.json`, and applies the "
+          "mechanical consequences of the codebook (R-SIZE-1/2, R-RESULT, R-PASS-2, R-ORDER-3/4, R-REQ-MIN, "
+          "R-SCOPE, R-ZIP-FIN, R-PAR).",
+          "- `python3 -I tools/check_markers.py` checks that every expected record has exactly one `SITE` "
+          "marker per natural language and every marker has an expected record.",
+          "- C++: `clang++ -std=c++23 -Wall -Wextra -fsyntax-only` on every `.cpp` (clang 18.1.3, libstdc++ 13).",
+          "- Rust: `rustc --edition 2021 --crate-type lib --emit=metadata` on every `.rs`, and "
+          "`rustc --test` on `idioms.rs` (rustc 1.97.0).",
+          "- Swift: `swiftc -typecheck -swift-version 6` on every `.swift` (Swift 6.3.2, Linux, standard library only).",
+          "- Julia: `julia --startup-file=no julia/check.jl` loads all files and calls every idiom once (Julia 1.13.4).",
+          ""]
     L += ["", "## No natural form, per language", ""]
     for l in L4:
         ids = [f"{i['id']}" for i in IDIOMS if i["natural"][l].startswith("n:")]

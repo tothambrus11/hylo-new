@@ -11,6 +11,49 @@
   }
  ],
  "$defs": {
+  "traits": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "costs": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "linear_first",
+       "cached_first",
+       "linear_end",
+       "departure",
+       "unknown"
+      ]
+     }
+    },
+    "size_hint": {
+     "type": "boolean"
+    },
+    "splittable": {
+     "enum": [
+      "none",
+      "unbalanced",
+      "balanced",
+      "unknown"
+     ]
+    },
+    "segmented": {
+     "type": "boolean"
+    },
+    "const_iterable": {
+     "enum": [
+      true,
+      false,
+      "n/a",
+      "unknown"
+     ]
+    },
+    "distinct": {
+     "type": "boolean"
+    }
+   }
+  },
   "cap": {
    "type": "object",
    "additionalProperties": false,
@@ -29,6 +72,7 @@
     "passes": {
      "enum": [
       "single",
+      "restartable",
       "multi",
       "unknown"
      ]
@@ -36,7 +80,8 @@
     "direction": {
      "enum": [
       "forward",
-      "reverse_consume",
+      "reverse_only",
+      "double_ended",
       "reverse_step",
       "unknown"
      ]
@@ -88,6 +133,7 @@
     },
     "element": {
      "enum": [
+      "transient",
       "value",
       "proxy",
       "reference",
@@ -99,7 +145,6 @@
       "none",
       "sequenced",
       "sorted",
-      "sorted_unique",
       "unknown"
      ]
     }
@@ -401,6 +446,13 @@
      },
      "additionalProperties": true
     },
+    "evaluation": {
+     "enum": [
+      "recompute",
+      "memoize",
+      "unknown"
+     ]
+    },
     "anchor": {
      "$ref": "#/$defs/anchor"
     }
@@ -483,6 +535,9 @@
       "none",
       "unknown"
      ]
+    },
+    "provided_traits": {
+     "$ref": "#/$defs/traits"
     },
     "resolution": {
      "$ref": "#/$defs/resolution"

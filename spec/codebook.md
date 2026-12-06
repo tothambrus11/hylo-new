@@ -37,8 +37,9 @@ traversal of that local is a new site whose source is the materialised container
 **R-UNIT-3 (loops).** One site per loop statement. The loop header's pipeline is part
 of the site (stages first, then `for_each`). Accesses in the body to a source *through
 the loop's induction variable(s) or iterator* belong to the loop site (index reads and
-writes, `*it`, `it->x`, `erase(it)`, `a[i+1]`). All other accesses in the body are
-separate sites. A **loop nest** whose induction variables appear together in one
+writes, `*it`, `it->x`, `erase(it)`, `a[i+1]`), and appends to a sink whose appended
+value is computed from the loop's elements (`out.push(f(a[i]))`: the sink is a source of
+the loop site with role `sink`). All other accesses in the body are separate sites. A **loop nest** whose induction variables appear together in one
 subscript of one source (`m[i, j]`, `a[i*ncols + j]`) is one site anchored at the
 outermost loop involved, with `nest_depth`; inner loops that do nothing else are
 absorbed. A nested subscript `a[i][j]` (array of arrays) is two sites: the outer loop
@@ -46,9 +47,14 @@ traverses `a`, the inner loop traverses the row `a[i]` (source expression `a[i]`
 
 **R-UNIT-4 (closures).** Traversals inside a closure or lambda passed to a stage are
 separate sites (the inner `c.iter().sum()` in `v.chunks(3).map(|c| c.iter().sum())`).
+Exception: destructuring, or constant-index access to, a tuple-like element produced by
+`window`, `zip`, `enumerate` or `chunk` with a literal size (`|w| w[1] - w[0]` after
+`windows(2)`, `(x, y)` after `zip`) is part of the producing site, not a separate site.
 
 **R-UNIT-5 (size queries).** A size query of a site's source is part of that site if it
 occurs in the loop header or bound, in a local variable whose only use is that bound,
+in the initialiser of one of the loop's induction variables (`j = a.size()` for a
+converging pair, `hi = len(a)` for a binary search),
 inside an index/argument expression of the site (`c[c.size()/2]`,
 `std::accumulate(v.begin(), v.begin() + v.size()/2, 0)`), or in the same argument list as
 the site's raw view (`f(v.data(), v.size())`). Otherwise it is its own `access` site with
@@ -75,10 +81,13 @@ sources it has. Generic and macro-body sites produce one record per definition
 | R-CANON-5 | copy-then-reorder: a local initialised by a whole copy or collection of X (copy constructor, `clone()`, `to_vec()`, `collect()`, `Array(X)`, `copy(X)`) whose next use is an in-place reordering (`sort`, `reverse`, `partition`, `dedup`, `shuffle`, `rotate`) | one site: the reordering op with `form: eager` and source X; anchor on the reordering call |
 | R-CANON-6 | composite library operations | `inner_product` → `zip, map, fold`; binary `transform_reduce` → `zip, map, fold`; unary `transform_reduce`, Julia `mapreduce`, `sum(f, v)`, `count(f, v)` stays `count` → `map, fold`; `adjacent_difference`, Julia `diff` → `window(k=2), map`; `adjacent_find` → `window(k=2), find`; Rust `extend` → `append` |
 | R-CANON-7 | slices with constant bounds | constant offset from the front (`v[1..]`, `v[2:end]`, `dropFirst(1)`, `begin()+1`) → `drop` with `k: literal`; constant offset from the back (`v[..len-1]`, `v[1:end-1]`, `dropLast()`, `end()-1`) → `drop_last` with `k: literal`; whole-range stride (`v[1:2:end]`, `stride(from:0, to:n, by:2)` indexing) → `step`; any variable bound → `slice` |
-| R-CANON-8 | `a[i], a[j] = a[j], a[i]` (Julia/Swift tuple swap), `std::swap(a[i], a[j])`, `std::iter_swap` | `swap_elements` (one `access` site) |
+| R-CANON-8 | `a[i], a[j] = a[j], a[i]` (Julia/Swift tuple swap), `std::swap(a[i], a[j])`, `std::iter_swap` | `swap_elements` (one `access` site; anchor: the call name, or for the tuple form the first `[`) |
 | R-CANON-9 | Julia `view(v, r)`, `@view v[r]`, code under `@views` | `slice`/`drop`/`step` with `form: lazy`; `v[r]` without them: `form: eager` |
 | R-CANON-10 | flattening a literal list or tuple of sequences (`[a, b].joined()`, `Iterators.flatten((a, b))`, `vcat(a, b)`, `[a; b]`, `a + b` on Swift arrays) | `concat` with each listed sequence as a source |
 | R-CANON-11 | skipping absent values (`skipmissing(v)`, `v.iter().flatten()` over options, `compactMap { $0 }`, `views::filter(has_value) \| views::transform(deref)`, `filter_map(\|x\| x)`) | one `filter_map` stage |
+| R-CANON-13 | `filter(p)` immediately followed by `count()` / `.count` (`v.iter().filter(p).count()`, `a.filter(p).count`) | `count` with a predicate |
+| R-CANON-14 | `count`, `size`, `length`, `len`, `distance` without a predicate | `size` (an `access` site) if the source's provided size is `exact`, else `count` (a traversal); when the provided size is unknown, `size` with rule tag `R-CANON-14-GUESS` |
+| R-CANON-15 | insertion at the end (`v.insert(v.end(), b, e)`, `insert(v, lastindex(v)+1, x)`), Rust `extend`, `extend_from_slice`; flattening of a slice of slices (`vv.concat()`, `vv.join(sep)`), Julia `reduce(vcat, vv)`, `vcat(vv...)` | `append`; `flatten` (eager) |
 | R-CANON-12 | last-element subscripts (`v[end]`, `v[v.len()-1]`, `a[a.count-1]`, `*(v.end()-1)`, `last(v)`, `v.back()`, `v.last()`, `a.last`) | `back`; first element (`v[0]`, `v[begin]`, `first(v)`, `front()`) → `front` |
 
 ## 2. What is not a site (exclusions)
@@ -221,7 +230,7 @@ labeller may not invent other algorithms. **If no rule covers a site, `required`
 **R-REQ-MIN.** `required_min` is the weakest vector under which the operation is
 possible at all, ignoring time and memory: start from `required`, then set access to
 `sequential` unless it is `contiguous` from a raw view, direction to `forward`, size
-`exact` to `finite`, and passes to `single`, except that passes stays `multi` when (a)
+`exact` to `finite`, and passes to `single` (a re-traversal can be replaced by a buffer), except that passes stays `multi` when (a)
 mutation includes `swap` (a rearrangement: EoP §11 p.189, forward is "the weakest
 concept that allows rearrangements", S `survey/eop.md`), (b) the site writes at a
 position other than the one most recently read, or (c) position is `equality` or
@@ -251,20 +260,23 @@ substitutions may be assumed. Each preserves time and memory.
 | R-RW-8 | an element is copied, compared or passed by reference without the reference outliving the step | element by value |
 | R-RW-9 | `distance(begin, it)` / index of a position found by a forward traversal from the start | a counter |
 | R-RW-10 | copy-then-reorder (sorted copy, reversed copy, partition into new containers) | single pass into the output, then in-place work in the output |
-| R-RW-11 | restarting a traversal from the start instead of from a retained position, when the cost of reaching the position by stepping is at most the work the site does from it (inner loop `for j in i+1..n` over the same source) | restart (no position needed; `multi` still needed) |
+| R-RW-11 | restarting a traversal from the start instead of from a retained position, when the worst-case cost of reaching the position by stepping is at most the worst-case work the site does from it (inner loop `for j in i+1..n` over the same source; insertion-sort inner loop) | restart (no position needed; `restartable` suffices) |
 | R-RW-12 | drop or ignore the last k elements, k a compile-time constant | a buffer of k elements |
 | R-RW-13 | find the last match (`rfind`, `findlast`, `lastIndex(where:)`, backward search) | forward scan remembering the latest match (same worst-case time, O(1) memory) |
 
 ### 4.3 Rules per axis
 
 **R-PASS (passes).**
-1. `multi` if the site visits an element of the same source more than once: window
-   with variable k, nested loops over the same source, `cycle`, the second input of
-   `product`, `search_subseq` (haystack and pattern).
+1. `multi` if the site visits an element of the same source more than once within one
+   traversal or from a retained interior position: window with variable k,
+   `search_subseq` (haystack and pattern, backtracking).
 2. **Retraversal**: all traversal sites in one function whose sources are the same
    value (same variable not reassigned in between, or an alias visible in the function)
-   get the same `retraversal_group` and `passes: multi`. Size queries, `is_empty` and
-   constant-index accesses are not traversals.
+   get the same `retraversal_group` and at least `passes: restartable` (each needs a fresh
+   traversal from the start). Nested loops over the same source whose inner loop can
+   restart from the start (`R-RW-11`), `cycle`, the second input of `product` and a lazy
+   pipeline consumed twice (`multi_use`) also need `restartable`. Size queries,
+   `is_empty` and constant-index accesses are not traversals.
 3. `multi` if the site produces a position used later to revisit the source
    (`R-RESULT`), or receives one from another site.
 4. `multi` if the site keeps two cursors into the same source at once, other than the
@@ -273,13 +285,16 @@ substitutions may be assumed. Each preserves time and memory.
 6. `multi` under parallel execution (`R-PAR`).
 
 **R-DIR (direction).**
-1. `reverse_consume` if the site takes elements from the back end: `reverse` (lazy or in
-   place), `back`/`last` element, `pop` from the back, `drop_last` with variable k, the
-   converging pair (`R-RW-6`), reading from the back (`R-RW-5`), `ends_with`.
-2. `reverse_step` if the site moves backward from an interior position reached by
+1. `reverse_only` if the site traverses from the back end without also consuming the
+   same range from the front: lazy `reverse`, `back`/`last` element, `pop` from the back,
+   `drop_last` with variable k, reading from the back (`R-RW-5`), `ends_with`, reversing a
+   zip or enumerate.
+2. `double_ended` if the site consumes one range from both ends until they meet: the
+   converging pair (`R-RW-6`), in-place `reverse`, double-ended partition.
+3. `reverse_step` if the site moves backward from an interior position reached by
    forward movement, by an amount not bounded by a constant (insertion-sort inner loop,
    scanning back from a found position to the start of a word), or the `R-OP` row says so.
-3. Backward movement by a constant from the current position is `R-RW-7` (buffer), not a
+4. Backward movement by a constant from the current position is `R-RW-7` (buffer), not a
    direction requirement.
 
 **R-ACC (access).**
@@ -307,7 +322,7 @@ substitutions may be assumed. Each preserves time and memory.
 
 **R-SIZE (size).**
 1. `finite` if the site runs to exhaustion on every path (`early_exit = none`).
-2. `finite` if the site requires `reverse_consume` or `reverse_step` from the end.
+2. `finite` if the site requires `reverse_only`, `double_ended`, or `reverse_step` from the end.
 3. `exact` if the count is needed before the traversal reaches the end for a purpose
    other than a loop bound (`R-RW-3`): an `op: size` site; a size absorbed into an index
    or offset expression (`c[c.size()/2]`, `v[n-1-i]` combined with forward reads in the
@@ -355,7 +370,10 @@ Mutation of the elements' own fields through a reference (`v[i].x += 1`,
 
 **R-ELEM (element).** `reference` iff the address, borrow or identity of an element
 outlives the step that read it: collected (`Vec<&T>`, `std::vector<T*>`), stored,
-returned (`T&`, `&T`, `T*`), compared by address. Otherwise `value`. Never `proxy`.
+returned (`T&`, `&T`, `T*`), compared by address. Otherwise `value`. Never `proxy` or
+`transient`. **R-ELEM-2**: a `transient` provided element satisfies `value` if the site
+uses each element only within the step that read it, or copies it (copyable type);
+record `R-ELEM-2` in `rules` when relying on the copy.
 
 **R-ORDER (order).**
 1. `sequenced` if the observable result would change were the source to enumerate the
@@ -408,7 +426,7 @@ data-dependent early exit (`equal`, `mismatch`) give `none` to every input and r
 `joint.finiteness = any`. Sorted `merge` intersection: `none` per input, `joint.finiteness
 = any`; union and merge: `finite` per input.
 
-**R-ZIP-REV.** Reversing a zip or an enumerate requires `Δ{reverse_consume, exact}` of
+**R-ZIP-REV.** Reversing a zip or an enumerate requires `Δ{reverse_only, exact}` of
 every input (the ends must be aligned by count; Rust requires `ExactSizeIterator` for
 `Zip`'s `DoubleEndedIterator`, S `survey/rust.md`; Julia throws on unequal lengths, V).
 
@@ -423,8 +441,8 @@ use visits elements more than once (they cannot be indexed); `take(k)` adds an e
 container is a separate site.
 
 **R-DISJ (incomparable alternatives).** When two incomparable vectors both meet
-`R-REQ-0` (drop the last k: `exact` size or `reverse_consume`; in-place partition:
-`multi` forward or `single` + `reverse_consume`), record the one with fewer axes above
+`R-REQ-0` (drop the last k: `exact` size or `reverse_only`; in-place partition:
+`multi` forward or `single` + `double_ended`), record the one with fewer axes above
 baseline; on a tie, the one that is lower on `direction`. The `R-OP` table already
 applies this rule; its choices are marked "(R-DISJ)".
 
@@ -449,14 +467,14 @@ the named implementations use on a vector/array input.
 | `count`, `contains`, `any_all` | `Δ{finite}` for count; `Δ{}` for contains/any_all (early exit) | same | sequential | EoP linear search/count |
 | `find` (element result) | `Δ{sequenced}` | same | sequential | EoP `find_if` |
 | `find` (position result, `R-RESULT`) | `Δ{multi, equality, sequenced}` | same | sequential | |
-| `find_last` | `Δ{finite, sequenced}` (R-RW-13); position result: `+multi, equality` | same | C++ `find_end`/reverse iterators, Rust `rposition`: reverse_consume | EoP backward search is `BidirectionalIterator`, but its worst case equals the forward scan |
+| `find_last` | `Δ{finite, sequenced}` (R-RW-13); position result: `+multi, equality` | same | C++ `find_end`/reverse iterators, Rust `rposition`: double_ended | EoP backward search is `BidirectionalIterator`, but its worst case equals the forward scan |
 | `min_max` | `Δ{finite}` + `sequenced` per R-ORDER-2 | same | sequential | |
-| `compare` | each input `Δ{sequenced}`; `ends_with`: each `Δ{reverse_consume, finite, sequenced}` | `Δ{sequenced}` | sequential | EoP pairwise compare: `Iterator` |
+| `compare` | each input `Δ{sequenced}`; `ends_with`: each `Δ{reverse_only, finite, sequenced}` | `Δ{sequenced}` | sequential | EoP pairwise compare: `Iterator` |
 | `search_subseq` | haystack and pattern `Δ{multi, sequenced}` | `Δ{sequenced}` (buffer) | C++ `std::search`: forward; Rust `str::find`: two-way (random on bytes) | judgement J8 |
 | `is_sorted` | `Δ{sequenced}` | same | sequential | EoP adjacent compare copies the previous value: `Iterator` |
 | `nth`, `index_read`, `index_write` (variable k) | `random` iff provided random (R-ACC), else `Δ{}`; write adds `assign` | `Δ{}` | random | |
 | `index_read`, `front` (constant k) | `Δ{}` | same | random | |
-| `back` | `Δ{reverse_consume, finite}` (R-DISJ over `exact`+`random`) | `Δ{finite}` | random | |
+| `back` | `Δ{reverse_only, finite}` (R-DISJ over `exact`+`random`) | `Δ{finite}` | random | |
 | `slice` (variable bounds) | `random` iff provided random (R-ACC), else `Δ{}`; followed by the consumer's needs | `Δ{}` | random | |
 | `size` | `Δ{exact}` | `Δ{finite}` | exact | |
 | `is_empty` | `Δ{}` | same | | |
@@ -466,7 +484,7 @@ the named implementations use on a vector/array input.
 | `map` (`in_place`) | `Δ{finite, assign}` | `Δ{finite, assign}` | sequential | |
 | `drop` (variable k), `step` (variable stride) | R-ACC | `Δ{}` | random | |
 | `drop_last` (constant k) | `Δ{}` (R-RW-12) | same | Rust/Swift/Julia slicing: random | |
-| `drop_last` (variable k) | `Δ{reverse_consume, finite}` (R-DISJ) | `Δ{finite}` | | |
+| `drop_last` (variable k) | `Δ{reverse_only, finite}` (R-DISJ) | `Δ{finite}` | | |
 | `step` (constant) | `Δ{}` | same | random on arrays | |
 | `chunk`, `group` | `Δ{sequenced}` if each chunk/group is consumed once, in order, element by element or materialised; `Δ{multi, sequenced}` if a chunk is retained, measured, indexed or traversed twice | `Δ{sequenced}` | Rust `chunks`, Julia `Iterators.partition`: random (slices/views) | judgement J5 |
 | `window` | constant k: `Δ{sequenced}` (R-RW-7); variable k: `Δ{multi, sequenced}`; window passed on as a slice: `+contiguous` | `Δ{sequenced}` | Rust `windows`: contiguous | EoP adjacent compare (no copy) is forward |
@@ -474,23 +492,23 @@ the named implementations use on a vector/array input.
 | `scan` | `Δ{sequenced}` | same | sequential | |
 | `zip` | per input: R-ZIP-FIN, R-ZIP-REV | | | |
 | `concat` | each input `Δ{}`; exhaustive: each `finite` | same | | |
-| `cycle` | `Δ{multi}` (buffering would add O(n) memory) | `Δ{}` | | Rust `Cycle` requires `Clone`; Julia `cycle` relies on multipass (S) |
-| `product` | first input `Δ{}`, second `Δ{multi}` | `Δ{}` | | |
+| `cycle` | `Δ{restartable}` (buffering would add O(n) memory) | `Δ{}` | | Rust `Cycle` requires `Clone`; Julia `cycle` relies on multipass (S) |
+| `product` | first input `Δ{}`, second `Δ{restartable}` | `Δ{}` | | |
 | `dedup` adjacent (`lazy`/`eager`) | `Δ{sequenced}` | same | | |
 | `dedup` adjacent (`in_place`, incl. R-CANON-2) | `Δ{finite, structural, sequenced}` | same | Rust `Vec::dedup`, C++ `unique`+`erase`: `Δ{multi, assign, structural}` (read/write cursors then truncate) | neutral algorithm on a list: walk and erase |
 | `dedup` hashed (`args.hashed`) | `Δ{finite, sequenced}` (keeps first occurrences) | same | | Julia `unique`/`unique!` are hashed (V) |
 | `retain` (`in_place`) | `Δ{finite, structural}` | same | Rust `retain`, C++ `remove_if`+`erase`: `Δ{multi, assign, structural}` | |
 | `collect` | `Δ{finite, sequenced}` (into hash container: `Δ{finite}`) | same | | |
 | `append` (sink side) | sink `Δ{append}`; input `Δ{finite, sequenced}` | same | | |
-| `insert`, `erase` | `Δ{structural}`; at a held position: `+multi, equality`; at the back (`pop`): `+reverse_consume` | same | | R-ACC-4 |
+| `insert`, `erase` | `Δ{structural}`; at a held position: `+multi, equality`; at the back (`pop`): `+reverse_only` | same | | R-ACC-4 |
 | `fill`, `replace` | `Δ{finite, assign}` | same | | |
 | `copy` | input `Δ{finite, sequenced}`; sink `Δ{assign}` | same | | EoP copy forward: `Iterator` in, `Iterator` out |
 | `swap_elements` | `Δ{multi, swap}` + R-ACC for the indices | `Δ{multi, swap}` | random | |
-| `reverse` (`in_place`) | `Δ{reverse_consume, finite, swap, sequenced}` | `Δ{multi, finite, swap, sequenced}` | C++ `std::reverse`, Swift `reverse()`: reverse_step; Rust slice `reverse`, Julia `reverse!`: random | EoP: indexed or bidirectional O(n), O(1) (p.172-173); forward + buffer O(n) memory (p.173-174); forward divide-and-conquer O(n log n) (p.174-175). Double-ended consumption of mutable elements also suffices (Rust `partition_in_place` precedent, S `survey/rust.md` surprise 2) |
-| `reverse` (`lazy`) | `Δ{reverse_consume, finite, sequenced}` | `Δ{finite, sequenced}` (buffer) | reverse_step (C++), reverse_consume (Rust) | |
+| `reverse` (`in_place`) | `Δ{double_ended, finite, swap, sequenced}` | `Δ{multi, finite, swap, sequenced}` | C++ `std::reverse`, Swift `reverse()`: reverse_step; Rust slice `reverse`, Julia `reverse!`: random | EoP: indexed or bidirectional O(n), O(1) (p.172-173); forward + buffer O(n) memory (p.173-174); forward divide-and-conquer O(n log n) (p.174-175). Double-ended consumption of mutable elements also suffices (Rust `partition_in_place` precedent, S `survey/rust.md` surprise 2) |
+| `reverse` (`lazy`) | `Δ{reverse_only, finite, sequenced}` | `Δ{finite, sequenced}` (buffer) | reverse_step (C++), double_ended (Rust), reverse_only (Julia) | |
 | `reverse` (`eager`) | `Δ{finite, sequenced}` (R-RW-10) | same | | |
 | `rotate` (`in_place`) | `Δ{multi, finite, swap, sequenced}` | same | C++ `std::rotate` dispatches on category (forward/bidirectional/random); Rust `rotate_left`, Julia `circshift!`: random | EoP rotate forward 3(n − gcd) assignments, O(n), O(1) (p.177-186, Table 10.1) |
-| `partition` (`in_place`, unstable) | `Δ{multi, finite, swap}` (R-DISJ over `reverse_consume`) | same | C++ `std::partition`: bidirectional when available; Swift `partition(by:)`: bidirectional | EoP `partition_semistable` forward (p.190-191); `partition_bidirectional` fewer assignments (p.191-192) |
+| `partition` (`in_place`, unstable) | `Δ{multi, finite, swap}` (R-DISJ over `double_ended`) | same | C++ `std::partition`: bidirectional when available; Swift `partition(by:)`: bidirectional | EoP `partition_semistable` forward (p.190-191); `partition_bidirectional` fewer assignments (p.191-192) |
 | `partition` (`in_place`, stable) | `Δ{multi, finite, assign, sequenced}` | same | C++ `stable_partition` (buffer) | EoP `partition_stable_with_buffer` forward + buffer (p.193-195) |
 | `partition` (`eager`, two outputs) | `Δ{finite, sequenced}` | same | | EoP `partition_copy`: `Iterator` |
 | `sort` (`in_place`), implementation with O(log n) or O(1) auxiliary memory (C++ `std::sort`, Rust `sort_unstable*`, `select_nth_unstable`) | `Δ{multi, reverse_step, random, exact, finite, swap}` | `Δ{multi, finite, swap}` | random | judgement J7: EoP has no forward-iterator unstable sort with these bounds; the conventional introsort is assumed |
@@ -518,8 +536,8 @@ decide access and direction; (c) decides position (`R-POS`) unless covered by
 **R-LOOP-2 (shape of the index sequence).** Decide `access_pattern` and the rewrite:
 - `i` from the first position upward by 1, or by a compile-time constant → `R-RW-1`/`2`:
   `Δ{}` (+`finite` if it runs to the end).
-- downward by 1 from the last position → `R-RW-5`: `Δ{reverse_consume, finite}`.
-- converging pair → `R-RW-6`: `Δ{reverse_consume, finite}`, `passes: single`.
+- downward by 1 from the last position → `R-RW-5`: `Δ{reverse_only, finite}`.
+- converging pair → `R-RW-6`: `Δ{double_ended, finite}`, `passes: single`.
 - loop-invariant non-constant step, data-dependent step, halving, `a[idx[i]]` → a jump:
   `R-ACC-1`.
 - upward start at a non-first position `s` (`for i in s..n`): the skip of `s` elements
@@ -529,7 +547,7 @@ decide access and direction; (c) decides position (`R-POS`) unless covered by
 - loop nest jointly indexing one source: storage order (`m[i, j]` with `i` innermost in
   Julia column-major; `a[i*ncols + j]` with `j` innermost; C++/Rust/Swift row-major) →
   `Δ{}` + `finite`; against storage order → a jump of a non-constant stride: `R-ACC-1`,
-  plus `multi` (the outer loop restarts the traversal).
+  plus `restartable` (the outer loop restarts the traversal).
 
 **R-LOOP-3 (constant-offset neighbours).** Accesses `a[i ± c]` with constant c are
 `R-RW-7` (buffer), not jumps; record `window` semantics in `access_pattern` only.
@@ -563,10 +581,11 @@ takes the `R-OP` row (including `sorted`).
 
 **R-REC (structural recursion).** A function with a sequence parameter `s` that calls
 itself with an argument derived from `s` is one site (kind `recursion`, anchored at the
-first recursive call). Derivation by dropping a constant number of elements from the
+first recursive call); the base-case emptiness or size test and reads of the head or of
+a constant index belong to it. Derivation by dropping a constant number of elements from the
 front (`&s[1..]`, `s.subspan(1)`, `s.dropFirst()`, `@view s[2:end]`, `s[2:end]`) is a
 forward traversal (`Δ{}` + `finite` if the base case is emptiness); from the back
-`Δ{reverse_consume, finite}`; splitting at a computed midpoint is a jump (`R-ACC-1`)
+`Δ{reverse_only, finite}`; splitting at a computed midpoint is a jump (`R-ACC-1`)
 with `multi` when both halves are recursed into. Copying slices (`s[2:end]` in Julia)
 makes the site slower (O(n²)) but does not raise `required`. Recursion over user-defined
 trees or graphs is not a site in v0.
@@ -591,7 +610,7 @@ rust-clippy commit `8dd53dacaae4d6482dac90e01f045fe6f735a14c`
 | L7 container accessed through an alias (pointer or reference) in the body | clang-tidy cannot see it and converts at `safe` (documented limitation) | treat accesses through any expression the file shows to alias the source as accesses to the source; if aliasing cannot be established from the file, record what is visible and add `R-LINT-ALIAS-UNSEEN` (§7, J14) |
 | L8 range starts at `s ≠ 0` or ends before the size | Clippy suggests `.skip(s)`/`.take(e)` (lines 86-130) | `R-LOOP-2` (start) and `R-LOOP-4` (prefix, `early_exit: count`) |
 | L9 container declared inside the loop | Clippy does not lint (lines 63-70) | not a traversal by this loop |
-| L10 reverse iterator loop `rbegin..rend` | clang-tidy converts to `reverse_view` | `R-RW-5`: `Δ{reverse_consume, finite}` |
+| L10 reverse iterator loop `rbegin..rend` | clang-tidy converts to `reverse_view` | `R-RW-5`: `Δ{reverse_only, finite}` |
 | L11 loop over a mutable range bound | Clippy `mut_range_bound` | `R-LOOP-4` |
 
 **Taxonomy check against Åkerblom and Castegren 2024.** Their index-sequence categories
@@ -612,16 +631,20 @@ can therefore reproduce their shares for array index loops; theirs cannot reprod
 2. **R-PROV-2 (passes where the language is silent).** Rust iterators and Julia
    iterables: decide `passes` by structure class: containers, slices, ranges, and lazy
    adaptors over them are `multi` (basis `assumption`); generators (`from_fn`,
-   `successors`, `Channel`, `Stateful`), I/O and user types holding a stream are
-   `single`; user types otherwise `unknown`.
+   `Channel`, `Stateful`), I/O and user types holding a stream are
+   `single`; user types otherwise `unknown`. Exception: a `Clone` of a Rust pipeline over
+   elements with interior mutability (`Cell`, `RefCell`) can observe different elements
+   (`survey/verification.md` R2): record `multi` with `provided_basis.passes = assumption`
+   and add `R-PROV-2-INTERIOR` to `rules`. Swift `Sequence` types that are not
+   `Collection`s are `single` unless the per-type table (schema §7.3) says `restartable`.
 3. **R-PROV-3 (element in Swift and Julia).** Always `value`.
 4. **R-PROV-JULIA.** Method-table resolution plus the per-type table (`schema.md` §7.4);
    traits only where the table is silent and never for passes.
-5. An iterator object obtained from a container (`v.iter()`, `v.begin()`, `makeIterator()`)
-   is described by the container's row when the site's source expression is the
-   container; when a site's source *is* an iterator variable passed in or created earlier
-   (`while let Some(x) = it.next()`), use the iterator's own row (Rust `slice::Iter`:
-   `Clone`, `DoubleEnded`, `ExactSize`).
+5. An iterator object obtained from a container (`v.iter()`, `v.begin()`, `makeIterator()`,
+   `iterate(v)`) in the same function is described by the container: the source is the
+   container. Only when a site's source is an iterator received from outside the function
+   (a parameter, a field) use the iterator's own row (Rust `slice::Iter`: `Clone`,
+   `DoubleEnded`, `ExactSize`).
 
 ## 5. Worked examples
 
@@ -639,10 +662,10 @@ the PLAN D1 case.
 `Δ{random, finite}` (provided random), `inc_var`.
 
 **W3 Backward.** `for i in (0..n).rev() { out.push(a[i]) }` → `R-RW-5`:
-`Δ{reverse_consume, finite, sequenced}` for `a`; sink `out` `Δ{append}`.
+`Δ{reverse_only, finite, sequenced}` for `a`; sink `out` `Δ{append}`.
 
 **W4 Two indices converging.** palindrome: `i=0; j=n-1; while i<j { if a[i]!=a[j]
-return false; i++; j-- }` → `R-RW-6`; early exit `data`; `Δ{reverse_consume, finite,
+return false; i++; j-- }` → `R-RW-6`; early exit `data`; `Δ{double_ended, finite,
 sequenced}`; `passes: single`; idiom `compare`; `converging`. Returning `(i, j)`
 instead would add `R-RESULT` (`position`, `multi`, `equality`) and, for `j` as an index
 from the front, `exact` (`R-SIZE-3`).
@@ -661,7 +684,7 @@ a[w]=a[r]; w+=1 } } return w` → two cursors (`R-PASS-4`), write behind read:
 **W7 Matrix, nested loops.** Julia `for j in 1:n, i in 1:m; s += A[i,j]; end` (storage
 order) → one site (`R-UNIT-3`), `nest_depth 2`, `Δ{finite}`, `nested_storage_order`.
 `for i in 1:m, j in 1:n` (row sweep of a column-major matrix) → stride m between
-consecutive accesses: `Δ{multi, random, finite}`, `nested_cross_order`. C++
+consecutive accesses: `Δ{restartable, random, finite}`, `nested_cross_order`. C++
 `vector<vector<double>> m; for i… for j… s += m[i][j]` → two sites: outer over `m`
 `Δ{finite}`, inner over `m[i]` `Δ{finite}`.
 
@@ -677,7 +700,7 @@ structural, sequenced}`. Index version with `i += 2` after `insert(i, x)` → st
 
 **W10 Traverses twice.** `double m = 0; for (x : v) m += x; m /= n; double s = 0; for
 (x : v) s += (x-m)*(x-m);` → two loop sites, same `retraversal_group`, each
-`Δ{multi, finite, sequenced}` (floating point, R-ORDER-2). `n = v.size()` used in
+`Δ{restartable, finite, sequenced}` (floating point, R-ORDER-2). `n = v.size()` used in
 arithmetic → separate `size` site `Δ{exact}` (`R-UNIT-5`).
 
 **W11 Sort and sorted copy.** `std::sort(v.begin(), v.end())` → `Δ{multi, reverse_step,
@@ -685,8 +708,8 @@ random, exact, finite, swap}`. Rust `v.sort()` (stable, buffer) on integers → 
 finite, assign}`. `let mut w = v.clone(); w.sort_unstable();` → R-CANON-5: one site,
 `sort` eager, source `v`: `Δ{finite}`. Swift `a.sorted()` and Julia `sort(v)` → same.
 
-**W12 Reverse.** In place → `Δ{reverse_consume, finite, swap, sequenced}` (`required_min`
-`Δ{multi, finite, swap, sequenced}`); lazy view iterated → `Δ{reverse_consume, finite,
+**W12 Reverse.** In place → `Δ{double_ended, finite, swap, sequenced}` (`required_min`
+`Δ{multi, finite, swap, sequenced}`); lazy view iterated → `Δ{reverse_only, finite,
 sequenced}`; reversed copy → `Δ{finite, sequenced}`.
 
 **W13 Swap versus assignment.** `rotate`, `partition`, `reverse`, `shuffle` → `swap`;
@@ -704,12 +727,12 @@ for i in eachindex(a) out[i] = f(a[i]) end` → `size` site `Δ{exact}` plus the
 **W15 Zip with different capabilities.** `v.iter().zip(1..).collect()` → `zip` +
 `collect` (R-CANON-4 makes zip eager): `v` `Δ{finite, sequenced}`, `1..` (provided
 infinite) `Δ{sequenced}` (R-ZIP-FIN). `a.iter().zip(b).rev()` → R-ZIP-REV: both
-`Δ{reverse_consume, exact, finite, sequenced}`.
+`Δ{reverse_only, exact, finite, sequenced}`.
 
 **W16 Lazy pipeline indexed or iterated twice.** `auto t = v | views::transform(f);
 return t[k];` → R-UNIT-2 (one use), stages `map, index_read`, `Δ{random}` (provided
 random). `let f = a.lazy.filter(p); let c = f.count; let s = f.reduce(0, +)` → one site,
-`multi_use`, uses `count`, `fold`: `Δ{multi, finite}`.
+`multi_use`, uses `count`, `fold`: `Δ{restartable, finite}`.
 
 **W17 Generic definition.** `template <std::ranges::random_access_range R> int gsum(R&& r)
 { int s = 0; for (int x : r) s += x; return s; }` → `in_generic_definition`,
@@ -743,6 +766,7 @@ name, but runs nothing). Rules:
 | stages[].op | from the name and call shape; if the receiver is not shown to be a sequence (declared, constructed, iterated or indexed in the file), the candidate is **not a site** (R-EXCL-7) |
 | sources[].structure.class | from a visible declaration, constructor, literal or library return type (P2 table); else `unknown` |
 | provided, provided_basis | from the class via `schema.md` §7; if the class is `unknown`, every axis `unknown` |
+| provided_traits | from the per-type tables when the type is known; otherwise omit the field |
 | required | decidable from the code in almost all cases; for `R-ACC-1` jumps on an unknown source apply `R-ACC-CONV`; for `sort` in place use the language's default library row; for an unknown callee receiving the sequence set `escapes` |
 | used | from the code (loops); from `R-OP` (library calls); else `unknown` |
 | required_min | derived from `required` by `R-REQ-MIN` |
@@ -792,6 +816,9 @@ be sampled deliberately in the pilot.
 | J16 | Whether a string operation is a text operation | R-SCOPE-TEXT | `split`, `join` on strings vs generic sequences |
 | J17 | Whether a recursive function is structural recursion over a sequence | R-REC | helper indices passed instead of slices |
 | J18 | Fallback `required = used` when no rule applies | R-FALLBACK | every occurrence is a codebook gap |
+| J19 | Results that are keys of a map (Julia `findfirst` on a `Dict` returns a key; C++/Rust return `it->first`/`k`) | R-RESULT | keys are lookup values, not positions, so `scalar`; Julia treats them as indices |
+| J20 | `restartable` versus `multi` when an inner loop starts at a position computed by the outer loop (insertion sort) | R-RW-11 | rests on worst-case time; under expected-case time the record would be `multi` |
+| J21 | Whether a size query belongs to a site (absorbed) or is its own site | R-UNIT-5 | locals used for a bound and for arithmetic, sizes passed to helpers |
 
 ## 8. Semantic differences between languages (conformance overrides)
 
