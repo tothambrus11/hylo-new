@@ -33,4 +33,3 @@
 {"task_id": "T2ae70f3a7710", "status": "labelled", "sites": 29, "undetermined": 1, "minutes": 40}
 {"task_id": "Tc1574a075557", "status": "labelled", "sites": 10, "undetermined": 0, "minutes": 22}
 {"task_id": "T813fa6acc7fa", "status": "nosite", "rules": ["R-SCOPE"], "minutes": 2, "notes": "cbp(sp) = sp.ends returns the container field itself: no traversal or positional access"}
-{"task_id": "T7b829700029d", "status": "labelled", "sites": 6, "undetermined": 16, "minutes": 30}
