@@ -19,3 +19,4 @@
 {"task_id": "T7297034ddfe5", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
 {"task_id": "Tf61c03a57934", "status": "labelled", "sites": 4, "undetermined": 3, "minutes": 14}
 {"task_id": "Tc29d42c46a54", "status": "nosite", "rules": ["R-EXCL-7", "R-CANON-19"], "minutes": 3, "notes": "only calls of repository functions (Size, _first_static, _sizes_match, _throw_size_mismatch) with as... splatted as arguments"}
+{"task_id": "T69f012059069", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "eltype/promote_type on preconditioner fields: no sequence operation"}

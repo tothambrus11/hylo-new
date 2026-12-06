@@ -4,11 +4,11 @@ Integrity: foreign ids, duplicate anchors, records and answers outside the batch
 
 | Batch | Labeller | Tasks | Records | Answers | Foreign ids | Dup. anchors | Outside tasks (records / answers) | Dup. answers | Unanswered | Commit mismatches | Validator errors | Other batches | Manifests | Analyzer output | Other work dirs | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| b001 | L-m-swift-b001 | 50 | 101 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | none | none | 0 | pass |
-| b002 | L-m-swift-b002 | 50 | 83 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | none | records\.jsonl: 1 | 0 | fail |
-| b003 | L-m-swift-b003 | 50 | 75 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | none | none | 0 | pass |
-| b004 | L-m-swift-b004 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
-| b005 | L-m-swift-b005 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
+| b001 | L-m-swift-b001 | 50 | 101 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 2 | 0 | fail |
+| b002 | L-m-swift-b002 | 50 | 83 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 2 | 0 | fail |
+| b003 | L-m-swift-b003 | 50 | 75 | 50 | 0 | 0 | 0 / 0 | 0 | 0 | 0 | 0 | 0 | _manifests: 1 | records\.jsonl: 1 | 0 | fail |
+| b004 | L-m-swift-b004 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | 0 | none | none | 0 | fail |
+| b005 | L-m-swift-b005 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | 0 | none | none | 0 | fail |
 | b006 | L-m-swift-b006 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
 | b007 | L-m-swift-b007 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
 | b008 | L-m-swift-b008 | 50 | 0 | 0 | 0 | 0 | 0 / 0 | 0 | 50 | 0 | n/a | no log | no log | no log | no log | fail |
