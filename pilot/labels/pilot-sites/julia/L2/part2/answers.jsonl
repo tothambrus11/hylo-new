@@ -51,3 +51,4 @@
 {"task_id": "T8377d61d194d", "status": "labelled", "labels": 10, "minutes": 25, "notes": "for nl in nles (59) iterates a number (R-EXCL-7); ntuple(...) constructions not treated as sites"}
 {"task_id": "Ta0d74f3e88eb", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "T756e49c82150", "status": "labelled", "labels": 15, "minutes": 35, "notes": "eltype.(parts) at 14 and parts[partix] subscripts excluded (heterogeneous tuple, R-EXCL-4)"}
+{"task_id": "Ta723bd9db3e7", "status": "labelled", "labels": 1, "minutes": 2, "notes": "site test/runtests.jl:144:23 (length(TEMP_CLEANUP), size on a Dict) is recorded once, under task T357342ea01ff, because duplicate anchors are a format error"}

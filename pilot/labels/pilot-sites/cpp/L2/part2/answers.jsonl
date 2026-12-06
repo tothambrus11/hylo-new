@@ -65,7 +65,19 @@
 {"task_id": "T5b00dcffa1ce", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "Te26ba0e626fa", "status": "labelled", "labels": 6, "minutes": 8}
 {"task_id": "T24516721196b", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T160785734e9c", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T91bc4f289ad7", "status": "labelled", "labels": 18, "minutes": 20}
+{"task_id": "T44124a6c839b", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T58100508dfec", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "class declaration and enum.", "minutes": 1}
+{"task_id": "T98338bdab2ab", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Te805fdf3ec7c", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T0705dcaee7db", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tc86050a66fcc", "status": "nosite", "rules": ["R-EXCL-1"], "notes": "catalog[outfit->Category()]: keyed subscript on std::map<std::string, std::vector<std::string>> (MapSalesPanel.h:98); the push_back on the result is a separate site.", "minutes": 2}
+{"task_id": "Tc40f361d8fba", "status": "nosite", "rules": ["R-EXCL-8"], "notes": "#define constants only.", "minutes": 1}
+{"task_id": "T832b669cbb3a", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "T6547a6dcf53b", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "T297bceb1dc99", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T3e9eb0c220e4", "status": "labelled", "labels": 16, "notes": "Commit not given in the task (no sample-A task for this repo): commit written as unknown.", "minutes": 16}
 {"task_id": "T79cbe58f3c77", "status": "nosite", "rules": ["R-EXCL-7"], "notes": "fn.contains(g) on boost::function: target comparison, not a sequence.", "minutes": 1}
 {"task_id": "Tb438bb92721e", "status": "labelled", "labels": 1, "minutes": 2}
 {"task_id": "Taa7649f9835d", "status": "labelled", "labels": 1, "minutes": 4}

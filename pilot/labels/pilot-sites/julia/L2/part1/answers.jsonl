@@ -55,3 +55,18 @@
 {"task_id": "Tcf23a83ffe11", "status": "labelled", "labels": 1, "minutes": 6}
 {"task_id": "Td4f5be451754", "status": "labelled", "labels": 1, "minutes": 3}
 {"task_id": "T529d55ca0024", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "TEMP_CLEANUP[] dereferences a Base.Lockable, not a sequence index"}
+{"task_id": "Tc76bda574331", "status": "labelled", "labels": 6, "minutes": 8, "notes": "joinpath/mkpath/cd are path operations, not sequence operations"}
+{"task_id": "Te04a3276f670", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T5c30dac00fa6", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T5e43c129a371", "status": "nosite", "rules": ["R-CTX-MACRO"], "minutes": 3, "notes": "file ends at line 110; lines 101-110 only build Exprs inside a macro quote, no sequence operation"}
+{"task_id": "T07ea41802774", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "result.posteriors[:x1] is a Symbol-keyed lookup"}
+{"task_id": "Tc0164152043e", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "lines 301-350: rows of a matrix literal, sparse(B) conversion, call of the project function symrcm"}
+{"task_id": "T981deb1273ab", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tae6e5b508e2e", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "constructions (rand, Matrix(nothing, ...)) and field tests only"}
+{"task_id": "Tee1efeccc688", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T9984ac06c731", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T3c40d60b8a57", "status": "nosite", "rules": ["R-EXCL-4", "R-EXCL-7"], "minutes": 4, "notes": "last(p) on an element of untyped varargs pairs (Pairs: heterogeneous two-field values, not shown to be sequences)"}
+{"task_id": "T87c5ad06348a", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "header comments, a docstring and scalar field reads only"}
+{"task_id": "T01c10135f345", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Teb9053d635e1", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T2a7d621f3258", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "ENV[\"DISABLE_CACHE\"] is a keyed lookup"}
