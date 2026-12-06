@@ -4,3 +4,8 @@
 {"task_id": "T549ea0b5bc92", "status": "labelled", "sites": 31, "undetermined": 6, "minutes": 45}
 {"task_id": "Tba0b851b2b0c", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "S.pyObject.rewards |> py2df: py2df is a repository function"}
 {"task_id": "T5059c4f63ebe", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "Ta576e1d9b5c5", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 20}
+{"task_id": "T9500f9af5aba", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 3, "notes": "ds[\"does_not_exist\"] is a keyed lookup by a string on a repository NCDataset; NCDataset(...) do is a repository constructor"}
+{"task_id": "T7caa64db5257", "status": "labelled", "sites": 1, "undetermined": 2, "minutes": 12}
+{"task_id": "T384e1324c3d8", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "docstring and struct declarations only"}
+{"task_id": "T620075d506f9", "status": "nosite", "rules": ["R-EXCL-3", "R-EXCL-11"], "minutes": 3, "notes": "inner constructor new(...) with literal/size constructions ([0 0], [:Q, :E], Dict(), [], Array{Float64}(undef, 0, 2)) and an external DataFrame constructor"}

@@ -32,3 +32,17 @@
 {"task_id": "T9b30fa78e26b", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-7"], "notes": "single call of a repository method"}
 {"task_id": "T97337a763930", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 6}
 {"task_id": "T794c14116b4e", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "T132374f0830a", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 14}
+{"task_id": "T48659fc250b9", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-2"], "notes": "lhs: I? \u2014 flatMap on an Optional"}
+{"task_id": "T7058580c8681", "status": "nosite", "minutes": 2, "rules": ["R-EXCL-5"], "notes": "viewControllersCount is a repository property of KSNavigationController (not a sequence query on a sequence value); String(count) formats an Int"}
+{"task_id": "T04cd4d2830ba", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-7"], "notes": "PreferenceKey.reduce definition on CGFloat values (the name reduce is a declaration, not a fold over a sequence)"}
+{"task_id": "T49dd05774445", "status": "nosite", "minutes": 1, "notes": "empty method"}
+{"task_id": "T729516240692", "status": "nosite", "minutes": 3, "rules": ["R-STATUS-1", "R-STATUS-2", "R-EXCL-7"], "notes": "pages.count: PageContainer is a repository View struct with a stored count field, no iteration protocol or subscript (not a sequence, R-STATUS-1.1)"}
+{"task_id": "T1d7e54fad5cd", "status": "nosite", "minutes": 1, "notes": "integer arithmetic and a navigation call; no sequence candidate"}
+{"task_id": "Tbf91c37952b7", "status": "labelled", "sites": 0, "undetermined": 3, "minutes": 9}
+{"task_id": "T6ef5ae8599c0", "status": "nosite", "minutes": 1, "rules": ["R-EXCL-7"], "notes": "super call and a repository method call"}
+{"task_id": "T78bd59d7b78f", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
+{"task_id": "T1c5e7a2f2675", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5}
+{"task_id": "T9e69363c9795", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "Tf20e84b3431a", "status": "nosite", "minutes": 4, "rules": ["R-EXCL-7"], "notes": "backing.withUnsafeBytes resolves to the repository method NIOSSLSecureBytes.Backing.withUnsafeBytes (NIOSSLSecureBytes.swift:353); constantTimeCompare is a repository function (SafeCompare.swift:17): R-EXCL-7a"}
+{"task_id": "Te7e578996c31", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 8}

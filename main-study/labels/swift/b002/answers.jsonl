@@ -27,3 +27,20 @@
 {"task_id": "T772371f29af7", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 9}
 {"task_id": "T7070c29e17b7", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 9}
 {"task_id": "T32d42b9211e4", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty initialiser"}
+{"task_id": "T247222c94c8f", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 4, "notes": "dropFirst/filter/map/sink on manager.$currentPage, a Combine Published publisher (R-EXCL-2 reactive publishers)"}
+{"task_id": "Tff222162f63b", "status": "labelled", "sites": 0, "undetermined": 2, "minutes": 8}
+{"task_id": "Taba370fee14c", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
+{"task_id": "T0384874b7db7", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty method"}
+{"task_id": "T80b9be4f1083", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "Tbe3adaf4c723", "status": "nosite", "rules": [], "minutes": 3, "notes": "CGRect geometry and UIBezierPath drawing calls; no sequence candidate"}
+{"task_id": "T00664d897285", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 9}
+{"task_id": "T33154e51660d", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 12}
+{"task_id": "T888ad8aff94d", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 7}
+{"task_id": "Tbfb816f7e253", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T22d10b15aa3a", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 16}
+{"task_id": "T4c2157392001", "status": "nosite", "rules": [], "minutes": 1, "notes": "enum state toggle"}
+{"task_id": "T157c321e8419", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "T26e660f7cacb", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 9}
+{"task_id": "Tbda3da21d2dd", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "Tb52963910de1", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1, "notes": "imports and one call of a repository function"}
+{"task_id": "T8eb182fac421", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 12}

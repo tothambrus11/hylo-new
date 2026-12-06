@@ -9,3 +9,8 @@
 {"task_id": "Td6e1fd9b582d", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-1"], "minutes": 3, "notes": "parse_provider is a repository function; get(FALLBACKS, p, ()) is a keyed Dict lookup"}
 {"task_id": "Tac0b5c6451b9", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "line ranges hold only an export, a struct definition and docstrings"}
 {"task_id": "Tcbfd35df02ac", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10}
+{"task_id": "T6c13b13b204c", "status": "nosite", "rules": ["R-EXCL-9", "R-CANON-20"], "minutes": 2, "notes": "y*(dd.c - dd.a) + dd.a is scalar arithmetic: the other operand of * is a Real (PertBeta{T<:Real} fields), not a string"}
+{"task_id": "Tb01d11302113", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "T519eed5fa82d", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 20}
+{"task_id": "T88373f937f25", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 9}
+{"task_id": "T18f50efc7929", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}

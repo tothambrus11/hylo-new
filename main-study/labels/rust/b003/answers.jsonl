@@ -12,3 +12,17 @@
 {"task_id": "Tfa550871cfb9", "status": "labelled", "sites": 1, "undetermined": 8, "minutes": 25}
 {"task_id": "Tabbb93d81502", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 8}
 {"task_id": "T39b5cb850114", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T7ddab9a109ed", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 5}
+{"task_id": "T9f2abcfcae0c", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 4, "notes": "type declarations, impl headers, use items, const [23; 16] literal construction; lines 3706-3711 are inside a raw string literal"}
+{"task_id": "T44a4b71ccac5", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
+{"task_id": "T125d8feadc5a", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "call of repository test helper assert_eq with a type_path! macro (repo) result and a literal"}
+{"task_id": "T6fcf6cc136ed", "status": "nosite", "rules": ["R-EXCL-2", "R-EXCL-7"], "minutes": 2, "notes": "Option::map / ok_or_else on DateTime::from_timestamp result; repository functions"}
+{"task_id": "T6327b5fcf403", "status": "nosite", "rules": ["R-EXCL-2", "R-EXCL-11"], "minutes": 3, "notes": "one tonic Streaming::message() call (not a sequence-operation name; unlisted third-party) and Option/Result expect"}
+{"task_id": "T228da7ef6fdc", "status": "nosite", "rules": ["R-EXCL-12", "R-CANON-0", "R-EXCL-7"], "minutes": 4, "notes": "data.chars() (identity adaptor) passed unconsumed to repository method encode_iterator: nothing remains after R-CANON-0"}
+{"task_id": "T8a441b1fa7b7", "status": "nosite", "rules": [], "minutes": 1, "notes": "atomic load only; no candidate"}
+{"task_id": "T8d47d5108477", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T83c6a2597611", "status": "labelled", "sites": 0, "undetermined": 3, "minutes": 10, "notes": "LAST_FETCH_HAS_CF.get() on Cell<bool>: non-sequence row (not_site)"}
+{"task_id": "Tb4f229d368f0", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 2, "notes": "Option::as_ref / ok_or on self.template"}
+{"task_id": "T8251cc0d29d0", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T959783605e76", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "array literal of 64 UnsafeCell::new(vec![]) constructions"}
+{"task_id": "T1df752cac6db", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 5}

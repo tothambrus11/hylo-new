@@ -14,3 +14,9 @@
 {"task_id": "T3797059fe385", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
 {"task_id": "T5a9b12829008", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "serde_json::from_str is parsing (R-EXCL-5)"}
 {"task_id": "Teda417eb053f", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 20, "notes": "v[..] on serde_json::Value (tables: not a sequence); to_string copies/literals (R-EXCL-3); from_str/to_string parsing/serialisation (R-EXCL-5); read_to_string I/O; items(&opts) passes the container"}
+{"task_id": "Tb3a9df0537af", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 6}
+{"task_id": "Tfcf857ac1e0c", "status": "labelled", "sites": 21, "undetermined": 0, "minutes": 30}
+{"task_id": "Td165248cb6c6", "status": "nosite", "rules": [], "minutes": 2, "notes": "use items, extern crate, struct definitions with derives; no candidate"}
+{"task_id": "T2f4a3d315976", "status": "labelled", "sites": 11, "undetermined": 0, "minutes": 22, "notes": "read_to_string I/O, Vec::with_capacity construction, println formatting, gl calls: not sites"}
+{"task_id": "Taa97892e16fc", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "repository method call and a borrow of a field returned (container itself)"}
+{"task_id": "Tb55065fa3591", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 10, "notes": "Path/PathBuf operations are not sequences (tables); string != format! comparisons (R-EXCL-5); array literal construction (R-EXCL-3)"}

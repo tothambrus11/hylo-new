@@ -20,3 +20,23 @@
 {"task_id": "T224a1b73d9cd", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "alterer.alter(value:) is a repository protocol method; optional unwrapping only."}
 {"task_id": "Ta1415cbe3336", "status": "nosite", "minutes": 1, "notes": "Field assignment; no candidate."}
 {"task_id": "T3b88ce876607", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 8}
+{"task_id": "Tebbcfd3e2805", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "Te9f94a3fe982", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 12}
+{"task_id": "Tc76b3fe36a12", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T7f98d225b40f", "status": "nosite", "minutes": 1, "notes": "UIImageView set-up closure; no candidate."}
+{"task_id": "T551c98514da8", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 10}
+{"task_id": "T1c6c16e07e19", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1, "notes": "Call of a repository function."}
+{"task_id": "T7ffe2fc4a744", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1, "notes": "Optional bindings and a delegate (repository protocol) call."}
+{"task_id": "T3ac3dd91cc7a", "status": "labelled", "sites": 0, "undetermined": 6, "minutes": 10}
+{"task_id": "Td4c133b03147", "status": "labelled", "sites": 0, "undetermined": 3, "minutes": 10}
+{"task_id": "T1b3b3b78ccdf", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "Test body calls repository helpers and XCTest; no candidate."}
+{"task_id": "Tc9eb6a6c96b6", "status": "labelled", "sites": 0, "undetermined": 2, "minutes": 8}
+{"task_id": "Tafc535a13e5c", "status": "nosite", "minutes": 1, "notes": "Initialiser with field assignments; no candidate."}
+{"task_id": "T7182546106f6", "status": "nosite", "minutes": 1, "notes": "Initialiser call with scalars; no candidate."}
+{"task_id": "T5e889dcfc9d4", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
+{"task_id": "T95de7e8be597", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 8}
+{"task_id": "T8e5216afb43f", "status": "nosite", "minutes": 1, "notes": "viewWithTag and a cast; no candidate."}
+{"task_id": "T81cf651b89e9", "status": "nosite", "minutes": 3, "notes": "Protocol, struct and initialiser declarations; no candidate in the given line ranges."}
+{"task_id": "Te38ec7a982d1", "status": "nosite", "minutes": 5, "notes": "CoreAudio calls; & arguments pass scalars and structs (not arrays), so no raw_view; no candidate."}
+{"task_id": "T765f6af0a4d5", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
+{"task_id": "T2308cb18f999", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1, "notes": "Calls of a repository function log(); no candidate."}

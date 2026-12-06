@@ -12,3 +12,8 @@
 {"task_id":"T4d4fe7392c8e","status":"labelled","sites":0,"undetermined":2,"minutes":6}
 {"task_id":"T396184d168ac","status":"labelled","sites":4,"undetermined":0,"minutes":10}
 {"task_id":"Te4aad5f0dd81","status":"labelled","sites":0,"undetermined":1,"minutes":8}
+{"task_id":"T5546c3045b75","status":"labelled","sites":3,"undetermined":0,"minutes":8}
+{"task_id":"T7502d813ce23","status":"labelled","sites":12,"undetermined":0,"minutes":20,"notes":"stream::iter, flatten_unordered, flat_map_unordered, StreamExt take/map/collect are defined in this repository (futures-rs): R-EXCL-7a"}
+{"task_id":"Te7360ed90715","status":"labelled","sites":14,"undetermined":0,"minutes":14}
+{"task_id":"T866d31723c67","status":"labelled","sites":1,"undetermined":0,"minutes":3}
+{"task_id":"T28ccce24a231","status":"labelled","sites":1,"undetermined":1,"minutes":10}
