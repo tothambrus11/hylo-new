@@ -1,6 +1,6 @@
 # D3 Sampling design (all four languages)
 
-Status: **version 1, provisional** (written 2026-12-06). This document governs the
+Status: **version 2, provisional** (2026-12-06). This document governs the
 frames for C++, Rust, Swift and Julia (`frames/*.md`) and every draw from them.
 Changes after the pilot are recorded in the change log at the end; nothing below may
 be changed after the main-study draw without a logged deviation.
@@ -456,30 +456,98 @@ commit date (when cloned), and the frame snapshot hash.
 
 ---
 
-## 7. Two-phase structure
+## 7. Multi-phase structure and site-level sampling for labels
 
-- **Phase 1 (all sampled units)**: clone, size count, proxy analyzers (token,
-  syntax tree, syntax plus local inference). Additionally a **build attempt** with
-  a fixed recipe and time budget (Rust `cargo check`, Swift `swift build` on Linux
-  or macOS CI, Julia `Pkg.instantiate` + precompile, C++ CMake configure with
-  compile-commands export) is made on every unit if the per-unit cost measured in the
-  pilot allows; otherwise only on the phase-2 subsample.
-- **Phase 2 (random subsample)**: within each phase-1 stratum, the units with the
-  smallest second PRN `v_i = sha256(f"{seed}|phase2|{language}|{url}")` are
-  selected, `m_h` per stratum (pilot: at least 10 per language, `m_h` proportional to
-  `n_h`, at least 2 per stratum). Phase-2 inclusion probability is
-  `pi_i * m_h / n_h`. **Every phase-2 unit gets the full type-resolved analysis
-  attempt; failures are not replaced**; the failure stage (dependency resolution,
-  configure, compile, analyzer crash, platform unavailable) is the recorded outcome.
-- **Comparisons** between buildable and unbuildable units (using phase-1 data for
-  both): proxy-estimated site densities and capability shares, size, age, era,
-  domain, organisation type, number of dependencies, platform-specificity
-  (Apple-only, Windows-only). The buildability bias of a full-analyzer-only
-  estimate is estimated as (difference in proxy metric) x (unbuildable share).
-- **Calibration** of proxies against the full analyzer uses buildable phase-2
-  units; transport of the calibration to unbuildable units is an assumption, tested
-  with **hand-labelled gold sites drawn from unbuildable units** (labelling needs no
-  build).
+Revised after the prior-work scan (`PLAN.md` D5 revised; methods-lessons section 0.2,
+S1, S2, S5, S7). The v1 draft calibrated the proxies against the full analyzer and
+used labels only to test transport; that is dropped. **Double-labelled sites are the
+reference standard; the full analyzer is a second, better proxy whose accuracy is
+measured against the labels.** I agree with this change: the full analyzer can only
+run where the build succeeds, so it cannot be a reference for unbuildable
+repositories (positivity), whereas labelling reads source and reaches every
+repository.
+
+### 7.1 Repository phases
+
+- **Phase 1 (every sampled repository)**: clone, file-level language attribution,
+  deduplication (5.1), size count, the cheap proxy rungs, and a **build attempt**
+  with a fixed recipe, toolchain and time budget (Rust `cargo check`; Swift
+  `swift build` on Linux, and macOS CI for Apple-only packages; Julia
+  `Pkg.instantiate` + precompile; C++ CMake/Meson configure with compile-commands
+  export). The build attempt is now mandatory for every unit, because build status
+  is a stratification variable for labelling (7.2) and the build-status comparison
+  needs it everywhere (methods-lessons S11). Outcome: `BUILD-OK` or `BUILD-FAIL`
+  with failure stage (dependency resolution, configure, compile, platform
+  unavailable, timeout), toolchain version and log. Build failures are never
+  replaced.
+- **Phase 2 (random subsample, full analyzer)**: within each phase-1 stratum, the
+  units with the smallest second PRN `v_i = sha256(f"{seed}|phase2|{language}|{url}")`,
+  `m_h` per stratum (pilot: at least 10 per language, `m_h` proportional to `n_h`, at
+  least 2 per stratum). Phase-2 inclusion probability `pi_i * m_h / n_h`. The draw
+  does **not** look at build status; units whose build failed get outcome
+  `FULL-NA-BUILD` (an outcome, not a replacement), so the phase-2 sample estimates
+  the full analyzer's reach as well as its accuracy. Cost-optimal sizing of phase 2
+  versus labelling for the main study follows Tenenbein's double-sampling
+  allocation using pilot costs (methods-lessons S2).
+- **Comparisons** between buildable and unbuildable units, using data that exist for
+  both: proxy-estimated site densities and capability shares, **label-based**
+  capability shares (7.2), size, age, era, domain, organisation type, dependency
+  count, platform-specificity. Every estimate is also reported by build status.
+
+### 7.2 Phase 3: site samples for double labelling
+
+Labels come from **all phase-1 repositories regardless of build status**. Two site
+samples are drawn per repository, because precision needs proxy-detected sites and
+recall needs code the proxy may have missed.
+
+**Sample A (proxy-detected sites; precision and the confusion matrix).**
+- Population: in-scope sites (primary scope of 5.1, non-test and test regions both
+  eligible, region recorded) detected by the **syntax-tree proxy rung**, which runs
+  on every repository. Each site carries the proxy-predicted needed-capability class
+  `c` in {single pass, multipass, bidirectional, random access, unknown}.
+- Strata: repository `i` x predicted class `c`; build status is a property of `i`, so
+  stratification by build status is implied, and with every phase-1 repository
+  included both build groups are covered in proportion to their numbers. If the
+  pilot shows one build group below 25% of repositories, the main study oversamples
+  that group's repositories at the labelling phase (third-phase PRN draw of
+  repositories within build status) and weights back.
+- Allocation: a fixed budget of `k = 10` sites per repository (all sites if fewer),
+  spread **equally across the predicted classes present** in that repository, with
+  any remainder going to the classes with most sites; this oversamples proxy-rare
+  classes (bidirectional, random access) as S7 recommends and spreads labels over
+  many repositories rather than many sites in few (S5).
+- Within each repository x class cell, `k_ic` sites are chosen by smallest PRN
+  `sha256(f"{seed}|siteA|{language}|{url}|{site_id}")`, where `site_id` is the
+  file path, byte offset and proxy version. Conditional inclusion probability
+  `pi_{j|i} = k_ic / M_ic` (`M_ic` = proxy-detected sites of class `c` in repo `i`);
+  overall `pi_j = pi_i * pi_{j|i}`; weight `1 / pi_j`.
+- Pilot size: up to 400 sites per language (40 repositories x 10).
+
+**Sample B (random code regions; recall / missed sites).**
+- In each repository, `r = 3` in-scope source lines are drawn by PRN
+  (`sha256(f"{seed}|siteB|{language}|{url}|{path}:{line}")`, smallest three over all
+  in-scope non-blank lines); the enclosing function (or a 50-line window for
+  top-level code) is the labelling unit, and the labellers mark **every**
+  traversal site in it, whether the proxy found it or not.
+- Inclusion probability of function `f` with `len_f` lines in repo `i`:
+  `1 - C(L_i - len_f, 3) / C(L_i, 3)`, about `3 len_f / L_i`; stored per unit. Duplicate
+  draws of the same function count once.
+- Pilot size: 120 functions per language. These give detection recall of each proxy
+  rung and of the full analyzer, and an independent estimate of site density.
+
+**Labelling protocol.** Two independent labellers per site (automated agents in the
+preliminary phase per revised D5, with a human spot-check of a random 10% of sites,
+stratified by class, before the main study relies on the codebook). Labellers see
+source only, not proxy output or build status. Agreement is reported as
+Krippendorff's alpha, raw agreement and per-class agreement (S9). Disagreements are
+adjudicated and the adjudicated label is the reference.
+
+**Estimation.** Proxy and full-analyzer error (precision, recall, confusion matrix)
+are estimated with the site weights above, **separately by build status**, with
+repository-clustered intervals (S5). Prevalence correction uses confusion-matrix
+estimates stratified by the covariates that drive error (S3); regressions on
+covariates use design-based prediction-powered estimators with the known label
+inclusion probabilities (S4).
 
 ---
 
@@ -496,7 +564,7 @@ sample probably shows more advanced/generic protocol use than the target populat
 | B2 | **Registry coverage**: libraries over applications | up (library code is more generic) | application and host-level frame domains; lib/app covariate; report by lib/app |
 | B3 | **Survivorship**: only code still online on the freeze date | up or unknown (abandoned code removed) | E8 keeps archived; record dead-link rate per stratum (E10); Software Heritage archive could recover deleted repos as a sensitivity check |
 | B4 | **Popularity**: selecting by stars/downloads favours polished, expert code | up | explicit long-tail stratum, tiers as strata with weights; never sample by stars alone |
-| B5 | **Buildability**: full analysis only on code that builds | probably up (well-maintained code builds) | build failure recorded as outcome; phase-1 proxies on all; buildable-vs-unbuildable comparison (section 7) |
+| B5 | **Buildability**: full analysis only on code that builds | probably up (well-maintained code builds) | build attempt on every unit, failure recorded as outcome; labels drawn from all repositories regardless of build status (7.2); estimates reported by build status |
 | B6 | **Expert-author skew**: registry and popular code written by protocol experts | up | expert-involvement covariate; report with and without flagged repos; long tail |
 | B7 | **Corporate open-source skew**: companies open-source infrastructure, not product code | domain-dependent | org-type and industry covariates; report by org type |
 | B8 | **Multiplicity**: many packages per repository, same repo in many sources | up for workspace-heavy expert projects | aggregation to repository unit; disjoint frame domains |
@@ -513,11 +581,17 @@ sample probably shows more advanced/generic protocol use than the target populat
 | B19 | **Non-response** (clone failures, huge repositories) | up if large monorepos fail | `NR` codes, weighting-class adjustment, second-stage subsampling for large repos |
 | B20 | **Second-stage subsampling** inside huge repositories | small; variance | recorded second-stage weights |
 | B21 | **Analyzer coverage differs by language/idiom** (macros in Rust, Julia dynamic dispatch) | site detection, not sampling; interacts with B5 | validation (D5): precision/recall per stratum, differential-error tests |
-| B22 | **Ecosystem tooling defaults** (e.g. SPI only lists packages that build on its CI) | up (buildable, maintained) | recorded in the Swift frame; compare SPI with host-level Swift |
+| B22 | **Ecosystem tooling defaults** (registry admission rules, CI-based indexing) | up (maintained, conventional layout) | recorded per frame |
 | B23 | **Researcher degrees of freedom** in strata and rules | any | this document frozen before the main draw; deviations logged |
 | B24 | **Download inflation** by CI and bots | affects tiering only | downloads only for tiering and a sensitivity weighting; `D_i` is the standard |
 | B25 | **Record-linkage error** in the expert flag | attenuates covariate effects (false negatives) or creates spurious ones (false positives) | precision measured by hand verification; report flag effects with error bounds |
 | B26 | **Selection on outcome** (strata related to protocol usage) | any | strata limited to metadata unrelated to code content |
+| B27 | **Prolific-owner clustering**: a few owners publish hundreds of small or generated packages (SPI: one Google organisation 238 generated API clients, one individual 158 packages; crates.io: single SDK repositories with 400-700 crates are aggregated to one unit, but many separate repos per owner are not) | toward the style of those owners | owner recorded for every unit; owner concentration and an owner-clustered design effect reported; no per-owner cap in selection (it would make `pi_i` depend on the draw) |
+| B28 | **Build-filtered frame** (SPI admits only packages that compiled at submission; methods-lessons F4) | probably up (well-maintained, conventional code) and hides the build-failure share | host-level Swift stratum as a complement; build rate and proxy metrics compared between SPI and host-level strata |
+| B29 | **Star gating** in third-party indexes (GHS, SEART: >= 10 stars; methods-lessons F2, F3) | up (popular, engineered) | not used as frames; long tail from ungated registries and Software Heritage |
+| B30 | **Recent publishing surge** (crates.io: about 35% of eligible units first published in 2026; Swift and Julia smaller) | toward whatever the newcomers write; possibly machine-generated code | first-release year recorded; per-repository estimates reported by first-release year; consider it as an implicit stratum in the main study |
+| B31 | **Vendored and cross-sample duplicate files** dominating per-LOC weights (methods-lessons F9, risk 4) | toward the vendored libraries' style | rule 5.1; report with and without |
+| B32 | **Label sample covers only proxy-detected sites** | overstates precision, hides misses | Sample B (random regions) for recall |
 
 ---
 
@@ -593,7 +667,11 @@ main study:
 5. proxy-versus-full agreement and the variance of calibration error;
 6. provisional-label accuracy (domain, lib/app) and labeller kappa;
 7. expert-flag linkage precision;
-8. the share of total `D` in the top `K` (to set the take-all stratum).
+8. the share of total `D` in the top `K` (to set the take-all stratum);
+9. labeller agreement per class, proxy and full-analyzer error by build status, and
+   labelling cost per site (to size phase 3 against phase 2, S2);
+10. vendored and duplicate line shares, and how much the with/without-duplicates
+   estimates differ per weighting.
 
 Main sample size per language and estimand:
 `n = (sum_h W_h S_h)^2 / (e^2 / z^2 + sum_h W_h S_h^2 / N)`, inflated by the design
@@ -610,6 +688,35 @@ main draw. Pilot results are exploratory only.
 
 ---
 
+## 11. Relation to the prior-work lessons
+
+`prior-work/methods-lessons.md` items this design relies on: F1 (populations written
+down, section 1.1), F2/F3 (no star gating; stars only as tie-break, 4.6 and 3),
+F4 (SPI is build-filtered; host-level complement, 3 and B28), F5 (dated snapshots,
+Software Heritage for the host-level listing, 6.1), F7 (is-this-software screen with
+measured error, 5.1), F8 (domain labels only as implicit strata until their accuracy
+per popularity tier is measured; 4.1, 10), F9 (three-level deduplication with and
+without, 5.1), F10 (stratified random sampling with weights, 6), F11 (per-file
+language attribution, 5), F12 (open source is not industry, 1.1 and B1), S1 (labels
+as reference standard, 7), S2 (Tenenbein allocation, 7.1), S3/S4 (stratified
+correction, PPI, 7.2), S5/S7 (labels spread over repositories, rare classes
+oversampled, 7.2), S9 (agreement statistics, 7.2), S11 (build outcomes, 7.1).
+Points where this design goes beyond or differs from the lessons, with reasons:
+- Stars as a tie-breaker for Swift and Julia tiers (4.6): permitted by F2, but it
+  means the Swift T3/T4 boundary is a star boundary; flagged here for review.
+- F8 accuracy is to be measured per popularity tier: the pilot's equal allocation
+  across tiers (6.3) gives 10 units per tier per language for that, which is thin;
+  domain-label accuracy per tier is therefore pooled across languages in the pilot.
+- F6 (C++ solved-build strata) is the colleague's frame; the same "report per
+  stratum" rule applies to the SPI stratum of Swift and is adopted for all
+  registry strata.
+
 ## Change log
 - v1 (2026-12-06): first version, written before the frames were finished; the
   numbers in section 6.3 and the size threshold are provisional.
+- v2 (2026-12-06): after the prior-work scan and revised D5: SPI recorded as
+  build-filtered (3, B28); no-star-gating rule (3, 4.6); popularity tiers use a
+  lexicographic tie-breaker (4.6); per-file language attribution and three-level
+  deduplication with and without (5, 5.1); section 7 rewritten: labels are the
+  reference standard, build attempt on every unit, site-level samples A and B with
+  inclusion probabilities (7.2); biases B27-B32; section 11.
