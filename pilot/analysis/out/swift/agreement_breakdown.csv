@@ -1,0 +1,25 @@
+dimension,value,n_pairs,clusters,kind_family,stages.ops,needed_class,required.all_axes,all_listed
+confidence (lower of the two),high,40,24,1.0000,1.0000,1.0000,1.0000,1.0000
+confidence (lower of the two),low,5,5,1.0000,1.0000,0.8000,0.0000,0.0000
+confidence (lower of the two),medium,57,29,1.0000,0.9649,0.9474,0.9298,0.7895
+judgement case,J1,3,3,1.0000,1.0000,1.0000,1.0000,0.6667
+judgement case,J13,6,6,1.0000,1.0000,0.8333,0.8333,0.6667
+judgement case,J15,2,2,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J16,6,5,1.0000,0.6667,1.0000,1.0000,0.6667
+judgement case,J17,1,1,1.0000,1.0000,1.0000,0.0000,0.0000
+judgement case,J21,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J22,4,4,1.0000,1.0000,0.7500,0.0000,0.0000
+judgement case,J24,1,1,1.0000,1.0000,0.0000,0.0000,0.0000
+judgement case,J27,1,1,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J6,1,1,1.0000,1.0000,0.0000,0.0000,0.0000
+judgement case,J8,3,3,1.0000,1.0000,1.0000,1.0000,1.0000
+judgement case,J9,1,1,1.0000,1.0000,0.0000,0.0000,0.0000
+judgement case flagged,any J,27,21,1.0000,0.9259,0.8519,0.7037,0.5556
+judgement case flagged,none,75,32,1.0000,1.0000,1.0000,0.9867,0.9333
+kind family (L1),access,49,24,1.0000,1.0000,1.0000,1.0000,0.9388
+kind family (L1),all except access,53,31,1.0000,0.9623,0.9245,0.8302,0.7358
+kind family (L1),library,44,26,1.0000,0.9545,0.9318,0.8409,0.7500
+kind family (L1),loop,8,8,1.0000,1.0000,0.8750,0.8750,0.7500
+kind family (L1),recursion,1,1,1.0000,1.0000,1.0000,0.0000,0.0000
+known systematic split,code role: capitalised Examples/Example/Demo directory (Swift),4,3,1.0000,1.0000,1.0000,1.0000,0.0000
+known systematic split,none,98,35,1.0000,0.9796,0.9592,0.9082,0.8673

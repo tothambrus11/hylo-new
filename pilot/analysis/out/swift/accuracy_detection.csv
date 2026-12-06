@@ -1,0 +1,377 @@
+ref,level,measure,subgroup,value,est,lo,hi,n,clusters
+L1,P0,precision_A (exact anchor),all,all,0.9127,0.4728,0.9812,116,36
+L1,P0,precision_A (exact anchor),excluding access sites,kind_family != access,0.7601,0.2224,0.9944,51,31
+L1,P0,precision_A (exact anchor),build,failed,0.9998,0.9807,1.0000,20,7
+L1,P0,precision_A (exact anchor),build,not attempted,0.9068,0.3093,0.9789,58,18
+L1,P0,precision_A (exact anchor),build,ok,0.8385,0.6012,0.9977,38,11
+L1,P0,precision_A (exact anchor),domain,A,0.5806,0.1176,0.9993,33,10
+L1,P0,precision_A (exact anchor),domain,H,0.5378,0.1184,0.9319,25,8
+L1,P0,precision_A (exact anchor),domain,R,0.9949,0.4650,0.9994,58,18
+L1,P0,precision_A (same line),all,all,0.9135,0.4765,0.9816,116,36
+L1,P0,precision_A (same line),excluding access sites,kind_family != access,0.7634,0.2318,0.9998,51,31
+L1,P0,precision_A (same line),build,failed,0.9998,0.9807,1.0000,20,7
+L1,P0,precision_A (same line),build,not attempted,0.9068,0.3093,0.9789,58,18
+L1,P0,precision_A (same line),build,ok,0.9229,0.8367,0.9977,38,11
+L1,P0,precision_A (same line),domain,A,0.5806,0.1176,0.9993,33,10
+L1,P0,precision_A (same line),domain,H,0.5378,0.1184,0.9319,25,8
+L1,P0,precision_A (same line),domain,R,0.9959,0.4677,0.9995,58,18
+L1,P0,recall_B (exact anchor),all,all,0.8398,0.2416,0.9999,83,23
+L1,P0,recall_B (exact anchor),excluding access sites,kind_family != access,0.3134,0.0947,0.9331,41,17
+L1,P0,recall_B (exact anchor),build,failed,1.0000,1.0000,1.0000,12,5
+L1,P0,recall_B (exact anchor),build,not attempted,0.8277,0.1225,0.9935,57,14
+L1,P0,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L1,P0,recall_B (exact anchor),domain,A,0.5373,0.4389,1.0000,26,7
+L1,P0,recall_B (exact anchor),domain,H,0.3015,0.0064,1.0000,19,6
+L1,P0,recall_B (exact anchor),domain,R,0.9999,0.9926,1.0000,38,10
+L1,P0,recall_B (same line),all,all,0.8426,0.2489,1.0000,83,23
+L1,P0,recall_B (same line),excluding access sites,kind_family != access,0.3262,0.1038,0.9973,41,17
+L1,P0,recall_B (same line),build,failed,1.0000,1.0000,1.0000,12,5
+L1,P0,recall_B (same line),build,not attempted,0.8306,0.1254,0.9952,57,14
+L1,P0,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L1,P0,recall_B (same line),domain,A,0.5652,0.4389,1.0000,26,7
+L1,P0,recall_B (same line),domain,H,0.3015,0.0064,1.0000,19,6
+L1,P0,recall_B (same line),domain,R,1.0000,0.9937,1.0000,38,10
+L1,P0,precision_B (exact anchor),all,all,0.7298,0.6424,0.8795,99,25
+L1,P0,precision_B (exact anchor),excluding access sites,kind_family != access,0.6474,0.3380,0.8486,56,21
+L1,P0,precision_B (exact anchor),build,failed,0.8828,0.7785,1.0000,14,5
+L1,P0,precision_B (exact anchor),build,not attempted,0.7185,0.4238,0.8806,66,14
+L1,P0,precision_B (exact anchor),build,ok,0.8782,0.4479,0.9955,19,6
+L1,P0,precision_B (exact anchor),domain,A,0.6853,0.3041,0.7973,27,7
+L1,P0,precision_B (exact anchor),domain,H,0.9192,0.3478,0.9967,20,6
+L1,P0,precision_B (exact anchor),domain,R,0.7231,0.3141,0.9634,52,12
+L1,P1,precision_A (exact anchor),all,all,0.8760,0.4576,0.9625,138,36
+L1,P1,precision_A (exact anchor),excluding access sites,kind_family != access,0.7066,0.4037,0.9592,66,33
+L1,P1,precision_A (exact anchor),build,failed,0.7647,0.7126,0.9339,26,7
+L1,P1,precision_A (exact anchor),build,not attempted,0.8882,0.2616,0.9702,71,18
+L1,P1,precision_A (exact anchor),build,ok,0.7515,0.4867,0.9486,41,11
+L1,P1,precision_A (exact anchor),domain,A,0.5642,0.1313,0.9335,38,10
+L1,P1,precision_A (exact anchor),domain,H,0.4598,0.1012,0.9317,29,8
+L1,P1,precision_A (exact anchor),domain,R,0.9681,0.3954,0.9991,71,18
+L1,P1,precision_A (same line),all,all,0.8769,0.4645,0.9641,138,36
+L1,P1,precision_A (same line),excluding access sites,kind_family != access,0.7102,0.4053,0.9687,66,33
+L1,P1,precision_A (same line),build,failed,0.7666,0.7126,0.9903,26,7
+L1,P1,precision_A (same line),build,not attempted,0.8882,0.2616,0.9702,71,18
+L1,P1,precision_A (same line),build,ok,0.8257,0.6619,0.9602,41,11
+L1,P1,precision_A (same line),domain,A,0.5642,0.1313,0.9335,38,10
+L1,P1,precision_A (same line),domain,H,0.4598,0.1012,0.9317,29,8
+L1,P1,precision_A (same line),domain,R,0.9692,0.4333,0.9993,71,18
+L1,P1,recall_B (exact anchor),all,all,0.8340,0.2595,0.9883,83,23
+L1,P1,recall_B (exact anchor),excluding access sites,kind_family != access,0.3006,0.0969,0.7337,41,17
+L1,P1,recall_B (exact anchor),build,failed,0.6042,0.5811,1.0000,12,5
+L1,P1,recall_B (exact anchor),build,not attempted,0.8462,0.1680,0.9958,57,14
+L1,P1,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L1,P1,recall_B (exact anchor),domain,A,0.6961,0.6321,1.0000,26,7
+L1,P1,recall_B (exact anchor),domain,H,0.3122,0.0116,1.0000,19,6
+L1,P1,recall_B (exact anchor),domain,R,0.9687,0.5921,1.0000,38,10
+L1,P1,recall_B (same line),all,all,0.8416,0.2660,0.9919,83,23
+L1,P1,recall_B (same line),excluding access sites,kind_family != access,0.3370,0.1052,0.8295,41,17
+L1,P1,recall_B (same line),build,failed,0.7361,0.7207,1.0000,12,5
+L1,P1,recall_B (same line),build,not attempted,0.8462,0.1680,0.9958,57,14
+L1,P1,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L1,P1,recall_B (same line),domain,A,0.6961,0.6321,1.0000,26,7
+L1,P1,recall_B (same line),domain,H,0.3122,0.0116,1.0000,19,6
+L1,P1,recall_B (same line),domain,R,0.9791,0.7279,1.0000,38,10
+L1,P1,precision_B (exact anchor),all,all,0.9871,0.8685,0.9996,81,24
+L1,P1,precision_B (exact anchor),excluding access sites,kind_family != access,0.8706,0.7835,0.9955,34,16
+L1,P1,precision_B (exact anchor),build,failed,0.8180,0.5414,1.0000,13,5
+L1,P1,precision_B (exact anchor),build,not attempted,0.9974,0.9635,1.0000,51,12
+L1,P1,precision_B (exact anchor),build,ok,0.9265,0.4346,0.9896,17,7
+L1,P1,precision_B (exact anchor),domain,A,0.9922,0.3578,1.0000,21,7
+L1,P1,precision_B (exact anchor),domain,H,0.9577,0.6017,0.9991,20,6
+L1,P1,precision_B (exact anchor),domain,R,0.9889,0.8103,1.0000,40,11
+L1,P2,precision_A (exact anchor),all,all,0.9013,0.5341,0.9732,128,36
+L1,P2,precision_A (exact anchor),excluding access sites,kind_family != access,0.7086,0.4058,0.9592,65,33
+L1,P2,precision_A (exact anchor),build,failed,0.7647,0.7126,0.9339,26,7
+L1,P2,precision_A (exact anchor),build,not attempted,0.9165,0.3532,0.9783,62,18
+L1,P2,precision_A (exact anchor),build,ok,0.7647,0.5003,0.9523,40,11
+L1,P2,precision_A (exact anchor),domain,A,0.6345,0.1710,0.9577,35,10
+L1,P2,precision_A (exact anchor),domain,H,0.5450,0.1200,0.9613,26,8
+L1,P2,precision_A (exact anchor),domain,R,0.9695,0.4691,0.9991,67,18
+L1,P2,precision_A (same line),all,all,0.9022,0.5420,0.9735,128,36
+L1,P2,precision_A (same line),excluding access sites,kind_family != access,0.7123,0.4074,0.9687,65,33
+L1,P2,precision_A (same line),build,failed,0.7666,0.7126,0.9903,26,7
+L1,P2,precision_A (same line),build,not attempted,0.9165,0.3532,0.9783,62,18
+L1,P2,precision_A (same line),build,ok,0.8401,0.6692,0.9754,40,11
+L1,P2,precision_A (same line),domain,A,0.6345,0.1710,0.9577,35,10
+L1,P2,precision_A (same line),domain,H,0.5450,0.1200,0.9613,26,8
+L1,P2,precision_A (same line),domain,R,0.9706,0.5249,0.9993,67,18
+L1,P2,recall_B (exact anchor),all,all,0.8340,0.2595,0.9883,83,23
+L1,P2,recall_B (exact anchor),excluding access sites,kind_family != access,0.3006,0.0969,0.7337,41,17
+L1,P2,recall_B (exact anchor),build,failed,0.6042,0.5811,1.0000,12,5
+L1,P2,recall_B (exact anchor),build,not attempted,0.8462,0.1680,0.9958,57,14
+L1,P2,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L1,P2,recall_B (exact anchor),domain,A,0.6961,0.6321,1.0000,26,7
+L1,P2,recall_B (exact anchor),domain,H,0.3122,0.0116,1.0000,19,6
+L1,P2,recall_B (exact anchor),domain,R,0.9687,0.5921,1.0000,38,10
+L1,P2,recall_B (same line),all,all,0.8416,0.2660,0.9919,83,23
+L1,P2,recall_B (same line),excluding access sites,kind_family != access,0.3370,0.1052,0.8295,41,17
+L1,P2,recall_B (same line),build,failed,0.7361,0.7207,1.0000,12,5
+L1,P2,recall_B (same line),build,not attempted,0.8462,0.1680,0.9958,57,14
+L1,P2,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L1,P2,recall_B (same line),domain,A,0.6961,0.6321,1.0000,26,7
+L1,P2,recall_B (same line),domain,H,0.3122,0.0116,1.0000,19,6
+L1,P2,recall_B (same line),domain,R,0.9791,0.7279,1.0000,38,10
+L1,P2,precision_B (exact anchor),all,all,0.9871,0.8685,0.9996,81,24
+L1,P2,precision_B (exact anchor),excluding access sites,kind_family != access,0.8706,0.7398,0.9972,35,17
+L1,P2,precision_B (exact anchor),build,failed,0.8180,0.5414,1.0000,13,5
+L1,P2,precision_B (exact anchor),build,not attempted,0.9974,0.9635,1.0000,51,12
+L1,P2,precision_B (exact anchor),build,ok,0.9265,0.4346,0.9896,17,7
+L1,P2,precision_B (exact anchor),domain,A,0.9922,0.3578,1.0000,21,7
+L1,P2,precision_B (exact anchor),domain,H,0.9577,0.6017,0.9991,20,6
+L1,P2,precision_B (exact anchor),domain,R,0.9889,0.8103,1.0000,40,11
+L1,P3,precision_A (exact anchor),all,all,0.9380,0.5640,0.9924,122,36
+L1,P3,precision_A (exact anchor),excluding access sites,kind_family != access,0.7621,0.4112,0.9928,63,33
+L1,P3,precision_A (exact anchor),build,failed,0.9949,0.7126,0.9995,25,7
+L1,P3,precision_A (exact anchor),build,not attempted,0.9352,0.4104,0.9889,58,18
+L1,P3,precision_A (exact anchor),build,ok,0.7828,0.5034,0.9796,39,11
+L1,P3,precision_A (exact anchor),domain,A,0.6649,0.1717,0.9999,33,10
+L1,P3,precision_A (exact anchor),domain,H,0.6513,0.1246,0.9992,25,8
+L1,P3,precision_A (exact anchor),domain,R,0.9953,0.4857,0.9996,64,18
+L1,P3,precision_A (same line),all,all,0.9389,0.5705,0.9933,122,36
+L1,P3,precision_A (same line),excluding access sites,kind_family != access,0.7660,0.4177,0.9983,63,33
+L1,P3,precision_A (same line),build,failed,0.9974,0.7126,1.0000,25,7
+L1,P3,precision_A (same line),build,not attempted,0.9352,0.4104,0.9889,58,18
+L1,P3,precision_A (same line),build,ok,0.8600,0.6720,0.9955,39,11
+L1,P3,precision_A (same line),domain,A,0.6649,0.1717,0.9999,33,10
+L1,P3,precision_A (same line),domain,H,0.6513,0.1246,0.9992,25,8
+L1,P3,precision_A (same line),domain,R,0.9964,0.5582,0.9998,64,18
+L1,P3,recall_B (exact anchor),all,all,0.8340,0.2595,0.9883,83,23
+L1,P3,recall_B (exact anchor),excluding access sites,kind_family != access,0.3006,0.0969,0.7337,41,17
+L1,P3,recall_B (exact anchor),build,failed,0.6042,0.5811,1.0000,12,5
+L1,P3,recall_B (exact anchor),build,not attempted,0.8462,0.1680,0.9958,57,14
+L1,P3,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L1,P3,recall_B (exact anchor),domain,A,0.6961,0.6321,1.0000,26,7
+L1,P3,recall_B (exact anchor),domain,H,0.3122,0.0116,1.0000,19,6
+L1,P3,recall_B (exact anchor),domain,R,0.9687,0.5921,1.0000,38,10
+L1,P3,recall_B (same line),all,all,0.8416,0.2660,0.9919,83,23
+L1,P3,recall_B (same line),excluding access sites,kind_family != access,0.3370,0.1052,0.8295,41,17
+L1,P3,recall_B (same line),build,failed,0.7361,0.7207,1.0000,12,5
+L1,P3,recall_B (same line),build,not attempted,0.8462,0.1680,0.9958,57,14
+L1,P3,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L1,P3,recall_B (same line),domain,A,0.6961,0.6321,1.0000,26,7
+L1,P3,recall_B (same line),domain,H,0.3122,0.0116,1.0000,19,6
+L1,P3,recall_B (same line),domain,R,0.9791,0.7279,1.0000,38,10
+L1,P3,precision_B (exact anchor),all,all,0.9874,0.8685,0.9997,78,24
+L1,P3,precision_B (exact anchor),excluding access sites,kind_family != access,0.8740,0.7572,0.9992,32,16
+L1,P3,precision_B (exact anchor),build,failed,0.8180,0.5414,1.0000,13,5
+L1,P3,precision_B (exact anchor),build,not attempted,0.9977,0.9697,1.0000,48,12
+L1,P3,precision_B (exact anchor),build,ok,0.9265,0.4346,0.9896,17,7
+L1,P3,precision_B (exact anchor),domain,A,0.9922,0.3578,1.0000,21,7
+L1,P3,precision_B (exact anchor),domain,H,0.9577,0.6017,0.9991,20,6
+L1,P3,precision_B (exact anchor),domain,R,0.9892,0.8152,1.0000,37,11
+L1,F,precision_A (exact anchor),all,all,0.7647,0.5003,0.9523,40,11
+L1,F,precision_A (exact anchor),excluding access sites,kind_family != access,0.8417,0.3932,1.0000,20,10
+L1,F,precision_A (exact anchor),build,ok,0.7647,0.5003,0.9523,40,11
+L1,F,precision_A (exact anchor),domain,A,0.7826,0.5827,1.0000,12,3
+L1,F,precision_A (exact anchor),domain,H,0.9493,0.7255,1.0000,9,3
+L1,F,precision_A (exact anchor),domain,R,0.5855,0.1309,0.9879,19,5
+L1,F,precision_A (same line),all,all,0.8401,0.6692,0.9754,40,11
+L1,F,precision_A (same line),excluding access sites,kind_family != access,0.9964,0.9853,1.0000,20,10
+L1,F,precision_A (same line),build,ok,0.8401,0.6692,0.9754,40,11
+L1,F,precision_A (same line),domain,A,0.7826,0.5827,1.0000,12,3
+L1,F,precision_A (same line),domain,H,0.9493,0.7255,1.0000,9,3
+L1,F,precision_A (same line),domain,R,0.9080,0.7890,1.0000,19,5
+L1,F,recall_B (exact anchor),all,all,1.0000,1.0000,1.0000,14,4
+L1,F,recall_B (exact anchor),excluding access sites,kind_family != access,1.0000,1.0000,1.0000,11,4
+L1,F,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L1,F,recall_B (exact anchor),domain,H,1.0000,1.0000,1.0000,4,2
+L1,F,recall_B (exact anchor),domain,R,1.0000,1.0000,1.0000,10,2
+L1,F,recall_B (same line),all,all,1.0000,1.0000,1.0000,14,4
+L1,F,recall_B (same line),excluding access sites,kind_family != access,1.0000,1.0000,1.0000,11,4
+L1,F,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L1,F,recall_B (same line),domain,H,1.0000,1.0000,1.0000,4,2
+L1,F,recall_B (same line),domain,R,1.0000,1.0000,1.0000,10,2
+L1,F,precision_B (exact anchor),all,all,0.9265,0.4346,0.9896,17,7
+L1,F,precision_B (exact anchor),excluding access sites,kind_family != access,0.9604,0.0285,1.0000,12,5
+L1,F,precision_B (exact anchor),build,ok,0.9265,0.4346,0.9896,17,7
+L1,F,precision_B (exact anchor),domain,A,0.0000,n/a,n/a,1,1
+L1,F,precision_B (exact anchor),domain,H,0.7559,0.4040,1.0000,5,3
+L1,F,precision_B (exact anchor),domain,R,0.9973,0.0000,1.0000,11,3
+L2,P0,precision_A (exact anchor),all,all,0.9133,0.4762,0.9816,116,36
+L2,P0,precision_A (exact anchor),excluding access sites,kind_family != access,0.7627,0.2332,0.9954,50,30
+L2,P0,precision_A (exact anchor),build,failed,0.9997,0.9690,1.0000,20,7
+L2,P0,precision_A (exact anchor),build,not attempted,0.9066,0.3090,0.9786,58,18
+L2,P0,precision_A (exact anchor),build,ok,0.9229,0.8367,0.9977,38,11
+L2,P0,precision_A (exact anchor),domain,A,0.5805,0.1175,0.9991,33,10
+L2,P0,precision_A (exact anchor),domain,H,0.5378,0.1184,0.9319,25,8
+L2,P0,precision_A (exact anchor),domain,R,0.9957,0.4423,0.9994,58,18
+L2,P0,precision_A (same line),all,all,0.9133,0.4762,0.9816,116,36
+L2,P0,precision_A (same line),excluding access sites,kind_family != access,0.7627,0.2334,0.9955,50,30
+L2,P0,precision_A (same line),build,failed,0.9998,0.9807,1.0000,20,7
+L2,P0,precision_A (same line),build,not attempted,0.9066,0.3090,0.9786,58,18
+L2,P0,precision_A (same line),build,ok,0.9229,0.8367,0.9977,38,11
+L2,P0,precision_A (same line),domain,A,0.5806,0.1176,0.9993,33,10
+L2,P0,precision_A (same line),domain,H,0.5378,0.1184,0.9319,25,8
+L2,P0,precision_A (same line),domain,R,0.9957,0.4423,0.9994,58,18
+L2,P0,recall_B (exact anchor),all,all,0.8442,0.2464,0.9999,80,23
+L2,P0,recall_B (exact anchor),excluding access sites,kind_family != access,0.3617,0.1223,0.9331,43,17
+L2,P0,recall_B (exact anchor),build,failed,1.0000,1.0000,1.0000,10,5
+L2,P0,recall_B (exact anchor),build,not attempted,0.8349,0.1261,0.9935,56,14
+L2,P0,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L2,P0,recall_B (exact anchor),domain,A,0.5857,0.5001,1.0000,25,7
+L2,P0,recall_B (exact anchor),domain,H,0.3015,0.0064,1.0000,19,6
+L2,P0,recall_B (exact anchor),domain,R,0.9999,0.9926,1.0000,36,10
+L2,P0,recall_B (same line),all,all,0.8470,0.2538,1.0000,80,23
+L2,P0,recall_B (same line),excluding access sites,kind_family != access,0.3735,0.1223,0.9973,43,17
+L2,P0,recall_B (same line),build,failed,1.0000,1.0000,1.0000,10,5
+L2,P0,recall_B (same line),build,not attempted,0.8378,0.1291,0.9952,56,14
+L2,P0,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L2,P0,recall_B (same line),domain,A,0.6161,0.5001,1.0000,25,7
+L2,P0,recall_B (same line),domain,H,0.3015,0.0064,1.0000,19,6
+L2,P0,recall_B (same line),domain,R,0.9999,0.9937,1.0000,36,10
+L2,P0,precision_B (exact anchor),all,all,0.7165,0.6251,0.8477,99,25
+L2,P0,precision_B (exact anchor),excluding access sites,kind_family != access,0.6474,0.3380,0.8486,56,21
+L2,P0,precision_B (exact anchor),build,failed,0.6499,0.6322,1.0000,14,5
+L2,P0,precision_B (exact anchor),build,not attempted,0.7185,0.4238,0.8806,66,14
+L2,P0,precision_B (exact anchor),build,ok,0.8782,0.4479,0.9955,19,6
+L2,P0,precision_B (exact anchor),domain,A,0.6853,0.3041,0.7973,27,7
+L2,P0,precision_B (exact anchor),domain,H,0.9192,0.3478,0.9967,20,6
+L2,P0,precision_B (exact anchor),domain,R,0.7080,0.3141,0.9397,52,12
+L2,P1,precision_A (exact anchor),all,all,0.8766,0.4624,0.9636,138,36
+L2,P1,precision_A (exact anchor),excluding access sites,kind_family != access,0.7089,0.4043,0.9654,65,33
+L2,P1,precision_A (exact anchor),build,failed,0.7646,0.6992,0.9339,26,7
+L2,P1,precision_A (exact anchor),build,not attempted,0.8881,0.2611,0.9701,71,18
+L2,P1,precision_A (exact anchor),build,ok,0.8257,0.6619,0.9602,41,11
+L2,P1,precision_A (exact anchor),domain,A,0.5641,0.1313,0.9320,38,10
+L2,P1,precision_A (exact anchor),domain,H,0.4598,0.1012,0.9317,29,8
+L2,P1,precision_A (exact anchor),domain,R,0.9688,0.3781,0.9990,71,18
+L2,P1,precision_A (same line),all,all,0.8768,0.4636,0.9638,138,36
+L2,P1,precision_A (same line),excluding access sites,kind_family != access,0.7096,0.4051,0.9665,65,33
+L2,P1,precision_A (same line),build,failed,0.7666,0.7126,0.9903,26,7
+L2,P1,precision_A (same line),build,not attempted,0.8881,0.2611,0.9701,71,18
+L2,P1,precision_A (same line),build,ok,0.8257,0.6619,0.9602,41,11
+L2,P1,precision_A (same line),domain,A,0.5642,0.1313,0.9335,38,10
+L2,P1,precision_A (same line),domain,H,0.4598,0.1012,0.9317,29,8
+L2,P1,precision_A (same line),domain,R,0.9690,0.3957,0.9990,71,18
+L2,P1,recall_B (exact anchor),all,all,0.8460,0.2642,0.9918,80,23
+L2,P1,recall_B (exact anchor),excluding access sites,kind_family != access,0.3498,0.0969,0.7483,43,17
+L2,P1,recall_B (exact anchor),build,failed,0.6416,0.6125,1.0000,10,5
+L2,P1,recall_B (exact anchor),build,not attempted,0.8535,0.1730,0.9958,56,14
+L2,P1,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L2,P1,recall_B (exact anchor),domain,A,0.7588,0.7202,1.0000,25,7
+L2,P1,recall_B (exact anchor),domain,H,0.3122,0.0116,1.0000,19,6
+L2,P1,recall_B (exact anchor),domain,R,0.9787,0.6265,1.0000,36,10
+L2,P1,recall_B (same line),all,all,0.8539,0.2713,0.9959,80,23
+L2,P1,recall_B (same line),excluding access sites,kind_family != access,0.3836,0.1052,0.8295,43,17
+L2,P1,recall_B (same line),build,failed,0.8208,0.8062,1.0000,10,5
+L2,P1,recall_B (same line),build,not attempted,0.8535,0.1730,0.9958,56,14
+L2,P1,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L2,P1,recall_B (same line),domain,A,0.7588,0.7202,1.0000,25,7
+L2,P1,recall_B (same line),domain,H,0.3122,0.0116,1.0000,19,6
+L2,P1,recall_B (same line),domain,R,0.9893,0.8128,1.0000,36,10
+L2,P1,precision_B (exact anchor),all,all,0.9781,0.7642,0.9996,81,24
+L2,P1,precision_B (exact anchor),excluding access sites,kind_family != access,0.8706,0.7835,0.9955,34,16
+L2,P1,precision_B (exact anchor),build,failed,0.6394,0.5374,1.0000,13,5
+L2,P1,precision_B (exact anchor),build,not attempted,0.9974,0.9635,1.0000,51,12
+L2,P1,precision_B (exact anchor),build,ok,0.9265,0.4346,0.9896,17,7
+L2,P1,precision_B (exact anchor),domain,A,0.9922,0.3578,1.0000,21,7
+L2,P1,precision_B (exact anchor),domain,H,0.9577,0.6017,0.9991,20,6
+L2,P1,precision_B (exact anchor),domain,R,0.9782,0.6289,1.0000,40,11
+L2,P2,precision_A (exact anchor),all,all,0.9019,0.5396,0.9734,128,36
+L2,P2,precision_A (exact anchor),excluding access sites,kind_family != access,0.7110,0.4065,0.9654,64,33
+L2,P2,precision_A (exact anchor),build,failed,0.7646,0.6992,0.9339,26,7
+L2,P2,precision_A (exact anchor),build,not attempted,0.9164,0.3530,0.9780,62,18
+L2,P2,precision_A (exact anchor),build,ok,0.8401,0.6692,0.9754,40,11
+L2,P2,precision_A (exact anchor),domain,A,0.6344,0.1709,0.9561,35,10
+L2,P2,precision_A (exact anchor),domain,H,0.5450,0.1200,0.9613,26,8
+L2,P2,precision_A (exact anchor),domain,R,0.9702,0.4580,0.9991,67,18
+L2,P2,precision_A (same line),all,all,0.9020,0.5410,0.9734,128,36
+L2,P2,precision_A (same line),excluding access sites,kind_family != access,0.7117,0.4073,0.9665,64,33
+L2,P2,precision_A (same line),build,failed,0.7666,0.7126,0.9903,26,7
+L2,P2,precision_A (same line),build,not attempted,0.9164,0.3530,0.9780,62,18
+L2,P2,precision_A (same line),build,ok,0.8401,0.6692,0.9754,40,11
+L2,P2,precision_A (same line),domain,A,0.6345,0.1710,0.9577,35,10
+L2,P2,precision_A (same line),domain,H,0.5450,0.1200,0.9613,26,8
+L2,P2,precision_A (same line),domain,R,0.9704,0.4695,0.9991,67,18
+L2,P2,recall_B (exact anchor),all,all,0.8460,0.2642,0.9918,80,23
+L2,P2,recall_B (exact anchor),excluding access sites,kind_family != access,0.3498,0.0969,0.7483,43,17
+L2,P2,recall_B (exact anchor),build,failed,0.6416,0.6125,1.0000,10,5
+L2,P2,recall_B (exact anchor),build,not attempted,0.8535,0.1730,0.9958,56,14
+L2,P2,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L2,P2,recall_B (exact anchor),domain,A,0.7588,0.7202,1.0000,25,7
+L2,P2,recall_B (exact anchor),domain,H,0.3122,0.0116,1.0000,19,6
+L2,P2,recall_B (exact anchor),domain,R,0.9787,0.6265,1.0000,36,10
+L2,P2,recall_B (same line),all,all,0.8539,0.2713,0.9959,80,23
+L2,P2,recall_B (same line),excluding access sites,kind_family != access,0.3836,0.1052,0.8295,43,17
+L2,P2,recall_B (same line),build,failed,0.8208,0.8062,1.0000,10,5
+L2,P2,recall_B (same line),build,not attempted,0.8535,0.1730,0.9958,56,14
+L2,P2,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L2,P2,recall_B (same line),domain,A,0.7588,0.7202,1.0000,25,7
+L2,P2,recall_B (same line),domain,H,0.3122,0.0116,1.0000,19,6
+L2,P2,recall_B (same line),domain,R,0.9893,0.8128,1.0000,36,10
+L2,P2,precision_B (exact anchor),all,all,0.9781,0.7642,0.9996,81,24
+L2,P2,precision_B (exact anchor),excluding access sites,kind_family != access,0.8706,0.7398,0.9972,35,17
+L2,P2,precision_B (exact anchor),build,failed,0.6394,0.5374,1.0000,13,5
+L2,P2,precision_B (exact anchor),build,not attempted,0.9974,0.9635,1.0000,51,12
+L2,P2,precision_B (exact anchor),build,ok,0.9265,0.4346,0.9896,17,7
+L2,P2,precision_B (exact anchor),domain,A,0.9922,0.3578,1.0000,21,7
+L2,P2,precision_B (exact anchor),domain,H,0.9577,0.6017,0.9991,20,6
+L2,P2,precision_B (exact anchor),domain,R,0.9782,0.6289,1.0000,40,11
+L2,P3,precision_A (exact anchor),all,all,0.9386,0.5683,0.9931,122,36
+L2,P3,precision_A (exact anchor),excluding access sites,kind_family != access,0.7646,0.4154,0.9949,62,33
+L2,P3,precision_A (exact anchor),build,failed,0.9948,0.6992,0.9994,25,7
+L2,P3,precision_A (exact anchor),build,not attempted,0.9350,0.4100,0.9888,58,18
+L2,P3,precision_A (exact anchor),build,ok,0.8600,0.6720,0.9955,39,11
+L2,P3,precision_A (exact anchor),domain,A,0.6649,0.1717,0.9999,33,10
+L2,P3,precision_A (exact anchor),domain,H,0.6513,0.1246,0.9992,25,8
+L2,P3,precision_A (exact anchor),domain,R,0.9960,0.4997,0.9995,64,18
+L2,P3,precision_A (same line),all,all,0.9388,0.5698,0.9931,122,36
+L2,P3,precision_A (same line),excluding access sites,kind_family != access,0.7654,0.4170,0.9957,62,33
+L2,P3,precision_A (same line),build,failed,0.9974,0.7126,1.0000,25,7
+L2,P3,precision_A (same line),build,not attempted,0.9350,0.4100,0.9888,58,18
+L2,P3,precision_A (same line),build,ok,0.8600,0.6720,0.9955,39,11
+L2,P3,precision_A (same line),domain,A,0.6649,0.1717,0.9999,33,10
+L2,P3,precision_A (same line),domain,H,0.6513,0.1246,0.9992,25,8
+L2,P3,precision_A (same line),domain,R,0.9962,0.5033,0.9996,64,18
+L2,P3,recall_B (exact anchor),all,all,0.8460,0.2642,0.9918,80,23
+L2,P3,recall_B (exact anchor),excluding access sites,kind_family != access,0.3498,0.0969,0.7483,43,17
+L2,P3,recall_B (exact anchor),build,failed,0.6416,0.6125,1.0000,10,5
+L2,P3,recall_B (exact anchor),build,not attempted,0.8535,0.1730,0.9958,56,14
+L2,P3,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L2,P3,recall_B (exact anchor),domain,A,0.7588,0.7202,1.0000,25,7
+L2,P3,recall_B (exact anchor),domain,H,0.3122,0.0116,1.0000,19,6
+L2,P3,recall_B (exact anchor),domain,R,0.9787,0.6265,1.0000,36,10
+L2,P3,recall_B (same line),all,all,0.8539,0.2713,0.9959,80,23
+L2,P3,recall_B (same line),excluding access sites,kind_family != access,0.3836,0.1052,0.8295,43,17
+L2,P3,recall_B (same line),build,failed,0.8208,0.8062,1.0000,10,5
+L2,P3,recall_B (same line),build,not attempted,0.8535,0.1730,0.9958,56,14
+L2,P3,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L2,P3,recall_B (same line),domain,A,0.7588,0.7202,1.0000,25,7
+L2,P3,recall_B (same line),domain,H,0.3122,0.0116,1.0000,19,6
+L2,P3,recall_B (same line),domain,R,0.9893,0.8128,1.0000,36,10
+L2,P3,precision_B (exact anchor),all,all,0.9783,0.7642,0.9997,78,24
+L2,P3,precision_B (exact anchor),excluding access sites,kind_family != access,0.8740,0.7572,0.9992,32,16
+L2,P3,precision_B (exact anchor),build,failed,0.6394,0.5374,1.0000,13,5
+L2,P3,precision_B (exact anchor),build,not attempted,0.9977,0.9697,1.0000,48,12
+L2,P3,precision_B (exact anchor),build,ok,0.9265,0.4346,0.9896,17,7
+L2,P3,precision_B (exact anchor),domain,A,0.9922,0.3578,1.0000,21,7
+L2,P3,precision_B (exact anchor),domain,H,0.9577,0.6017,0.9991,20,6
+L2,P3,precision_B (exact anchor),domain,R,0.9786,0.6319,1.0000,37,11
+L2,F,precision_A (exact anchor),all,all,0.8401,0.6692,0.9754,40,11
+L2,F,precision_A (exact anchor),excluding access sites,kind_family != access,0.9964,0.9853,1.0000,20,10
+L2,F,precision_A (exact anchor),build,ok,0.8401,0.6692,0.9754,40,11
+L2,F,precision_A (exact anchor),domain,A,0.7826,0.5827,1.0000,12,3
+L2,F,precision_A (exact anchor),domain,H,0.9493,0.7255,1.0000,9,3
+L2,F,precision_A (exact anchor),domain,R,0.9080,0.7890,1.0000,19,5
+L2,F,precision_A (same line),all,all,0.8401,0.6692,0.9754,40,11
+L2,F,precision_A (same line),excluding access sites,kind_family != access,0.9964,0.9853,1.0000,20,10
+L2,F,precision_A (same line),build,ok,0.8401,0.6692,0.9754,40,11
+L2,F,precision_A (same line),domain,A,0.7826,0.5827,1.0000,12,3
+L2,F,precision_A (same line),domain,H,0.9493,0.7255,1.0000,9,3
+L2,F,precision_A (same line),domain,R,0.9080,0.7890,1.0000,19,5
+L2,F,recall_B (exact anchor),all,all,1.0000,1.0000,1.0000,14,4
+L2,F,recall_B (exact anchor),excluding access sites,kind_family != access,1.0000,1.0000,1.0000,11,4
+L2,F,recall_B (exact anchor),build,ok,1.0000,1.0000,1.0000,14,4
+L2,F,recall_B (exact anchor),domain,H,1.0000,1.0000,1.0000,4,2
+L2,F,recall_B (exact anchor),domain,R,1.0000,1.0000,1.0000,10,2
+L2,F,recall_B (same line),all,all,1.0000,1.0000,1.0000,14,4
+L2,F,recall_B (same line),excluding access sites,kind_family != access,1.0000,1.0000,1.0000,11,4
+L2,F,recall_B (same line),build,ok,1.0000,1.0000,1.0000,14,4
+L2,F,recall_B (same line),domain,H,1.0000,1.0000,1.0000,4,2
+L2,F,recall_B (same line),domain,R,1.0000,1.0000,1.0000,10,2
+L2,F,precision_B (exact anchor),all,all,0.9265,0.4346,0.9896,17,7
+L2,F,precision_B (exact anchor),excluding access sites,kind_family != access,0.9604,0.0285,1.0000,12,5
+L2,F,precision_B (exact anchor),build,ok,0.9265,0.4346,0.9896,17,7
+L2,F,precision_B (exact anchor),domain,A,0.0000,n/a,n/a,1,1
+L2,F,precision_B (exact anchor),domain,H,0.7559,0.4040,1.0000,5,3
+L2,F,precision_B (exact anchor),domain,R,0.9973,0.0000,1.0000,11,3

@@ -1,0 +1,276 @@
+level,field,subgroup,value,accuracy,lo,hi,n,clusters,test_unknown_share,ref
+P0,kind_family,all,all,0.9982,0.9599,0.9998,90,34,0.0000,L1
+P0,kind,all,all,0.8854,0.5159,0.9865,90,34,0.0667,L1
+P0,stages.ops,all,all,0.5994,0.2987,0.9259,90,34,0.0000,L1
+P0,sources.count,all,all,0.9930,0.8595,0.9993,90,34,0.0000,L1
+P0,sources.role,all,all,0.8812,0.4985,0.9804,103,34,0.0583,L1
+P0,sources.structure.class,all,all,0.0085,0.0000,0.1060,103,34,0.8738,L1
+P0,sources.required.passes,all,all,0.8665,0.4728,0.9298,103,34,0.0583,L1
+P0,sources.required.direction,all,all,0.8807,0.4968,0.9767,103,34,0.0583,L1
+P0,sources.required.access,all,all,0.5960,0.2654,0.9241,103,34,0.0583,L1
+P0,sources.required.size,all,all,0.8810,0.4981,0.9800,103,34,0.0583,L1
+P0,sources.required.position,all,all,0.8812,0.4985,0.9804,103,34,0.0583,L1
+P0,sources.required.mutation,all,all,0.8812,0.4985,0.9804,103,34,0.0583,L1
+P0,required.core_axes,all,all,0.5834,0.2090,0.8369,90,34,0.0000,L1
+P0,needed_class,all,all,0.5849,0.2626,0.8434,90,34,0.0667,L1
+P0,consumption.mode,all,all,0.5900,0.0121,0.6700,90,34,0.7778,L1
+P0,early_exit,all,all,0.8873,0.5271,0.9981,90,34,0.0667,L1
+P0,mutation,all,all,0.8874,0.5277,0.9986,90,34,0.0667,L1
+P0,escapes,all,all,0.0000,0.0000,0.0000,90,34,1.0000,L1
+P0,context.code_role,all,all,0.9876,0.8373,1.0000,90,34,0.0000,L1
+P0,context.vendored,all,all,1.0000,1.0000,1.0000,90,34,0.0000,L1
+P0,context.generated,all,all,1.0000,1.0000,1.0000,90,34,0.0000,L1
+P0,context.generic.in_generic_definition,all,all,0.9838,0.8393,0.9987,90,34,0.0000,L1
+P0,kind_family,excluding access sites,kind_family != access,0.9910,0.8393,0.9996,45,29,0.0000,L1
+P0,stages.ops,excluding access sites,kind_family != access,0.2820,0.0949,0.9772,45,29,0.0000,L1
+P0,needed_class,excluding access sites,kind_family != access,0.3468,0.0219,0.8232,45,29,0.1333,L1
+P0,required.core_axes,excluding access sites,kind_family != access,0.3389,0.0059,0.8145,45,29,0.0000,L1
+P0,sources.structure.class,excluding access sites,kind_family != access,0.0003,0.0000,0.0024,58,29,0.7759,L1
+P0,kind_family,build,failed,1.0000,1.0000,1.0000,17,7,0.0000,L1
+P0,stages.ops,build,failed,0.1862,0.1536,0.9720,17,7,0.0000,L1
+P0,needed_class,build,failed,0.9094,0.8828,0.9720,17,7,0.0000,L1
+P0,required.core_axes,build,failed,0.9094,0.8758,0.9720,17,7,0.0000,L1
+P0,sources.structure.class,build,failed,0.0012,0.0000,0.0345,18,7,0.9444,L1
+P0,kind_family,build,not attempted,0.9995,0.9119,1.0000,41,16,0.0000,L1
+P0,stages.ops,build,not attempted,0.6331,0.5939,0.9320,41,16,0.0000,L1
+P0,needed_class,build,not attempted,0.5581,0.2453,0.6114,41,16,0.1220,L1
+P0,required.core_axes,build,not attempted,0.5579,0.2438,0.6056,41,16,0.0000,L1
+P0,sources.structure.class,build,not attempted,0.0092,0.0000,0.1742,48,16,0.8542,L1
+P0,kind_family,build,ok,0.8385,0.4129,0.9974,32,11,0.0000,L1
+P0,stages.ops,build,ok,0.7275,0.5254,0.9667,32,11,0.0000,L1
+P0,needed_class,build,ok,0.5240,0.1341,0.9588,32,11,0.0312,L1
+P0,required.core_axes,build,ok,0.3613,0.0484,0.8330,32,11,0.0000,L1
+P0,sources.structure.class,build,ok,0.0000,0.0000,0.0000,37,11,0.8649,L1
+P0,kind_family,domain,A,0.9819,0.6530,1.0000,25,10,0.0000,L1
+P0,stages.ops,domain,A,0.9709,0.5917,0.9990,25,10,0.0000,L1
+P0,needed_class,domain,A,0.0526,0.0150,0.4562,25,10,0.0400,L1
+P0,required.core_axes,domain,A,0.0335,0.0119,0.3840,25,10,0.0000,L1
+P0,sources.structure.class,domain,A,0.0000,0.0000,0.0000,30,10,0.8333,L1
+P0,kind_family,domain,H,0.9892,0.8361,0.9999,20,8,0.0000,L1
+P0,stages.ops,domain,H,0.8017,0.5306,0.9838,20,8,0.0000,L1
+P0,needed_class,domain,H,0.6322,0.5276,0.9838,20,8,0.0500,L1
+P0,required.core_axes,domain,H,0.6304,0.5177,0.9754,20,8,0.0000,L1
+P0,sources.structure.class,domain,H,0.1666,0.0000,0.1948,22,8,0.9091,L1
+P0,kind_family,domain,R,1.0000,0.9982,1.0000,45,16,0.0000,L1
+P0,stages.ops,domain,R,0.5597,0.1663,0.7097,45,16,0.0000,L1
+P0,needed_class,domain,R,0.6227,0.5952,0.9051,45,16,0.0889,L1
+P0,required.core_axes,domain,R,0.6225,0.5950,0.9043,45,16,0.0000,L1
+P0,sources.structure.class,domain,R,0.0002,0.0000,0.0175,51,16,0.8824,L1
+P1,kind_family,all,all,0.9982,0.9846,1.0000,100,35,0.0000,L1
+P1,kind,all,all,0.9981,0.9836,0.9999,100,35,0.0000,L1
+P1,stages.ops,all,all,0.6750,0.5414,0.9137,100,35,0.0000,L1
+P1,sources.count,all,all,0.9932,0.9121,0.9999,100,35,0.0000,L1
+P1,sources.role,all,all,0.9933,0.9193,0.9999,114,35,0.0000,L1
+P1,sources.structure.class,all,all,0.0085,0.0001,0.1044,114,35,0.9211,L1
+P1,sources.required.passes,all,all,0.9907,0.8939,0.9992,114,35,0.0000,L1
+P1,sources.required.direction,all,all,0.9927,0.9121,0.9998,114,35,0.0000,L1
+P1,sources.required.access,all,all,0.7091,0.6629,0.8631,114,35,0.0088,L1
+P1,sources.required.size,all,all,0.9927,0.9148,0.9997,114,35,0.0000,L1
+P1,sources.required.position,all,all,0.9931,0.9185,0.9998,114,35,0.0000,L1
+P1,sources.required.mutation,all,all,0.9933,0.9193,0.9999,114,35,0.0000,L1
+P1,required.core_axes,all,all,0.7045,0.6150,0.8545,100,35,0.0000,L1
+P1,needed_class,all,all,0.7108,0.6740,0.9599,100,35,0.0100,L1
+P1,consumption.mode,all,all,0.9891,0.9184,0.9991,100,35,0.0300,L1
+P1,early_exit,all,all,0.9995,0.9888,0.9999,100,35,0.0000,L1
+P1,mutation,all,all,1.0000,0.9999,1.0000,100,35,0.0000,L1
+P1,escapes,all,all,0.9916,0.9426,1.0000,100,35,0.0000,L1
+P1,context.code_role,all,all,0.9876,0.8374,0.9999,100,35,0.0000,L1
+P1,context.vendored,all,all,1.0000,1.0000,1.0000,100,35,0.0000,L1
+P1,context.generated,all,all,1.0000,1.0000,1.0000,100,35,0.0000,L1
+P1,context.generic.in_generic_definition,all,all,0.9839,0.8382,0.9982,100,35,0.0000,L1
+P1,kind_family,excluding access sites,kind_family != access,0.9911,0.9398,0.9995,51,30,0.0000,L1
+P1,stages.ops,excluding access sites,kind_family != access,0.6678,0.2280,0.9912,51,30,0.0000,L1
+P1,needed_class,excluding access sites,kind_family != access,0.9851,0.8874,0.9984,51,30,0.0196,L1
+P1,required.core_axes,excluding access sites,kind_family != access,0.9533,0.5638,0.9896,51,30,0.0000,L1
+P1,sources.structure.class,excluding access sites,kind_family != access,0.0003,0.0000,0.0031,65,30,0.8615,L1
+P1,kind_family,build,failed,1.0000,1.0000,1.0000,19,7,0.0000,L1
+P1,stages.ops,build,failed,0.1869,0.1544,0.9726,19,7,0.0000,L1
+P1,needed_class,build,failed,0.9981,0.8783,1.0000,19,7,0.0526,L1
+P1,required.core_axes,build,failed,0.9980,0.8714,1.0000,19,7,0.0000,L1
+P1,sources.structure.class,build,failed,0.0012,0.0000,0.0344,20,7,0.9500,L1
+P1,kind_family,build,not attempted,0.9995,0.9872,1.0000,48,17,0.0000,L1
+P1,stages.ops,build,not attempted,0.7155,0.6890,0.9913,48,17,0.0000,L1
+P1,needed_class,build,not attempted,0.6876,0.6430,0.7312,48,17,0.0000,L1
+P1,required.core_axes,build,not attempted,0.6821,0.5928,0.7126,48,17,0.0000,L1
+P1,sources.structure.class,build,not attempted,0.0092,0.0000,0.1376,56,17,0.8929,L1
+P1,kind_family,build,ok,0.8417,0.4548,0.9974,33,11,0.0000,L1
+P1,stages.ops,build,ok,0.7329,0.5254,0.9690,33,11,0.0000,L1
+P1,needed_class,build,ok,0.6004,0.2628,0.9614,33,11,0.0000,L1
+P1,required.core_axes,build,ok,0.4470,0.1693,0.8203,33,11,0.0000,L1
+P1,sources.structure.class,build,ok,0.0000,0.0000,0.0000,38,11,0.9474,L1
+P1,kind_family,domain,A,0.9828,0.7645,1.0000,28,10,0.0000,L1
+P1,stages.ops,domain,A,0.9723,0.5979,0.9990,28,10,0.0000,L1
+P1,needed_class,domain,A,0.7126,0.3167,0.9999,28,10,0.0000,L1
+P1,required.core_axes,domain,A,0.6299,0.1506,0.7415,28,10,0.0000,L1
+P1,sources.structure.class,domain,A,0.0000,0.0000,0.0000,33,10,0.9091,L1
+P1,kind_family,domain,H,0.9892,0.8373,0.9999,21,8,0.0000,L1
+P1,stages.ops,domain,H,0.8020,0.5348,0.9842,21,8,0.0000,L1
+P1,needed_class,domain,H,0.6320,0.5601,0.9718,21,8,0.0000,L1
+P1,required.core_axes,domain,H,0.6320,0.5601,0.9718,21,8,0.0000,L1
+P1,sources.structure.class,domain,H,0.1664,0.0000,0.1946,23,8,0.9565,L1
+P1,kind_family,domain,R,1.0000,0.9955,1.0000,51,17,0.0000,L1
+P1,stages.ops,domain,R,0.6441,0.1640,0.8423,51,17,0.0000,L1
+P1,needed_class,domain,R,0.7151,0.6877,0.9987,51,17,0.0196,L1
+P1,required.core_axes,domain,R,0.7145,0.6750,0.9964,51,17,0.0000,L1
+P1,sources.structure.class,domain,R,0.0002,0.0000,0.0181,58,17,0.9138,L1
+P2,kind_family,all,all,0.9982,0.9846,1.0000,100,35,0.0000,L1
+P2,kind,all,all,0.9981,0.9836,0.9999,100,35,0.0000,L1
+P2,stages.ops,all,all,0.6750,0.5414,0.9137,100,35,0.0000,L1
+P2,sources.count,all,all,0.9941,0.9186,1.0000,100,35,0.0000,L1
+P2,sources.role,all,all,0.9942,0.9250,1.0000,114,35,0.0000,L1
+P2,sources.structure.class,all,all,0.5558,0.0339,0.6676,114,35,0.6140,L1
+P2,sources.required.passes,all,all,0.9907,0.8939,0.9992,114,35,0.0000,L1
+P2,sources.required.direction,all,all,0.9936,0.9239,0.9998,114,35,0.0000,L1
+P2,sources.required.access,all,all,0.7100,0.6631,0.8659,114,35,0.0088,L1
+P2,sources.required.size,all,all,0.9936,0.9219,0.9998,114,35,0.0000,L1
+P2,sources.required.position,all,all,0.9940,0.9248,0.9999,114,35,0.0000,L1
+P2,sources.required.mutation,all,all,0.9942,0.9250,1.0000,114,35,0.0000,L1
+P2,required.core_axes,all,all,0.7045,0.6150,0.8545,100,35,0.0000,L1
+P2,needed_class,all,all,0.7108,0.6740,0.9599,100,35,0.0100,L1
+P2,consumption.mode,all,all,0.9891,0.9184,0.9991,100,35,0.0300,L1
+P2,early_exit,all,all,0.9995,0.9888,0.9999,100,35,0.0000,L1
+P2,mutation,all,all,1.0000,0.9999,1.0000,100,35,0.0000,L1
+P2,escapes,all,all,0.9916,0.9426,1.0000,100,35,0.0000,L1
+P2,context.code_role,all,all,0.9876,0.8374,0.9999,100,35,0.0000,L1
+P2,context.vendored,all,all,1.0000,1.0000,1.0000,100,35,0.0000,L1
+P2,context.generated,all,all,1.0000,1.0000,1.0000,100,35,0.0000,L1
+P2,context.generic.in_generic_definition,all,all,0.9961,0.9952,1.0000,100,35,0.0000,L1
+P2,kind_family,excluding access sites,kind_family != access,0.9911,0.9398,0.9995,51,30,0.0000,L1
+P2,stages.ops,excluding access sites,kind_family != access,0.6678,0.2280,0.9912,51,30,0.0000,L1
+P2,needed_class,excluding access sites,kind_family != access,0.9851,0.8874,0.9984,51,30,0.0196,L1
+P2,required.core_axes,excluding access sites,kind_family != access,0.9533,0.5638,0.9896,51,30,0.0000,L1
+P2,sources.structure.class,excluding access sites,kind_family != access,0.3664,0.0045,0.8528,65,30,0.6462,L1
+P2,kind_family,build,failed,1.0000,1.0000,1.0000,19,7,0.0000,L1
+P2,stages.ops,build,failed,0.1869,0.1544,0.9726,19,7,0.0000,L1
+P2,needed_class,build,failed,0.9981,0.8783,1.0000,19,7,0.0526,L1
+P2,required.core_axes,build,failed,0.9980,0.8714,1.0000,19,7,0.0000,L1
+P2,sources.structure.class,build,failed,0.0048,0.0014,0.4784,20,7,0.6000,L1
+P2,kind_family,build,not attempted,0.9995,0.9872,1.0000,48,17,0.0000,L1
+P2,stages.ops,build,not attempted,0.7155,0.6890,0.9913,48,17,0.0000,L1
+P2,needed_class,build,not attempted,0.6876,0.6430,0.7312,48,17,0.0000,L1
+P2,required.core_axes,build,not attempted,0.6821,0.5928,0.7126,48,17,0.0000,L1
+P2,sources.structure.class,build,not attempted,0.6054,0.0141,0.6723,56,17,0.6071,L1
+P2,kind_family,build,ok,0.8417,0.4548,0.9974,33,11,0.0000,L1
+P2,stages.ops,build,ok,0.7329,0.5254,0.9690,33,11,0.0000,L1
+P2,needed_class,build,ok,0.6004,0.2628,0.9614,33,11,0.0000,L1
+P2,required.core_axes,build,ok,0.4470,0.1693,0.8203,33,11,0.0000,L1
+P2,sources.structure.class,build,ok,0.2229,0.0453,0.7598,38,11,0.6316,L1
+P2,kind_family,domain,A,0.9828,0.7645,1.0000,28,10,0.0000,L1
+P2,stages.ops,domain,A,0.9723,0.5979,0.9990,28,10,0.0000,L1
+P2,needed_class,domain,A,0.7126,0.3167,0.9999,28,10,0.0000,L1
+P2,required.core_axes,domain,A,0.6299,0.1506,0.7415,28,10,0.0000,L1
+P2,sources.structure.class,domain,A,0.0095,0.0014,0.0514,33,10,0.6667,L1
+P2,kind_family,domain,H,0.9892,0.8373,0.9999,21,8,0.0000,L1
+P2,stages.ops,domain,H,0.8020,0.5348,0.9842,21,8,0.0000,L1
+P2,needed_class,domain,H,0.6320,0.5601,0.9718,21,8,0.0000,L1
+P2,required.core_axes,domain,H,0.6320,0.5601,0.9718,21,8,0.0000,L1
+P2,sources.structure.class,domain,H,0.2128,0.0657,0.4684,23,8,0.6957,L1
+P2,kind_family,domain,R,1.0000,0.9955,1.0000,51,17,0.0000,L1
+P2,stages.ops,domain,R,0.6441,0.1640,0.8423,51,17,0.0000,L1
+P2,needed_class,domain,R,0.7151,0.6877,0.9987,51,17,0.0196,L1
+P2,required.core_axes,domain,R,0.7145,0.6750,0.9964,51,17,0.0000,L1
+P2,sources.structure.class,domain,R,0.6228,0.0053,0.6824,58,17,0.5517,L1
+P3,kind_family,all,all,0.9982,0.9846,1.0000,100,35,0.0000,L1
+P3,kind,all,all,0.9981,0.9836,0.9999,100,35,0.0000,L1
+P3,stages.ops,all,all,0.6750,0.5414,0.9137,100,35,0.0000,L1
+P3,sources.count,all,all,0.9941,0.9186,1.0000,100,35,0.0000,L1
+P3,sources.role,all,all,0.9942,0.9250,1.0000,114,35,0.0000,L1
+P3,sources.structure.class,all,all,0.5658,0.0622,0.6718,114,35,0.4912,L1
+P3,sources.required.passes,all,all,0.9907,0.8939,0.9992,114,35,0.0000,L1
+P3,sources.required.direction,all,all,0.9936,0.9239,0.9998,114,35,0.0000,L1
+P3,sources.required.access,all,all,0.7100,0.6631,0.8659,114,35,0.0088,L1
+P3,sources.required.size,all,all,0.9936,0.9219,0.9998,114,35,0.0000,L1
+P3,sources.required.position,all,all,0.9940,0.9248,0.9999,114,35,0.0000,L1
+P3,sources.required.mutation,all,all,0.9942,0.9250,1.0000,114,35,0.0000,L1
+P3,required.core_axes,all,all,0.7045,0.6150,0.8545,100,35,0.0000,L1
+P3,needed_class,all,all,0.7108,0.6740,0.9599,100,35,0.0100,L1
+P3,consumption.mode,all,all,0.9891,0.9184,0.9991,100,35,0.0300,L1
+P3,early_exit,all,all,0.9995,0.9888,0.9999,100,35,0.0000,L1
+P3,mutation,all,all,1.0000,0.9999,1.0000,100,35,0.0000,L1
+P3,escapes,all,all,0.9916,0.9426,1.0000,100,35,0.0000,L1
+P3,context.code_role,all,all,0.9876,0.8374,0.9999,100,35,0.0000,L1
+P3,context.vendored,all,all,1.0000,1.0000,1.0000,100,35,0.0000,L1
+P3,context.generated,all,all,1.0000,1.0000,1.0000,100,35,0.0000,L1
+P3,context.generic.in_generic_definition,all,all,0.9961,0.9952,1.0000,100,35,0.0000,L1
+P3,kind_family,excluding access sites,kind_family != access,0.9911,0.9398,0.9995,51,30,0.0000,L1
+P3,stages.ops,excluding access sites,kind_family != access,0.6678,0.2280,0.9912,51,30,0.0000,L1
+P3,needed_class,excluding access sites,kind_family != access,0.9851,0.8874,0.9984,51,30,0.0196,L1
+P3,required.core_axes,excluding access sites,kind_family != access,0.9533,0.5638,0.9896,51,30,0.0000,L1
+P3,sources.structure.class,excluding access sites,kind_family != access,0.4019,0.0274,0.9086,65,30,0.5077,L1
+P3,kind_family,build,failed,1.0000,1.0000,1.0000,19,7,0.0000,L1
+P3,stages.ops,build,failed,0.1869,0.1544,0.9726,19,7,0.0000,L1
+P3,needed_class,build,failed,0.9981,0.8783,1.0000,19,7,0.0526,L1
+P3,required.core_axes,build,failed,0.9980,0.8714,1.0000,19,7,0.0000,L1
+P3,sources.structure.class,build,failed,0.0379,0.0014,0.9527,20,7,0.5500,L1
+P3,kind_family,build,not attempted,0.9995,0.9872,1.0000,48,17,0.0000,L1
+P3,stages.ops,build,not attempted,0.7155,0.6890,0.9913,48,17,0.0000,L1
+P3,needed_class,build,not attempted,0.6876,0.6430,0.7312,48,17,0.0000,L1
+P3,required.core_axes,build,not attempted,0.6821,0.5928,0.7126,48,17,0.0000,L1
+P3,sources.structure.class,build,not attempted,0.6133,0.0532,0.6781,56,17,0.4464,L1
+P3,kind_family,build,ok,0.8417,0.4548,0.9974,33,11,0.0000,L1
+P3,stages.ops,build,ok,0.7329,0.5254,0.9690,33,11,0.0000,L1
+P3,needed_class,build,ok,0.6004,0.2628,0.9614,33,11,0.0000,L1
+P3,required.core_axes,build,ok,0.4470,0.1693,0.8203,33,11,0.0000,L1
+P3,sources.structure.class,build,ok,0.2542,0.0533,0.7634,38,11,0.5263,L1
+P3,kind_family,domain,A,0.9828,0.7645,1.0000,28,10,0.0000,L1
+P3,stages.ops,domain,A,0.9723,0.5979,0.9990,28,10,0.0000,L1
+P3,needed_class,domain,A,0.7126,0.3167,0.9999,28,10,0.0000,L1
+P3,required.core_axes,domain,A,0.6299,0.1506,0.7415,28,10,0.0000,L1
+P3,sources.structure.class,domain,A,0.0723,0.0029,0.4265,33,10,0.5758,L1
+P3,kind_family,domain,H,0.9892,0.8373,0.9999,21,8,0.0000,L1
+P3,stages.ops,domain,H,0.8020,0.5348,0.9842,21,8,0.0000,L1
+P3,needed_class,domain,H,0.6320,0.5601,0.9718,21,8,0.0000,L1
+P3,required.core_axes,domain,H,0.6320,0.5601,0.9718,21,8,0.0000,L1
+P3,sources.structure.class,domain,H,0.2611,0.1302,0.7093,23,8,0.5217,L1
+P3,kind_family,domain,R,1.0000,0.9955,1.0000,51,17,0.0000,L1
+P3,stages.ops,domain,R,0.6441,0.1640,0.8423,51,17,0.0000,L1
+P3,needed_class,domain,R,0.7151,0.6877,0.9987,51,17,0.0196,L1
+P3,required.core_axes,domain,R,0.7145,0.6750,0.9964,51,17,0.0000,L1
+P3,sources.structure.class,domain,R,0.6260,0.0103,0.6859,58,17,0.4310,L1
+F,kind_family,all,all,0.8417,0.4548,0.9974,33,11,0.0000,L1
+F,kind,all,all,0.8417,0.4548,0.9974,33,11,0.0000,L1
+F,stages.ops,all,all,0.7329,0.5254,0.9690,33,11,0.0000,L1
+F,sources.count,all,all,0.8577,0.4872,1.0000,33,11,0.0000,L1
+F,sources.role,all,all,0.8785,0.6702,1.0000,38,11,0.0000,L1
+F,sources.structure.class,all,all,0.3724,0.0622,0.9071,38,11,0.3947,L1
+F,sources.required.passes,all,all,0.6885,0.5565,0.9292,38,11,0.0000,L1
+F,sources.required.direction,all,all,0.8648,0.6443,0.9975,38,11,0.0000,L1
+F,sources.required.access,all,all,0.7217,0.6194,0.9137,38,11,0.0000,L1
+F,sources.required.size,all,all,0.8785,0.6702,1.0000,38,11,0.0000,L1
+F,sources.required.position,all,all,0.8661,0.6616,1.0000,38,11,0.0000,L1
+F,sources.required.mutation,all,all,0.8785,0.6702,1.0000,38,11,0.0000,L1
+F,required.core_axes,all,all,0.4470,0.1693,0.8203,33,11,0.0000,L1
+F,needed_class,all,all,0.6004,0.2628,0.9614,33,11,0.0000,L1
+F,consumption.mode,all,all,0.7991,0.5985,1.0000,33,11,0.0000,L1
+F,early_exit,all,all,0.9932,0.9834,1.0000,33,11,0.0000,L1
+F,mutation,all,all,1.0000,1.0000,1.0000,33,11,0.0000,L1
+F,escapes,all,all,0.8189,0.6096,1.0000,33,11,0.0000,L1
+F,context.code_role,all,all,0.9766,0.9245,1.0000,33,11,0.0000,L1
+F,context.vendored,all,all,1.0000,1.0000,1.0000,33,11,0.0000,L1
+F,context.generated,all,all,1.0000,1.0000,1.0000,33,11,0.0000,L1
+F,context.generic.in_generic_definition,all,all,1.0000,1.0000,1.0000,33,11,0.0000,L1
+F,kind_family,excluding access sites,kind_family != access,0.7054,0.2454,0.9964,17,10,0.0000,L1
+F,stages.ops,excluding access sites,kind_family != access,0.5932,0.2888,0.9792,17,10,0.0000,L1
+F,needed_class,excluding access sites,kind_family != access,0.6246,0.2770,0.9866,17,10,0.0000,L1
+F,required.core_axes,excluding access sites,kind_family != access,0.3392,0.1389,0.8370,17,10,0.0000,L1
+F,sources.structure.class,excluding access sites,kind_family != access,0.1954,0.0163,0.8400,22,10,0.5455,L1
+F,kind_family,build,ok,0.8417,0.4548,0.9974,33,11,0.0000,L1
+F,stages.ops,build,ok,0.7329,0.5254,0.9690,33,11,0.0000,L1
+F,needed_class,build,ok,0.6004,0.2628,0.9614,33,11,0.0000,L1
+F,required.core_axes,build,ok,0.4470,0.1693,0.8203,33,11,0.0000,L1
+F,sources.structure.class,build,ok,0.3724,0.0622,0.9071,38,11,0.3947,L1
+F,kind_family,domain,A,0.7671,0.3409,1.0000,10,3,0.0000,L1
+F,stages.ops,domain,A,0.6855,0.4851,0.9743,10,3,0.0000,L1
+F,needed_class,domain,A,0.4829,0.1015,1.0000,10,3,0.0000,L1
+F,required.core_axes,domain,A,0.2318,0.1015,0.5249,10,3,0.0000,L1
+F,sources.structure.class,domain,A,0.1335,0.0048,0.3838,13,3,0.5385,L1
+F,kind_family,domain,H,0.9237,0.0000,0.9957,8,3,0.0000,L1
+F,stages.ops,domain,H,0.8740,0.0000,0.9674,8,3,0.0000,L1
+F,needed_class,domain,H,0.8550,0.0000,0.9191,8,3,0.0000,L1
+F,required.core_axes,domain,H,0.8550,0.0000,0.9191,8,3,0.0000,L1
+F,sources.structure.class,domain,H,0.7855,0.0000,0.9600,9,3,0.4444,L1
+F,kind_family,domain,R,1.0000,1.0000,1.0000,15,5,0.0000,L1
+F,stages.ops,domain,R,0.7291,0.6031,1.0000,15,5,0.0000,L1
+F,needed_class,domain,R,0.7032,0.5659,1.0000,15,5,0.0000,L1
+F,required.core_axes,domain,R,0.7032,0.5659,1.0000,15,5,0.0000,L1
+F,sources.structure.class,domain,R,0.8842,0.4555,0.9857,16,5,0.2500,L1

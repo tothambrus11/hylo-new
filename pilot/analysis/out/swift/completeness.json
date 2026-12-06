@@ -1,0 +1,84 @@
+{
+ "tasks_A": 138,
+ "tasks_B": 72,
+ "labellers": {
+  "L1": {
+   "present": true,
+   "parts": {
+    "part1": {
+     "labels": 98,
+     "answers": 105
+    },
+    "part2": {
+     "labels": 85,
+     "answers": 105
+    }
+   },
+   "answered": {
+    "A": 138,
+    "B": 72
+   },
+   "missing": {
+    "A": 0,
+    "B": 0
+   },
+   "status": {
+    "A:nosite": 34,
+    "A:site": 104,
+    "B:nosite": 44,
+    "B:site": 28
+   },
+   "A_site_match": {
+    "exact": 100,
+    "line": 3,
+    "relocated": 1
+   },
+   "anchor_differs_labels": 2,
+   "anchor_differs_answers": 1,
+   "issues": {
+    "label commit missing or 'unknown' (filled from units-status)": 8
+   },
+   "same_site_in_both_parts": 6,
+   "same_site_in_both_parts_identical": 5
+  },
+  "L2": {
+   "present": true,
+   "parts": {
+    "part1": {
+     "labels": 95,
+     "answers": 105
+    },
+    "part2": {
+     "labels": 83,
+     "answers": 105
+    }
+   },
+   "answered": {
+    "A": 138,
+    "B": 72
+   },
+   "missing": {
+    "A": 0,
+    "B": 0
+   },
+   "status": {
+    "A:nosite": 36,
+    "A:site": 102,
+    "B:nosite": 44,
+    "B:site": 28
+   },
+   "A_site_match": {
+    "exact": 99,
+    "line": 2,
+    "relocated": 1
+   },
+   "anchor_differs_labels": 3,
+   "anchor_differs_answers": 1,
+   "issues": {
+    "label commit missing or 'unknown' (filled from units-status)": 8
+   },
+   "same_site_in_both_parts": 6,
+   "same_site_in_both_parts_identical": 5
+  }
+ }
+}

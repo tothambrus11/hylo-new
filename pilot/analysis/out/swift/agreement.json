@@ -1,0 +1,112 @@
+{
+ "detection": {
+  "n_pairs": 138,
+  "categories": [
+   "site",
+   "nosite"
+  ],
+  "confusion": {
+   "site": {
+    "site": 102.0,
+    "nosite": 2.0
+   },
+   "nosite": {
+    "nosite": 34.0
+   }
+  },
+  "overall": {
+   "raw": {
+    "est": 0.9855072463768116,
+    "ci": [
+     0.9624691392660756,
+     1.0
+    ]
+   },
+   "kappa": {
+    "est": 0.9617304492512481,
+    "ci": [
+     0.9029850373586297,
+     1.0
+    ]
+   },
+   "ac1": {
+    "est": 0.976677370288998,
+    "ci": [
+     0.9392524981244796,
+     1.0
+    ]
+   },
+   "alpha": {
+    "est": 0.9618585298196949,
+    "ci": [
+     0.9031738017567751,
+     1.0
+    ]
+   },
+   "n": 138.0
+  },
+  "per_class": {
+   "site": {
+    "n_rater_a": 104.0,
+    "n_rater_b": 102.0,
+    "both": 102.0,
+    "specific_agreement": 0.9902912621359223,
+    "kappa": 0.9617304492512481,
+    "ac1": 0.976677370288998,
+    "specific_agreement_ci": [
+     0.9747329343132056,
+     1.0
+    ],
+    "kappa_ci": [
+     0.9029850373586297,
+     1.0
+    ],
+    "ac1_ci": [
+     0.9392524981244796,
+     1.0
+    ]
+   },
+   "nosite": {
+    "n_rater_a": 34.0,
+    "n_rater_b": 36.0,
+    "both": 34.0,
+    "specific_agreement": 0.9714285714285714,
+    "kappa": 0.9617304492512481,
+    "ac1": 0.976677370288998,
+    "specific_agreement_ci": [
+     0.9258598312783907,
+     1.0
+    ],
+    "kappa_ci": [
+     0.9029850373586297,
+     1.0
+    ],
+    "ac1_ci": [
+     0.9392524981244796,
+     1.0
+    ]
+   }
+  },
+  "weighted": false,
+  "interval": {
+   "method": "cluster percentile bootstrap",
+   "B": 50,
+   "level": 0.95,
+   "seed": 20261206
+  }
+ },
+ "B": {
+  "regions": 72,
+  "regions_with_sites_either": 28,
+  "regions_identical_sets": 70,
+  "sites_L1": 83,
+  "sites_L2": 80,
+  "exact": 80,
+  "near": 0,
+  "only_L1": 3,
+  "only_L2": 0,
+  "dice": 0.9815950920245399,
+  "dice_lo": 0.9506824385805278,
+  "dice_hi": 1.0
+ }
+}

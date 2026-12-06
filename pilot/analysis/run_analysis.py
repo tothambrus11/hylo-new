@@ -599,6 +599,108 @@ def subset_shares(ld, recs):
             for lv, v in tot.items()}
 
 
+# ====================================================================== access sites with literal indices
+CHECKOUTS = "/home/user/research-work/pilot-units"
+_LINES = {}
+LIT = re.compile(r"^\s*-?\d+(\s*,\s*-?\d+)*\s*$")
+ENDREL = re.compile(r"^\s*(end|begin|startIndex|endIndex)(\s*[-+]\s*\d+)?\s*$")
+
+
+def index_kind(lang, slug, rec):
+    """Category of an access site's index: `literal` (integer literal(s), e.g. sp[1], T[1,1]),
+    `end-relative constant` (end, end-1, ...), `other subscript`, `method` (no subscript:
+    front/back/size/push...), `text unavailable`."""
+    a = rec.get("anchor") or {}
+    if a.get("token") not in ("[", None) and not (rec.get("stages") and rec["stages"][-1].get("syntax") == "subscript"):
+        return "method"
+    path = os.path.join(CHECKOUTS, lang, slug, a.get("path") or "")
+    if path not in _LINES:
+        try:
+            with open(path, "rb") as f:
+                _LINES[path] = f.read().split(b"\n")
+        except OSError:
+            _LINES[path] = None
+    lines = _LINES[path]
+    if not lines or not a.get("line") or a["line"] > len(lines):
+        return "text unavailable"
+    line = lines[a["line"] - 1]
+    i = (a.get("col") or 1) - 1
+    if i >= len(line) or line[i:i + 1] != b"[":
+        j = line.find(b"[", i)
+        if j < 0:
+            return "method"
+        i = j
+    depth, k = 0, i
+    while k < len(line):
+        ch = line[k:k + 1]
+        if ch == b"[":
+            depth += 1
+        elif ch == b"]":
+            depth -= 1
+            if depth == 0:
+                break
+        k += 1
+    inner = line[i + 1:k].decode("utf-8", "replace")
+    if LIT.match(inner):
+        return "literal"
+    if ENDREL.match(inner):
+        return "end-relative constant"
+    return "other subscript"
+
+
+def access_literal_table(ld, lang):
+    rows = []
+    for lab in ("L1", "L2"):
+        L = ld["labellers"].get(lab)
+        if not L:
+            continue
+        cnt, tot = Counter(), 0
+        seen = set()
+        for recs in L["labels"].values():
+            for r in recs:
+                k = (r.get("repo"),) + D.anchor_key(r)
+                if k in seen:
+                    continue
+                seen.add(k)
+                tot += 1
+                if r.get("kind_family") == "access":
+                    u = ld["status"].get(r.get("repo"))
+                    cnt[index_kind(lang, u["slug"], r) if u else "text unavailable"] += 1
+        acc = sum(cnt.values())
+        rows.append({"lang": lang, "source": f"labels {lab} (all labelled sites)", "sites": tot, "access_sites": acc,
+                     "access_share": acc / tot if tot else NAN, **{f"idx_{k}": v for k, v in cnt.items()},
+                     "literal_share_of_access": cnt["literal"] / acc if acc else NAN})
+    man = {}
+    with open(os.path.join(D.LABEL_DIR, lang, "manifest_A.csv"), newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("pi_i"):
+                man[r["repo"]] = 1 / float(r["pi_i"])
+    cnt, tot, wcnt, wtot, wacc = Counter(), 0, 0.0, 0.0, 0.0
+    for repo, u in ld["status"].items():
+        if not u["eligible"] or not u["levels"].get("P1"):
+            continue
+        w = man.get(repo, 0.0)
+        for r in D.iter_records(lang, u["slug"], "P1"):
+            ctx = r.get("context") or {}
+            if ctx.get("vendored") or ctx.get("generated"):
+                continue
+            tot += 1
+            wtot += w
+            if r.get("kind_family") == "access":
+                k = index_kind(lang, u["slug"], r)
+                cnt[k] += 1
+                wacc += w
+                if k == "literal":
+                    wcnt += w
+    acc = sum(cnt.values())
+    rows.append({"lang": lang, "source": "P1 records (primary scope, all eligible units)", "sites": tot,
+                 "access_sites": acc, "access_share": acc / tot if tot else NAN,
+                 **{f"idx_{k}": v for k, v in cnt.items()}, "literal_share_of_access": cnt["literal"] / acc if acc else NAN,
+                 "weighted_access_share": wacc / wtot if wtot else NAN,
+                 "weighted_literal_share_of_access": wcnt / wacc if wacc else NAN})
+    return rows
+
+
 # ====================================================================== proxy versus full
 def proxy_vs_full(ld, lang, B):
     rows = []
@@ -725,7 +827,7 @@ STATIC_TEXT = """
 """
 
 
-def summarize_language(lang, comp, agt, corpus, acc, subset, diffs, pvf, n_full_units, items):
+def summarize_language(lang, comp, agt, corpus, acc, subset, diffs, pvf, n_full_units, items, lit=()):
     L = [f"## {lang}", ""]
     for lab, c in comp["labellers"].items():
         if not c.get("present"):
@@ -766,6 +868,12 @@ def summarize_language(lang, comp, agt, corpus, acc, subset, diffs, pvf, n_full_
               f"{b['regions_identical_sets']} with identical site sets). Sites: L1 {b['sites_L1']}, L2 {b['sites_L2']}; exact "
               f"matches {b['exact']}, near matches {b['near']}, only L1 {b['only_L1']}, only L2 {b['only_L2']}; "
               f"Dice {fci(b['dice'], b['dice_lo'], b['dice_hi'])}.", ""]
+        sp = agt.get("splits", {})
+        if sp.get("A_pairs") or sp.get("B_exact_pairs"):
+            L += ["Known systematic splits (codebook defects, not labeller error): " + "; ".join(
+                f"{k}: {v} sample-A pairs" for k, v in sp.get("A_pairs", {}).items()) +
+                ("; sample-B exact pairs: " + "; ".join(f"{k}: {v}" for k, v in sp["B_exact_pairs"].items())
+                 if sp.get("B_exact_pairs") else "") + ". Agreement without them: rows `known systematic split = none` above.", ""]
         L += [f"Adjudication items: {items} (`adjudication/{lang}/items.md`).", ""]
     if acc:
         L += ["### Analyzer accuracy against the labels (headline)", ""]
@@ -797,6 +905,14 @@ def summarize_language(lang, comp, agt, corpus, acc, subset, diffs, pvf, n_full_
                            ["ref", "level", "outcome", "groups", "n", "statistic", "p_value", "by_group"]), ""]
         L += [f"Subgroups (build status, frame domain), all core fields and confusion matrices: "
               f"`out/{lang}/accuracy_detection.csv`, `accuracy_fields.csv`, `confusion.csv`.", ""]
+    if lit:
+        L += ["### Access sites and literal indices (unit-definition question)", "",
+              md_table([dict(r, access_share=fmt(r["access_share"]), literal_share_of_access=fmt(r["literal_share_of_access"]),
+                             weighted=fmt(r.get("weighted_literal_share_of_access"))) for r in lit],
+                       ["source", "sites", "access_sites", "access_share", "idx_literal", "idx_end-relative constant",
+                        "idx_other subscript", "idx_method", "literal_share_of_access", "weighted"],
+                       ["source", "sites", "access sites", "access share", "literal index", "end-relative", "other subscript",
+                        "method (no subscript)", "literal share of access", "weighted (1/pi_i)"]), ""]
     if pvf:
         L += [f"### Proxy versus full ({n_full_units} units where F built)", ""]
         rows = [r for r in pvf if r["scope"] in ("all", "primary")]
@@ -885,7 +1001,13 @@ def main(argv=None):
                            "precision_lo", "precision_hi", "recall", "recall_lo", "recall_hi", "field", "n", "raw", "kappa",
                            "ac1", "test_unknown_share", "F_unknown_share"])
                 pooled["pvf"] += pvf
-        sec = summarize_language(lang, comp, agt, corpus, acc, subset, diffs, pvf, nfu, items)
+        lit = access_literal_table(ld, lang) if not a.no_records else []
+        write_csv(os.path.join(od, "access_literal.csv"), lit,
+                  ["lang", "source", "sites", "access_sites", "access_share", "idx_literal", "idx_end-relative constant",
+                   "idx_other subscript", "idx_method", "idx_text unavailable", "literal_share_of_access",
+                   "weighted_access_share", "weighted_literal_share_of_access"])
+        pooled.setdefault("lit", []).extend(lit)
+        sec = summarize_language(lang, comp, agt, corpus, acc, subset, diffs, pvf, nfu, items, lit)
         with open(os.path.join(od, "summary.md"), "w") as f:
             f.write(sec + "\n")
         sections.append(sec)
