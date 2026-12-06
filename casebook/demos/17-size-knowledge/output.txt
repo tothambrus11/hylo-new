@@ -1,0 +1,30 @@
+# demo: 17-size-knowledge   run: 2026-12-06T01:11Z
+# g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
+# rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
+# swiftc: Swift version 6.3.2 (swift-6.3.2-RELEASE)
+# julia: julia version 1.13.4
+# range-v3: 5ba39112  flux: v0.4.0  swift-algorithms: 8fdd7fe
+## C++
+collect a filtered (half pass) or transformed sequence of N ints into a std::vector
+   N        filter: vector(b,e) pred calls / allocs   filter: push_back loop pred / allocs   transform: vector(b,e) allocs
+   1000           1999 / 1                                1000 / 10                         11
+   10000         19999 / 1                               10000 / 14                         15
+   100000       199999 / 1                              100000 / 17                         18
+   (std::ranges::to is C++23 but not in libstdc++ 13: not run)
+## Rust
+allocations (alloc + realloc) to collect N elements into a Vec
+   N        map (exact)  filter (half)  chain(map,map)  from_fn (no hint)
+   1000     1            8              1               9
+   10000    1            12             1               13
+   100000   1            15             1               16
+## Swift
+predicate calls and resulting capacity for Array(...) over a half-passing lazy filter
+   N=1000: Array(lazy.filter) 1000 calls (capacity 511); append loop 1000 calls; eager filter 1000 calls (capacity 511)
+   N=10000: Array(lazy.filter) 10000 calls (capacity 8191); append loop 10000 calls; eager filter 10000 calls (capacity 8191)
+   N=100000: Array(lazy.filter) 100000 calls (capacity 67578); append loop 100000 calls; eager filter 100000 calls (capacity 66042)
+## Julia
+predicate calls and allocations (@allocations) to collect N elements
+   N=1000: collect(filter) 1000 predicate calls, 7 allocations; collect(map) 3 allocations; comprehension with if 44163 allocations
+   N=10000: collect(filter) 10000 predicate calls, 13 allocations; collect(map) 3 allocations; comprehension with if 17 allocations
+   N=100000: collect(filter) 100000 predicate calls, 19 allocations; collect(map) 3 allocations; comprehension with if 23 allocations

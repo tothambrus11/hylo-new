@@ -1,0 +1,109 @@
+# Decision log
+
+Decisions taken by the coordinator, each with its evidence and the alternatives
+rejected. Entries are appended in order; a later entry may supersede an earlier one
+and says so. "Open" marks a decision that the pilot is expected to revisit.
+
+## D-001 Reference standard for validation is labels read from source
+
+- **Decision.** Proxies and the full analyzer are both validated against sites
+  labelled from source by two independent labellers, drawn from all sampled
+  repositories regardless of build status. The full analyzer is a second proxy.
+- **Evidence.** The full analyzer only runs where a build succeeds; reported build
+  success rates are 81% (Rust crates), 76% (Julia test suites), 57% (top Java
+  projects) and very low for naive C/C++ builds (`prior-work/methods-lessons.md`
+  section 0, item 2). Calibration against it cannot be carried over to repositories
+  that do not build.
+- **Rejected.** Calibrating proxies against the full analyzer alone (the original
+  plan): no coverage of unbuildable repositories.
+
+## D-002 Labellers in the preliminary phase are automated agents
+
+- **Decision.** Two agents label independently from the codebook. Their agreement
+  is reported as an upper bound. A sample is set aside for a later human check; the
+  work does not wait for it.
+- **Evidence.** No human labellers are available to this project now; the owner
+  instructed the coordinator to proceed without stopping for approval.
+- **Risk.** The labellers and the codebook author share one underlying model, so
+  their errors are correlated and agreement overstates what humans would reach.
+- **Rejected.** Waiting for human labels; treating agent labels as equivalent to
+  human labels.
+
+## D-003 Scope of "required capability" is the enclosing function
+
+- **Decision.** Required capability is judged within the enclosing function. A
+  sequence or lazy pipeline that escapes is flagged, and its requirement is a lower
+  bound.
+- **Evidence.** No prior operationalisation exists (`prior-work/bibliography.md`,
+  headline answer); an intraprocedural rule is the only one a labeller without a
+  compiler can apply mechanically. The share of escaping sites is measured in the
+  pilot (`spec/open-questions.md` Q10).
+- **Rejected.** Following callees: not decidable by labellers or by proxies.
+- **Open.** If escaping sites are common, follow callees by hand on a subsample.
+
+## D-004 One shared engine applies the codebook for every language and level
+
+- **Decision.** Analyzers are split into front ends that report facts and one shared
+  engine that applies the codebook (`analyzers/README.md`).
+- **Evidence.** The owner requires one methodology across languages. With separate
+  implementations, differences between languages or levels would be confounded with
+  differences between implementations.
+- **Rejected.** One independent analyzer per language and level.
+- **Cost.** The front ends wait for the engine's fact format.
+
+## D-005 Field tiers for accuracy figures
+
+- **Decision.** Headline accuracy uses a core set of fields; the remaining fields are
+  reported separately (`analyzers/README.md`).
+- **Evidence.** The record has nine axes and three capability vectors per source;
+  requiring all of them at every level would make low levels almost entirely
+  unknown and the pilot undeliverable.
+- **Open.** The pilot's agreement per field decides which extended fields the main
+  study keeps (`spec/open-questions.md` Q2).
+
+## D-006 Sort sites are reported separately
+
+- **Decision.** Sites whose operation is a sort are reported separately in every
+  cross-language comparison.
+- **Evidence.** Default library sorts differ in memory use (in-place unstable in C++
+  and Rust; stable with a buffer in Swift and Julia), so the same idiom has different
+  required capabilities by language (`spec/open-questions.md` Q3, Q4).
+- **Rejected.** Defining the requirement from the neutral operation only: it would
+  misstate what the code as written needs.
+
+## D-007 Pilot sample composition
+
+- **Decision.** 160 units (`pilot/units.csv`): per language about 20 registry or
+  catalogue units, 10 application units and 10 host-level units, with a random half
+  marked in advance for the full analyzer.
+- **Evidence.** `sampling/design.md` section 6.3; the registry draws alone would
+  omit application and long-tail code, which is the bias the owner named.
+- **Deviations recorded.** Julia has 9 application units (only one eligible unit in
+  the top stratum). The full-analyzer subsample is stratified by frame domain, not
+  by explicit stratum.
+
+## D-008 Coursework exclusion rule applies to names only (main study)
+
+- **Decision.** In the main study the coursework keyword rule (E6) matches
+  repository and package names, not descriptions. The pilot sample stands as drawn.
+- **Evidence.** Applied to descriptions it removed a real library whose description
+  contains "Learning" (`pilot/README.md`). The false-positive rate is measured in
+  the pilot by reviewing a sample of excluded units.
+- **Rejected.** Dropping the rule: coursework repositories are numerous in the
+  host-level frame.
+
+## D-009 Swift build platform is decided by imports
+
+- **Decision.** A Swift unit is built on macOS whenever an Apple-only framework
+  import is found in its sources, whether or not it has a package manifest.
+- **Evidence.** 31 of 40 pilot Swift units need an Apple platform; the manifest-based
+  rule would send 14 of them to Linux, where they cannot build (`pilot/README.md`).
+- **Rejected.** Deciding by the presence of a package manifest.
+
+## D-010 Language screen before the draw is kept
+
+- **Decision.** Repositories positively labelled as another language are screened
+  out before the draw; unknown-language repositories go to a check stratum.
+- **Evidence.** In the pilot check samples, none of 10 C-labelled repositories
+  contained C++ files, and 1 of 10 unknown-language repositories did. Samples are
+  small; the main study repeats the check at a larger size.

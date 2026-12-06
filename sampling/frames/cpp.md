@@ -296,6 +296,10 @@ of all code is a covariate. `extern "C"` blocks and `.c` files are not analysed.
 
 ## 6. Provisional pilot draw (`pilot-sample/cpp.csv`)
 
+**Superseded (design v3):** the draw was re-run with `common.py`, E6-v2 in every
+frame domain, the U and CHK check strata and the common schema; changed units and the
+final composition are in `pilot/README.md`. The text below describes the first draw.
+
 Frame snapshot hashes (SHA-256, files in the bulk directory): `union.tsv`
 `dac036ad95c8b8c9970544375d26e43e76a79a92737a1b275423907a55906938`, `host_Cpp.tsv`
 `afa68f096c6e94cc6b0132dc8cd0ed8ac15eb4309ba90b05aaae356912faf12e`, `dependents.tsv`
