@@ -604,7 +604,7 @@ only basis for power calculations.
 | [All18] (above) | C# | 30 random of top-500 | 11/30 compiled with runnable tests | V-full |
 | Evans et al. ICSE 2020 (below) | Rust | all 18,478 crates.io crates (Sept 2018) | **15,097 (81%) compiled**; 97% of syntactically valid crates with Rust code; 473 of ~500 most downloaded | V-full |
 | Pelenitsyn et al. OOPSLA 2021 (below) | Julia | 1,000 most-starred registry packages | **test suites passed for 760 (76%)** on Julia 1.5.4 | V-full |
-| Fonović & Galinac Grbac SQAMIA 2022 <https://ceur-ws.org/Vol-3237/paper-fon.pdf> | C/C++ | GitHub repos tagged c/cpp (990 listed, 562 cloned) | CMake 26/562 (<5%), Make 39/562 (<7%) | V-full; weak design (denominator includes repos without CMake/Make files: 69% had no CMake file) |
+| [Fon22] Fonović & Galinac Grbac SQAMIA 2022 <https://ceur-ws.org/Vol-3237/paper-fon.pdf> | C/C++ | GitHub repos tagged c/cpp (990 listed, 562 cloned) | CMake 26/562 (<5%), Make 39/562 (<7%) | V-full; weak design (denominator includes repos without CMake/Make files: 69% had no CMake file) |
 | Yu et al. "CXXCrafter", arXiv 2505.21069 (2025) | C/C++ | 752 projects incl. a "Top100" set | agent-based 78%; abstract says popular projects hit on average five errors with default build systems | V-abs; S: a 39% default-command baseline reported in a search snippet |
 | Swift Package Index | Swift | registry | **inclusion requires that packages compile** (PackageList README) | V-full (README) |
 

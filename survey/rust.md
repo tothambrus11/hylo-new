@@ -1115,7 +1115,7 @@ mismatch, search [A from the list].
 
 | rs-stl | neutral | false friends |
 |---|---|---|
-| `Collection` | multipass sequence with positions | Swift `Collection` (no `Ord` on `Index`… Swift requires `Comparable`, so close); Rust std has no `Collection`; Flux 1.0 `collection` |
+| `Collection` | multipass sequence with positions | Swift `Collection` (whose `Index` is `Comparable` [U], so close in meaning); Rust std has no `Collection` trait (removed by RFC 235); Flux 1.0 `collection` |
 | `Position` | position (EoP iterator value) | C++ iterator (carries the container) |
 | `ReorderableCollection` | permutable | Swift `MutableCollection` (element assignment) |
 | `Slice<C>` | position-sharing subsequence | Rust `[T]` slice (re-based indices) |

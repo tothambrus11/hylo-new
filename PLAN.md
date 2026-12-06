@@ -95,12 +95,28 @@ without a real build.
 | Swift | Compiler index plus syntax tree | Apple-only projects need macOS (CI runners on this repository) |
 | Julia | Type inference plus tracing under test suites | No static type check; share of unresolved sites is itself a metric |
 
-**D5. Validating the proxies.**
-- Two-phase design: proxies on every sampled repository, the full analyzer on a
-  random subsample; the subsample calibrates the proxy.
-- Buildability is a selection effect: record build failures as outcomes and compare
-  proxy metrics between buildable and unbuildable repositories.
-- Gold standard: hand-labelled sites by two independent labellers, agreement reported.
+**D5. Validating the proxies.** (Revised after the prior-work scan; see
+`prior-work/methods-lessons.md`, section 0.)
+- The reference standard is a set of sites labelled from source by two independent
+  labellers, drawn from **all** sampled repositories, including those that do not
+  build. Labelling needs no build, so it is the only instrument that reaches every
+  repository. Agreement is reported per class.
+- The full analyzer is treated as a second, better proxy, not as ground truth. It can
+  only run where the build succeeds, so calibrating cheap proxies against it alone
+  would say nothing about unbuildable repositories. Its accuracy against the labels
+  is measured, not assumed.
+- Two-phase design: proxies on every sampled repository; the full analyzer on a
+  random subsample (recording every build failure as an outcome); labels on a random
+  sample of sites stratified by build status and by proxy-predicted class.
+- Buildability is a selection effect: compare proxy metrics and label distributions
+  between buildable and unbuildable repositories, and report estimates by build status.
+- In this preliminary phase the labellers are automated agents working independently
+  from the codebook. That is weaker evidence than human agreement; a human
+  spot-check of a subsample is needed before the main study relies on the codebook.
+- Scope rule for "required capability": it is judged within the enclosing function.
+  When the sequence or a lazy pipeline over it escapes (is returned, stored, or passed
+  to a callee that is not a known library operation), the site is flagged as escaping
+  and its requirement is recorded as a lower bound.
 - Error measures: site detection precision and recall, a confusion matrix per
   capability class, aggregate error per repository.
 - Differential error: test whether proxy error varies with the covariates.
