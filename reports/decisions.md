@@ -134,3 +134,42 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
 - **Open.** A rater that is not the same model (a human, or the coordinator on a
   subsample) is needed before agreement figures are quoted as more than an upper
   bound.
+
+## D-012 Pilot units are not replaced when ineligible, and builds get no manual fixes
+
+- **Decision.** In the pilot, ineligible units are recorded and not replaced. Builds
+  for the semantic levels follow a generic, rule-based procedure in an environment
+  fixed in advance (`pilot/run-protocol.md`); a unit that does not build under it is
+  recorded as a build failure.
+- **Evidence.** The pilot must estimate the eligibility rate and the build success
+  rate per stratum (`sampling/design.md` section 10). Fixing builds by hand would
+  make buildability depend on effort, which cannot be reproduced at scale. In the
+  first C++ trial only one of four repositories built under default options (missing
+  Boost, missing SDL2, no build system).
+- **Rejected.** Replacing ineligible units (hides the eligibility rate); per-unit
+  build fixes (biases buildability towards whatever was fixed).
+- **Consequence.** For C++ a fixed list of common system packages and recipe-driven
+  builds for registry units are part of the generic procedure, declared before the
+  runs.
+
+## D-013 Spec version 1 is frozen for the pilot
+
+- **Decision.** Schema, codebook and conformance corpus are frozen at version 1.
+  Disagreements that remain are recorded, not negotiated, until after the pilot.
+- **Evidence.** `spec/CHANGELOG.md` resolves the 33 issues found by mechanising the
+  codebook, the conflicts both labellers reported and the comparator's ambiguities;
+  25 of 119 expected records changed. Against version 1 the labellers match the
+  expected records on all nine required axes for 93.2% to 96.5% of sites
+  (`pilot/labels/conformance/agreement-v1.md`).
+- **Kept against both labellers.** Five records follow the literal order rule
+  (dropping elements before an order-free fold). The rule follows from the definition
+  of required capability; labeller agreement measures clarity, not correctness. It
+  is a judgement item for the pilot.
+
+## D-014 The engine is run centrally over stored facts
+
+- **Decision.** Front ends store facts for every pilot unit and level; the
+  coordinator runs one engine version over all of them.
+- **Evidence.** The engine changed while front ends were being built (the C++
+  conformance figures were taken while it was being edited). Running it once over
+  stored facts guarantees one engine version for every language and level.

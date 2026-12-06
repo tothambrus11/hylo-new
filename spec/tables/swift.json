@@ -1468,6 +1468,7 @@
   "Optional<$T>",
   "$T?"
  ],
+ "string_literal_type": "String",
  "parallel_markers": [
   "DispatchQueue.concurrentPerform",
   "concurrentPerform"

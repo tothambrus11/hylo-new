@@ -852,7 +852,7 @@
    "op": "count",
    "form": "terminal",
    "status": "corpus",
-   "source": "conformance julia/idioms.jl I03, I71, I91 (count(f, v); count(v) counts true values: an implicit predicate)",
+   "source": "conformance julia/idioms.jl I03, I71, I91; codebook v1 R-CANON-14 exception (one-argument count counts true values: a predicate)",
    "syntax": [
     "call"
    ]
@@ -1760,6 +1760,7 @@
    "BigFloat"
   ]
  },
+ "string_literal_type": "String",
  "optional_patterns": [
   "Union{Missing, $T}",
   "Union{Missing,$T}",

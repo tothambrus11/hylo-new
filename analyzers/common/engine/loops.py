@@ -146,8 +146,9 @@ def body_order(eng, n, u, src_key=None):
     if not _body_observed(n):
         return U
     u.rules.add("R-ORDER-3")
-    if _live_children(n):
-        return "sequenced"
+    for c in _live_children(n):
+        if body_order(eng, c, u) != "none":
+            return "sequenced"
     lp = n.loop
     exits = lp.get("exits", []) or []
     effects = lp.get("effects", []) or []
@@ -311,6 +312,10 @@ def _build_node(eng, s, n, nodes):
         b = iv.get("bound") or {}
         if b.get("kind") == "end" and b.get("of") in vals:
             lockstep_ends.add(binding_id(vals[b["of"]]) or b["of"])
+    size_derived = any((iv.get("bound") or {}).get("from_size_of") or (iv.get("bound") or {}).get("x_from_size_of")
+                       for iv in _all_ivars(n))
+    if size_derived:
+        u.rules.add("R-LOOP-4")
     for iv in _all_ivars(n):
         b = iv.get("bound")
         if b is None:
@@ -318,7 +323,7 @@ def _build_node(eng, s, n, nodes):
                 pass
             continue
         bk = b.get("kind")
-        if bk in ("var", "const"):
+        if bk in ("var", "const") and not size_derived:
             prefix = True
             u.rules.add("R-LOOP-4")
     early_count = prefix
@@ -415,7 +420,7 @@ def _source_req(eng, u, n, src, info, vals, order, data_exit, prefix, lockstep_e
     for name in used_ivars:
         iv = ivars.get(name, {})
         b = iv.get("bound") or {}
-        if b.get("kind") in ("end", "sentinel", "start") or (b.get("kind") == "ivar"):
+        if b.get("kind") in ("end", "sentinel", "start") or (b.get("kind") == "ivar") or b.get("from_size_of"):
             full_bound = True
     if not used_ivars and not acc and calls:
         full_bound = True
@@ -508,6 +513,7 @@ def _source_req(eng, u, n, src, info, vals, order, data_exit, prefix, lockstep_e
                 pass
             if any((a.get("index") or {}).get("base") == "end" for a in acc):
                 req["size"] = "exact"
+                u.extra_exact.add(src.key)
                 rules.add("R-SIZE-3")
         else:
             for nm, (d, _) in shapes.items():
@@ -526,6 +532,9 @@ def _source_req(eng, u, n, src, info, vals, order, data_exit, prefix, lockstep_e
         rules.add("R-FALLBACK")
         if integer_access or prov_acc in ("random", "contiguous"):
             req["access"] = "random" if prov_acc != "sequential" else "sequential"
+    rkeys = {_ixkey(a.get("index")) for a in reads}
+    if writes and reads and any(_ixkey(w.get("index")) not in rkeys for w in writes):
+        u.write_behind.add(src.key)
     # ---- exhaustion and size
     is_sink = bool(writes or calls) and not reads and not cur
     if exhausted and (full_bound or n.joint or lockstep_ends) and not is_sink:
@@ -632,7 +641,7 @@ def _idiom(eng, n, u, data_exit):
         elif e.get("kind") == "update" and e.get("op") not in (None, "other") and e.get("rhs") in ("element", "elements") \
                 and not e.get("conditional"):
             res = "fold"
-        elif e.get("kind") == "update" and e.get("rhs") == "const" and e.get("conditional"):
+        elif e.get("kind") == "update" and e.get("rhs") == "const" and e.get("op") == "+":
             res = "count"
     elif not effects and exits and not writes and not calls:
         if conv and all(x.get("returns") == "const" for x in exits):
@@ -644,7 +653,7 @@ def _idiom(eng, n, u, data_exit):
         elif all(e.get("kind") == "assign" and e.get("rhs") == "const" for e in effects):
             res = "any_all"
     elif not effects and not exits and writes and not calls:
-        if all(a.get("syntax") != "element" for a in writes) and n.ivars and all(
+        if all(a.get("syntax") != "element" and a.get("mode") == "write" for a in writes) and n.ivars and all(
                 _ixkey(w.get("index")) in {_ixkey(r.get("index")) for r in reads} for w in writes) and \
                 any(r["value"] != w["value"] for r in reads for w in writes) and _full_from_start(n):
             res = "map"
@@ -805,7 +814,7 @@ def _idiom_foreach(eng, n, u):
         elif e.get("kind") == "update" and e.get("op") not in (None, "other") and e.get("rhs") in ("element", "elements") \
                 and not e.get("conditional"):
             res = "fold"
-        elif e.get("kind") == "update" and e.get("rhs") == "const" and e.get("conditional"):
+        elif e.get("kind") == "update" and e.get("rhs") == "const" and e.get("op") == "+":
             res = "count"
     elif exits and not calls and not writes and all(x.get("kind") in ("break", "return") for x in exits):
         if any(e.get("kind") == "assign" and e.get("rhs") in ("element", "position") for e in effects) and \

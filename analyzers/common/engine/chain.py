@@ -10,7 +10,8 @@ LAZY_PASS = {"map", "filter", "filter_map", "inspect", "view", "enumerate", "tak
              "concat", "flatten", "flat_map", "intersperse", "split", "scan", "reverse", "zip", "window", "chunk", "group", "dedup",
              "slice", "drop_last", "cycle", "product", "merge", "set_algebra"}
 FILTERLIKE = {"filter", "filter_map", "take_while", "drop_while", "flatten", "flat_map"}
-ORDER_SEQ_LAZY = {"enumerate", "take", "drop", "window", "chunk", "group", "concat", "scan", "zip"}   # R-ORDER-1 list
+ORDER_SEQ_LAZY = {"enumerate", "take", "drop", "window", "chunk", "group", "concat", "scan", "zip", "step", "take_while",
+                  "drop_while"}   # R-ORDER O4/O5
 SHORT_CIRCUIT = {"find", "contains", "any_all", "search_subseq", "is_sorted", "take_while"}
 EXHAUSTIVE_TERMINALS = {"fold", "count", "min_max", "find_last", "for_each", "collect", "set_algebra"}
 NOT_EXHAUSTIVE = {"find", "contains", "any_all", "search_subseq", "is_sorted", "index_read", "front", "back", "nth",

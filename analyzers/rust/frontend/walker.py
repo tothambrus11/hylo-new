@@ -418,6 +418,12 @@ class FileWalker:
         v = {"vid": vid, "expr": ("$" + key[1:]) if self.is_meta(node, ctx) else key, "lvl": "P1"}
         site["values"].append(v)
         self._fill_value(site, v, node, ctx)
+        if v.get("types"):
+            uniq = []
+            for t in v["types"]:
+                if t not in uniq:
+                    uniq.append(t)
+            v["types"] = uniq
         return vid
 
     def _fill_value(self, site, v, node, ctx):

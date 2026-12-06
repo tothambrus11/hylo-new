@@ -620,8 +620,40 @@
   {
    "pattern": [
     "const char*",
-    "char*",
     "const char *",
+    "char const*"
+   ],
+   "class": "string",
+   "std": true,
+   "provided": {
+    "passes": "multi",
+    "direction": "reverse_step",
+    "access": "contiguous",
+    "size": "none",
+    "position": "ordered",
+    "stability": "none",
+    "mutation": [],
+    "element": "reference",
+    "order": "sequenced"
+   },
+   "status": "S",
+   "source": "spec/schema.md §7.1 container table, row const char* C string (v1, CHANGELOG D1: mutation [] for a pointer to const char)",
+   "provided_basis": {
+    "passes": "type",
+    "direction": "type",
+    "access": "type",
+    "size": "type",
+    "position": "type",
+    "stability": "doc",
+    "mutation": "type",
+    "element": "type",
+    "order": "doc"
+   },
+   "element_unit": "code_unit"
+  },
+  {
+   "pattern": [
+    "char*",
     "char *"
    ],
    "class": "string",
@@ -641,7 +673,7 @@
     "order": "sequenced"
    },
    "status": "S",
-   "source": "spec/schema.md §7.1 container table, row const char* C string (loop while (*p)); mutation copied from the row although a const char* is not writable",
+   "source": "spec/schema.md §7.1 container table, row char* C string (v1, CHANGELOG D1: char* keeps swap, assign)",
    "provided_basis": {
     "passes": "type",
     "direction": "type",
@@ -653,8 +685,7 @@
     "element": "type",
     "order": "doc"
    },
-   "element_unit": "code_unit",
-   "note": "row value kept; see analyzers/common/codebook-issues.md"
+   "element_unit": "code_unit"
   },
   {
    "pattern": [
@@ -780,7 +811,7 @@
     "order": "sequenced"
    },
    "status": "U",
-   "source": "not in schema §7.1: a subrange of contiguous iterators (the element of chunk_view/slide_view over a vector) is a view of a slice; values follow the std::span row (const)",
+   "source": "spec/schema.md §7.1 row std::ranges::subrange of contiguous iterators (v1, CHANGELOG D3): slice_view, values of the std::span row, status U",
    "provided_basis": {
     "passes": "type",
     "direction": "type",
@@ -1977,8 +2008,39 @@
    ],
    "op": "map",
    "form": "in_place",
+   "status": "unmarked",
+   "source": "spec/codebook.md §1 R-CANON-6 v1 (binary transform -> zip, map); conformance I79",
+   "qualifiers": [
+    "std",
+    "std::ranges"
+   ],
+   "syntax": [
+    "call"
+   ],
+   "output_arg": true,
+   "policy_ok": true,
+   "when": {
+    "value_inputs_min": 2
+   },
+   "expand": [
+    [
+     "zip",
+     "lazy"
+    ],
+    [
+     "map",
+     "in_place"
+    ]
+   ]
+  },
+  {
+   "names": [
+    "transform"
+   ],
+   "op": "map",
+   "form": "in_place",
    "status": "corpus",
-   "source": "conformance cpp/idioms.cpp I23, I75, I79 (expected map in_place)",
+   "source": "conformance cpp/idioms.cpp I23, I75 (expected map in_place)",
    "qualifiers": [
     "std",
     "std::ranges"
@@ -2847,6 +2909,7 @@
  "optional_patterns": [
   "std::optional<$T>"
  ],
+ "string_literal_type": "const char*",
  "parallel_markers": [
   "std::execution::par",
   "std::execution::par_unseq",

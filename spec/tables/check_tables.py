@@ -148,7 +148,7 @@ def main():
         for i, r in enumerate(t["library_returns"]):
             check_marks(lang, f"library_returns[{i}] {r['callee']}", r)
         for k in ("integer", "boolean", "float"):
-            if not t["scalar_types"].get(k):
+            if not is_add and not t["scalar_types"].get(k):
                 err(lang, "scalar_types", f"missing {k}")
         print(f"[{lang}] {len(t['types'])} types, {len(t['protocols'])} protocols, {len(t['adaptors'])} adaptors, "
               f"{len(t['operations'])} operation entries, {len(t['collisions'])} collisions, {len(t['library_returns'])} library returns")

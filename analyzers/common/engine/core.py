@@ -931,13 +931,27 @@ class Engine:
         if esc and lazy_result:
             u.consumption = {"mode": "lazy_escape", "into": None}
             return
-        if last.form == "in_place" or (last.form == "terminal" and last.flags.get("outputs")):
-            u.consumption = {"mode": "in_place", "into": None}
+        if last.form == "terminal" and last.flags.get("outputs"):
+            # a back-inserted local is materialised (schema v1 §5.4); writes into existing storage are in place
+            outs = [u.sources[k] for k in last.flags["outputs"]]
+            if outs and all(o.sink_kind == "append" and ((o.value or {}).get("binding") or {}).get("decl") == "local"
+                            for o in outs):
+                u.consumption = {"mode": "materialize", "into": outs[0].ti.cls or U}
+            else:
+                u.consumption = {"mode": "in_place", "into": None}
+            return
+        if last.form == "in_place":
+            if last.op == "erase" and use in ("returned", "bound", "operand", "passed", "condition", "stored"):
+                u.consumption = {"mode": "scalar", "into": None}      # pop returning the element (codebook §8.7)
+            else:
+                u.consumption = {"mode": "in_place", "into": None}
             return
         if last.form == "eager":
             into = None
             if res.get("into"):
                 into = type_info({"types": [res["into"]]}, self.table).cls
+            if into is None and (last.raw or {}).get("result_type"):
+                into = type_info({"types": [last.raw["result_type"]]}, self.table).cls
             if into is None and last.flags.get("canon5_into"):
                 into = last.flags["canon5_into"]
             if into is None and not last.flags.get("collected") and last.op not in ("collect",):

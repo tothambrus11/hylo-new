@@ -489,7 +489,7 @@
     "order": "sequenced"
    },
    "status": "S",
-   "source": "spec/schema.md §7.2 class table, row str via chars() (the default when no view selects bytes())",
+   "source": "spec/schema.md §7.2 class table, row str via chars(); v1 §7.2 (CHANGELOG D2): also for methods selecting neither chars() nor bytes()",
    "provided_basis": {
     "passes": "doc",
     "direction": "type",
@@ -547,7 +547,7 @@
     "order": "sequenced"
    },
    "status": "S",
-   "source": "spec/schema.md §7.2 class table, row str via chars() (mutation only for String)",
+   "source": "spec/schema.md §7.2 class table, row str via chars() (mutation only for String); v1 §7.2 (CHANGELOG D2): default when no view is selected",
    "provided_basis": {
     "passes": "doc",
     "direction": "type",
@@ -2337,6 +2337,7 @@
   "Option<$T>",
   "Result<$T, $E>"
  ],
+ "string_literal_type": "&str",
  "parallel_markers": [
   "par_iter",
   "par_iter_mut",
