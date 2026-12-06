@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:30:10+00:00",
+ "start": "2026-12-06T02:31:50+00:00",
  "network": {
   "used": false,
   "fetched_dependencies": false
@@ -38,7 +38,7 @@
     "test": false,
     "rc": 0,
     "errors": 37,
-    "seconds": 0.17,
+    "seconds": 0.09,
     "timed_out": false
    },
    {
@@ -47,7 +47,7 @@
     "test": true,
     "rc": 0,
     "errors": 37,
-    "seconds": 0.16,
+    "seconds": 0.11,
     "timed_out": false
    },
    {
@@ -56,7 +56,7 @@
     "test": false,
     "rc": 0,
     "errors": 2,
-    "seconds": 0.13,
+    "seconds": 0.11,
     "timed_out": false
    },
    {
@@ -65,7 +65,7 @@
     "test": true,
     "rc": 0,
     "errors": 2,
-    "seconds": 0.11,
+    "seconds": 0.12,
     "timed_out": false
    },
    {
@@ -74,7 +74,7 @@
     "test": false,
     "rc": 0,
     "errors": 4,
-    "seconds": 0.04,
+    "seconds": 0.05,
     "timed_out": false
    },
    {
@@ -92,7 +92,7 @@
     "test": true,
     "rc": 0,
     "errors": 114,
-    "seconds": 0.28,
+    "seconds": 0.29,
     "timed_out": false
    },
    {
@@ -101,15 +101,15 @@
     "test": true,
     "rc": 0,
     "errors": 9,
-    "seconds": 0.07,
+    "seconds": 0.05,
     "timed_out": false
    }
   ]
  },
- "end": "2026-12-06T02:30:13+00:00",
- "wall_seconds": 2.29,
- "cpu_seconds": 1.85,
- "peak_memory_mb": 132.6,
+ "end": "2026-12-06T02:31:52+00:00",
+ "wall_seconds": 1.91,
+ "cpu_seconds": 1.9,
+ "peak_memory_mb": 132.4,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 6,
  "files_analysed": 6,
@@ -126,7 +126,7 @@
   "macro_regions_failed": 50,
   "macro_bodies": 36,
   "macro_bodies_failed": 6,
-  "seconds": 0.181,
+  "seconds": 0.17,
   "oracle_crates": 8,
   "oracle_files": 6,
   "clippy_needless_range_loop_hits": 0

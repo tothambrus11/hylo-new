@@ -7,6 +7,7 @@ records; nothing here makes a codebook decision.
 | Path | What |
 |---|---|
 | `analyze` | the contract's command line (all levels); thin shell around `swiftfe/analyze.py` |
+| `p1/`, `p2/`, `p3/`, `full/` | per-level entry points (`analyze --level …`); P0 is `analyze --level P0` (shared `analyzers/common/p0`) |
 | `swiftfe/expr.py` | expression model over the tree-sitter tree (fixes two tree-sitter-swift parse errors, below) |
 | `swiftfe/syntax.py`, `swiftfe/loops.py` | P1/P2 front end: candidate sites, values, chains, loops, recursion, results |
 | `swiftfe/swtypes.py` | type spellings: `[T]` → `Array<T>`, element types |
@@ -137,8 +138,8 @@ unsupported`), `platform-unsupported` (the unit needs macOS and the run is on Li
   (`Swift.Optional.map` versus `(extension in Swift):Swift.Sequence.map`), which also covers
   receivers without a declaration in the file. The same holds for keyed subscripts on
   dictionaries (I86) and for `reversed()` (lazy on a `BidirectionalCollection`, eager otherwise:
-  only the compiler knows the receiver's protocol; the engine does not use that yet, engine
-  issue E11).
+  only the compiler knows the receiver's protocol; the engine now uses the resolved declaration,
+  engine-issues.md E11).
 
 ## Limits
 

@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:30:23+00:00",
+ "start": "2026-12-06T02:31:58+00:00",
  "network": {
   "used": false,
   "fetched_dependencies": false
@@ -27,10 +27,10 @@
   "proc_macros": false,
   "tests": false
  },
- "end": "2026-12-06T02:30:23+00:00",
- "wall_seconds": 0.44,
- "cpu_seconds": 0.26,
- "peak_memory_mb": 29.2,
+ "end": "2026-12-06T02:31:58+00:00",
+ "wall_seconds": 0.23,
+ "cpu_seconds": 0.23,
+ "peak_memory_mb": 29.3,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 11,
  "files_analysed": 11,
@@ -47,7 +47,7 @@
   {
    "step": "p0",
    "rc": 0,
-   "stderr_tail": "p0: 11 files, 161 candidate facts -> /home/user/research-work/analyzers-rust/runs/https___github.com_ms-jpq_sad-P0-1505/facts.jsonl\n"
+   "stderr_tail": "p0: 11 files, 161 candidate facts -> /home/user/research-work/analyzers-rust/runs/https___github.com_ms-jpq_sad-P0-4899/facts.jsonl\n"
   },
   {
    "step": "engine",

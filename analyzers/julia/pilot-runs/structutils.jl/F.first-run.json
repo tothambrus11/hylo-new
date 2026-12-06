@@ -1,0 +1,108 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/juliaservices/structutils.jl",
+ "commit": "5efb0a61f5afc29bcb35ca0bc6e17adc8f47faa9",
+ "started": "2026-12-06T02:24:05+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 26,
+  "analysed": 26,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 2,
+  "error_nodes": 6,
+  "error_files": [
+   {
+    "path": "src/macros.jl",
+    "error_nodes": 5,
+    "lines": [
+     158,
+     187,
+     232,
+     317,
+     328
+    ]
+   },
+   {
+    "path": "test/macros.jl",
+    "error_nodes": 1,
+    "lines": [
+     1
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": {
+  "exit": 0,
+  "message": [
+   "engine: 423 candidate facts -> 643 records (julia, level F)"
+  ]
+ },
+ "ended": "2026-12-06T02:27:49+00:00",
+ "wall_seconds": 223.91,
+ "cpu_seconds": 109.88,
+ "peak_memory_mb": 2341.8,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 643,
+ "candidate_facts": 449,
+ "build": {
+  "outcome": "partial",
+  "first_error": "LoadError: Test.TestSetException(1, 1, 0, 0, Union{Test.Error, Test.Fail}[Test.Fail(:test, \"false\", nothing, \"false\", nothing, :(#= /home/user/research-work/analyzers-julia/runs/structutils.jl-F/copy/test/trim_compile_tests.jl:121 =#), false, nothing)])\nin expression starting at /home/user/research-work/analyzers-julia/runs/structutils.jl-F/copy/test/trim_compile_tests.jl:164\nin expression starting at /home/user/research-work/analyzers-julia/runs/structutils.jl-F/copy/test/runtests.jl:912",
+  "environment_instantiated": true,
+  "package_loaded": true,
+  "tests_ran": true,
+  "tests_passed": false,
+  "instantiate_seconds": 6.1,
+  "load_test_seconds": 216.5,
+  "test_seconds": 191.5,
+  "trace_compile_statements": 1878,
+  "typer_status": {
+   "test_error": "LoadError: Test.TestSetException(1, 1, 0, 0, Union{Test.Error, Test.Fail}[Test.Fail(:test, \"false\", nothing, \"false\", nothing, :(#= /home/user/research-work/analyzers-julia/runs/structutils.jl-F/copy/test/trim_compile_tests.jl:121 =#), false, nothing)])\nin expression starting at /home/user/research-work/analyzers-julia/runs/structutils.jl-F/copy/test/trim_compile_tests.jl:164\nin expression starting at /home/user/research-work/analyzers-julia/runs/structutils.jl-F/copy/test/runtests.jl:912",
+   "test_seconds": 191.5,
+   "methods": 1174,
+   "method_instances": 3734,
+   "tests": "failed",
+   "collect_seconds": 24.1,
+   "seconds": 216.0,
+   "mode": "f",
+   "load": "ok",
+   "julia": "1.13.4",
+   "static_inferences": 42
+  }
+ },
+ "types": {
+  "sites": 423,
+  "resolved": 119,
+  "abstract": 104,
+  "unreached": 200,
+  "resolved_static_only": 0,
+  "values_joined": 11,
+  "values_abstract": 4,
+  "values_ambiguous": 16,
+  "values_unmatched": 12,
+  "stages_joined": 11,
+  "stages_ambiguous": 0,
+  "stages_unmatched": 0,
+  "methods_ambiguous": 8,
+  "instantiations": 535,
+  "sites_executed": 300,
+  "sites_with_coverage_data": 396,
+  "share_resolved": 0.2813,
+  "share_abstract": 0.2459,
+  "share_unreached": 0.4728
+ }
+}

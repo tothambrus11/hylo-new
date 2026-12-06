@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:30:09+00:00",
+ "start": "2026-12-06T02:31:49+00:00",
  "network": {
   "used": false,
   "fetched_dependencies": false
@@ -27,8 +27,8 @@
   "proc_macros": false,
   "tests": false
  },
- "end": "2026-12-06T02:30:09+00:00",
- "wall_seconds": 0.35,
+ "end": "2026-12-06T02:31:49+00:00",
+ "wall_seconds": 0.29,
  "cpu_seconds": 0.28,
  "peak_memory_mb": 29.3,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
@@ -47,7 +47,7 @@
   {
    "step": "p0",
    "rc": 0,
-   "stderr_tail": "p0: 6 files, 128 candidate facts -> /home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-P0-32687/facts.jsonl\n"
+   "stderr_tail": "p0: 6 files, 128 candidate facts -> /home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-P0-4428/facts.jsonl\n"
   },
   {
    "step": "engine",

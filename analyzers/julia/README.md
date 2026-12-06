@@ -1,0 +1,242 @@
+# Julia analyzers (P0, P1, P2, P3, F)
+
+Front ends for Julia under the shared analyzer contract (`analyzers/README.md`): they report **site facts**
+(`analyzers/common/ir.md`, IR 1) and the shared engine (`analyzers/common/engine`) turns them into records
+(`spec/record.schema.json`). Nothing here applies the codebook. Status of factual claims about Julia follows
+`CONVENTIONS.md`: **V** = verified in this work by a probe with Julia 1.13.4 (`tests/probes.jl`,
+`tests/typer_smoke.jl`, or the commands quoted), **U** = unverified.
+
+| Path | Content |
+|---|---|
+| `analyze` | the command line of the contract, all levels (Python 3.13) |
+| `jfront/cst.py` | tree-sitter-julia parsing and tree helpers (the only parser-specific module) |
+| `jfront/syntax.py` | the P1/P2 front end: one pass per file, facts of both levels, each object marked with its level |
+| `jfront/jtypes.py`, `jfront/table.py` | P2 type spellings (canonical form, element type, concrete/abstract) and read-only table access |
+| `jfront/repo.py` | file discovery, include graph, submodules, level filter, P0 rescue of parse-error regions |
+| `typed/typer.jl` | the P3/F front end in Julia: typed facts keyed by file and line |
+| `jfront/join.py` | joins typed facts to syntactic sites; counts resolved / abstract / unreached sites |
+| `p1/` `p2/` `p3/` `full/` | entry points per level (thin wrappers around `analyze`) |
+| `tests/` | unit tests (`run_tests.sh`), Julia probes, typer smoke test |
+| `tools/` | pilot driver, parse-failure measurement |
+| `ir-requests.md`, `engine-issues.md` | requests to the IR and issues found in the engine |
+| `conformance-results.md` | conformance per level (compare.py), with the cause of every failure |
+| `pilot-runs/` | `run.json` of every level on the pilot repositories, and the pairwise comparisons |
+
+## Install and run from a clean machine
+
+1. Python 3.13 and a virtual environment outside the repository (the analyzer re-executes itself with it):
+
+   ```
+   python3 -m venv /home/user/research-work/analyzers-julia/venv
+   /home/user/research-work/analyzers-julia/venv/bin/pip install -r analyzers/julia/requirements.txt
+   ```
+   (`tree-sitter==0.27.0`, `tree-sitter-julia==0.23.1`, `jsonschema==4.26.0`; another venv path can be given in
+   `JULIA_ANALYZER_PYTHON`.)
+2. Julia 1.13.4 (P3 and F only), e.g. the generic Linux x86_64 tarball from `julialang-s3.julialang.org`, unpacked
+   so that `/home/user/research-work/toolchains/julia/bin/julia` exists (or pass `--julia`). A depot outside the
+   repository: `JULIA_DEPOT_PATH=/home/user/research-work/analyzers-julia/depot` (the default of `analyze`).
+   F needs the Julia package server (`pkg.julialang.org`, reachable here) to instantiate environments.
+3. Run a level:
+
+   ```
+   analyzers/julia/analyze --level {P0|P1|P2|P3|F} --repo <checkout> --out records.jsonl --run-meta run.json \
+       [--repo-id URL] [--commit SHA] [--work SCRATCH] [--workload FILE] [--keep-work] [--timeout SECONDS]
+   ```
+   `--repo-id`/`--commit` default to the directory name and the commit read from `.git` (files are read; no git
+   command is run). Scratch goes to `/home/user/research-work/analyzers-julia/runs/<id>-<level>`; the copied
+   checkout and the per-repository environment are deleted at the end unless `--keep-work`. `--engine-only` re-runs
+   only the engine on the facts of an earlier run and updates its `run.json`.
+4. Conformance (from the repository root), then the comparator:
+
+   ```
+   for L in P0 P1 P2 P3 F; do analyzers/julia/analyze --level $L --repo spec/conformance/julia --repo-id conformance \
+       --commit 0000000000000000000000000000000000000000 --workload check.jl --out /tmp/$L.jsonl --run-meta /tmp/$L.json
+     (cd analyzers/common && python3 -I compare.py conformance --lang julia --records /tmp/$L.jsonl --md /tmp/$L.md); done
+   ```
+   (`--workload check.jl`: the corpus is not a package; its own script that calls every idiom is its "test suite".)
+5. Pilot: `analyzers/julia/tools/run_pilot.sh "P0 P1 P2 P3 F" name=url@sha ...` with shallow clones in
+   `/home/user/research-work/analyzers-julia/clones/<name>`.
+6. Tests: `analyzers/julia/tests/run_tests.sh` (25 Python unit tests, 15 Julia probes, a typer smoke test).
+
+## What each level means for Julia
+
+| Level | Information used | Project code run | Network |
+|---|---|---|---|
+| P0 | the shared lexical front end (`analyzers/common/p0`), unchanged | none | none |
+| P1 | the tree-sitter concrete syntax tree of one file | none | none |
+| P2 | P1 + declared types of parameters, locals and fields in the same file, literal and constructor types, `using`/`import`, the table's library return types, and local inference from these (element types through indexing, accumulator types) | none | none |
+| P3 | Julia's compiler with Base and the standard library only: the project's type and method **definitions** are evaluated in sandbox modules and every method is type-inferred with its declared signature | type and method definitions only | none |
+| F | the package's environment instantiated, the package loaded, its test suite (or a stated workload) run; types from inference of the method instances compiled for it, plus coverage tracing | yes: load, precompile workload, tests | package server |
+
+**P1** reports what the tree shows (ir.md §3): candidates (every loop statement, outermost per function; calls whose
+name is in the table's `operations`/`collisions`, subscripts, `in`, pipes, `@view`; comprehensions and generators;
+fused dot broadcasts and `@.`; structural recursion), stages in data-flow order with argument shapes (closures with
+their shape, curried comparisons `>(0)`, keywords `init = 0`, literals, ranges in the §6.2 form with Julia's 1-based
+inclusive bounds normalised to `start`/`end`), loop structure (for-each with header pipeline and element names;
+integer ranges `eachindex(a)`, `axes(A, d)`, `1:length(a)`, `2:length(a)`, `1:3:length(a)`, `reverse(eachindex(a))`
+as induction variables; while loops with induction variables from the condition and the body's updates; cursor
+variables such as the write index of a compaction; `iterate` state loops; accesses in the §7.4 normal form, body calls
+of mutators, exits with what their conditions read, effects), what happens to each result (bound and its later uses,
+returned, passed with the callee, absence test, compared by order, loop bound, induction-variable initialiser, index
+expression, argument next to a raw view, assignment target), and context (enclosing macros, `@testset`, macro bodies,
+quoted code). An untyped argument is visible in the tree, so P1 already records it as a generic parameter (kind
+`untyped`) and gives the value a type fact holding only `generic_param` (codebook R-CTX-GENERIC: an untyped Julia
+argument makes the method a generic definition).
+
+**P2** adds type facts with `lvl: P2`: declarations (`v::Vector{Int}` → canonical `Vector{Int64}`, element
+`Int64`), literals (`[1, 2]`, `(1, 2.0, 3)` → `Tuple{Int64, Float64, Int64}`, `"s"`), constructors (`Int[]`,
+`Dict{K,V}()`, structs of the same file), `library_returns` of the table (`eachline`, `Iterators.countfrom`, ranges
+`a:b`, `eachindex`, `zeros`), struct field declarations of the same file (`obj.xs`), element types through scalar
+indexing (`m[i]` of a `Vector{Vector{Int}}`), the container of an eager result (`collect`, comprehensions → a
+`Vector`), and whether an annotation is concrete or abstract/parametric (generic parameter kind `abstract`; Base's
+vocabulary in `jtypes.py`, checked against `isconcretetype` in `tests/probes.jl`, V). Scalar-typed values are
+marked `is_scalar` on a value object of level P2 (ir.md §13.4). Accumulator types (`effect.var_type`) need P2 in
+Julia, because `s = 0; s += x` stays an `Int` only if `x` is (dynamic typing); the effect object then carries
+`lvl: P2` (ir-requests.md R2).
+
+**P3** ("partial semantic: a compiler front end run without the project build"). Julia has no static type check and no
+separate compiler front end; what can be done without the project's dependencies is to run Julia's own type inference on
+the project's methods with only Base and the standard library loaded. `typer.jl p3` parses every file with Julia's
+parser (`Meta.parseall`), follows `include` from the package entry file so that the package's files share one sandbox
+module, evaluates only definitions — `struct`, `abstract type`, `primitive type`, `function`/short method definitions,
+`const` literals, `module`, and `using`/`import` of standard-library modules — and skips everything else: top-level
+statements, `@eval`, `@generated`, macros defined in the project and every definition that uses one, imports of
+non-stdlib packages (names from them stay undefined, so definitions that need them fail and are counted). It then
+infers every method so defined with its declared signature (type variables at their upper bounds). Concrete-signature
+methods get exact compiler types; generic methods get only abstract types (counted as abstract; P3 runs nothing, so it
+has no instantiations). Project code that runs at P3: the evaluation of type and method definitions (e.g. default
+constructors), which `run.json` states.
+
+**F** (contract: "the package is instantiated and loaded, and types come from inference over the methods reachable from
+its tests and precompile workload, supplemented by tracing while the test suite runs"). `analyze --level F`:
+1. copies the checkout to scratch (nothing is written inside the checkout; coverage files go into the copy);
+2. instantiates a fresh environment: `Pkg.develop(path=copy)`, the test dependencies of `[extras]`/`[targets]` or
+   `test/Project.toml`, `Pkg.instantiate`, `Pkg.precompile` (precompilation runs the package's precompile workload)
+   with `JULIA_NUM_PRECOMPILE_TASKS=2` (at most two Julia worker processes); an application repository with a
+   `Project.toml` but no package is instantiated as its own environment;
+3. starts one Julia process (`--threads=2 --code-coverage=@copy --trace-compile=…`) that loads the package, runs
+   `test/runtests.jl` (or `--workload`) inside a sandbox module (a call to `exit` is intercepted), and then reads
+   from the global method table every method defined in a file of the copy — including the closures Julia generates for
+   comprehensions and generators, which carry no line information and are placed at the call that receives them — with
+   every method instance compiled for it (`Base.specializations`: the precompile workload and the tests), and the
+   unoptimised typed code of each (`Base.code_typed_by_type(...; optimize=false, debuginfo=:source)`): slot types,
+   every call with its argument and result types and the module of the method it dispatches to;
+4. methods with a concrete declared signature that were never compiled are inferred statically and marked
+   `source: static` (exact, since such a method can only be called with those types); generic methods that were never
+   compiled stay without types (unreached);
+5. for every concrete type seen, records method-table facts for R-PROV-JULIA (below);
+6. parses the coverage files of the copy (tracing: which lines the test suite executed);
+7. joins everything to the P2 facts, then runs the engine.
+The whole cycle (instantiate, load, test, collect) has a 20-minute limit; outcomes use the contract's closed list
+(`ok`; `partial` = loaded but tests failed; `dependency-failure`; `toolchain-mismatch`; `build-script-failure`;
+`timeout`; `other`, e.g. nothing to load) with the first error, and `run.json` says that project code ran and the
+network was used.
+
+Why these definitions: they keep the ladder honest (P3 never sees a dependency or runs a test; F only reports types the
+compiler derived for code that was really loaded), they make P3 and F one front end driven two ways as the contract
+asks, and they turn Julia's lack of static types into a measured quantity rather than a silent gap: every site is
+classified *resolved* (all its values have concrete compiler types, or it is a generic definition with at least one
+concrete instantiation), *abstract* (inference covers the site but a value's type is a `Union`, `Any`, an abstract
+type, or the site is a macro body whose types belong to the expansions), or *unreached* (no inferred method instance
+covers it: generic methods never called, top-level code of scripts and tests, code in files that are not loaded).
+`run.json` reports the counts and shares (`types.share_resolved`, `share_abstract`, `share_unreached`) and the share
+of sites executed by the tests.
+
+### Provided capability (R-PROV-JULIA)
+
+The codebook prescribes method-table resolution, not traits. For every concrete type in the typed facts the typer
+records, as `x_method_table` on the type fact (ir-requests.md R4): for `iterate(::T)`, `length`, `size`,
+`getindex(::T, ::Int)`, `firstindex`, `lastindex`, `keys`, `eachindex`, `prevind(::T, ::Int)`,
+`iterate(::Iterators.Reverse{T})`, `setindex!(::T, ::Any, ::Int)`, `push!`, `deleteat!(::T, ::Int)`, `pointer`,
+`strides` whether a method exists and inference does not prove it to throw (`ok`), it exists but always throws
+(`throws`, e.g. `iterate(::Iterators.Reverse{Set{Int}})`, V), or there is none (`nomethod`); the supertypes the
+codebook names (`AbstractArray`, `AbstractVector`, `DenseArray`, `AbstractRange`, `AbstractString`, `AbstractDict`,
+`AbstractSet`, `IO`, `Tuple`, `AbstractChannel`); `IteratorSize`; `eltype`; the defining module. These are facts; the
+mapping to capability values is the engine's (with the per-type table, which wins).
+
+### Generic definitions and instantiations
+
+A method is generic if its signature is a `UnionAll` or any declared argument type is not concrete (Julia's
+`isconcretetype`; untyped = `Any`). Its sites are reported once, with the declared constraints (P1/P2 facts) and no
+concrete types on the definition; at F each distinct concrete specialisation compiled for it becomes one
+`instantiations` entry (ir.md §5.5) with the concrete types of the site's values in that specialisation and the point
+of instantiation (the call whose argument types equal the specialisation, found in the typed code of all methods;
+absent when the caller is top-level code). Closures generated for comprehensions take the genericity of their
+enclosing method; user lambdas and do-blocks with untyped arguments are generic definitions like any method.
+
+## The join between typed code and syntactic sites
+
+Julia's typed code carries file and line, not columns. The join key of a site is **(file, line span, name)**:
+
+1. the *covering methods* of a site are the methods whose typed statements lie on the site's anchor line (or within its
+   line span, `x_span`), innermost first (fewest lines: closures before the function around them); statements that
+   the line table attributes to lines before the method's own definition line are dropped (macro expansions such as
+   `@view` produce such entries, V);
+2. among them, the method used is the one whose slots contain most of the site's variables;
+3. a **variable** value (`v`, `xs`, a loop variable, a comprehension variable) takes the type of the slot of that name
+   in each method instance;
+4. an **expression** value takes the result type of the call, on the site's lines, whose callee is the expression's
+   head (`eachline(io)` → `eachline`, `m[i]` → `getindex`, `a:b` → `:`, `(a, b)` → `tuple`);
+5. a **stage** takes the result type and the dispatched method (`decl.qualified`, `decl.origin` = `std` for Base,
+   Core and the standard library, `repo` for the analysed package, `dependency` otherwise) of the call on its anchor line
+   whose callee is the stage's name (`[` → `getindex`/`setindex!`/`view`, `in`, comprehension clauses →
+   `Generator`/`Filter`, …);
+6. an accumulator effect without a P2 `var_type` takes its slot type (the effect object then has `lvl: F`).
+
+A join is **ambiguous** when two candidates with different types remain (two methods with the same variables on one
+line, two calls of the same function on one line); the first candidate is used and the case counted.
+`run.json` → `types` reports `values_joined`, `values_ambiguous`, `values_unmatched`, `stages_joined`,
+`stages_ambiguous`, `stages_unmatched` and `methods_ambiguous`; on the conformance corpus at F: 1 ambiguous value join
+of 160, 1 ambiguous stage join of 77, 0 ambiguous method choices (numbers of the final run are in
+`conformance-results.md` and `pilot-runs/`).
+
+## Parser (P1 technology) and its failure rate
+
+P1 uses tree-sitter-julia 0.23.1 (the contract's common technology). Measured on 35 of the 40 Julia pilot units
+(`tools/parse_rate.py`, 858 files, 196,953 lines; Makie.jl and RxInfer.jl not cloned for size), checked against
+Julia's own parser (JuliaSyntax via `Meta.parseall`, `tools/julia_parse_check.jl`):
+
+| Measure | Value |
+|---|---|
+| files Julia parses without error | 850 of 858 (8 are invalid or need newer syntax) |
+| of those, files where tree-sitter has at least one ERROR/MISSING node | 37 (4.4 %), in 13 of 35 repositories |
+| lines inside error nodes, on valid files | 1,229 of 195,000 (0.63 %) |
+| top-level statements containing an error node | 124 of 24,715 (0.50 %) |
+
+Typical failures: quoted keywords (`:where`, `:for` in `Expr(:for, …)`), a macro before `mutable struct`, full-width
+spaces, `import .$(…)` inside `eval`. Error recovery is local, so the rest of a file is analysed. I judged the rate too
+small to justify a second front end on Julia's parser (it would have to re-implement every fact) and added a cheaper
+**fallback**: inside every error region the shared lexical front end's facts are used (P0 information only, marked
+`x_fallback`), so detection does not lose those sites; their fields are as unknown as at P0. `run.json → parse`
+lists every file with error nodes, so analyses can exclude or weight them.
+
+## Run metadata (`run.json`)
+
+`analyzer {name, version, level}`, `repo`, `commit`, `started`, `ended`, `wall_seconds`, `cpu_seconds` (this process
+and its children), `peak_memory_mb` (largest resident set of this process or a child), `tools` (Python, tree-sitter,
+grammar, Julia), `files {seen, analysed, failed}`, `parse`, `candidate_facts`, `records`, `engine`,
+`project_code_executed`, `network_used`; for P3/F `build {outcome, first_error, environment_instantiated,
+package_loaded, tests_ran, tests_passed, instantiate_seconds, load_test_seconds, test_seconds,
+trace_compile_statements, typer_status}` and `types {sites, resolved, abstract, unreached, share_*, join counts,
+instantiations, sites_executed}`.
+
+## Limits
+
+- **Top-level code is unreached at F.** Julia infers methods, not top-level statements; scripts, `@testset` bodies and
+  examples get no compiler types. For script repositories F therefore adds little beyond P2 (see `pilot-runs/`).
+- **Generic methods** get types only through instantiations; their definition records keep the declared constraint
+  (codebook R-CTX-GENERIC). Methods that the tests never call stay unreached.
+- **Expressions** are joined by their head function name; values whose spelling has no call head (operators other than
+  the listed ones, interpolations, macro-generated code) stay unmatched.
+- **Macros**: sites in macro bodies are reported once at the definition and are never typed; code generated by macros
+  of dependencies is invisible to P1/P2 and appears at F only through the lines of the call site.
+- **P2 inference** is deliberately shallow (one assignment back, element types through indexing and element-preserving
+  pipelines); anything more is P3's.
+- **The callee origin** (`repo` when a function of that name is defined in the same file, `std` for names of the table
+  and a fixed Base list) is reported at P1; it is a spelling-level observation, not name resolution, and can be wrong
+  for shadowed names; F supplies the real `decl.origin`.
+- **Julia 1-based assumptions**: literal bounds are normalised assuming `firstindex == 1` (`OffsetArrays` break this);
+  F does not re-check them.
+- The F cost depends on the depot cache: packages downloaded and precompiled for one repository are reused by the next
+  (the depot is shared; per-repository environments are deleted).
+- `x_*` fields are requests (ir-requests.md); the engine ignores them today.

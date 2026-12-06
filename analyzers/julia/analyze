@@ -312,6 +312,21 @@ def engine_only(a):
     return 0 if code == 0 else 1
 
 
+def find_test_suite(root):
+    """The repository's test entry point: test/runtests.jl (Pkg's convention), else tests/runtests.jl, else a
+    single `runall*.jl` / `run*tests*.jl` in test/ or tests/ (repositories that are not packages)."""
+    import glob
+    for d in ("test", "tests"):
+        p = os.path.join(root, d, "runtests.jl")
+        if os.path.exists(p):
+            return p
+    for d in ("test", "tests"):
+        cands = sorted(glob.glob(os.path.join(root, d, "runall*.jl")) + glob.glob(os.path.join(root, d, "run*test*.jl")))
+        if len(set(cands)) == 1:
+            return cands[0]
+    return None
+
+
 def run_typed(a, repo, work, syn_facts, facts, log, meta):
     """P3 and F: copy, (F: instantiate, load, test), typed facts, join. Returns (build, types)."""
     from jfront.join import join_files, read_coverage
@@ -341,8 +356,8 @@ def run_typed(a, repo, work, syn_facts, facts, log, meta):
         workload = None
         if a.workload:
             workload = os.path.join(copy, a.workload)
-        elif os.path.exists(os.path.join(copy, "test", "runtests.jl")):
-            workload = os.path.join(copy, "test", "runtests.jl")
+        else:
+            workload = find_test_suite(copy)
         project = os.path.join(work, "env")
         if os.path.exists(project):
             shutil.rmtree(project)

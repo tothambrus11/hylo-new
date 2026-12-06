@@ -6,7 +6,7 @@
  },
  "repo": "https://github.com/juliaservices/structutils.jl",
  "commit": "5efb0a61f5afc29bcb35ca0bc6e17adc8f47faa9",
- "started": "2026-12-06T02:17:27+00:00",
+ "started": "2026-12-06T02:32:21+00:00",
  "tools": {
   "python": "3.13.18",
   "tree-sitter": "0.27.0",
@@ -27,14 +27,14 @@
  "engine": {
   "exit": 0,
   "message": [
-   "engine: 502 candidate facts -> 437 records (julia, level P0)"
+   "engine: 502 candidate facts -> 459 records (julia, level P0)"
   ]
  },
- "ended": "2026-12-06T02:17:27+00:00",
- "wall_seconds": 0.27,
- "cpu_seconds": 0.36,
- "peak_memory_mb": 29.3,
+ "ended": "2026-12-06T02:32:21+00:00",
+ "wall_seconds": 0.28,
+ "cpu_seconds": 0.34,
+ "peak_memory_mb": 29.5,
  "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
- "records": 437,
+ "records": 459,
  "candidate_facts": 528
 }
