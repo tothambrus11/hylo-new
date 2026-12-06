@@ -1,0 +1,70 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/rougeware/swift-range-tools",
+ "commit": "8efcac712d0bd765ac903cb9fd27cc49b6b4ce58",
+ "start": "2026-12-06T02:29:29+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 6.272,
+ "engine_seconds": 0.024,
+ "engine_messages": [
+  "engine: 0 candidate facts -> 0 records (swift, level F)"
+ ],
+ "end": "2026-12-06T02:29:35+00:00",
+ "wall_seconds": 6.296,
+ "cpu_seconds": 5.59,
+ "peak_memory_mb": 410.4,
+ "files_seen": 6,
+ "files_analysed": 6,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/swift-range-tools/F.facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": null,
+ "network_used": true,
+ "project_code_run": true,
+ "build_system": "swiftpm",
+ "build_seconds": 5.24,
+ "dump_seconds": 0.89,
+ "files_typechecked": 3,
+ "dump_errors": 1,
+ "build_modules": [
+  "RangeTools",
+  "RangeToolsTests"
+ ],
+ "enrichment": {
+  "values_typed": 0,
+  "values_seen": 0,
+  "stages_resolved": 0,
+  "stages_seen": 0,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)",
+ "platform_scan": {
+  "needs_apple_platform": false,
+  "apple_imports": [],
+  "apple_import_files": 0,
+  "swift_files": 6,
+  "has_package_manifest": true,
+  "xcode_projects": [
+   ".swiftpm/xcode/package.xcworkspace"
+  ],
+  "build_platform": "linux",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "linux",
+ "built_tests": false,
+ "dump_first_error": "/home/user/research-work/analyzers-swift/pilot/swift-range-tools/work-F/pkg/Tests/RangeToolsTests/RangeToolsTests.swift:63:66: error: type 'NSRange' (aka '_NSRange') has no member 'upperBoundIsInclusive'"
+}

@@ -153,6 +153,8 @@ def first_error(err):
 # ============================================================================ P3
 def p3(repo, ffs, work, opts):
     files = sorted(ffs.keys())
+    if os.path.exists(os.path.join(work, "build.log")):
+        os.remove(os.path.join(work, "build.log"))
     src_dir = os.path.join(work, "p3src")
     if os.path.exists(src_dir):
         shutil.rmtree(src_dir)
@@ -184,6 +186,10 @@ def p3(repo, ffs, work, opts):
             if sdk:
                 cmd += ["-sdk", sdk]
         a, e = dump_module(cmd, mfiles, src_dir, opts.jobs, min(opts.timeout, 600))
+        with open(os.path.join(work, "build.log"), "a") as lf:
+            lf.write(f"module {name}: {len(mfiles)} files, {len(a)} dumped\n")
+            for x in e:
+                lf.write(f"  rc={x['rc']} errors={x['errors']} first={x.get('first')}\n")
         asts.update(a)
         for x in e:
             x["module"] = name
@@ -522,6 +528,10 @@ def full(repo, ffs, work, opts):
         log = fh.read()
     by_mod = parse_build_log(log, pkg)
     stats["build_modules"] = sorted(by_mod)
+    if "command not found:" in log and not by_mod:
+        stats["build_outcome"] = "other"
+        stats["first_error"] = next(l for l in log.splitlines() if "command not found:" in l)[:300]
+        return {}, stats, set()
     if rc == -9:
         stats["build_outcome"] = "timeout"
     elif rc == 0:
@@ -532,6 +542,14 @@ def full(repo, ffs, work, opts):
     else:
         stats["build_outcome"] = "partial" if by_mod and "BUILD SUCCEEDED" in log else classify_failure(log)
     stats["first_error"] = first_log_error(log) if rc != 0 else None
+    managers = [m for m in ("Podfile", "Cartfile") if os.path.exists(os.path.join(pkg, m))]
+    if managers:
+        stats["dependency_managers"] = managers
+        if rc != 0 and stats["build_outcome"] in ("build-script-failure", "other", "partial"):
+            # CocoaPods and Carthage are not run by the generic procedure (build-env.md)
+            stats["build_outcome"] = "dependency-failure"
+            stats["first_error"] = f"{'/'.join(managers)} dependencies are not installed by the generic procedure; " \
+                                   + (stats.get("first_error") or "")
     # replay every module's compiler invocation with -dump-ast
     asts = {}
     errs = []
@@ -550,7 +568,7 @@ def full(repo, ffs, work, opts):
         repo_mods.add(mod)
         if "-module-cache-path" not in base:
             base += ["-module-cache-path", os.path.join(work, "module-cache")]
-        a, e = dump_module(base, sources, cwd, opts.jobs, 900)
+        a, e = dump_module(base, sources, cwd, opts.jobs, 600)
         for fn, sf in a.items():
             rf = os.path.realpath(fn if os.path.isabs(fn) else os.path.join(cwd, fn))
             if rf.startswith(pkg_real + os.sep):

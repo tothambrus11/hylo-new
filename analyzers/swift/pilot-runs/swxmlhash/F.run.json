@@ -1,0 +1,74 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/drmohundro/swxmlhash",
+ "commit": "9da68435c9698e2849aba00b541285201be017e1",
+ "start": "2026-12-06T02:29:51+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 17.732,
+ "engine_seconds": 0.332,
+ "engine_messages": [
+  "engine: 193 candidate facts -> 179 records (swift, level F)"
+ ],
+ "end": "2026-12-06T02:30:09+00:00",
+ "wall_seconds": 18.065,
+ "cpu_seconds": 19.625,
+ "peak_memory_mb": 408.8,
+ "files_seen": 45,
+ "files_analysed": 45,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 179,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/swxmlhash/F.facts.jsonl",
+ "build_outcome": "ok",
+ "first_error": null,
+ "network_used": false,
+ "project_code_run": true,
+ "build_system": "swiftpm",
+ "build_seconds": 14.5,
+ "dump_seconds": 2.08,
+ "files_typechecked": 40,
+ "dump_errors": 564,
+ "build_modules": [
+  "SWXMLHash",
+  "SWXMLHashPackageDiscoveredTests",
+  "SWXMLHashPackageTests",
+  "SWXMLHashTests"
+ ],
+ "enrichment": {
+  "values_typed": 187,
+  "values_seen": 189,
+  "stages_resolved": 292,
+  "stages_seen": 294,
+  "instantiations": 29
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)",
+ "platform_scan": {
+  "needs_apple_platform": false,
+  "apple_imports": [],
+  "apple_import_files": 0,
+  "swift_files": 45,
+  "has_package_manifest": true,
+  "xcode_projects": [
+   "SWXMLHash.xcodeproj",
+   "SWXMLHash.xcodeproj/project.xcworkspace",
+   "SWXMLHash.xcworkspace"
+  ],
+  "build_platform": "linux",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "linux",
+ "built_tests": true,
+ "dump_first_error": "/home/user/research-work/analyzers-swift/pilot/swxmlhash/work-F/pkg/Tests/SWXMLHashTests/LazyTypesConversionTests.swift:30:8: error: external macro implementation type 'TestingMacros.SuiteDeclarationMacro' could not be found for macro 'Suite'; plugin for module 'TestingMacros' not found"
+}

@@ -106,7 +106,7 @@ class LoopB:
                 L["element"] = {"names": names, "binding": "destructure" if destr else "value"}
             for ch in node.children:
                 if ch.type == "where_clause":
-                    L["x_where_clause"] = True
+                    L["header_filter"] = True
                     wexpr = [c for c in ch.children if c.is_named and c.type != "where_keyword"]
                     if wexpr:
                         cond_expr = ff.b.build(wexpr[0])
@@ -1080,8 +1080,8 @@ class LoopB:
         if v is not None:
             ts = fx.var_types(v, None)
             if ts and ts[0].get("canonical"):
-                eff["var_type"] = ts[0]["canonical"]
-                eff["lvl"] = "P2"
+                # IR spec v1 update: `var_type` as a {value, lvl} box, so P1 keeps the effect itself
+                eff["var_type"] = {"value": ts[0]["canonical"], "lvl": "P2"}
         return eff
 
     # ------------------------------------------------------------------ accesses and nested candidates

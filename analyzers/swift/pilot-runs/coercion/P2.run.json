@@ -1,0 +1,36 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P2",
+ "language": "swift",
+ "repo": "https://github.com/elegantchaos/coercion",
+ "commit": "d1cbf3a59358e30702748f0b1f1f877e054b8c4f",
+ "start": "2026-12-06T02:29:35+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.048,
+ "engine_seconds": 0.034,
+ "engine_messages": [
+  "engine: 32 candidate facts -> 5 records (swift, level P2)"
+ ],
+ "end": "2026-12-06T02:29:35+00:00",
+ "wall_seconds": 0.081,
+ "cpu_seconds": 0.128,
+ "peak_memory_mb": 20.8,
+ "files_seen": 22,
+ "files_analysed": 22,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 5,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/coercion/P2.facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}

@@ -45,7 +45,7 @@ d["ci_wall_seconds"] = secs
 json.dump(d, open(p, "w"), indent=1)
 PY
 if [ -f "$tmp/work/build.log" ]; then
-  tail -c 200000 "$tmp/work/build.log" > "$out/$key/build.log.tail"
+  gzip -c "$tmp/work/build.log" > "$out/$key/build.log.gz"
 fi
 rm -rf "$tmp/work" "$tmp/unit"
 echo "front end exit status $rc"

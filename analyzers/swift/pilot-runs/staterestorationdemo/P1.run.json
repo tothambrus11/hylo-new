@@ -1,0 +1,36 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P1",
+ "language": "swift",
+ "repo": "https://github.com/shagedorn/staterestorationdemo",
+ "commit": "6f1348e675d0de2d2b75897d8dd5d12159159138",
+ "start": "2026-12-06T02:30:20+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.055,
+ "engine_seconds": 0.049,
+ "engine_messages": [
+  "engine: 6 candidate facts -> 6 records (swift, level P1)"
+ ],
+ "end": "2026-12-06T02:30:20+00:00",
+ "wall_seconds": 0.103,
+ "cpu_seconds": 0.121,
+ "peak_memory_mb": 20.6,
+ "files_seen": 4,
+ "files_analysed": 4,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 6,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/staterestorationdemo/P1.facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}
