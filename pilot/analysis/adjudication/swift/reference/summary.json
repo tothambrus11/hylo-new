@@ -1,0 +1,12 @@
+{
+ "language": "swift",
+ "counts": {
+  "agreed": 182,
+  "decided": 28,
+  "unresolved": 0,
+  "not answered by both": 0
+ },
+ "unresolved_items": [],
+ "invalid_decisions": [],
+ "decisions_file": "/home/user/research/pilot/analysis/adjudication/swift/decisions.jsonl"
+}
