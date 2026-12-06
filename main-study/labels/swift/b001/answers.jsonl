@@ -45,3 +45,6 @@
 {"task_id": "T5a117b0ff1ef", "status": "nosite", "minutes": 1, "notes": "Property declarations; no candidate."}
 {"task_id": "Tc96e93c5893b", "status": "nosite", "rules": ["R-EXCL-5", "R-EXCL-7"], "minutes": 3, "notes": "Self.start...end is a Date range passed to a repository enum case (not traversed); items == [...] is a library equality comparison (R-EXCL-5)."}
 {"task_id": "T299906a64371", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T89c67874ec3a", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "Tc06fe9081a9a", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
+{"task_id": "Tece5873b486c", "status": "nosite", "minutes": 4, "notes": "The given line ranges hold imports, attributes and declarations; the filter/count on line 127 lies outside them."}
