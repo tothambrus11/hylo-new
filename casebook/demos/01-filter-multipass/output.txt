@@ -1,0 +1,63 @@
+# demo: 01-filter-multipass   run: 2026-12-06T00:41Z
+# g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
+# rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
+# swiftc: Swift version 6.3.2 (swift-6.3.2-RELEASE)
+# julia: julia version 1.13.4
+# range-v3: 5ba39112  flux: v0.4.0  swift-algorithms: 8fdd7fe
+## C++ (std, range-v3, Flux v0.4.0)
+A. predicate calls for 5 calls of begin()/first() on the same filter object
+   P(rejected prefix)   std::views::filter   range-v3 views::filter   flux::filter v0.4
+       1000                   1001                 1001                     5005
+      10000                  10001                10001                    50005
+     100000                 100001               100001                   500005
+B. 'if (!empty(f)) for (x : f)' pattern: predicate calls (N = P + 10 elements)
+   P=1000    std=1010 (=N+0)  flux=2011 (=N+1001)
+   P=10000   std=10010 (=N+0)  flux=20011 (=N+10001)
+   P=100000  std=100010 (=N+0)  flux=200011 (=N+100001)
+C. does the std cache survive a copy? begin(); copy; begin() on the copy (P=10000)
+   base vector (random access): predicate calls 10001
+   base list (bidirectional):   predicate calls 20002
+D. const iteration (is the filter usable through a const reference?)
+   std::ranges::range<const std filter_view>       = 0
+   ranges::range<const range-v3 filter view>       = 0
+   flux::const_iterable_sequence<flux filter>      = 1
+   std::ranges::forward_range<std filter_view>     = 1 (multipass)
+   flux::multipass_sequence<flux filter>           = 1
+E. stale cache: v={0,0,1,1}; begin(); then v[0]=1; count the elements of the same view
+   std=2 range-v3=2 flux=3; a freshly built std view gives 3
+## Swift (stdlib lazy filter, swift-algorithms compacted)
+A. predicate calls for 5 reads of startIndex on the same LazyFilterCollection
+   P=1000: 5005
+   P=10000: 50005
+   P=100000: 500005
+B. 'if !f.isEmpty { for x in f }' and 'f.first' on the same filter
+   P=1000: isEmpty+loop=2011 (=N+1001); first twice=2002
+   P=10000: isEmpty+loop=20011 (=N+10001); first twice=20002
+   P=100000: isEmpty+loop=200011 (=N+100001); first twice=200002
+C. swift-algorithms compacted(): predicate calls at construction, then for 5 startIndex reads
+   P=1000: construction=1001 startIndex x5=0
+   P=10000: construction=10001 startIndex x5=0
+   P=100000: construction=100001 startIndex x5=0
+D. value semantics: the filter holds a copy of its base, so mutating the array later changes nothing
+   filter count after v[0]=1: 2; fresh filter: 3
+## Rust
+A. predicate calls for 5 x f.clone().next() (the analogue of repeated begin)
+   P=1000: 5005
+   P=10000: 50005
+   P=100000: 500005
+B. emptiness test then loop, with Peekable (one cached element) vs a cloned iterator
+   P=1000: peekable=1010 (=N+0), clone=2011 (=N+1001)  [20]
+   P=10000: peekable=10010 (=N+0), clone=20011 (=N+10001)  [20]
+   P=100000: peekable=100010 (=N+0), clone=200011 (=N+100001)  [20]
+## Julia
+A. predicate calls for 5 x first(f) on the same Iterators.filter
+   P=1000: 5005
+   P=10000: 50005
+   P=100000: 500005
+B. isempty(f) then loop; last(f) on the same data, and on the data reversed (rejected suffix)
+   P=1000: isempty+loop=2011 (=N+1001); last(f)=1; last with rejected suffix=1001
+   P=10000: isempty+loop=20011 (=N+10001); last(f)=1; last with rejected suffix=10001
+   P=100000: isempty+loop=200011 (=N+100001); last(f)=1; last with rejected suffix=100001
+C. reference semantics: the filter sees later changes to its base (no cache to go stale)
+   count after v[1]=1: 3

@@ -128,12 +128,17 @@ def main():
             "latest": latest, "deps": deps, "julia_lb": compat_jl,
         }
 
+    # Dependents exclude JLL wrappers and packages whose repository has the same
+    # owner (design.md 1.3, ruling R4: same-owner dependents are internal reuse).
+    def owner_of(pk):
+        c, _ = canonical_url(pk["repo_raw"])
+        return "/".join(c.split("/")[:4]) if c else "pkg:" + pk["name"]
     dependents = defaultdict(set)
     for uuid, p in pkgs.items():
         if p["is_jll"] or not p["latest"]:
             continue  # generated JLL wrappers do not count as dependents
         for dep in p["deps"]:
-            if dep in pkgs and dep != uuid:
+            if dep in pkgs and dep != uuid and owner_of(pkgs[dep]) != owner_of(p):
                 dependents[dep].add(uuid)
 
     req = defaultdict(lambda: {"user": 0, "ci": 0})

@@ -1,0 +1,32 @@
+# demo: 02-mutation-through-filter   run: 2026-12-06T00:42Z
+# g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
+# rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
+# swiftc: Swift version 6.3.2 (swift-6.3.2-RELEASE)
+# julia: julia version 1.13.4
+# range-v3: 5ba39112  flux: v0.4.0  swift-algorithms: 8fdd7fe
+## C++ (std, range-v3, Flux v0.4.0)
+A. one traversal that flips the predicate of every visited element (P3725 'revive monsters')
+   std visited 4 of 4
+   range-v3 visited 4 of 4
+   flux visited 4 of 4
+B. second traversal of the SAME filter object after the flip (all elements are now odd)
+   std::views::filter:                [ 3 ]
+   range-v3 views::filter:            [ 3 ]
+   flux::filter:                      [ ]
+C. forward pass sees 4 elements; flip one (6->7); walk backward from end with --
+   std: forward 4, backward 3 (positions 2 and 3 of the forward pass no longer exist)
+## Rust
+A. one traversal flipping every visited element: visited 4 of 4
+B. a second traversal must re-borrow the source: []
+C. double-ended consumption after flipping the front: back half yields [8, 6, 4] (no element seen twice)
+compile-check  Rust: clone of iter_mut().filter(..): rejected by compiler: error[E0599]: the method `clone` exists for struct `Filter<IterMut<'_, {integer}>, {closure@mutate_clone_fail.rs:1:66}>`, but its trait bounds were no
+## Swift
+A. flipped 4 of 4 through filter positions; array is now [3, 5, 7, 9]
+B. the same filter object afterwards: [2, 4, 6, 8] (it still sees its own copy of the old array)
+   a filter built from the new array: []
+compile-check  Swift: assignment through a lazy filter subscript: rejected by compiler: error: cannot assign through subscript: subscript is get-only
+## Julia
+A. one traversal flipping every visited element: visited 4 of 4
+B. second traversal of the same filter object: Int64[]
+C. forward count 4; after flipping w[3], reverse traversal count 3

@@ -13,7 +13,7 @@ frame domains are in `host-level.md` and `applications.md` (colleague). Much Jul
 | Registry history (dates) | blob-less clone of the same repository at `cc4362db8a444d36708f720c09d0a2b8664f4d45` (35 minutes later; 270 MB); `git log --format='C %cs' --name-only --diff-filter=AM -- '*/Versions.toml'` (SHA-256 of output `611d1202...f153161`) |
 | Download statistics | `https://julialang-logs.s3.amazonaws.com/public_outputs/current/package_requests.csv.gz` (SHA-256 `481e62be...255e48`, 167,787 rows) |
 | Metadata | packages.ecosyste.ms registry `juliahub.com` (13,730 records), `julia.jsonl` SHA-256 `cbdda017...6d85` |
-| Frame file | `/home/user/research-work/sampling/frames/julia-frame.csv`, SHA-256 `7116cf80fcb3c8c6f4924514b006688db3b9d0128d428f6b432401cef0efd450`; package level `julia-packages.csv` |
+| Frame file | `/home/user/research-work/sampling/frames/julia-frame.csv`, SHA-256 `f7c99d46edc0fa73fe7d2d1b8cf71c81ab7e6fa71e9a007fd153113557917155`; package level `julia-packages.csv` |
 | Script | `../scripts/build_julia_frame.py` |
 
 ```
@@ -37,8 +37,8 @@ hosts but answered; only the documented public file was fetched.
   largest: `SciML/OrdinaryDiffEq.jl` 60 packages, `SciML/Optimization.jl` 30,
   `QuEraComputing/Bloqade.jl` 14, `JuliaGPU/CUDA.jl` 14).
 - Pre-exclusions: E7jll (unit consists only of generated JLL wrappers) 1,947;
-  E6 220; E5 (last registry change before 2018-08-08) 10; E9 1; E11 (`JuliaLang/julia`) 1.
-- **Eligible units: 12,209.** 63 eligible units are flagged as GitHub forks
+  E6 (pattern E6-v2) 229; E5 (last registry change before 2018-08-08) 10; E9 1; E11 (`JuliaLang/julia`) 1.
+- **Eligible units: 12,200.** 63 eligible units are flagged as GitHub forks
   (registry-declared, kept per E1).
 
 ## Strata (eligible units)
@@ -52,15 +52,15 @@ file has no per-package date column, only first/last dates per row.
 
 | Tier | N | distinct non-CI addresses |
 |---|---|---|
-| T1 | 123 | 293,727 to 1,369,897 |
-| T2 | 1,098 | 5,144 to 293,240 |
-| T3 | 4,884 | 90 to 5,138 |
-| T4 | 6,104 | 0 to 90 |
+| T1 | 122 | 295,712 to 1,369,897 |
+| T2 | 1,098 | 5,147 to 293,727 |
+| T3 | 4,882 | 90 to 5,144 |
+| T4 | 6,098 | 0 to 90 |
 
 Provisional domain x tier (rules-v1; 64% labelled: keywords/topics 26%, description
 30%, package name 9%; 36% `unknown`, mainly because 21% of units have no description in
 any source). Counts below are from the build before registry dates were added; the
-date change does not affect domains or tiers (one unit moved from E5 to T4).
+date change and E6-v2 change these counts by at most 9 units per tier (current tier sizes in the table above).
 
 | Tier | N | core | systems | net | data | science | ml | devtools | media | security | fin | vertical | unknown |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -87,14 +87,14 @@ there), 2019 941, 2020 1,473, 2021 1,672, 2022 1,428, 2023 1,352, 2024 1,153,
 | repository URL | `Package.toml` | 100% (all parse; 99.4% github.com, 74 gitlab.com, 9 codeberg.org) |
 | versions, yanked flags, dependencies, compat | registry TOML files | 100% |
 | first/last release date | registry git history | 100% |
-| within-registry dependents `D_i` | `Deps.toml` (latest version, JLL dependers excluded) | 100%; 63.5% of units have `D_i = 0` |
+| within-registry dependents `D_i` | `Deps.toml` (latest version; JLL and same-owner dependers excluded, design.md 1.3) | 100%; 77.7% of units have `D_i = 0` (63.5% before the same-owner rule) |
 | downloads (distinct addresses) | package-server statistics | 100% (14 units with no rows) |
 | stars, fork flag, archived, owner kind | ecosyste.ms | 91.6% of units matched; owner kind known 87.8% (user 6,011; organisation 4,708) |
 | description / keywords | ecosyste.ms | 78.7% / 34.3% |
 | contributors | ecosyste.ms `commit_stats` | 25.4% |
 
-Concentration: top 1% of units hold 59.3% of within-registry dependents, less extreme
-than Rust (92.3%).
+Concentration: top 1% of units hold 65.9% of within-registry dependents (59.3% before
+the same-owner rule), less extreme than Rust.
 
 ## Quality problems
 
@@ -124,7 +124,8 @@ blob-less clone), organisation type beyond user/organisation (labellers).
 
 `../pilot-sample/julia.csv`: seed `D3-pilot-2026-12-06`, 10 per tier, 40 processed, 40
 selected, no URL failures. The draw was repeated after the date correction and
-selected the same 40 units (the PRN design makes the draw stable under frame
-refreshes). Provisional domains: unknown 16, science 8, core 5, ml 4, data 2,
+selected the same 40 units, and so did the redraw after E6-v2, the same-owner rule
+and the switch to the common CSV schema (the PRN design makes the draw stable under
+frame refreshes). Provisional domains: unknown 16, science 8, core 5, ml 4, data 2,
 devtools 2, net 2, media 1; eras 1.10+ 14, 1.0-1.5 14, 1.6-1.9 11, 0.x 1; owner kind
 organisation 29, user 8, unknown 3. Two units test-cloned and deleted.

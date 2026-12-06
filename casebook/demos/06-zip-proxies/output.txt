@@ -1,0 +1,49 @@
+# demo: 06-zip-proxies   run: 2026-12-06T00:47Z
+# g++: g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# clang++: Ubuntu clang version 18.1.3 (1ubuntu1)
+# rustc: rustc 1.97.0 (2d8144b78 2026-07-07)
+# swiftc: Swift version 6.3.2 (swift-6.3.2-RELEASE)
+# julia: julia version 1.13.4
+# range-v3: 5ba39112  flux: v0.4.0  swift-algorithms: 8fdd7fe
+## C++ (std, range-v3, Flux v0.4.0)
+A. capability of std::views::zip = the weakest component
+   zip(vector, vector)          input=1 forward=1 bidi=1 random=1 sized=1 reference-is-language-ref=0
+   zip(vector, list)            input=1 forward=1 bidi=1 random=0 sized=1 reference-is-language-ref=0
+   zip(vector, iota(0))         input=1 forward=1 bidi=1 random=1 sized=0 reference-is-language-ref=0
+B. sort keys and values together through the proxy (tuple of references)
+   N=1000    std::ranges::sort, ranges::sort (range-v3), flux::sort on zip: (by key) pairs kept together and sorted = 1
+   N=10000   std::ranges::sort, ranges::sort (range-v3), flux::sort on zip: (by key) pairs kept together and sorted = 1
+   N=100000  std::ranges::sort, ranges::sort (range-v3), flux::sort on zip: (by key) pairs kept together and sorted = 1
+   std::ranges::rotate(zip, +1): k={1,2,3} v={10,20,30}
+C. what the in-place algorithms need from zip
+   std::permutable<zip iterator>=1  std::sortable<zip iterator>=1  indirectly_swappable=1
+   iterator_category is random_access_iterator_tag (Cpp17 classic algorithms)? 0
+   flux: random_access_sequence<zip>=1  writable via swap_at (element_t is a reference: 0)
+compile-check  C++ (g++ 13, libstdc++ 13): std::ranges::sort(views::zip(k, v)) with the default comparator: rejected by compiler: error: no matching function for call to '__invoke(std::ranges::less&, std::pair<int, int>&, std::pair<int&, int&>)'
+compile-check  C++ (clang++ 18, libstdc++ 13): same: rejected by compiler: error: no matching function for call to '__invoke'
+compile-check  C++: classic std::sort on zip iterators: rejected by compiler: error: no match for 'operator<' (operand types are 'std::pair<int, int>' and 'std::pair<int&, int&>')
+## Rust
+A. zip(vec, list).size_hint() = (3, Some(3)) (ExactSizeIterator: both parts are)
+   zip(vec, vec).rev() = [(2, 2), (1, 1), (3, 3)]
+   zip(vec, 0..).size_hint() = (3, Some(3))
+B. sort keys and values together: sort a permutation, then apply it (no zip sort)
+   N=1000: sorted via permutation, pairs kept = true; extra memory = 1000 indices + 2 new vectors
+   N=10000: sorted via permutation, pairs kept = true; extra memory = 10000 indices + 2 new vectors
+   N=100000: sorted via permutation, pairs kept = true; extra memory = 100000 indices + 2 new vectors
+compile-check  Rust: zip(vec.iter(), str.chars()).rev(): rejected by compiler: error[E0277]: the trait bound `Chars<'_>: ExactSizeIterator` is not satisfied
+## Swift
+A. type Zip2Sequence<Array<Int>, Array<Int>>; is a Collection: false; underestimatedCount=3
+B. sort keys and values together
+   N=1000: sorted copy of 1000 tuples, unzipped back; pairs kept = true
+   N=10000: sorted copy of 10000 tuples, unzipped back; pairs kept = true
+   N=100000: sorted copy of 100000 tuples, unzipped back; pairs kept = true
+compile-check  Swift: subscript on Zip2Sequence: rejected by compiler: error: value of type 'Zip2Sequence<[Int], [Int]>' has no subscripts
+## Julia
+A. IteratorSize(zip(k,v)) = Base.HasShape{1}(); z isa AbstractArray: false
+   IteratorSize(zip(k, countfrom())) = Base.HasLength()
+   collect(Iterators.reverse(zip(k, v))) = [(2, 20), (1, 10), (3, 30)]
+   sort!(zip(k, v)): MethodError
+B. sort keys and values together via sortperm, then permute! both
+   N=1000: sorted=true pairs kept=true; permutation of 1000 indices
+   N=10000: sorted=true pairs kept=true; permutation of 10000 indices
+   N=100000: sorted=true pairs kept=true; permutation of 100000 indices

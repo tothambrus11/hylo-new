@@ -19,7 +19,7 @@ import sys
 from collections import defaultdict, Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import canonical_url, is_code_host, e6_match, assign_tiers  # noqa: E402
+from common import canonical_url, is_code_host, e6_match, assign_tiers, E6_VERSION  # noqa: E402
 from domain_rules import label, RULES_VERSION  # noqa: E402
 
 csv.field_size_limit(1 << 31)
@@ -176,13 +176,20 @@ def main(dump, out):
                               "pkgs": [], "deps_union": set()}
         u["pkgs"].append(p)
         u["deps_union"] |= dependents[p["crate_id"]]
+    # Same-owner rule (design.md 1.3, ruling R4): a dependent counts only if its
+    # repository owner differs (owner = host/first path segment of the canonical URL;
+    # crates without a URL are their own owner).
+    crate_owner = {p["crate_id"]: ("/".join(p["repo_canonical"].split("/")[:4])
+                                   if p["repo_canonical"] else "crate:" + p["name"])
+                   for p in pkg_rows}
     out_rows = []
     for key, u in units.items():
         ps = u["pkgs"]
         names = sorted(p["name"] for p in ps)
-        # Dependents of the union, excluding crates in the same repository.
         own = {p["crate_id"] for p in ps}
-        dep_ext = len(u["deps_union"] - own)
+        uowner = crate_owner[ps[0]["crate_id"]]
+        dep_ext = len({d for d in u["deps_union"] - own if crate_owner.get(d) != uowner})
+        dep_same_repo_excl = len(u["deps_union"] - own)
         first = min((p["first_release"] for p in ps if p["first_release"]), default="")
         last = max((p["last_release"] for p in ps if p["last_release"]), default="")
         cats_u = sorted({c for p in ps for c in p["categories"].split(";") if c})
@@ -214,7 +221,7 @@ def main(dump, out):
             "host": key.split("/")[2] if key.startswith("https://") else "",
             "downloads_total": sum(p["downloads_total"] for p in ps),
             "downloads_90d": sum(p["downloads_90d"] for p in ps),
-            "dependents": dep_ext,
+            "dependents": dep_ext, "dependents_incl_same_owner": dep_same_repo_excl,
             "first_release": first, "last_release": last,
             "crate_size_total": size_total,
             "edition_mode": editions.most_common(1)[0][0] if editions else "",
@@ -245,7 +252,7 @@ def main(dump, out):
     pkg_per_unit = Counter(min(r["n_packages"], 10) for r in out_rows)
     summary = {
         "dump_timestamp": meta["timestamp"], "crates_io_commit": meta["crates_io_commit"],
-        "rules_version": RULES_VERSION, "downloads_90d_window": dl_window,
+        "rules_version": RULES_VERSION, "e6_version": E6_VERSION, "downloads_90d_window": dl_window,
         "crates": len(crates),
         "crates_with_repository_field": sum(1 for p in pkg_rows if p["repository_raw"]),
         "crates_url_source": cnt(pkg_rows, "url_source"),

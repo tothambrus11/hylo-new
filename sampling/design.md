@@ -1,6 +1,6 @@
 # D3 Sampling design (all four languages)
 
-Status: **version 2, provisional** (2026-12-06). This document governs the
+Status: **version 3, provisional** (2026-12-06). This document governs the
 frames for C++, Rust, Swift and Julia (`frames/*.md`) and every draw from them.
 Changes after the pilot are recorded in the change log at the end; nothing below may
 be changed after the main-study draw without a logged deviation.
@@ -59,7 +59,13 @@ weights (`PLAN.md` D7).
 
 - **Cross-language standard: `D_i` = number of distinct registry packages whose
   latest non-yanked release declares a direct (non-dev, non-build) dependency on any
-  package hosted in repository `i`.** All three registries with a dependency graph
+  package hosted in repository `i`, excluding dependents whose repository has the
+  same owner as `i`** (owner = host plus first path segment of the canonical URL;
+  ruling R4 in section 12). Same-owner reuse (Boost's internal libraries, a SciML or
+  RustCrypto organisation's own packages) is internal, not ecosystem reliance. The
+  count including same-owner dependents is kept as a covariate. For Swift the
+  ecosyste.ms counts cannot be filtered by owner (no dependent lists were fetched),
+  which is recorded as a limitation. All three registries with a dependency graph
   (crates.io, Julia General, and for Swift the dependency data on
   packages.ecosyste.ms) support it. For C++, Conan and vcpkg recipes give a
   (much smaller) graph; repositories outside every registry get `D_i = 0`.
@@ -166,7 +172,9 @@ library/application signal, the host-level listing is the catch-all.
   "compiles" means compiles at submission on SPI's builders; packages that later
   broke stay listed, so the filter is partial (an assumption to check in the pilot,
   **unverified**).
-- **No source may be star-gated** (methods-lessons F2, F3): GHS and SEART-style
+- **No source may be star-gated** (methods-lessons F2, F3), with one recorded
+  exception for the pilot (ruling R2, section 12: the host-level snapshot appears to
+  require at least one star): GHS and SEART-style
   services index only repositories with at least 10 stars and are not used as
   frames; the registry frames here contain every registered package regardless of
   stars, and the long-tail stratum `T4` is drawn from them and from the host-level
@@ -349,13 +357,13 @@ to sampled units after cloning and lead to replacement (section 6.4).
 | E3 | Remove near-duplicate repositories | post | Jaccard similarity of the sets of normalised-content hashes of `X` files >= 0.8 with a unit earlier in draw order (or with a reference case) | whole-repository copies, templates and re-uploads would double-count (see 5.1 for file level) |
 | E4 | Minimum size | post (pre proxy for Rust: `crate_size` < 1 KB excluded as placeholder) | `L_i >= L_min = 300` | below this there are almost no traversal sites; removes placeholders and name squatting |
 | E5 | Minimum relevance in time | pre where dated, else post | last release or pinned-commit date on or after the language's stability date: Rust 2015-05-15 (1.0), Swift 2016-09-13 (Swift 3), Julia 2018-08-08 (1.0), C++ 2011-09-01 (C++11 published) | pre-stability code uses obsolete protocol designs; old but still-used code stays (no "recently active" rule, which would bias toward new code) |
-| E6 | Exclude tutorials, coursework, exercise solutions, book companion code | pre (name/description keyword list) + post (labeller confirms) | keywords: `advent-of-code`, `aoc`, `exercism`, `leetcode`, `homework`, `assignment`, `course`, `tutorial`, `learning-`, `-examples`, `kata`, `practice`; confirmed manually | not production code; counted, so their share is known; the host-level frame may keep them as a flagged sensitivity stratum |
+| E6 | Exclude tutorials, coursework, exercise solutions, book companion code | pre, **all frame domains** (name/description pattern `common.py:E6_PATTERN`, version E6-v2) + post (labeller confirms) | E6-v2 = v1 list (`advent-of-code`, `aoc`, `exercism`, `leetcode`, `homework`, `assignment`, `course`, `tutorial`, `learning-`, `-examples`, `kata`, `practice`) plus the C++ additions (`exercise`, `cs\d{2,3}`, `lab\d`, `dotfiles`, `koans`, `codeforces`, `competitive-programming`), with word boundaries; `solutions` only after an exercise word (`leetcode-solutions`) or as `solutions to`; false-positive rate measured in the pilot (R4) | not production code; counted, so their share is known; the host-level frame may keep them as a flagged sensitivity stratum |
 | E7 | Generated or vendored code | post, file level | codebook detector (generated headers, `linguist-generated`, `vendor/`, `third_party/`, `*.pb.*`, bindgen output); if the rest is `< L_min`, ineligible | protocol usage of generators is not human usage |
 | E8 | Archived repositories are **kept** | — | flag recorded | archived code is still depended on; excluding it adds temporal bias |
 | E9 | Yanked / withdrawn packages | pre | all versions yanked (Rust); registry-deleted | not available for use |
 | E10 | Unreachable | post | clone fails twice, 24 h apart, with 404/403/auth | dead links are out of the population (recorded; survivorship bias B3) |
 | E11 | Language implementations | pre | fixed list (section 2.7) | named reference cases |
-| E12 | Non-`X` repository | post | `X` code below `L_min` although another language dominates | registry metadata can be wrong |
+| E12 | Non-`X` repository | pre (only for units *positively* classified as another language, R4) + post | pre: a declared language (registry membership, catalogue language field) or, failing that, the GitHub label says another language; units of unknown language stay in the frame in their own stratum and are screened after drawing; post: `X` code below `L_min` | registry metadata and GitHub labels can be wrong; unknown-language units must not vanish silently |
 
 Language is attributed **per file**, never from the repository's language label
 (methods-lessons F11). The extension table, including the rule for C/C++ `.h`
@@ -436,7 +444,7 @@ pre-registration before the main frame snapshot.
   estimand (wants proportional, `q = 1`) and the per-dependents estimand (wants the
   head oversampled); `S_h` from the pilot; minimum 5 per explicit stratum.
 - Across frame domains: allocation is decided per language once the colleague's
-  frames give `N_h`; provisionally registry 50%, application 25%, host-level 25%
+  frames give `N_h`; provisionally registry (`R` + `D`) 50%, application 25%, host-level 25%
   of each language's sample, with weights correcting the disproportion.
 
 ### 6.4 Walking the order: replacements and ineligibles
@@ -459,10 +467,38 @@ treated by a within-stratum weighting-class adjustment and reported per stratum;
 is assumed missing at random within stratum, an assumption checked by comparing
 frame metadata of responders and non-responders.
 
-### 6.5 What every sample row must carry
-language, frame source, frame domain, canonical URL, package names, stratum values,
-`N_h`, `n_h`, `pi_i`, `w_i`, PRN, seed, draw order, outcome code, pinned SHA and
-commit date (when cloned), and the frame snapshot hash.
+### 6.5 What every sample row must carry (common schema, ruling R6)
+All four `pilot-sample/*.csv` files use these core columns, in this order and with
+these meanings; language-specific extras follow, prefixed `x_`:
+
+| Column | Meaning |
+|---|---|
+| `provisional` | `yes` until the main-study draw |
+| `language` | `cpp`, `rust`, `swift` or `julia` (the same id as in the PRN key) |
+| `frame_domain` | `R` general registry, `D` domain catalogue, `A` application source, `H` host-level, `U` language-unknown check stratum |
+| `frame_source` | the source that owns the unit under the priority rule |
+| `all_sources` | every source listing the unit, `,`-separated |
+| `unit_key` | canonical URL (`common.py:canonical_url`) or `crate:<name>` style key for tarball units |
+| `repository_url` | canonical URL, empty for tarball units |
+| `package_names` | registry package names, `;`-separated |
+| `stratum` | explicit stratum, `frame_domain|value` (for example `R|T2`, `D|spack`) |
+| `tier` | popularity tier T1-T4 (also recorded where it is not the stratum) |
+| `popularity_measure`, `popularity_value` | measure used for the tier and its value |
+| `domain_prov` | provisional domain (rules-v1) |
+| `era` | language-version era where known pre-clone |
+| `lib_app_hint` | pre-clone library/application hint |
+| `N_h`, `n_h` | eligible frame units and sample size in the stratum |
+| `pi_i`, `w_i` | inclusion probability and weight (empty for non-selected rows) |
+| `prn` | permanent random number, 12 decimals |
+| `seed` | seed string |
+| `stratum_rank` | rank of the unit in PRN order within the stratum |
+| `draw_order` | processing order across the whole file |
+| `outcome` | `SELECTED`, `INEL-Ek`, `NR-clone`, ... (6.4) |
+| `head_sha` | full commit SHA of HEAD at the URL check (provisional pin) |
+| `url_check` | raw result of the URL check |
+| `frame_file_sha256` | hash of the frame file drawn from |
+
+The pinned SHA and commit date at clone time are added when the unit is cloned.
 
 ---
 
@@ -484,7 +520,20 @@ repository.
   with a fixed recipe, toolchain and time budget (Rust `cargo check`; Swift
   `swift build` on Linux, and macOS CI for Apple-only packages; Julia
   `Pkg.instantiate` + precompile; C++ CMake/Meson configure with compile-commands
-  export). The build attempt is now mandatory for every unit, because build status
+  export). **Swift build platform** (ruling R3): about 80% of Swift units need an
+  Apple platform (applications.md section 3: 73 of 80 host-level repositories import
+  Apple-only frameworks; SPI shows no Linux build for 52 of 78 packages, and for 21 of
+  37 pilot packages with collection data). The platform is chosen per unit by a fixed
+  rule: Linux if the unit has a `Package.swift`, SPI reports a Linux build or no
+  Apple-only framework import is found; otherwise the macOS runner of this
+  repository's CI (macOS 26.7, Swift 6.3.3, Xcode 26.6; verified by the coordinator,
+  **secondary** here) with `swift build` or `xcodebuild` against the macOS or iOS
+  Simulator destination, no code signing. The platform used is a recorded covariate;
+  Swift results are never restricted to Linux-buildable units, which would bias
+  toward server and algorithm packages (B10, B28). The full analyzer for Swift
+  (phase 2) runs on macOS for those units, so phase-2 cost for Swift is dominated by
+  macOS runner time, which the pilot must measure.
+  The build attempt is now mandatory for every unit, because build status
   is a stratification variable for labelling (7.2) and the build-status comparison
   needs it everywhere (methods-lessons S11). Outcome: `BUILD-OK` or `BUILD-FAIL`
   with failure stage (dependency resolution, configure, compile, platform
@@ -602,6 +651,11 @@ sample probably shows more advanced/generic protocol use than the target populat
 | B30 | **Recent publishing surge** (crates.io: about 35% of eligible units first published in 2026; Swift and Julia smaller) | toward whatever the newcomers write; possibly machine-generated code | first-release year recorded; per-repository estimates reported by first-release year; consider it as an implicit stratum in the main study |
 | B31 | **Vendored and cross-sample duplicate files** dominating per-LOC weights (methods-lessons F9, risk 4) | toward the vendored libraries' style | rule 5.1; report with and without |
 | B32 | **Label sample covers only proxy-detected sites** | overstates precision, hides misses | Sample B (random regions) for recall |
+| B33 | **Host-level snapshot age**: the ClickHouse GitHub `repos` table ends 2022-07 | toward older code and older language versions in `H`; nothing created after mid-2022 | creation-event stratum `H2` for 2022-07..2025-09 (R2); registry/application domains for later code; era covariate |
+| B34 | **Host-level star gate**: the snapshot appears to contain only repositories with at least one star (inferred, host-level.md 2.1) | up (excludes the never-starred majority, about 80-90% of created repositories) | `H2` creation-event stratum is not star-gated; report `H` and `H2` separately; share of never-starred units passing E4/E6 reported |
+| B35 | **GH Archive lost repository-creation events after 2025-09** (host-level.md 2.2) | repositories created after 2025-09 unreachable at host level | stated as a coverage gap; such code enters only via `R`, `D`, `A` |
+| B36 | **Owner-filtered dependents** | lowers `D_i` for organisations that build on their own libraries | count with same-owner dependents kept as covariate; `theta_D` reported with both |
+| B37 | **Pre-draw language screen** drops repos labelled with another language that still contain substantial `X` code (C-primary repos with C++ parts) and, if applied to unknowns, everything off GitHub or after 2022 | down for mixed/systems code | only positive other-language classifications are excluded pre-draw; unknown-language units form stratum `U` (R5); a check sample of other-language-labelled units measures the loss |
 
 ---
 
@@ -674,8 +728,8 @@ main study:
 3. eligibility rate and clone non-response rate per stratum;
 4. build success rate per stratum and the time cost per unit for phase 1 and
    phase 2;
-5. proxy-versus-full agreement and the variance of calibration error;
-6. provisional-label accuracy (domain, lib/app) and labeller kappa;
+5. proxy and full-analyzer agreement with the labels, by build status;
+6. provisional-label accuracy (domain, lib/app) per popularity tier, and labeller agreement (S9);
 7. expert-flag linkage precision;
 8. the share of total `D` in the top `K` (to set the take-all stratum);
 9. labeller agreement per class, proxy and full-analyzer error by build status, and
@@ -721,6 +775,114 @@ Points where this design goes beyond or differs from the lessons, with reasons:
   stratum" rule applies to the SPI stratum of Swift and is adopted for all
   registry strata.
 
+## 12. Rulings on the C++, host-level and application frames (v3)
+
+Read: `frames/cpp.md`, `frames/host-level.md`, `frames/applications.md`,
+`pilot-sample/cpp.csv`, `scripts/cpp/draw_pilot.py`, `scripts/cpp/dependents.py`.
+Each ruling applies to all four languages unless it says why not.
+
+**R1. Frame domain `D` (domain catalogue) is adopted for every language.** Codes
+`R` general registry, `D` domain catalogue, `A` application source, `H` host-level,
+priority `R > D > A > H`. A catalogue belongs in `D` (not `R`) when it lists a
+domain-specific population that would swamp or be swamped by the general registry
+under equal-probability selection (C++: Arduino's 10,465 units against 1,893 in
+Conan/vcpkg). In `D` the explicit stratum is the catalogue source; popularity tier is
+recorded. For Rust, Swift and Julia no such catalogue was found, so `D` is empty:
+crates.io, SPI and General are general registries, and Julia's domain organisations
+(SciML, JuliaGPU) are inside General rather than separate catalogues. Research-software
+catalogues (JOSS, RSD, ASCL) stay in `A` as applications.md proposes, with Julia's
+`A` domain defined as research/analysis code. A future embedded-Rust or ROS-Rust
+catalogue would go to `D`.
+
+**R2. Host-level frame for all four languages.** Pilot: the ClickHouse playground
+GitHub `repos` table (snapshot to 2022-07, language label, non-fork, valid dates;
+host-level.md 2.1), tiers by stars because no usage measure exists there. This
+source appears to require at least one star, so it breaks the no-star-gate rule of
+section 3; that is accepted for the pilot only and recorded as B33/B34. Main study:
+`H` is split into `H1` (the snapshot, star-tiered) and `H2` (a hash-subsample of GH
+Archive repository-creation events 2011-01..2025-09 per creation year, resolved with
+ecosyste.ms and `git ls-remote` plus a blob-less tree listing for language, no
+popularity condition, inclusion probability `N/U_y` per year, host-level.md 2.2).
+Repositories created after 2022-07 enter through `H2` up to 2025-09; after 2025-09
+only through `R`, `D` and `A` (B35). `H2` yields are low (about one C++ repository per
+150 created names, far fewer for Rust, Swift and Julia), so for Julia and Swift `H2`
+may be infeasible at useful sizes; the pilot measures yield per language. Software
+Heritage random origins are used for the non-GitHub coverage check (B10).
+
+**R3. Swift platform.** Adopted in 7.1: per-unit platform rule, macOS CI for the
+roughly 80% of Swift units that need an Apple platform; proxies run on Linux for
+all units.
+
+**R4. C++ rule changes.**
+- *Coursework list*: adopted as E6-v2 for all languages, with word boundaries and
+  `solutions` restricted (the C++ list's bare `solutions` and `course` would also
+  match "enterprise solutions" and "discourse"). E6 applies to every frame domain,
+  including registries (the C++ draw applied it only to `H` and `A`; crates.io alone
+  has 1,736 coursework-like units). In the pilot, labellers review a random 30
+  E6-excluded units per language to estimate the false-positive rate.
+  The C++ frame should switch to `common.py:E6_PATTERN`.
+- *Same-owner dependents excluded from `D_i`*: adopted for all languages (1.3);
+  implemented in `build_rust_frame.py` and `build_julia_frame.py`; for Julia it moved
+  about 1,700 units to `D_i = 0`. Swift cannot apply it (B36). Tiers for Rust, Swift and
+  Julia use downloads or dependent repositories, not `D_i`, so the draws are unaffected.
+- *Pre-draw language screen*: adopted only for positive other-language
+  classifications (E12 row); declared language (registry membership, catalogue
+  language fields such as Spack `depends_on("cxx")`) beats the GitHub label. Units
+  of unknown language are **not** excluded: they go to a check stratum (R5).
+- *PRN key*: one convention, `sha256(f"{seed}|{language}|{canonical_url}")` with
+  language ids `cpp`, `rust`, `swift`, `julia`; with a salt,
+  `sha256(f"{seed}|{salt}|{language}|{key}")` (`common.py:prn`). The C++ draw used
+  `"cpp"` and no salt, so its PRNs already match; `draw_pilot.py`'s salted form
+  (`{salt}{LANG}` without a separator) differs and must not be used.
+- *Canonicalisation*: one function, `common.py:canonical_url`; the C++ scripts
+  should import it. Comparison on the 46,817 C++ union URLs: on the 45,023 code-host
+  URLs the two functions differ for 24, all GitLab-instance archive or release URLs
+  that `common.py` reduces to the repository and the C++ function does not (one
+  framagit case went the other way and was fixed in `common.py`). No unit in
+  `pilot-sample/cpp.csv` changes. The canonical URL is an identity key only; fetches
+  use the original URL. In the Rust frame one crate's key changes with the fix.
+- *Redraws*: the provisional draws need **no redraw for these reasons**: PRN keys
+  agree, no sampled C++ URL changes, and the Rust, Swift and Julia frames were rebuilt
+  with E6-v2 and the owner rule and redrawn: Swift and Julia selected exactly the
+  same 40 units as before; the Rust result is in `frames/rust.md`. The C++ frame
+  should be rebuilt with E6-v2 and `common.py` before the main study; if the coordinator
+  wants the C++ pilot to follow E6-v2 exactly, the C++ draw is re-run, which changes
+  only units newly matching or no longer matching E6.
+- *Tarball-only packages* (no forge URL: about 470 vcpkg, 325 Conan, 3,900 Spack
+  entries) must become `registry-tarball` units (2.3), as in the Rust frame, not drop
+  out.
+
+**R5. Loss from unclassifiable units.** Units not on GitHub or created after 2022
+could not be classified by language from the 2022 snapshot and were dropped from the
+C++ pilot draw. Ruling: they form frame domain `U` (language unknown) per language,
+from which a small seeded sample (pilot: 10 per language where `U` is non-empty) is
+drawn, classified after drawing (ecosyste.ms lookup or blob-less tree listing),
+and either kept (`X` code at least `L_min`) or recorded `INEL-E12`. This gives the
+eligible share of `U` with a confidence interval, hence the size of the loss, and
+units kept from `U` enter estimates with their weights. Likewise a check sample of
+10 units positively labelled C (`c-gh`, `c-declared`) measures how much C++ the
+language screen drops (B37). For Rust, Swift and Julia `U` is empty in the registry
+domain (the registry declares the language).
+
+**R6. Common pilot-sample schema.** Defined in 6.5 and already used by
+`pilot-sample/{rust,swift,julia}.csv`. Differences in `pilot-sample/cpp.csv` that the
+C++ file must change:
+
+| `cpp.csv` now | Required |
+|---|---|
+| `language` = `C++` | `cpp` |
+| (missing) | `unit_key` (= canonical URL), `tier`, `domain_prov`, `era`, `lib_app_hint`, `draw_order` (across the file), `url_check`, `frame_file_sha256` (`;`-separated if several frame files) |
+| `package_or_project_names` | `package_names` |
+| `stratum_popularity_or_source` (`T1`, `spack`, ...) | `stratum` as `frame_domain|value` (`R|T1`, `D|spack`) plus `tier` |
+| `draw_order_in_stratum` | `stratum_rank` |
+| `head_sha_ls_remote` | `head_sha` |
+| `domain_hint` (e.g. `hpc/scientific`) | `domain_prov` in the 4.1 codes (`science`, ...) |
+| `min_cppstd_declared` | `era` |
+| `lang_class`, `gh_language_2022`, `pkg_types`, `in_awesome_cpp` | keep as `x_lang_class`, `x_gh_language_2022`, `x_pkg_types`, `x_in_awesome_cpp` |
+| `prn` 12 decimals, `pi_i`, `w_i`, `N_h`, `n_h`, `seed`, `outcome`, `frame_domain`, `frame_source`, `all_sources`, `repository_url`, `popularity_measure`, `popularity_value`, `provisional` | unchanged |
+
+Column order: core columns first in the 6.5 order.
+
 ## Change log
 - v1 (2026-12-06): first version, written before the frames were finished; the
   numbers in section 6.3 and the size threshold are provisional.
@@ -730,3 +892,8 @@ Points where this design goes beyond or differs from the lessons, with reasons:
   deduplication with and without (5, 5.1); section 7 rewritten: labels are the
   reference standard, build attempt on every unit, site-level samples A and B with
   inclusion probabilities (7.2); biases B27-B32; section 11.
+- v3 (2026-12-06): rulings on the C++, host-level and application frames (section 12):
+  frame domain `D` for all languages, host-level `H1`/`H2`, Swift platform rule,
+  E6-v2, same-owner rule for `D_i`, pre-draw language screen only for positive
+  classifications, unknown-language stratum `U`, one canonicalisation and PRN key,
+  common pilot-sample schema (6.5); biases B33-B37.

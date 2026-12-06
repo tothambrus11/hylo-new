@@ -30,6 +30,12 @@ from common import prn  # noqa: E402
 
 UA = "sampling-frame-builder/0.1 (academic software-ecosystem study)"
 
+CORE = ["provisional", "language", "frame_domain", "frame_source", "all_sources",
+        "unit_key", "repository_url", "package_names", "stratum", "tier",
+        "popularity_measure", "popularity_value", "domain_prov", "era",
+        "lib_app_hint", "N_h", "n_h", "pi_i", "w_i", "prn", "seed", "stratum_rank",
+        "draw_order", "outcome", "head_sha", "url_check", "frame_file_sha256"]
+
 
 def sha256_file(p):
     h = hashlib.sha256()
@@ -62,7 +68,7 @@ def resolve(unit):
         return False, "timeout"
     if p.returncode == 0 and p.stdout.strip():
         head = [ln for ln in p.stdout.splitlines() if ln.endswith("\tHEAD") and not ln.startswith("ref:")]
-        return True, "head=%s" % (head[0].split()[0][:12] if head else "?")
+        return True, "head=%s" % (head[0].split()[0] if head else "?")
     if p.returncode == 0:
         return False, "empty-repository"
     err = (p.stderr.strip().splitlines() or ["?"])[-1]
@@ -113,34 +119,45 @@ def draw(a):
             draw_order += 1
             out.append((h, N, n, rank, draw_order, outcome, detail, r))
         report.append((h, N, n, walked, e10))
-    fields = ["provisional", "language", "frame_source", "frame_domain", "repository_url",
-              "unit_key", "package_name", "n_packages", "stratum", "tier", "domain_prov",
-              "size_proxy", "era", "lib_bin", "N_h", "n_h", "inclusion_prob", "weight",
-              "prn", "seed", "stratum_rank", "draw_order", "outcome", "url_check",
-              "frame_file_sha256"]
+    # Common pilot-sample schema (design.md 6.5, ruling R6): CORE columns in this
+    # order for every language; language-specific extras follow, prefixed "x_".
+    pop = {"rust": "downloads_90d", "julia": "req_user_addrs", "swift": "dependent_repos"}
+    fields = CORE + ["x_lead_package", "x_n_packages", "x_size_proxy"]
     with open(a.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         for h, N, n, rank, order, outcome, detail, r in out:
             sel = outcome.startswith("SELECTED")
             key = r["unit_key"]
-            era = r.get("edition_mode") or r.get("julia_era") or r.get("swift_era", "")
-            lib_bin = ("%s%s" % (r.get("has_lib", ""), r.get("has_bin", ""))) if "has_lib" in r else ""
+            era = r.get("edition_mode") or r.get("julia_era") or ""
+            if "has_lib" in r:
+                lib_app = {"10": "lib", "11": "lib+bin", "01": "bin", "00": ""}[r["has_lib"] + r["has_bin"]]
+            elif a.language == "julia":
+                lib_app = "lib"
+            else:
+                lib_app = ""
+            pm = pop.get(a.language, "")
             w.writerow({
-                "provisional": "yes", "language": a.language,
-                "frame_source": r.get("frame_source", ""), "frame_domain": "registry",
+                "provisional": "yes", "language": a.language, "frame_domain": "R",
+                "frame_source": r.get("frame_source", ""),
+                "all_sources": r.get("frame_source", ""),
+                "unit_key": key,
                 "repository_url": key if key.startswith("https://") else "",
-                "unit_key": key, "package_name": r.get("lead_package") or r.get("package", ""),
-                "n_packages": r.get("n_packages", "1"),
-                "stratum": "registry|" + "|".join(h), "tier": r.get("tier", ""),
-                "domain_prov": r.get("domain_prov", ""),
-                "size_proxy": r.get("crate_size_total", ""), "era": era, "lib_bin": lib_bin,
+                "package_names": r.get("packages") or r.get("package", ""),
+                "stratum": "R|" + "|".join(h), "tier": r.get("tier", ""),
+                "popularity_measure": pm, "popularity_value": r.get(pm, ""),
+                "domain_prov": r.get("domain_prov", ""), "era": era,
+                "lib_app_hint": lib_app,
                 "N_h": N, "n_h": n,
-                "inclusion_prob": "%.6g" % (n / N) if sel else "",
-                "weight": "%.6g" % (N / n) if sel else "",
-                "prn": "%.10f" % r["_u"], "seed": a.seed, "stratum_rank": rank,
-                "draw_order": order, "outcome": outcome, "url_check": detail,
-                "frame_file_sha256": fsha,
+                "pi_i": "%.6g" % (n / N) if sel else "",
+                "w_i": "%.6g" % (N / n) if sel else "",
+                "prn": "%.12f" % r["_u"], "seed": a.seed, "stratum_rank": rank,
+                "draw_order": order, "outcome": outcome,
+                "head_sha": detail[5:] if detail.startswith("head=") else "",
+                "url_check": detail, "frame_file_sha256": fsha,
+                "x_lead_package": r.get("lead_package") or r.get("package", ""),
+                "x_n_packages": r.get("n_packages", "1"),
+                "x_size_proxy": r.get("crate_size_total", ""),
             })
     for h, N, n, walked, e10 in report:
         print("stratum=%s N_h=%d n_h=%d walked=%d E10=%d" % ("|".join(h), N, n, walked, e10))

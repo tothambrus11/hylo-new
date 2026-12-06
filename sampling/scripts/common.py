@@ -67,6 +67,10 @@ def canonical_url(raw):
             segs = segs[:-2]
         if len(segs) < 2:
             return None, "no-repo-path"
+    elif "-" in segs and segs.index("-") >= 2:
+        # GitLab-style instance on any host (framagit.org, salsa, invent.kde.org, ...)
+        note = "subpath-stripped"
+        segs = segs[:segs.index("-")]
     else:
         if host.endswith(".github.io"):
             return None, "pages-site"
@@ -92,10 +96,17 @@ def prn(seed, language, key, salt=""):
 
 
 # E6: tutorials, coursework, exercise solutions (design.md section 5).
+# Version E6-v2 (2026-12-06): union of the v1 list and the C++ additions, with word
+# boundaries so that e.g. "discourse" or "enterprise solutions" do not match.
+E6_VERSION = "E6-v2"
 E6_PATTERN = re.compile(
     r"(advent[-_ ]?of[-_ ]?code|\baoc[-_ ]?20\d\d|\baoc\b|exercism|leetcode|"
-    r"homework|assignment|coursework|\bcourse\b|tutorial|\blearning[-_ ]|"
-    r"[-_ ]examples?$|\bkata\b|\bpractice\b|hello[-_ ]?world)", re.I)
+    r"codewars|codeforces|competitive[-_ ]programming|project[-_ ]euler|"
+    r"\bhomework\b|\bassignments?\b|coursework|\bcourses?\b|\btutorials?\b|"
+    r"\blearning[-_ ]|[-_ ]examples?$|\bkatas?\b|\bkoans\b|\bpractice\b|"
+    r"hello[-_ ]?world|\bexercises?\b|\bcs\d{2,3}[a-z]?\b|\blab\d+\b|\bdotfiles\b|"
+    r"(leetcode|exercise|homework|aoc|advent|kata|problem|euler|codewars|"
+    r"hackerrank|interview)[-_ ]?solutions?|\bsolutions?[-_ ]to\b)", re.I)
 
 
 def e6_match(*texts):

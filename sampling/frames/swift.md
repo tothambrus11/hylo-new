@@ -13,7 +13,7 @@ almost no application code.
 | Frame list | `github.com/SwiftPackageIndex/PackageList` `packages.json`, commit `54914a266aa4d2efa518eb7d1c26e9033d0ba6af` (2026-12-05), SHA-256 of `packages.json` `d502427f5e31118ecd5706c81990e6f9a11e5262dd3006109e467e5287451478` |
 | Metadata | packages.ecosyste.ms registry `swiftpackageindex.com` (14,894 records, fetched 2026-12-06), `swift.jsonl` SHA-256 `2afa94311e51eee35338237338c64d21ab4c2a3cc45c185c1b003b4edd22d9e7` |
 | Per-unit manifest data | `https://swiftpackageindex.com/<owner>/collection.json` (public signed package collections), pilot units only |
-| Frame file | `/home/user/research-work/sampling/frames/swift-frame.csv`, SHA-256 `ffb8804c815715e5fc6dd46c0c31cad4193936c739a1845381802a766d55b9cf` |
+| Frame file | `/home/user/research-work/sampling/frames/swift-frame.csv`, SHA-256 `758448b91768783a1aaac63aeb0bd4e48d62e6417b7f4a8ca1b604d1aa7f7fdc` |
 | Scripts | `../scripts/fetch_ecosystems.py`, `build_swift_frame.py`, `fetch_spi_collections.py` |
 
 ```
@@ -42,8 +42,8 @@ manifest's tools version (inference).
 - 12,695 list entries, 12,695 distinct canonical units (no duplicates; every entry is
   on github.com; one repository per package by construction, so no aggregation was
   needed). 75 denylist entries (none in the list).
-- Pre-exclusions: E6 33, E5 (last release before 2016-09-13) 15.
-- **Eligible units: 12,647**; 12,693 units matched an ecosyste.ms record.
+- Pre-exclusions: E6 (pattern E6-v2) 39, E5 (last release before 2016-09-13) 15.
+- **Eligible units: 12,641**; 12,693 units matched an ecosyste.ms record.
 
 ## Strata (eligible units)
 
@@ -55,11 +55,11 @@ star boundary (design.md 4.6).
 | Tier | N | dependent repositories |
 |---|---|---|
 | T1 | 127 | 33 to 1,755 |
-| T2 | 1,140 | 1 to 33 |
-| T3 | 5,088 | 0 to 1 (ordered by stars) |
+| T2 | 1,138 | 1 to 33 |
+| T3 | 5,084 | 0 to 1 (ordered by stars) |
 | T4 | 6,292 | 0 (lowest stars) |
 
-Provisional domain x tier (rules-v1; 72% labelled: keywords/topics 41%, description
+Provisional domain x tier (from the build before E6-v2, which removed 6 units; rules-v1; 72% labelled: keywords/topics 41%, description
 30%, name 2%; 28% `unknown`):
 
 | Tier | N | core | systems | net | data | science | ml | devtools | media | security | fin | vertical | unknown |
@@ -121,7 +121,8 @@ manifests are in `.xcodeproj` files rather than `Package.swift`, inference).
 ## Pilot draw (provisional)
 
 `../pilot-sample/swift.csv`: seed `D3-pilot-2026-12-06`, 10 per tier, 40 processed,
-40 selected, no URL failures. Provisional domains: unknown 9, data 7, media 7, net 6,
+40 selected, no URL failures. Redrawn after E6-v2 and the common CSV schema: same 40
+units. Provisional domains: unknown 9, data 7, media 7, net 6,
 core 4, systems 3, devtools 3, ml 1. Two units test-cloned and deleted.
 SPI collection data for pilot units:
 `/home/user/research-work/sampling/checks/swift-pilot-spi.jsonl` (tools versions

@@ -7,7 +7,7 @@ SWIFT_BIN=${SWIFT_BIN:-/home/user/research-work/toolchains/swift/usr/bin}
 JULIA=${JULIA:-/home/user/research-work/toolchains/julia/bin/julia}
 export JULIA_DEPOT_PATH=${JULIA_DEPOT_PATH:-$CASEBOOK_WORK/julia-depot}
 JULIA_ENV=${JULIA_ENV:-$CASEBOOK_WORK/julia-env}
-DEMO_DIR=$(cd "$(dirname "${BASH_SOURCE[1]}")" && pwd)
+DEMO_DIR=$(cd "$(dirname "${BASH_SOURCE[1]:-$PWD/x}")" && pwd)
 DEMO_NAME=$(basename "$DEMO_DIR")
 B=$CASEBOOK_WORK/build/$DEMO_NAME
 mkdir -p "$B"
