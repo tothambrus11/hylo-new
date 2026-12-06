@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/ripper37/glul",
+ "commit": "2e5cd72192d039d281c5df09a816901f6fea28f9",
+ "facts": "/home/user/research-work/pilot-runs/cpp/ripper37__glul/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/ripper37__glul/P0/records.jsonl.gz",
+ "file_facts": 234,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.16,
+ "sites_in": 1263,
+ "records_out": 1138,
+ "site_records": 1138,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 21
+ },
+ "rejected": {
+  "no-sequence-operation": 119,
+  "R-EXCL-7": 10
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

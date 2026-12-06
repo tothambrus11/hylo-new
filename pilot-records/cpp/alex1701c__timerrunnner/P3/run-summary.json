@@ -1,0 +1,30 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://github.com/alex1701c/timerrunnner",
+ "commit": "50adf7bc42aac6b4367abf8fd7d36549a7153c98",
+ "facts": "/home/user/research-work/pilot-runs/cpp/alex1701c__timerrunnner/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/alex1701c__timerrunnner/P3/records.jsonl.gz",
+ "file_facts": 8,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.056,
+ "sites_in": 25,
+ "records_out": 22,
+ "site_records": 22,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 3
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/kibae/defer.io",
+ "commit": "bf87f03b79ac3380def640ea8d8ae6a2057054f3",
+ "facts": "/home/user/research-work/pilot-runs/cpp/kibae__defer.io/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/kibae__defer.io/P0/records.jsonl.gz",
+ "file_facts": 32,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.047,
+ "sites_in": 343,
+ "records_out": 308,
+ "site_records": 308,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 28
+ },
+ "rejected": {
+  "no-sequence-operation": 10
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-f",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "F",
+ "repo": "https://github.com/adafruit/adafruit_dps310",
+ "commit": "5c28dbd2319b87e5a2a9b19c8e6147ef68fdb04a",
+ "facts": "/home/user/research-work/pilot-runs/cpp/adafruit__adafruit_dps310/F/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/adafruit__adafruit_dps310/F/records.jsonl.gz",
+ "file_facts": 0,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.004,
+ "sites_in": 0,
+ "records_out": 0,
+ "site_records": 0,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

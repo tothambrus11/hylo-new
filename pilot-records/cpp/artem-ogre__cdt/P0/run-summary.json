@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/artem-ogre/cdt",
+ "commit": "2a67cbd0493f6162534f321599689a95a7b91461",
+ "facts": "/home/user/research-work/pilot-runs/cpp/artem-ogre__cdt/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/artem-ogre__cdt/P0/records.jsonl.gz",
+ "file_facts": 17,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.256,
+ "sites_in": 1971,
+ "records_out": 1932,
+ "site_records": 1932,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 28
+ },
+ "rejected": {
+  "no-sequence-operation": 38,
+  "R-EXCL-7": 44
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

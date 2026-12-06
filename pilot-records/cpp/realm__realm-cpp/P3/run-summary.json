@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://github.com/realm/realm-cpp",
+ "commit": "62ba127cfddbd551e520ebb2be881947078c70ef",
+ "facts": "/home/user/research-work/pilot-runs/cpp/realm__realm-cpp/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/realm__realm-cpp/P3/records.jsonl.gz",
+ "file_facts": 160,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.174,
+ "sites_in": 987,
+ "records_out": 500,
+ "site_records": 500,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 19
+ },
+ "rejected": {
+  "R-EXCL-7": 382,
+  "no-sequence-operation": 31,
+  "R-EXCL-4": 31,
+  "R-EXCL-2": 3,
+  "R-EXCL-8": 15,
+  "R-EXCL-1": 7
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

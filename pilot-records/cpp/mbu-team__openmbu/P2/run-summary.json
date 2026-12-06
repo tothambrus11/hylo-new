@@ -1,0 +1,38 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p2",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P2",
+ "repo": "https://github.com/mbu-team/openmbu",
+ "commit": "3d6516e1c9cb43e61aead3369d1f7210d08b83ef",
+ "facts": "/home/user/research-work/pilot-runs/cpp/mbu-team__openmbu/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/mbu-team__openmbu/P2/records.jsonl.gz",
+ "file_facts": 4041,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 55.028,
+ "sites_in": 62438,
+ "records_out": 57828,
+ "site_records": 57828,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 3299,
+  "R-REC": 3,
+  "R-UNIT-2": 62
+ },
+ "rejected": {
+  "R-EXCL-1": 160,
+  "R-EXCL-8": 2373,
+  "R-EXCL-7": 245,
+  "no-sequence-operation": 806,
+  "R-CANON-0": 14
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,36 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://github.com/solvespace/solvespace",
+ "commit": "5553e843a9c33f79aca175f329c9c0d38d85bd11",
+ "facts": "/home/user/research-work/pilot-runs/cpp/solvespace__solvespace/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/solvespace__solvespace/P3/records.jsonl.gz",
+ "file_facts": 166,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 6.204,
+ "sites_in": 4465,
+ "records_out": 4061,
+ "site_records": 4061,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 60
+ },
+ "rejected": {
+  "R-EXCL-8": 229,
+  "R-EXCL-7": 170,
+  "R-EXCL-1": 70,
+  "no-sequence-operation": 50,
+  "R-EXCL-2": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

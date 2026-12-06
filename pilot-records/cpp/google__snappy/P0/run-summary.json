@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/google/snappy",
+ "commit": "946606459314e55d029c85f9a8c46f8809467f0f",
+ "facts": "/home/user/research-work/pilot-runs/cpp/google__snappy/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/google__snappy/P0/records.jsonl.gz",
+ "file_facts": 18,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.084,
+ "sites_in": 625,
+ "records_out": 617,
+ "site_records": 617,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 8
+ },
+ "rejected": {
+  "no-sequence-operation": 24,
+  "R-EXCL-7": 12
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

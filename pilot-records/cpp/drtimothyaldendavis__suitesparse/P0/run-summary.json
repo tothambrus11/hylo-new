@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/drtimothyaldendavis/suitesparse",
+ "commit": "39d0c10cb5a2664b50ce02bbaf7224a7d96a77c8",
+ "facts": "/home/user/research-work/pilot-runs/cpp/drtimothyaldendavis__suitesparse/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/drtimothyaldendavis__suitesparse/P0/records.jsonl.gz",
+ "file_facts": 6622,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 8.237,
+ "sites_in": 47406,
+ "records_out": 51218,
+ "site_records": 51218,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 16
+ },
+ "rejected": {
+  "R-EXCL-7": 113,
+  "no-sequence-operation": 25
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 70
+}

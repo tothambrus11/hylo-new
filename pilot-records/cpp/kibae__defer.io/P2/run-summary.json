@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p2",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P2",
+ "repo": "https://github.com/kibae/defer.io",
+ "commit": "bf87f03b79ac3380def640ea8d8ae6a2057054f3",
+ "facts": "/home/user/research-work/pilot-runs/cpp/kibae__defer.io/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/kibae__defer.io/P2/records.jsonl.gz",
+ "file_facts": 31,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.219,
+ "sites_in": 289,
+ "records_out": 244,
+ "site_records": 244,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 26
+ },
+ "rejected": {
+  "R-EXCL-8": 18,
+  "no-sequence-operation": 4
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

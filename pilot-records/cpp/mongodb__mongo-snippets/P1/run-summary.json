@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p1",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P1",
+ "repo": "https://github.com/mongodb/mongo-snippets",
+ "commit": "86abccb35fa43fb093169021f600c488b25d050d",
+ "facts": "/home/user/research-work/pilot-runs/cpp/mongodb__mongo-snippets/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/mongodb__mongo-snippets/P1/records.jsonl.gz",
+ "file_facts": 7,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.011,
+ "sites_in": 39,
+ "records_out": 29,
+ "site_records": 29,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "R-EXCL-8": 8,
+  "no-sequence-operation": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

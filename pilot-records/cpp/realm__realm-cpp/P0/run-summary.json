@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/realm/realm-cpp",
+ "commit": "62ba127cfddbd551e520ebb2be881947078c70ef",
+ "facts": "/home/user/research-work/pilot-runs/cpp/realm__realm-cpp/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/realm__realm-cpp/P0/records.jsonl.gz",
+ "file_facts": 160,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.388,
+ "sites_in": 3200,
+ "records_out": 2866,
+ "site_records": 2866,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 7
+ },
+ "rejected": {
+  "no-sequence-operation": 298,
+  "R-EXCL-4": 31
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,35 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://github.com/venkamikaze/bitriot",
+ "commit": "bc7985acb67dec79217d3541b13c8a10bf917b69",
+ "facts": "/home/user/research-work/pilot-runs/cpp/venkamikaze__bitriot/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/venkamikaze__bitriot/P3/records.jsonl.gz",
+ "file_facts": 159,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.661,
+ "sites_in": 1204,
+ "records_out": 1091,
+ "site_records": 1091,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 10
+ },
+ "rejected": {
+  "R-EXCL-1": 57,
+  "R-EXCL-8": 41,
+  "R-EXCL-7": 1,
+  "no-sequence-operation": 16
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

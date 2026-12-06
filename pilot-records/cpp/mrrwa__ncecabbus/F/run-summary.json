@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-f",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "F",
+ "repo": "https://github.com/mrrwa/ncecabbus",
+ "commit": "fb435873b0bd0caa9161d71b7ca6223f43d19e1b",
+ "facts": "/home/user/research-work/pilot-runs/cpp/mrrwa__ncecabbus/F/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/mrrwa__ncecabbus/F/records.jsonl.gz",
+ "file_facts": 0,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.003,
+ "sites_in": 0,
+ "records_out": 0,
+ "site_records": 0,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/endless-sky/endless-sky",
+ "commit": "b48decdc827f38b7fa18ca1af4a60203b070a86f",
+ "facts": "/home/user/research-work/pilot-runs/cpp/endless-sky__endless-sky/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/endless-sky__endless-sky/P0/records.jsonl.gz",
+ "file_facts": 534,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.196,
+ "sites_in": 8735,
+ "records_out": 8309,
+ "site_records": 8309,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 73
+ },
+ "rejected": {
+  "R-EXCL-7": 532,
+  "no-sequence-operation": 313
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,35 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p2",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P2",
+ "repo": "https://github.com/artem-ogre/cdt",
+ "commit": "2a67cbd0493f6162534f321599689a95a7b91461",
+ "facts": "/home/user/research-work/pilot-runs/cpp/artem-ogre__cdt/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/artem-ogre__cdt/P2/records.jsonl.gz",
+ "file_facts": 17,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.867,
+ "sites_in": 1335,
+ "records_out": 1292,
+ "site_records": 1292,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 16
+ },
+ "rejected": {
+  "R-EXCL-7": 14,
+  "R-EXCL-8": 17,
+  "no-sequence-operation": 25,
+  "R-EXCL-1": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

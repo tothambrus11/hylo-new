@@ -1,0 +1,35 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/google/filament",
+ "commit": "56fd585c596b6c5e15e1b50d429338ee91255758",
+ "facts": "/home/user/research-work/pilot-runs/cpp/google__filament/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/google__filament/P0/records.jsonl.gz",
+ "file_facts": 5834,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 19.0,
+ "sites_in": 104244,
+ "records_out": 101032,
+ "site_records": 101032,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1059
+ },
+ "rejected": {
+  "no-sequence-operation": 3682,
+  "R-EXCL-7": 3073,
+  "R-EXCL-4": 12,
+  "R-CANON-0": 185
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 23
+}

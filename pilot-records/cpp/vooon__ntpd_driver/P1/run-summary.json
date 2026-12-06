@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p1",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P1",
+ "repo": "https://github.com/vooon/ntpd_driver",
+ "commit": "2fe583be6b69aefeab147f77e8908449c3036ad2",
+ "facts": "/home/user/research-work/pilot-runs/cpp/vooon__ntpd_driver/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/vooon__ntpd_driver/P1/records.jsonl.gz",
+ "file_facts": 3,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.005,
+ "sites_in": 6,
+ "records_out": 6,
+ "site_records": 6,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

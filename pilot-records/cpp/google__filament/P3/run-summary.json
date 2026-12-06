@@ -1,0 +1,40 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://github.com/google/filament",
+ "commit": "56fd585c596b6c5e15e1b50d429338ee91255758",
+ "facts": "/home/user/research-work/pilot-runs/cpp/google__filament/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/google__filament/P3/records.jsonl.gz",
+ "file_facts": 7640,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 123.601,
+ "sites_in": 121290,
+ "records_out": 103455,
+ "site_records": 103455,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 3481,
+  "R-UNIT-2": 152
+ },
+ "rejected": {
+  "R-EXCL-7": 7551,
+  "no-sequence-operation": 3250,
+  "R-EXCL-1": 916,
+  "R-EXCL-8": 5988,
+  "R-EXCL-2": 208,
+  "R-CANON-0": 155,
+  "R-EXCL-4": 8,
+  "no-record": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

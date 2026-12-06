@@ -1,0 +1,35 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://github.com/johannes-graeter/limo",
+ "commit": "7634c63543c53cea09b3efabf8d0e1a54dfe1a3a",
+ "facts": "/home/user/research-work/pilot-runs/cpp/johannes-graeter__limo/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/johannes-graeter__limo/P3/records.jsonl.gz",
+ "file_facts": 72,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.669,
+ "sites_in": 1232,
+ "records_out": 1096,
+ "site_records": 1096,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "R-EXCL-8": 15,
+  "R-EXCL-7": 9,
+  "R-EXCL-1": 133,
+  "no-sequence-operation": 7
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

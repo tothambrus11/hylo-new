@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/libjpeg-turbo/libjpeg-turbo",
+ "commit": "33a062fc202a30aa32aaeee9debc9e4143f70716",
+ "facts": "/home/user/research-work/pilot-runs/cpp/libjpeg-turbo__libjpeg-turbo/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/libjpeg-turbo__libjpeg-turbo/P0/records.jsonl.gz",
+ "file_facts": 335,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 1.068,
+ "sites_in": 7327,
+ "records_out": 7853,
+ "site_records": 7853,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-EXCL-7": 29,
+  "no-sequence-operation": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 11
+}

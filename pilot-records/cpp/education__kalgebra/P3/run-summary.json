@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://invent.kde.org/education/kalgebra",
+ "commit": "ddb9b1e3ad3695e192bd35589573bbb6774046d5",
+ "facts": "/home/user/research-work/pilot-runs/cpp/education__kalgebra/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/education__kalgebra/P3/records.jsonl.gz",
+ "file_facts": 25,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.082,
+ "sites_in": 119,
+ "records_out": 99,
+ "site_records": 99,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-EXCL-8": 7,
+  "no-sequence-operation": 14
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/boostorg/function",
+ "commit": "18650af5175ea247aebc60ff12db1b477123d5dc",
+ "facts": "/home/user/research-work/pilot-runs/cpp/boostorg__function/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/boostorg__function/P0/records.jsonl.gz",
+ "file_facts": 58,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.032,
+ "sites_in": 276,
+ "records_out": 208,
+ "site_records": 208,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "no-sequence-operation": 67,
+  "R-CANON-0": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

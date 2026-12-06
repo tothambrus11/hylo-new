@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/howardjp/phonics",
+ "commit": "566f3f5d3b660aa3211bc7d69cf37db5a5421bec",
+ "facts": "/home/user/research-work/pilot-runs/cpp/howardjp__phonics/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/howardjp__phonics/P0/records.jsonl.gz",
+ "file_facts": 3,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.01,
+ "sites_in": 48,
+ "records_out": 48,
+ "site_records": 48,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

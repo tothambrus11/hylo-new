@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/voidrealms/qt6-core-intermediate",
+ "commit": "e642388cc46ff9c16d400dcdb385a51b437a644f",
+ "facts": "/home/user/research-work/pilot-runs/cpp/voidrealms__qt6-core-intermediate/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/voidrealms__qt6-core-intermediate/P0/records.jsonl.gz",
+ "file_facts": 147,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.047,
+ "sites_in": 328,
+ "records_out": 297,
+ "site_records": 297,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 2
+ },
+ "rejected": {
+  "no-sequence-operation": 31
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p1",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P1",
+ "repo": "https://github.com/voidrealms/qt6-core-intermediate",
+ "commit": "e642388cc46ff9c16d400dcdb385a51b437a644f",
+ "facts": "/home/user/research-work/pilot-runs/cpp/voidrealms__qt6-core-intermediate/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/voidrealms__qt6-core-intermediate/P1/records.jsonl.gz",
+ "file_facts": 147,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.037,
+ "sites_in": 219,
+ "records_out": 151,
+ "site_records": 151,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 3
+ },
+ "rejected": {
+  "R-EXCL-8": 35,
+  "no-sequence-operation": 30
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/sfttech/openage",
+ "commit": "738bfc6cffc371275ada8b919004443e4a203271",
+ "facts": "/home/user/research-work/pilot-runs/cpp/sfttech__openage/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/sfttech__openage/P0/records.jsonl.gz",
+ "file_facts": 794,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.632,
+ "sites_in": 4384,
+ "records_out": 4232,
+ "site_records": 4232,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 68
+ },
+ "rejected": {
+  "no-sequence-operation": 173,
+  "R-EXCL-7": 61
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

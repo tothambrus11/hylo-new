@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p2",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P2",
+ "repo": "https://github.com/acm-vit/reverse-coding-2022-solutions",
+ "commit": "06f769da5e2406577c3073c758534936c26df0de",
+ "facts": "/home/user/research-work/pilot-runs/cpp/acm-vit__reverse-coding-2022-solutions/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/acm-vit__reverse-coding-2022-solutions/P2/records.jsonl.gz",
+ "file_facts": 41,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.121,
+ "sites_in": 213,
+ "records_out": 188,
+ "site_records": 188,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 4
+ },
+ "rejected": {
+  "R-EXCL-8": 30,
+  "R-EXCL-1": 1,
+  "R-EXCL-7": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

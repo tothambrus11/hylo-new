@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p1",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P1",
+ "repo": "https://github.com/ornladios/adios",
+ "commit": "4ede4686575a7e3c73bbc38b246687c005f8dbc5",
+ "facts": "/home/user/research-work/pilot-runs/cpp/ornladios__adios/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/ornladios__adios/P1/records.jsonl.gz",
+ "file_facts": 200,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.112,
+ "sites_in": 499,
+ "records_out": 463,
+ "site_records": 463,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 4
+ },
+ "rejected": {
+  "R-EXCL-8": 49,
+  "no-sequence-operation": 15,
+  "R-EXCL-7": 9
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

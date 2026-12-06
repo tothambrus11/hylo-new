@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://gitlab.com/libeigen/eigen",
+ "commit": "7a5242eae763753d72d8f43014f954470ae1f220",
+ "facts": "/home/user/research-work/pilot-runs/cpp/libeigen__eigen/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/libeigen__eigen/P0/records.jsonl.gz",
+ "file_facts": 1869,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 5.951,
+ "sites_in": 34505,
+ "records_out": 36420,
+ "site_records": 36420,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 566
+ },
+ "rejected": {
+  "no-sequence-operation": 1462,
+  "R-CANON-0": 475,
+  "R-EXCL-7": 65
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 45
+}

@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/canonical/snapcraft",
+ "commit": "7765e868ed200dbab04bd79fe90b11736721d58d",
+ "facts": "/home/user/research-work/pilot-runs/cpp/canonical__snapcraft/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/canonical__snapcraft/P0/records.jsonl.gz",
+ "file_facts": 94,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.009,
+ "sites_in": 39,
+ "records_out": 40,
+ "site_records": 40,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

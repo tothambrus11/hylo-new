@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p1",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P1",
+ "repo": "https://github.com/l603/spaceclones",
+ "commit": "7550158d270178df8c00769ea9b001b5cf41c1f6",
+ "facts": "/home/user/research-work/pilot-runs/cpp/l603__spaceclones/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/l603__spaceclones/P1/records.jsonl.gz",
+ "file_facts": 24,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.011,
+ "sites_in": 33,
+ "records_out": 31,
+ "site_records": 31,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 2
+ },
+ "rejected": {
+  "no-sequence-operation": 1,
+  "R-EXCL-8": 4
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

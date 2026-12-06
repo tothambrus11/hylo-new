@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p2",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P2",
+ "repo": "https://github.com/pacificbiosciences/angel",
+ "commit": "b80555428eb1a1ab6d5702d409f9045b86e0c8c0",
+ "facts": "/home/user/research-work/pilot-runs/cpp/pacificbiosciences__angel/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/pacificbiosciences__angel/P2/records.jsonl.gz",
+ "file_facts": 1,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.616,
+ "sites_in": 298,
+ "records_out": 283,
+ "site_records": 283,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 5
+ },
+ "rejected": {
+  "R-EXCL-8": 15
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

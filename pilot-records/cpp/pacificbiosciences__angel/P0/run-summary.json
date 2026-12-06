@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/pacificbiosciences/angel",
+ "commit": "b80555428eb1a1ab6d5702d409f9045b86e0c8c0",
+ "facts": "/home/user/research-work/pilot-runs/cpp/pacificbiosciences__angel/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/pacificbiosciences__angel/P0/records.jsonl.gz",
+ "file_facts": 0,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.003,
+ "sites_in": 0,
+ "records_out": 0,
+ "site_records": 0,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,30 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/robotis-git/turtlebot3_simulations",
+ "commit": "9be186fb03d84ed4f293e5c0db71d8c05bbc91f3",
+ "facts": "/home/user/research-work/pilot-runs/cpp/robotis-git__turtlebot3_simulations/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/robotis-git__turtlebot3_simulations/P0/records.jsonl.gz",
+ "file_facts": 14,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.017,
+ "sites_in": 104,
+ "records_out": 100,
+ "site_records": 100,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 4
+ },
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

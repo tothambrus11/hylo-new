@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/acm-vit/reverse-coding-2022-solutions",
+ "commit": "06f769da5e2406577c3073c758534936c26df0de",
+ "facts": "/home/user/research-work/pilot-runs/cpp/acm-vit__reverse-coding-2022-solutions/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/acm-vit__reverse-coding-2022-solutions/P0/records.jsonl.gz",
+ "file_facts": 41,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.036,
+ "sites_in": 239,
+ "records_out": 267,
+ "site_records": 267,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 4
+ },
+ "rejected": {
+  "no-sequence-operation": 5,
+  "R-EXCL-7": 3
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

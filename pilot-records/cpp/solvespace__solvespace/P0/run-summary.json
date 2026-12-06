@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/solvespace/solvespace",
+ "commit": "5553e843a9c33f79aca175f329c9c0d38d85bd11",
+ "facts": "/home/user/research-work/pilot-runs/cpp/solvespace__solvespace/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/solvespace__solvespace/P0/records.jsonl.gz",
+ "file_facts": 167,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.701,
+ "sites_in": 5282,
+ "records_out": 5266,
+ "site_records": 5266,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 43
+ },
+ "rejected": {
+  "no-sequence-operation": 133,
+  "R-EXCL-7": 156
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 1
+}

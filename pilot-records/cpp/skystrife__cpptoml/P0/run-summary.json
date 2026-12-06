@@ -1,0 +1,33 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/skystrife/cpptoml",
+ "commit": "fededad7169e538ca47e11a9ee9251bc361a9a65",
+ "facts": "/home/user/research-work/pilot-runs/cpp/skystrife__cpptoml/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/skystrife__cpptoml/P0/records.jsonl.gz",
+ "file_facts": 5,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.031,
+ "sites_in": 273,
+ "records_out": 205,
+ "site_records": 205,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 6
+ },
+ "rejected": {
+  "no-sequence-operation": 59,
+  "R-EXCL-7": 3
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

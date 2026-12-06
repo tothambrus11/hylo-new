@@ -1,0 +1,31 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://github.com/boostorg/function",
+ "commit": "18650af5175ea247aebc60ff12db1b477123d5dc",
+ "facts": "/home/user/research-work/pilot-runs/cpp/boostorg__function/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/boostorg__function/P3/records.jsonl.gz",
+ "file_facts": 58,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.268,
+ "sites_in": 235,
+ "records_out": 175,
+ "site_records": 175,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {
+  "R-EXCL-7": 13,
+  "no-sequence-operation": 47
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

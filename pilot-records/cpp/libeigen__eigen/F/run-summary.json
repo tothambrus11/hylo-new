@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-f",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "F",
+ "repo": "https://gitlab.com/libeigen/eigen",
+ "commit": "7a5242eae763753d72d8f43014f954470ae1f220",
+ "facts": "/home/user/research-work/pilot-runs/cpp/libeigen__eigen/F/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/libeigen__eigen/F/records.jsonl.gz",
+ "file_facts": 268,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 6.613,
+ "sites_in": 3923,
+ "records_out": 2748,
+ "site_records": 2732,
+ "instantiation_records": 16,
+ "absorbed": {
+  "R-UNIT-5": 41
+ },
+ "rejected": {
+  "no-sequence-operation": 622,
+  "R-EXCL-8": 550,
+  "R-CANON-0": 22,
+  "R-EXCL-7": 52,
+  "R-EXCL-1": 4,
+  "R-EXCL-2": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

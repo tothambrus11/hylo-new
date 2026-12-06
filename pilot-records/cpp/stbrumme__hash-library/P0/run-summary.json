@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/stbrumme/hash-library",
+ "commit": "d389d18112bcf7e4786ec5e8723f3658a7f433d7",
+ "facts": "/home/user/research-work/pilot-runs/cpp/stbrumme__hash-library/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/stbrumme__hash-library/P0/records.jsonl.gz",
+ "file_facts": 18,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.084,
+ "sites_in": 649,
+ "records_out": 650,
+ "site_records": 650,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "no-sequence-operation": 6
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

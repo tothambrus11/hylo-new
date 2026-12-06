@@ -1,0 +1,28 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P0",
+ "repo": "https://github.com/mrrwa/ncecabbus",
+ "commit": "fb435873b0bd0caa9161d71b7ca6223f43d19e1b",
+ "facts": "/home/user/research-work/pilot-runs/cpp/mrrwa__ncecabbus/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/mrrwa__ncecabbus/P0/records.jsonl.gz",
+ "file_facts": 3,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.038,
+ "sites_in": 258,
+ "records_out": 258,
+ "site_records": 258,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

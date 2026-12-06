@@ -1,0 +1,34 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "cpp-frontend-p3",
+  "version": "0.2.0",
+  "_lvl": "P0"
+ },
+ "language": "cpp",
+ "level": "P3",
+ "repo": "https://github.com/google/snappy",
+ "commit": "946606459314e55d029c85f9a8c46f8809467f0f",
+ "facts": "/home/user/research-work/pilot-runs/cpp/google__snappy/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/cpp/google__snappy/P3/records.jsonl.gz",
+ "file_facts": 18,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [],
+ "seconds": 0.633,
+ "sites_in": 556,
+ "records_out": 450,
+ "site_records": 450,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 75
+ },
+ "rejected": {
+  "R-EXCL-8": 30,
+  "R-EXCL-7": 18,
+  "no-sequence-operation": 1
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}
