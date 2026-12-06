@@ -3,4 +3,17 @@
 Changes after the freeze of `preregistration.md` on 2026-12-06, with date, reason and expected
 effect. Departures that happened before the freeze are in section 0.5 of the pre-registration.
 
-No deviation so far.
+## DV-1 (2026-12-06) The full-level arm is processed in random order under a time budget
+
+- **Plan.** The full level runs on a random half of the labelled repositories (D-022): 120
+  C++, 101 Rust, 112 Swift and 84 Julia units of the primary population.
+- **Change.** The arm's units are processed in a seeded random order
+  (`main-study/full-arm-order.csv`: PRN of the unit key with salt `full-order`), with the
+  pilot's limits per unit (20 minutes for the build, 10 for extraction, no manual fixes) and a
+  wall-clock budget of about 10 hours per language. Units not reached when the budget ends are
+  not attempted. The arm's supplementary and check units are not attempted.
+- **Reason.** 417 builds at up to 30 minutes each do not fit the machine (4 cores, shared with
+  labelling). Decided before any full-level run of the main study.
+- **Effect.** The attempted units are a random subsample of a random half, so reach and accuracy
+  estimates stay unbiased for the primary population; their intervals are wider. The number
+  attempted per language is reported. No label-based estimate is affected.
