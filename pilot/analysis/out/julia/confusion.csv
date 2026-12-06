@@ -1692,3 +1692,846 @@ L2,F,context.generated,False,False,29
 L2,F,context.generic.in_generic_definition,False,False,23
 L2,F,context.generic.in_generic_definition,True,False,4
 L2,F,context.generic.in_generic_definition,True,True,2
+ADJ,P0,kind_family,access,access,29
+ADJ,P0,kind_family,library,access,5
+ADJ,P0,kind_family,library,library,27
+ADJ,P0,kind_family,loop,loop,16
+ADJ,P0,kind,access,access,29
+ADJ,P0,kind,broadcast,broadcast,6
+ADJ,P0,kind,call,access,3
+ADJ,P0,kind,call,call,15
+ADJ,P0,kind,comprehension,comprehension,3
+ADJ,P0,kind,foreach_loop,unknown,7
+ADJ,P0,kind,index_loop,unknown,9
+ADJ,P0,kind,pipeline,access,2
+ADJ,P0,kind,pipeline,call,2
+ADJ,P0,kind,pipeline,pipeline,1
+ADJ,P0,stages.ops,append,append,4
+ADJ,P0,stages.ops,back,index_read,8
+ADJ,P0,stages.ops,binary_search,binary_search,1
+ADJ,P0,stages.ops,collect,collect,1
+ADJ,P0,stages.ops,collect/front,index_read,1
+ADJ,P0,stages.ops,compare,compare,3
+ADJ,P0,stages.ops,copy,index_read,1
+ADJ,P0,stages.ops,copy,map,1
+ADJ,P0,stages.ops,drop,index_read,1
+ADJ,P0,stages.ops,erase,erase,1
+ADJ,P0,stages.ops,fill,map,1
+ADJ,P0,stages.ops,filter,filter,1
+ADJ,P0,stages.ops,filter/map,map,1
+ADJ,P0,stages.ops,find,find,1
+ADJ,P0,stages.ops,fold,fold,2
+ADJ,P0,stages.ops,for_each,for_each,15
+ADJ,P0,stages.ops,front,index_read,5
+ADJ,P0,stages.ops,index_read,index_read,6
+ADJ,P0,stages.ops,map,map,7
+ADJ,P0,stages.ops,map/count,count,1
+ADJ,P0,stages.ops,raw_view,raw_view,1
+ADJ,P0,stages.ops,reverse,reverse,2
+ADJ,P0,stages.ops,search_subseq,contains,1
+ADJ,P0,stages.ops,size,size,4
+ADJ,P0,stages.ops,slice,index_read,1
+ADJ,P0,stages.ops,slice/min_max,slice/min_max,1
+ADJ,P0,stages.ops,sort,sort,1
+ADJ,P0,stages.ops,split/back,index_read,1
+ADJ,P0,stages.ops,zip/for_each,for_each,1
+ADJ,P0,stages.ops,zip/map,map,1
+ADJ,P0,stages.ops,zip/map/any_all,any_all,1
+ADJ,P0,sources.count,1,1,57
+ADJ,P0,sources.count,2,1,16
+ADJ,P0,sources.count,3,1,3
+ADJ,P0,sources.count,5,1,1
+ADJ,P0,sources.role,inout,(no source),1
+ADJ,P0,sources.role,inout,inout,3
+ADJ,P0,sources.role,input,(no source),18
+ADJ,P0,sources.role,input,input,54
+ADJ,P0,sources.role,input,unknown,14
+ADJ,P0,sources.role,sink,(no source),7
+ADJ,P0,sources.role,sink,sink,4
+ADJ,P0,sources.role,sink,unknown,2
+ADJ,P0,sources.structure.class,bit_array,unknown,3
+ADJ,P0,sources.structure.class,contiguous_growable,(no source),9
+ADJ,P0,sources.structure.class,contiguous_growable,unknown,29
+ADJ,P0,sources.structure.class,fixed_array,unknown,6
+ADJ,P0,sources.structure.class,hash_map,unknown,2
+ADJ,P0,sources.structure.class,integer_range,unknown,2
+ADJ,P0,sources.structure.class,multidim_array,(no source),2
+ADJ,P0,sources.structure.class,multidim_array,unknown,3
+ADJ,P0,sources.structure.class,string,(no source),3
+ADJ,P0,sources.structure.class,string,unknown,4
+ADJ,P0,sources.structure.class,unknown,(no source),9
+ADJ,P0,sources.structure.class,unknown,unknown,25
+ADJ,P0,sources.structure.class,user_defined,(no source),3
+ADJ,P0,sources.structure.class,user_defined,unknown,3
+ADJ,P0,sources.required.passes,multi,(no source),1
+ADJ,P0,sources.required.passes,multi,multi,2
+ADJ,P0,sources.required.passes,multi,single,2
+ADJ,P0,sources.required.passes,restartable,(no source),11
+ADJ,P0,sources.required.passes,restartable,single,15
+ADJ,P0,sources.required.passes,restartable,unknown,8
+ADJ,P0,sources.required.passes,single,(no source),14
+ADJ,P0,sources.required.passes,single,single,42
+ADJ,P0,sources.required.passes,single,unknown,8
+ADJ,P0,sources.required.direction,double_ended,double_ended,1
+ADJ,P0,sources.required.direction,forward,(no source),24
+ADJ,P0,sources.required.direction,forward,forward,50
+ADJ,P0,sources.required.direction,forward,unknown,16
+ADJ,P0,sources.required.direction,reverse_only,(no source),2
+ADJ,P0,sources.required.direction,reverse_only,forward,8
+ADJ,P0,sources.required.direction,reverse_only,reverse_only,2
+ADJ,P0,sources.required.access,contiguous,contiguous,1
+ADJ,P0,sources.required.access,random,(no source),4
+ADJ,P0,sources.required.access,random,random,7
+ADJ,P0,sources.required.access,random,unknown,2
+ADJ,P0,sources.required.access,sequential,(no source),22
+ADJ,P0,sources.required.access,sequential,random,19
+ADJ,P0,sources.required.access,sequential,sequential,34
+ADJ,P0,sources.required.access,sequential,unknown,14
+ADJ,P0,sources.required.size,exact,exact,6
+ADJ,P0,sources.required.size,finite,(no source),9
+ADJ,P0,sources.required.size,finite,finite,20
+ADJ,P0,sources.required.size,finite,none,13
+ADJ,P0,sources.required.size,finite,unknown,9
+ADJ,P0,sources.required.size,none,(no source),17
+ADJ,P0,sources.required.size,none,finite,1
+ADJ,P0,sources.required.size,none,none,21
+ADJ,P0,sources.required.size,none,unknown,7
+ADJ,P0,sources.required.position,equality,none,1
+ADJ,P0,sources.required.position,none,(no source),26
+ADJ,P0,sources.required.position,none,none,60
+ADJ,P0,sources.required.position,none,unknown,16
+ADJ,P0,sources.required.mutation,[],(no source),18
+ADJ,P0,sources.required.mutation,[],[],54
+ADJ,P0,sources.required.mutation,[],unknown,14
+ADJ,P0,sources.required.mutation,[append],(no source),3
+ADJ,P0,sources.required.mutation,[append],[append],4
+ADJ,P0,sources.required.mutation,[assign],(no source),5
+ADJ,P0,sources.required.mutation,[assign],[assign],1
+ADJ,P0,sources.required.mutation,[assign],unknown,2
+ADJ,P0,sources.required.mutation,[structural],[structural],1
+ADJ,P0,sources.required.mutation,[swap],[swap],1
+ADJ,P0,required.core_axes,agree,agree,23
+ADJ,P0,required.core_axes,agree,differ,54
+ADJ,P0,needed_class,bidirectional,bidirectional,3
+ADJ,P0,needed_class,bidirectional,random,8
+ADJ,P0,needed_class,bidirectional,unknown,1
+ADJ,P0,needed_class,multipass,multipass,1
+ADJ,P0,needed_class,multipass,random,3
+ADJ,P0,needed_class,multipass,single,16
+ADJ,P0,needed_class,multipass,unknown,6
+ADJ,P0,needed_class,random,random,8
+ADJ,P0,needed_class,random,unknown,3
+ADJ,P0,needed_class,single,random,8
+ADJ,P0,needed_class,single,single,14
+ADJ,P0,needed_class,single,unknown,6
+ADJ,P0,consumption.mode,in_place,in_place,7
+ADJ,P0,consumption.mode,in_place,unknown,3
+ADJ,P0,consumption.mode,loop,loop,16
+ADJ,P0,consumption.mode,materialize,unknown,14
+ADJ,P0,consumption.mode,position,unknown,1
+ADJ,P0,consumption.mode,scalar,unknown,36
+ADJ,P0,early_exit,count,none,3
+ADJ,P0,early_exit,count,unknown,5
+ADJ,P0,early_exit,data,data,4
+ADJ,P0,early_exit,data,none,2
+ADJ,P0,early_exit,data,unknown,2
+ADJ,P0,early_exit,none,data,1
+ADJ,P0,early_exit,none,none,51
+ADJ,P0,early_exit,none,unknown,9
+ADJ,P0,mutation,append,append,4
+ADJ,P0,mutation,append,unknown,3
+ADJ,P0,mutation,assign,assign,1
+ADJ,P0,mutation,assign,none,3
+ADJ,P0,mutation,assign,unknown,4
+ADJ,P0,mutation,none,none,51
+ADJ,P0,mutation,none,unknown,9
+ADJ,P0,mutation,structural,structural,1
+ADJ,P0,mutation,swap,swap,1
+ADJ,P0,escapes,False,unknown,76
+ADJ,P0,escapes,True,unknown,1
+ADJ,P0,context.code_role,bench,bench,1
+ADJ,P0,context.code_role,doc,doc,1
+ADJ,P0,context.code_role,example,example,2
+ADJ,P0,context.code_role,src,src,48
+ADJ,P0,context.code_role,test,test,25
+ADJ,P0,context.vendored,False,False,77
+ADJ,P0,context.generated,False,False,77
+ADJ,P0,context.generic.in_generic_definition,False,False,50
+ADJ,P0,context.generic.in_generic_definition,True,False,27
+ADJ,P1,kind_family,access,access,36
+ADJ,P1,kind_family,access,library,2
+ADJ,P1,kind_family,library,access,3
+ADJ,P1,kind_family,library,library,33
+ADJ,P1,kind_family,loop,loop,16
+ADJ,P1,kind,access,access,36
+ADJ,P1,kind,access,call,2
+ADJ,P1,kind,broadcast,broadcast,7
+ADJ,P1,kind,call,access,1
+ADJ,P1,kind,call,call,18
+ADJ,P1,kind,comprehension,comprehension,3
+ADJ,P1,kind,foreach_loop,foreach_loop,7
+ADJ,P1,kind,index_loop,index_loop,9
+ADJ,P1,kind,pipeline,access,2
+ADJ,P1,kind,pipeline,call,3
+ADJ,P1,kind,pipeline,pipeline,2
+ADJ,P1,stages.ops,append,append,4
+ADJ,P1,stages.ops,back,back,11
+ADJ,P1,stages.ops,binary_search,binary_search,1
+ADJ,P1,stages.ops,collect,collect,1
+ADJ,P1,stages.ops,collect/front,collect/index_read,1
+ADJ,P1,stages.ops,compare,compare,4
+ADJ,P1,stages.ops,copy,drop,1
+ADJ,P1,stages.ops,copy,zip/map,1
+ADJ,P1,stages.ops,drop,drop,1
+ADJ,P1,stages.ops,erase,erase,4
+ADJ,P1,stages.ops,fill,map,1
+ADJ,P1,stages.ops,filter,filter,1
+ADJ,P1,stages.ops,filter/map,filter/map,1
+ADJ,P1,stages.ops,find,find,1
+ADJ,P1,stages.ops,fold,fold,2
+ADJ,P1,stages.ops,for_each,for_each,15
+ADJ,P1,stages.ops,front,front,4
+ADJ,P1,stages.ops,front,index_read,1
+ADJ,P1,stages.ops,index_read,front,1
+ADJ,P1,stages.ops,index_read,index_read,6
+ADJ,P1,stages.ops,index_write,index_write,2
+ADJ,P1,stages.ops,map,map,6
+ADJ,P1,stages.ops,map,zip/map,2
+ADJ,P1,stages.ops,map/collect,map,1
+ADJ,P1,stages.ops,map/count,count,1
+ADJ,P1,stages.ops,product/map,index_read,1
+ADJ,P1,stages.ops,raw_view,raw_view,1
+ADJ,P1,stages.ops,reverse,reverse,2
+ADJ,P1,stages.ops,search_subseq,contains,1
+ADJ,P1,stages.ops,size,size,4
+ADJ,P1,stages.ops,slice,slice,1
+ADJ,P1,stages.ops,slice/min_max,slice/min_max,1
+ADJ,P1,stages.ops,sort,sort,1
+ADJ,P1,stages.ops,split/back,back,1
+ADJ,P1,stages.ops,zip/for_each,zip/for_each,1
+ADJ,P1,stages.ops,zip/map,zip/map,1
+ADJ,P1,stages.ops,zip/map/any_all,any_all,1
+ADJ,P1,sources.count,1,1,63
+ADJ,P1,sources.count,1,2,5
+ADJ,P1,sources.count,2,1,12
+ADJ,P1,sources.count,2,2,6
+ADJ,P1,sources.count,3,3,3
+ADJ,P1,sources.count,5,7,1
+ADJ,P1,sources.role,inout,inout,7
+ADJ,P1,sources.role,input,(no source),10
+ADJ,P1,sources.role,input,inout,5
+ADJ,P1,sources.role,input,input,81
+ADJ,P1,sources.role,sink,(no source),2
+ADJ,P1,sources.role,sink,inout,4
+ADJ,P1,sources.role,sink,input,1
+ADJ,P1,sources.role,sink,sink,8
+ADJ,P1,sources.structure.class,bit_array,unknown,3
+ADJ,P1,sources.structure.class,contiguous_growable,(no source),3
+ADJ,P1,sources.structure.class,contiguous_growable,unknown,40
+ADJ,P1,sources.structure.class,fixed_array,unknown,6
+ADJ,P1,sources.structure.class,hash_map,unknown,2
+ADJ,P1,sources.structure.class,integer_range,unknown,3
+ADJ,P1,sources.structure.class,multidim_array,unknown,6
+ADJ,P1,sources.structure.class,string,(no source),4
+ADJ,P1,sources.structure.class,string,unknown,5
+ADJ,P1,sources.structure.class,unknown,(no source),4
+ADJ,P1,sources.structure.class,unknown,unknown,36
+ADJ,P1,sources.structure.class,user_defined,(no source),1
+ADJ,P1,sources.structure.class,user_defined,unknown,5
+ADJ,P1,sources.required.passes,multi,(no source),1
+ADJ,P1,sources.required.passes,multi,multi,2
+ADJ,P1,sources.required.passes,multi,restartable,1
+ADJ,P1,sources.required.passes,multi,single,1
+ADJ,P1,sources.required.passes,restartable,(no source),5
+ADJ,P1,sources.required.passes,restartable,restartable,25
+ADJ,P1,sources.required.passes,restartable,single,6
+ADJ,P1,sources.required.passes,single,(no source),6
+ADJ,P1,sources.required.passes,single,multi,1
+ADJ,P1,sources.required.passes,single,restartable,3
+ADJ,P1,sources.required.passes,single,single,67
+ADJ,P1,sources.required.direction,double_ended,double_ended,1
+ADJ,P1,sources.required.direction,forward,(no source),10
+ADJ,P1,sources.required.direction,forward,forward,86
+ADJ,P1,sources.required.direction,forward,reverse_only,1
+ADJ,P1,sources.required.direction,reverse_only,(no source),2
+ADJ,P1,sources.required.direction,reverse_only,forward,2
+ADJ,P1,sources.required.direction,reverse_only,reverse_only,16
+ADJ,P1,sources.required.access,contiguous,contiguous,1
+ADJ,P1,sources.required.access,random,random,11
+ADJ,P1,sources.required.access,random,sequential,1
+ADJ,P1,sources.required.access,random,unknown,3
+ADJ,P1,sources.required.access,sequential,(no source),12
+ADJ,P1,sources.required.access,sequential,random,2
+ADJ,P1,sources.required.access,sequential,sequential,84
+ADJ,P1,sources.required.access,sequential,unknown,4
+ADJ,P1,sources.required.size,exact,exact,6
+ADJ,P1,sources.required.size,finite,(no source),6
+ADJ,P1,sources.required.size,finite,finite,50
+ADJ,P1,sources.required.size,finite,none,6
+ADJ,P1,sources.required.size,none,(no source),6
+ADJ,P1,sources.required.size,none,finite,6
+ADJ,P1,sources.required.size,none,none,38
+ADJ,P1,sources.required.position,equality,none,1
+ADJ,P1,sources.required.position,none,(no source),12
+ADJ,P1,sources.required.position,none,equality,1
+ADJ,P1,sources.required.position,none,none,104
+ADJ,P1,sources.required.mutation,[],(no source),10
+ADJ,P1,sources.required.mutation,[],[],81
+ADJ,P1,sources.required.mutation,[],[assign],5
+ADJ,P1,sources.required.mutation,[append],(no source),2
+ADJ,P1,sources.required.mutation,[append],[append],5
+ADJ,P1,sources.required.mutation,[assign],[],1
+ADJ,P1,sources.required.mutation,[assign],[assign],9
+ADJ,P1,sources.required.mutation,[structural],[structural],4
+ADJ,P1,sources.required.mutation,[swap],[swap],1
+ADJ,P1,required.core_axes,agree,agree,59
+ADJ,P1,required.core_axes,agree,differ,31
+ADJ,P1,needed_class,bidirectional,bidirectional,17
+ADJ,P1,needed_class,bidirectional,single,1
+ADJ,P1,needed_class,bidirectional,unknown,1
+ADJ,P1,needed_class,multipass,multipass,21
+ADJ,P1,needed_class,multipass,random,1
+ADJ,P1,needed_class,multipass,single,5
+ADJ,P1,needed_class,random,random,11
+ADJ,P1,needed_class,random,unknown,2
+ADJ,P1,needed_class,single,bidirectional,1
+ADJ,P1,needed_class,single,multipass,5
+ADJ,P1,needed_class,single,random,1
+ADJ,P1,needed_class,single,single,22
+ADJ,P1,needed_class,single,unknown,2
+ADJ,P1,consumption.mode,in_place,in_place,14
+ADJ,P1,consumption.mode,in_place,scalar,1
+ADJ,P1,consumption.mode,loop,loop,16
+ADJ,P1,consumption.mode,materialize,materialize,14
+ADJ,P1,consumption.mode,materialize,scalar,2
+ADJ,P1,consumption.mode,materialize,unknown,1
+ADJ,P1,consumption.mode,position,scalar,1
+ADJ,P1,consumption.mode,scalar,position,1
+ADJ,P1,consumption.mode,scalar,scalar,36
+ADJ,P1,consumption.mode,scalar,unknown,4
+ADJ,P1,early_exit,count,count,5
+ADJ,P1,early_exit,count,none,3
+ADJ,P1,early_exit,data,data,5
+ADJ,P1,early_exit,data,none,4
+ADJ,P1,early_exit,none,count,1
+ADJ,P1,early_exit,none,data,1
+ADJ,P1,early_exit,none,none,71
+ADJ,P1,mutation,append,append,5
+ADJ,P1,mutation,append,none,2
+ADJ,P1,mutation,assign,assign,9
+ADJ,P1,mutation,assign,none,1
+ADJ,P1,mutation,none,append,1
+ADJ,P1,mutation,none,assign,1
+ADJ,P1,mutation,none,none,66
+ADJ,P1,mutation,structural,structural,4
+ADJ,P1,mutation,swap,swap,1
+ADJ,P1,escapes,False,False,89
+ADJ,P1,escapes,True,False,1
+ADJ,P1,context.code_role,bench,bench,1
+ADJ,P1,context.code_role,doc,doc,1
+ADJ,P1,context.code_role,example,example,2
+ADJ,P1,context.code_role,src,src,57
+ADJ,P1,context.code_role,test,test,29
+ADJ,P1,context.vendored,False,False,90
+ADJ,P1,context.generated,False,False,90
+ADJ,P1,context.generic.in_generic_definition,False,False,59
+ADJ,P1,context.generic.in_generic_definition,True,False,23
+ADJ,P1,context.generic.in_generic_definition,True,True,8
+ADJ,P2,kind_family,access,access,36
+ADJ,P2,kind_family,access,library,2
+ADJ,P2,kind_family,library,access,3
+ADJ,P2,kind_family,library,library,33
+ADJ,P2,kind_family,loop,loop,16
+ADJ,P2,kind,access,access,36
+ADJ,P2,kind,access,call,2
+ADJ,P2,kind,broadcast,broadcast,7
+ADJ,P2,kind,call,access,1
+ADJ,P2,kind,call,call,18
+ADJ,P2,kind,comprehension,comprehension,3
+ADJ,P2,kind,foreach_loop,foreach_loop,7
+ADJ,P2,kind,index_loop,index_loop,9
+ADJ,P2,kind,pipeline,access,2
+ADJ,P2,kind,pipeline,call,3
+ADJ,P2,kind,pipeline,pipeline,2
+ADJ,P2,stages.ops,append,append,4
+ADJ,P2,stages.ops,back,back,11
+ADJ,P2,stages.ops,binary_search,binary_search,1
+ADJ,P2,stages.ops,collect,collect,1
+ADJ,P2,stages.ops,collect/front,collect/index_read,1
+ADJ,P2,stages.ops,compare,compare,4
+ADJ,P2,stages.ops,copy,drop,1
+ADJ,P2,stages.ops,copy,zip/map,1
+ADJ,P2,stages.ops,drop,drop,1
+ADJ,P2,stages.ops,erase,erase,4
+ADJ,P2,stages.ops,fill,map,1
+ADJ,P2,stages.ops,filter,filter,1
+ADJ,P2,stages.ops,filter/map,filter/map,1
+ADJ,P2,stages.ops,find,find,1
+ADJ,P2,stages.ops,fold,fold,2
+ADJ,P2,stages.ops,for_each,for_each,15
+ADJ,P2,stages.ops,front,front,4
+ADJ,P2,stages.ops,front,index_read,1
+ADJ,P2,stages.ops,index_read,front,1
+ADJ,P2,stages.ops,index_read,index_read,6
+ADJ,P2,stages.ops,index_write,index_write,2
+ADJ,P2,stages.ops,map,map,6
+ADJ,P2,stages.ops,map,zip/map,2
+ADJ,P2,stages.ops,map/collect,map,1
+ADJ,P2,stages.ops,map/count,count,1
+ADJ,P2,stages.ops,product/map,index_read,1
+ADJ,P2,stages.ops,raw_view,raw_view,1
+ADJ,P2,stages.ops,reverse,reverse,2
+ADJ,P2,stages.ops,search_subseq,contains,1
+ADJ,P2,stages.ops,size,size,4
+ADJ,P2,stages.ops,slice,slice,1
+ADJ,P2,stages.ops,slice/min_max,slice/min_max,1
+ADJ,P2,stages.ops,sort,sort,1
+ADJ,P2,stages.ops,split/back,back,1
+ADJ,P2,stages.ops,zip/for_each,zip/for_each,1
+ADJ,P2,stages.ops,zip/map,zip/map,1
+ADJ,P2,stages.ops,zip/map/any_all,any_all,1
+ADJ,P2,sources.count,1,1,63
+ADJ,P2,sources.count,1,2,5
+ADJ,P2,sources.count,2,1,12
+ADJ,P2,sources.count,2,2,6
+ADJ,P2,sources.count,3,3,3
+ADJ,P2,sources.count,5,7,1
+ADJ,P2,sources.role,inout,inout,7
+ADJ,P2,sources.role,input,(no source),10
+ADJ,P2,sources.role,input,inout,5
+ADJ,P2,sources.role,input,input,81
+ADJ,P2,sources.role,sink,(no source),2
+ADJ,P2,sources.role,sink,inout,4
+ADJ,P2,sources.role,sink,input,1
+ADJ,P2,sources.role,sink,sink,8
+ADJ,P2,sources.structure.class,bit_array,unknown,3
+ADJ,P2,sources.structure.class,contiguous_growable,(no source),3
+ADJ,P2,sources.structure.class,contiguous_growable,contiguous_growable,16
+ADJ,P2,sources.structure.class,contiguous_growable,unknown,24
+ADJ,P2,sources.structure.class,fixed_array,fixed_array,1
+ADJ,P2,sources.structure.class,fixed_array,unknown,5
+ADJ,P2,sources.structure.class,hash_map,unknown,2
+ADJ,P2,sources.structure.class,integer_range,unknown,3
+ADJ,P2,sources.structure.class,multidim_array,contiguous_growable,1
+ADJ,P2,sources.structure.class,multidim_array,multidim_array,1
+ADJ,P2,sources.structure.class,multidim_array,unknown,4
+ADJ,P2,sources.structure.class,string,(no source),4
+ADJ,P2,sources.structure.class,string,unknown,5
+ADJ,P2,sources.structure.class,unknown,(no source),4
+ADJ,P2,sources.structure.class,unknown,integer_range,1
+ADJ,P2,sources.structure.class,unknown,unknown,35
+ADJ,P2,sources.structure.class,user_defined,(no source),1
+ADJ,P2,sources.structure.class,user_defined,unknown,5
+ADJ,P2,sources.required.passes,multi,(no source),1
+ADJ,P2,sources.required.passes,multi,multi,2
+ADJ,P2,sources.required.passes,multi,restartable,1
+ADJ,P2,sources.required.passes,multi,single,1
+ADJ,P2,sources.required.passes,restartable,(no source),5
+ADJ,P2,sources.required.passes,restartable,restartable,25
+ADJ,P2,sources.required.passes,restartable,single,6
+ADJ,P2,sources.required.passes,single,(no source),6
+ADJ,P2,sources.required.passes,single,multi,1
+ADJ,P2,sources.required.passes,single,restartable,3
+ADJ,P2,sources.required.passes,single,single,67
+ADJ,P2,sources.required.direction,double_ended,double_ended,1
+ADJ,P2,sources.required.direction,forward,(no source),10
+ADJ,P2,sources.required.direction,forward,forward,86
+ADJ,P2,sources.required.direction,forward,reverse_only,1
+ADJ,P2,sources.required.direction,reverse_only,(no source),2
+ADJ,P2,sources.required.direction,reverse_only,forward,2
+ADJ,P2,sources.required.direction,reverse_only,reverse_only,16
+ADJ,P2,sources.required.access,contiguous,contiguous,1
+ADJ,P2,sources.required.access,random,random,11
+ADJ,P2,sources.required.access,random,sequential,1
+ADJ,P2,sources.required.access,random,unknown,3
+ADJ,P2,sources.required.access,sequential,(no source),12
+ADJ,P2,sources.required.access,sequential,random,2
+ADJ,P2,sources.required.access,sequential,sequential,84
+ADJ,P2,sources.required.access,sequential,unknown,4
+ADJ,P2,sources.required.size,exact,exact,6
+ADJ,P2,sources.required.size,finite,(no source),6
+ADJ,P2,sources.required.size,finite,finite,50
+ADJ,P2,sources.required.size,finite,none,6
+ADJ,P2,sources.required.size,none,(no source),6
+ADJ,P2,sources.required.size,none,finite,6
+ADJ,P2,sources.required.size,none,none,38
+ADJ,P2,sources.required.position,equality,none,1
+ADJ,P2,sources.required.position,none,(no source),12
+ADJ,P2,sources.required.position,none,equality,1
+ADJ,P2,sources.required.position,none,none,104
+ADJ,P2,sources.required.mutation,[],(no source),10
+ADJ,P2,sources.required.mutation,[],[],81
+ADJ,P2,sources.required.mutation,[],[assign],5
+ADJ,P2,sources.required.mutation,[append],(no source),2
+ADJ,P2,sources.required.mutation,[append],[append],5
+ADJ,P2,sources.required.mutation,[assign],[],1
+ADJ,P2,sources.required.mutation,[assign],[assign],9
+ADJ,P2,sources.required.mutation,[structural],[structural],4
+ADJ,P2,sources.required.mutation,[swap],[swap],1
+ADJ,P2,required.core_axes,agree,agree,59
+ADJ,P2,required.core_axes,agree,differ,31
+ADJ,P2,needed_class,bidirectional,bidirectional,17
+ADJ,P2,needed_class,bidirectional,single,1
+ADJ,P2,needed_class,bidirectional,unknown,1
+ADJ,P2,needed_class,multipass,multipass,21
+ADJ,P2,needed_class,multipass,random,1
+ADJ,P2,needed_class,multipass,single,5
+ADJ,P2,needed_class,random,random,11
+ADJ,P2,needed_class,random,unknown,2
+ADJ,P2,needed_class,single,bidirectional,1
+ADJ,P2,needed_class,single,multipass,5
+ADJ,P2,needed_class,single,random,1
+ADJ,P2,needed_class,single,single,22
+ADJ,P2,needed_class,single,unknown,2
+ADJ,P2,consumption.mode,in_place,in_place,14
+ADJ,P2,consumption.mode,in_place,scalar,1
+ADJ,P2,consumption.mode,loop,loop,16
+ADJ,P2,consumption.mode,materialize,materialize,14
+ADJ,P2,consumption.mode,materialize,scalar,2
+ADJ,P2,consumption.mode,materialize,unknown,1
+ADJ,P2,consumption.mode,position,scalar,1
+ADJ,P2,consumption.mode,scalar,position,1
+ADJ,P2,consumption.mode,scalar,scalar,36
+ADJ,P2,consumption.mode,scalar,unknown,4
+ADJ,P2,early_exit,count,count,5
+ADJ,P2,early_exit,count,none,3
+ADJ,P2,early_exit,data,data,5
+ADJ,P2,early_exit,data,none,4
+ADJ,P2,early_exit,none,count,1
+ADJ,P2,early_exit,none,data,1
+ADJ,P2,early_exit,none,none,71
+ADJ,P2,mutation,append,append,5
+ADJ,P2,mutation,append,none,2
+ADJ,P2,mutation,assign,assign,9
+ADJ,P2,mutation,assign,none,1
+ADJ,P2,mutation,none,append,1
+ADJ,P2,mutation,none,assign,1
+ADJ,P2,mutation,none,none,66
+ADJ,P2,mutation,structural,structural,4
+ADJ,P2,mutation,swap,swap,1
+ADJ,P2,escapes,False,False,89
+ADJ,P2,escapes,True,False,1
+ADJ,P2,context.code_role,bench,bench,1
+ADJ,P2,context.code_role,doc,doc,1
+ADJ,P2,context.code_role,example,example,2
+ADJ,P2,context.code_role,src,src,57
+ADJ,P2,context.code_role,test,test,29
+ADJ,P2,context.vendored,False,False,90
+ADJ,P2,context.generated,False,False,90
+ADJ,P2,context.generic.in_generic_definition,False,False,59
+ADJ,P2,context.generic.in_generic_definition,True,False,22
+ADJ,P2,context.generic.in_generic_definition,True,True,9
+ADJ,P3,kind_family,access,access,36
+ADJ,P3,kind_family,access,library,2
+ADJ,P3,kind_family,library,access,3
+ADJ,P3,kind_family,library,library,33
+ADJ,P3,kind_family,loop,loop,16
+ADJ,P3,kind,access,access,36
+ADJ,P3,kind,access,call,2
+ADJ,P3,kind,broadcast,broadcast,7
+ADJ,P3,kind,call,access,1
+ADJ,P3,kind,call,call,18
+ADJ,P3,kind,comprehension,comprehension,3
+ADJ,P3,kind,foreach_loop,foreach_loop,7
+ADJ,P3,kind,index_loop,index_loop,9
+ADJ,P3,kind,pipeline,access,2
+ADJ,P3,kind,pipeline,call,3
+ADJ,P3,kind,pipeline,pipeline,2
+ADJ,P3,stages.ops,append,append,4
+ADJ,P3,stages.ops,back,back,11
+ADJ,P3,stages.ops,binary_search,binary_search,1
+ADJ,P3,stages.ops,collect,collect,1
+ADJ,P3,stages.ops,collect/front,collect/index_read,1
+ADJ,P3,stages.ops,compare,compare,4
+ADJ,P3,stages.ops,copy,drop,1
+ADJ,P3,stages.ops,copy,zip/map,1
+ADJ,P3,stages.ops,drop,drop,1
+ADJ,P3,stages.ops,erase,erase,4
+ADJ,P3,stages.ops,fill,map,1
+ADJ,P3,stages.ops,filter,filter,1
+ADJ,P3,stages.ops,filter/map,filter/map,1
+ADJ,P3,stages.ops,find,find,1
+ADJ,P3,stages.ops,fold,fold,2
+ADJ,P3,stages.ops,for_each,for_each,15
+ADJ,P3,stages.ops,front,front,4
+ADJ,P3,stages.ops,front,index_read,1
+ADJ,P3,stages.ops,index_read,front,1
+ADJ,P3,stages.ops,index_read,index_read,6
+ADJ,P3,stages.ops,index_write,index_write,2
+ADJ,P3,stages.ops,map,map,6
+ADJ,P3,stages.ops,map,zip/map,2
+ADJ,P3,stages.ops,map/collect,map,1
+ADJ,P3,stages.ops,map/count,count,1
+ADJ,P3,stages.ops,product/map,index_read,1
+ADJ,P3,stages.ops,raw_view,raw_view,1
+ADJ,P3,stages.ops,reverse,reverse,2
+ADJ,P3,stages.ops,search_subseq,contains,1
+ADJ,P3,stages.ops,size,size,4
+ADJ,P3,stages.ops,slice,slice,1
+ADJ,P3,stages.ops,slice/min_max,slice/min_max,1
+ADJ,P3,stages.ops,sort,sort,1
+ADJ,P3,stages.ops,split/back,back,1
+ADJ,P3,stages.ops,zip/for_each,zip/for_each,1
+ADJ,P3,stages.ops,zip/map,zip/map,1
+ADJ,P3,stages.ops,zip/map/any_all,any_all,1
+ADJ,P3,sources.count,1,1,63
+ADJ,P3,sources.count,1,2,5
+ADJ,P3,sources.count,2,1,12
+ADJ,P3,sources.count,2,2,6
+ADJ,P3,sources.count,3,3,3
+ADJ,P3,sources.count,5,7,1
+ADJ,P3,sources.role,inout,inout,7
+ADJ,P3,sources.role,input,(no source),10
+ADJ,P3,sources.role,input,inout,5
+ADJ,P3,sources.role,input,input,81
+ADJ,P3,sources.role,sink,(no source),2
+ADJ,P3,sources.role,sink,inout,4
+ADJ,P3,sources.role,sink,input,1
+ADJ,P3,sources.role,sink,sink,8
+ADJ,P3,sources.structure.class,bit_array,unknown,3
+ADJ,P3,sources.structure.class,contiguous_growable,(no source),3
+ADJ,P3,sources.structure.class,contiguous_growable,contiguous_growable,17
+ADJ,P3,sources.structure.class,contiguous_growable,unknown,23
+ADJ,P3,sources.structure.class,fixed_array,fixed_array,1
+ADJ,P3,sources.structure.class,fixed_array,unknown,5
+ADJ,P3,sources.structure.class,hash_map,unknown,2
+ADJ,P3,sources.structure.class,integer_range,unknown,3
+ADJ,P3,sources.structure.class,multidim_array,contiguous_growable,1
+ADJ,P3,sources.structure.class,multidim_array,multidim_array,1
+ADJ,P3,sources.structure.class,multidim_array,unknown,4
+ADJ,P3,sources.structure.class,string,(no source),4
+ADJ,P3,sources.structure.class,string,string,1
+ADJ,P3,sources.structure.class,string,unknown,4
+ADJ,P3,sources.structure.class,unknown,(no source),4
+ADJ,P3,sources.structure.class,unknown,integer_range,1
+ADJ,P3,sources.structure.class,unknown,unknown,35
+ADJ,P3,sources.structure.class,user_defined,(no source),1
+ADJ,P3,sources.structure.class,user_defined,unknown,5
+ADJ,P3,sources.required.passes,multi,(no source),1
+ADJ,P3,sources.required.passes,multi,multi,2
+ADJ,P3,sources.required.passes,multi,restartable,1
+ADJ,P3,sources.required.passes,multi,single,1
+ADJ,P3,sources.required.passes,restartable,(no source),5
+ADJ,P3,sources.required.passes,restartable,restartable,25
+ADJ,P3,sources.required.passes,restartable,single,6
+ADJ,P3,sources.required.passes,single,(no source),6
+ADJ,P3,sources.required.passes,single,multi,1
+ADJ,P3,sources.required.passes,single,restartable,3
+ADJ,P3,sources.required.passes,single,single,67
+ADJ,P3,sources.required.direction,double_ended,double_ended,1
+ADJ,P3,sources.required.direction,forward,(no source),10
+ADJ,P3,sources.required.direction,forward,forward,86
+ADJ,P3,sources.required.direction,forward,reverse_only,1
+ADJ,P3,sources.required.direction,reverse_only,(no source),2
+ADJ,P3,sources.required.direction,reverse_only,forward,2
+ADJ,P3,sources.required.direction,reverse_only,reverse_only,16
+ADJ,P3,sources.required.access,contiguous,contiguous,1
+ADJ,P3,sources.required.access,random,random,11
+ADJ,P3,sources.required.access,random,sequential,1
+ADJ,P3,sources.required.access,random,unknown,3
+ADJ,P3,sources.required.access,sequential,(no source),12
+ADJ,P3,sources.required.access,sequential,random,2
+ADJ,P3,sources.required.access,sequential,sequential,84
+ADJ,P3,sources.required.access,sequential,unknown,4
+ADJ,P3,sources.required.size,exact,exact,6
+ADJ,P3,sources.required.size,finite,(no source),6
+ADJ,P3,sources.required.size,finite,finite,50
+ADJ,P3,sources.required.size,finite,none,6
+ADJ,P3,sources.required.size,none,(no source),6
+ADJ,P3,sources.required.size,none,finite,6
+ADJ,P3,sources.required.size,none,none,38
+ADJ,P3,sources.required.position,equality,none,1
+ADJ,P3,sources.required.position,none,(no source),12
+ADJ,P3,sources.required.position,none,equality,1
+ADJ,P3,sources.required.position,none,none,104
+ADJ,P3,sources.required.mutation,[],(no source),10
+ADJ,P3,sources.required.mutation,[],[],81
+ADJ,P3,sources.required.mutation,[],[assign],5
+ADJ,P3,sources.required.mutation,[append],(no source),2
+ADJ,P3,sources.required.mutation,[append],[append],5
+ADJ,P3,sources.required.mutation,[assign],[],1
+ADJ,P3,sources.required.mutation,[assign],[assign],9
+ADJ,P3,sources.required.mutation,[structural],[structural],4
+ADJ,P3,sources.required.mutation,[swap],[swap],1
+ADJ,P3,required.core_axes,agree,agree,59
+ADJ,P3,required.core_axes,agree,differ,31
+ADJ,P3,needed_class,bidirectional,bidirectional,17
+ADJ,P3,needed_class,bidirectional,single,1
+ADJ,P3,needed_class,bidirectional,unknown,1
+ADJ,P3,needed_class,multipass,multipass,21
+ADJ,P3,needed_class,multipass,random,1
+ADJ,P3,needed_class,multipass,single,5
+ADJ,P3,needed_class,random,random,11
+ADJ,P3,needed_class,random,unknown,2
+ADJ,P3,needed_class,single,bidirectional,1
+ADJ,P3,needed_class,single,multipass,5
+ADJ,P3,needed_class,single,random,1
+ADJ,P3,needed_class,single,single,22
+ADJ,P3,needed_class,single,unknown,2
+ADJ,P3,consumption.mode,in_place,in_place,14
+ADJ,P3,consumption.mode,in_place,scalar,1
+ADJ,P3,consumption.mode,loop,loop,16
+ADJ,P3,consumption.mode,materialize,materialize,14
+ADJ,P3,consumption.mode,materialize,scalar,2
+ADJ,P3,consumption.mode,materialize,unknown,1
+ADJ,P3,consumption.mode,position,scalar,1
+ADJ,P3,consumption.mode,scalar,position,1
+ADJ,P3,consumption.mode,scalar,scalar,36
+ADJ,P3,consumption.mode,scalar,unknown,4
+ADJ,P3,early_exit,count,count,5
+ADJ,P3,early_exit,count,none,3
+ADJ,P3,early_exit,data,data,5
+ADJ,P3,early_exit,data,none,4
+ADJ,P3,early_exit,none,count,1
+ADJ,P3,early_exit,none,data,1
+ADJ,P3,early_exit,none,none,71
+ADJ,P3,mutation,append,append,5
+ADJ,P3,mutation,append,none,2
+ADJ,P3,mutation,assign,assign,9
+ADJ,P3,mutation,assign,none,1
+ADJ,P3,mutation,none,append,1
+ADJ,P3,mutation,none,assign,1
+ADJ,P3,mutation,none,none,66
+ADJ,P3,mutation,structural,structural,4
+ADJ,P3,mutation,swap,swap,1
+ADJ,P3,escapes,False,False,89
+ADJ,P3,escapes,True,False,1
+ADJ,P3,context.code_role,bench,bench,1
+ADJ,P3,context.code_role,doc,doc,1
+ADJ,P3,context.code_role,example,example,2
+ADJ,P3,context.code_role,src,src,57
+ADJ,P3,context.code_role,test,test,29
+ADJ,P3,context.vendored,False,False,90
+ADJ,P3,context.generated,False,False,90
+ADJ,P3,context.generic.in_generic_definition,False,False,59
+ADJ,P3,context.generic.in_generic_definition,True,False,22
+ADJ,P3,context.generic.in_generic_definition,True,True,9
+ADJ,F,kind_family,access,access,13
+ADJ,F,kind_family,access,library,1
+ADJ,F,kind_family,library,access,1
+ADJ,F,kind_family,library,library,9
+ADJ,F,kind_family,loop,loop,5
+ADJ,F,kind,access,access,13
+ADJ,F,kind,access,call,1
+ADJ,F,kind,broadcast,broadcast,2
+ADJ,F,kind,call,call,5
+ADJ,F,kind,comprehension,comprehension,1
+ADJ,F,kind,foreach_loop,foreach_loop,3
+ADJ,F,kind,index_loop,index_loop,2
+ADJ,F,kind,pipeline,access,1
+ADJ,F,kind,pipeline,pipeline,1
+ADJ,F,stages.ops,append,append,1
+ADJ,F,stages.ops,back,back,4
+ADJ,F,stages.ops,compare,compare,1
+ADJ,F,stages.ops,erase,erase,3
+ADJ,F,stages.ops,fill,map,1
+ADJ,F,stages.ops,find,find,1
+ADJ,F,stages.ops,fold,fold,1
+ADJ,F,stages.ops,for_each,for_each,5
+ADJ,F,stages.ops,front,front,2
+ADJ,F,stages.ops,index_read,index_read,1
+ADJ,F,stages.ops,index_write,index_write,1
+ADJ,F,stages.ops,map,map,1
+ADJ,F,stages.ops,product/map,index_read,1
+ADJ,F,stages.ops,raw_view,raw_view,1
+ADJ,F,stages.ops,reverse,reverse,1
+ADJ,F,stages.ops,size,size,1
+ADJ,F,stages.ops,slice/min_max,slice/min_max,1
+ADJ,F,stages.ops,sort,sort,1
+ADJ,F,stages.ops,zip/map,zip/map,1
+ADJ,F,sources.count,1,1,20
+ADJ,F,sources.count,1,2,3
+ADJ,F,sources.count,2,1,4
+ADJ,F,sources.count,2,2,1
+ADJ,F,sources.count,3,3,1
+ADJ,F,sources.role,inout,inout,5
+ADJ,F,sources.role,input,(no source),3
+ADJ,F,sources.role,input,input,23
+ADJ,F,sources.role,sink,(no source),1
+ADJ,F,sources.role,sink,inout,1
+ADJ,F,sources.role,sink,sink,3
+ADJ,F,sources.structure.class,contiguous_growable,(no source),1
+ADJ,F,sources.structure.class,contiguous_growable,contiguous_growable,6
+ADJ,F,sources.structure.class,contiguous_growable,unknown,12
+ADJ,F,sources.structure.class,fixed_array,fixed_array,1
+ADJ,F,sources.structure.class,fixed_array,unknown,2
+ADJ,F,sources.structure.class,hash_map,unknown,1
+ADJ,F,sources.structure.class,string,(no source),1
+ADJ,F,sources.structure.class,string,unknown,1
+ADJ,F,sources.structure.class,unknown,(no source),2
+ADJ,F,sources.structure.class,unknown,unknown,6
+ADJ,F,sources.structure.class,unknown,user_defined,2
+ADJ,F,sources.structure.class,user_defined,unknown,1
+ADJ,F,sources.required.passes,multi,multi,1
+ADJ,F,sources.required.passes,restartable,(no source),2
+ADJ,F,sources.required.passes,restartable,restartable,4
+ADJ,F,sources.required.passes,restartable,single,2
+ADJ,F,sources.required.passes,single,(no source),2
+ADJ,F,sources.required.passes,single,multi,1
+ADJ,F,sources.required.passes,single,single,24
+ADJ,F,sources.required.direction,double_ended,double_ended,1
+ADJ,F,sources.required.direction,forward,(no source),3
+ADJ,F,sources.required.direction,forward,forward,23
+ADJ,F,sources.required.direction,reverse_only,(no source),1
+ADJ,F,sources.required.direction,reverse_only,forward,1
+ADJ,F,sources.required.direction,reverse_only,reverse_only,7
+ADJ,F,sources.required.access,contiguous,contiguous,1
+ADJ,F,sources.required.access,random,random,3
+ADJ,F,sources.required.access,random,sequential,1
+ADJ,F,sources.required.access,sequential,(no source),4
+ADJ,F,sources.required.access,sequential,sequential,27
+ADJ,F,sources.required.size,exact,exact,2
+ADJ,F,sources.required.size,finite,(no source),3
+ADJ,F,sources.required.size,finite,finite,15
+ADJ,F,sources.required.size,finite,none,3
+ADJ,F,sources.required.size,none,(no source),1
+ADJ,F,sources.required.size,none,finite,3
+ADJ,F,sources.required.size,none,none,9
+ADJ,F,sources.required.position,none,(no source),4
+ADJ,F,sources.required.position,none,equality,1
+ADJ,F,sources.required.position,none,none,31
+ADJ,F,sources.required.mutation,[],(no source),3
+ADJ,F,sources.required.mutation,[],[],23
+ADJ,F,sources.required.mutation,[append],(no source),1
+ADJ,F,sources.required.mutation,[append],[append],1
+ADJ,F,sources.required.mutation,[assign],[assign],4
+ADJ,F,sources.required.mutation,[structural],[structural],3
+ADJ,F,sources.required.mutation,[swap],[swap],1
+ADJ,F,required.core_axes,agree,agree,19
+ADJ,F,required.core_axes,agree,differ,10
+ADJ,F,needed_class,bidirectional,bidirectional,8
+ADJ,F,needed_class,bidirectional,single,1
+ADJ,F,needed_class,multipass,multipass,5
+ADJ,F,needed_class,multipass,single,2
+ADJ,F,needed_class,random,random,4
+ADJ,F,needed_class,single,multipass,2
+ADJ,F,needed_class,single,single,7
+ADJ,F,consumption.mode,in_place,in_place,8
+ADJ,F,consumption.mode,loop,loop,5
+ADJ,F,consumption.mode,materialize,materialize,2
+ADJ,F,consumption.mode,materialize,scalar,1
+ADJ,F,consumption.mode,position,scalar,1
+ADJ,F,consumption.mode,scalar,position,1
+ADJ,F,consumption.mode,scalar,scalar,9
+ADJ,F,consumption.mode,scalar,unknown,2
+ADJ,F,early_exit,count,none,1
+ADJ,F,early_exit,data,data,2
+ADJ,F,early_exit,data,none,2
+ADJ,F,early_exit,none,count,1
+ADJ,F,early_exit,none,none,23
+ADJ,F,mutation,append,append,1
+ADJ,F,mutation,append,none,1
+ADJ,F,mutation,assign,assign,4
+ADJ,F,mutation,none,append,1
+ADJ,F,mutation,none,none,18
+ADJ,F,mutation,structural,structural,3
+ADJ,F,mutation,swap,swap,1
+ADJ,F,escapes,False,False,28
+ADJ,F,escapes,True,False,1
+ADJ,F,context.code_role,src,src,19
+ADJ,F,context.code_role,test,test,10
+ADJ,F,context.vendored,False,False,29
+ADJ,F,context.generated,False,False,29
+ADJ,F,context.generic.in_generic_definition,False,False,21
+ADJ,F,context.generic.in_generic_definition,True,False,6
+ADJ,F,context.generic.in_generic_definition,True,True,2
