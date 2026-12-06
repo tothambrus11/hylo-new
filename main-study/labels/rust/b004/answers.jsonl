@@ -27,3 +27,10 @@
 {"task_id": "T18790f798744", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 7, "notes": "String::from(&str) R-EXCL-3; routes contains_key/remove/insert keyed R-EXCL-1; println! R-EXCL-5"}
 {"task_id": "Tda989cab27a8", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
 {"task_id": "T777c99f9f210", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6, "notes": "to_string, vec! literals, Vec::new R-EXCL-3; custom_profile repository fn R-EXCL-7"}
+{"task_id": "Tab107940d5f2", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4, "notes": "format_timestamp repository fn R-EXCL-7; assert_eq! comparisons R-EXCL-5"}
+{"task_id": "T6223b608feb8", "status": "labelled", "sites": 3, "undetermined": 2, "minutes": 18, "notes": "T::digest external call; Vec::with_capacity R-EXCL-3; Signature::new repository fn"}
+{"task_id": "T909ced07f917", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-3"], "minutes": 2, "notes": "repository constructors FetchService::new/default and a clone of a non-sequence service value"}
+{"task_id": "Tcc7bc5f563c4", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 18, "notes": "std::cmp::min on scalars R-EXCL-7"}
+{"task_id": "Tfe62b76ed9a8", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 7, "notes": "format! R-EXCL-5"}
+{"task_id": "T9dc35d38d466", "status": "nosite", "rules": [], "minutes": 2, "notes": "use declarations, a unit struct and an associated type (tuple type of storages); line 174 is a closing brace"}
+{"task_id": "Tbdf56625796d", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "enum match returning the payload; mismatch(line!()) is a repository fn"}

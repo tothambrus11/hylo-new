@@ -15,4 +15,8 @@
 {"task_id":"Te39c0eb1ccac","status":"labelled","minutes":12,"notes":"Bytes::from_owner, slice, len are inherent methods defined in this repository (R-EXCL-7a); &b1[..] compared is R-EXCL-12","sites":4,"undetermined":0}
 {"task_id":"Td185f063c82f","status":"nosite","rules":["R-EXCL-7"],"minutes":2,"notes":"Error::msg is a repository function"}
 {"task_id":"T4c121b0d6ccc","status":"labelled","minutes":10,"notes":"fn main under #[cfg(feature = \"use_bindgen\")]; Path/PathBuf joins and bindgen builder calls are not sites","sites":2,"undetermined":0}
+{"task_id":"T2abc6326e763","status":"labelled","minutes":8,"notes":"move_next_char is a repository function","sites":1,"undetermined":0}
+{"task_id":"T43c36a13d2fa","status":"labelled","minutes":20,"notes":"bevy and bevy_osc are not in the tables","sites":11,"undetermined":1}
+{"task_id":"T1ba2cf894418","status":"nosite","rules":["R-EXCL-7","R-STATUS-2","R-EXCL-12"],"minutes":4,"notes":"call_json/wait return serde_json::Value (a non-sequence row): [\"state\"] lookups are not sites; sid.as_str() is a conversion passed into json!; helpers are repository functions"}
+{"task_id":"Tf734ccda8844","status":"labelled","minutes":10,"sites":4,"undetermined":0}
 {"task_id":"T6ca860a87040","status":"nosite","rules":[],"minutes":2,"notes":"field assignment and return of self only; no candidate"}

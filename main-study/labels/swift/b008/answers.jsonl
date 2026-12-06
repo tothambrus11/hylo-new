@@ -1,2 +1,13 @@
 {"task_id": "T5d9db345217a", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
 {"task_id": "T01f659a9e20e", "status": "nosite", "minutes": 3, "rules": ["R-EXCL-7", "R-EXCL-11"], "notes": "Unmanaged.fromOpaque on a pointer parameter (passing the pointer itself, no traversal or positional access); CoreBluetooth setNotifyValue is not a sequence operation"}
+{"task_id": "Td1bc520f130b", "status": "labelled", "sites": 12, "undetermined": 0, "minutes": 18}
+{"task_id": "T8c9005348554", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T2866c4f2d104", "status": "labelled", "sites": 2, "undetermined": 1, "minutes": 12}
+{"task_id": "T2b5c6dcf49ae", "status": "nosite", "minutes": 2, "rules": ["R-EXCL-5"], "notes": "init() only prints a string literal; no sequence operation"}
+{"task_id": "Tda6e7b6991bd", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
+{"task_id": "T8eee71308b0f", "status": "nosite", "minutes": 2, "rules": ["R-EXCL-2"], "notes": "property accessors on Optional entity and a Core Data save; no sequence operation"}
+{"task_id": "Td51b447ef35c", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "Tde523cd9868f", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
+{"task_id": "Tbcf96493a5d1", "status": "nosite", "minutes": 1, "rules": [], "notes": "import, struct header and a stored String property; no candidate"}
+{"task_id": "T80f68e95f481", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
+{"task_id": "T871ddf1e324a", "status": "nosite", "minutes": 3, "rules": ["R-EXCL-2", "R-EXCL-5", "R-EXCL-7"], "notes": "env(..) is a repository function returning String?; .flatMap(Int.init) is Optional.flatMap with parsing"}

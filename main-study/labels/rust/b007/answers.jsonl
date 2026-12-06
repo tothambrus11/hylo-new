@@ -1,0 +1,4 @@
+{"task_id": "T8e63fe35b3c6", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T31ac7cf1f117", "status": "nosite", "rules": [], "minutes": 2, "notes": "module declarations and use items only; no candidate"}
+{"task_id": "T81e7ae1d3d07", "status": "nosite", "rules": [], "minutes": 1, "notes": "module declarations only; no candidate"}
+{"task_id": "T93983682ada7", "status": "nosite", "rules": [], "minutes": 2, "notes": "struct declarations and doc comments only; no candidate"}

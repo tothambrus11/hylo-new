@@ -2,3 +2,9 @@
 {"task_id": "T9366a1f372f1", "status": "labelled", "minutes": 8, "sites": 0, "undetermined": 1}
 {"task_id": "Tee66240eaaa5", "status": "labelled", "minutes": 9, "sites": 0, "undetermined": 2}
 {"task_id": "Tbbc20c8e8170", "status": "labelled", "minutes": 40, "sites": 0, "undetermined": 45}
+{"task_id": "Tc953e5cbaed8", "status": "labelled", "minutes": 12, "sites": 2, "undetermined": 2}
+{"task_id": "Te173ae4f89be", "status": "labelled", "minutes": 10, "sites": 1, "undetermined": 0}
+{"task_id": "Te7ccd1e21289", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "both ranges are docstrings (including a unit-test snippet in the docstring)"}
+{"task_id": "Tfe3981f2eae5", "status": "labelled", "minutes": 22, "sites": 5, "undetermined": 1}
+{"task_id": "Td46ef1b5eddf", "status": "labelled", "minutes": 15, "sites": 8, "undetermined": 0}
+{"task_id": "Tc95a169e6dca", "status": "labelled", "minutes": 10, "sites": 0, "undetermined": 2}

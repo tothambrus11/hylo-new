@@ -1,0 +1,7 @@
+{"task_id": "Tc27cd0701f46", "status": "nosite", "rules": [], "minutes": 1, "notes": "range is a closing brace only; no candidate"}
+{"task_id": "Tfe0bb9c21c9f", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 6, "notes": "e[..] keyed lookups excluded (R-EXCL-1)"}
+{"task_id": "T0a4d17f1e834", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 7}
+{"task_id": "T532237916cde", "status": "nosite", "rules": [], "minutes": 2, "notes": "equality/hash assertions on promise objects; no sequence candidate"}
+{"task_id": "T1914321b7fab", "status": "nosite", "rules": [], "minutes": 1, "notes": "import, extension header and closing brace only"}
+{"task_id": "Tc2b53302fc23", "status": "nosite", "rules": [], "minutes": 1, "notes": "closure property declaration; no candidate"}
+{"task_id": "T39e09eb1e939", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty method"}

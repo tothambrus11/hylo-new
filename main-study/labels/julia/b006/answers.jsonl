@@ -1,0 +1,6 @@
+{"task_id":"T423cad0369c4","status":"labelled","sites":1,"undetermined":0,"minutes":6}
+{"task_id":"Tf96809bdbd78","status":"nosite","rules":["R-EXCL-5","R-EXCL-4","R-EXCL-3","R-EXCL-11"],"minutes":9,"notes":"line 199 keys(colors) == keys(names): whole-container comparison of NamedTuple key tuples by == (R-EXCL-5; NamedTuple records, R-EXCL-4); lines 215-227: string-literal vectors (R-EXCL-3) passed to PlutoUI Select (R-EXCL-11). See gaps.md."}
+{"task_id":"T94bcfc691741","status":"nosite","rules":["R-EXCL-3"],"minutes":3,"notes":"inner constructor: field assignments and an empty Dict construction only"}
+{"task_id":"Tc50f4e6ab5af","status":"labelled","sites":1,"undetermined":0,"minutes":3}
+{"task_id":"T683635b33ef9","status":"labelled","sites":10,"undetermined":0,"minutes":14}
+{"task_id":"T7876aca3da02","status":"nosite","rules":["R-EXCL-10"],"minutes":3,"notes":"all five line ranges are docstrings"}

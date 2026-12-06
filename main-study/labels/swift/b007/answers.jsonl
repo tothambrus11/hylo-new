@@ -10,3 +10,8 @@
 {"task_id": "T09575b266e8a", "status": "nosite", "rules": [], "minutes": 3, "notes": "line ranges hold imports, doc comments, enum cases and stored properties only; no candidate"}
 {"task_id": "T4df5faf70eb3", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 6}
 {"task_id": "T0ceb9f3af659", "status": "labelled", "sites": 7, "undetermined": 0, "minutes": 10, "notes": "Storage.append/remove/forEach/removeAll/isEmpty are repository methods (R-EXCL-7)"}
+{"task_id": "T69f75cf27171", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}
+{"task_id": "Te1f6f8c2b3b2", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
+{"task_id": "T85ec6d50d817", "status": "labelled", "sites": 0, "undetermined": 2, "minutes": 14}
+{"task_id": "T801ab9dc3dbc", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5}
+{"task_id": "T3ca28b32e4b7", "status": "labelled", "sites": 16, "undetermined": 0, "minutes": 25, "notes": "the repeat-while loop traverses no sequence (R-EXCL-8); its body accesses are separate sites; string != is R-EXCL-5"}
