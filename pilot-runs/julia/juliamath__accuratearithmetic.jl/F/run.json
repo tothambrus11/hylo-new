@@ -1,0 +1,94 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/juliamath/accuratearithmetic.jl",
+ "commit": "3427289bce235db64d31042fc43bc2eaf802f637",
+ "started": "2026-12-06T03:32:32+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 16,
+  "analysed": 16,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:41:21+00:00",
+ "wall_seconds": 528.99,
+ "cpu_seconds": 380.55,
+ "peak_memory_mb": 2154.1,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 208,
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "environment_instantiated": true,
+  "package_loaded": true,
+  "tests_ran": true,
+  "tests_passed": true,
+  "instantiate_seconds": 310.8,
+  "resolve_seconds": 31.9,
+  "precompile_seconds": 278.3,
+  "manifest_reresolved": false,
+  "load_test_seconds": 217.8,
+  "test_seconds": 210.1,
+  "trace_compile_statements": 347,
+  "typer_status": {
+   "test_seconds": 210.1,
+   "methods": 116,
+   "method_instances": 294,
+   "tests": "passed",
+   "collect_seconds": 6.6,
+   "seconds": 217.4,
+   "mode": "f",
+   "load": "ok",
+   "julia": "1.13.4",
+   "static_inferences": 0
+  }
+ },
+ "types": {
+  "sites": 192,
+  "resolved": 25,
+  "abstract": 24,
+  "unreached": 143,
+  "resolved_static_only": 0,
+  "values_joined": 0,
+  "values_abstract": 0,
+  "values_ambiguous": 24,
+  "values_unmatched": 0,
+  "stages_joined": 0,
+  "stages_ambiguous": 0,
+  "stages_unmatched": 0,
+  "methods_ambiguous": 0,
+  "instantiations": 96,
+  "sites_executed": 94,
+  "sites_with_coverage_data": 104,
+  "share_resolved": 0.1302,
+  "share_abstract": 0.125,
+  "share_unreached": 0.7448
+ },
+ "facts_validation": {
+  "lines": 209,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 192,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliamath__accuratearithmetic.jl/F/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

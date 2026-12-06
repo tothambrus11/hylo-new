@@ -1,0 +1,46 @@
+{
+ "analyzer": {
+  "name": "julia-p2",
+  "version": "0.1.0",
+  "level": "P2"
+ },
+ "repo": "https://github.com/juliaplots/makierecipes.jl",
+ "commit": "02f8f9b764dde3ca8358d1b72d507e8471372853",
+ "started": "2026-12-06T04:06:52+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 9,
+  "analysed": 9,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:06:52+00:00",
+ "wall_seconds": 0.11,
+ "cpu_seconds": 0.14,
+ "peak_memory_mb": 29.5,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 273,
+ "facts_validation": {
+  "lines": 274,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 264,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliaplots__makierecipes.jl/P2/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

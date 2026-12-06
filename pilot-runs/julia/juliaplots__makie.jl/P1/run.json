@@ -1,0 +1,199 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/juliaplots/makie.jl",
+ "commit": "b2ab9c3f206e7cde4b45ea8346d6faa8e0e5e85a",
+ "started": "2026-12-06T03:57:37+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 387,
+  "analysed": 387,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 16,
+  "error_nodes": 57,
+  "error_files": [
+   {
+    "path": "CairoMakie/src/lines.jl",
+    "error_nodes": 1,
+    "lines": [
+     381
+    ]
+   },
+   {
+    "path": "CairoMakie/src/mesh.jl",
+    "error_nodes": 14,
+    "lines": [
+     34,
+     36,
+     38,
+     39,
+     538,
+     539,
+     540,
+     541,
+     545,
+     548,
+     549,
+     556,
+     561,
+     563
+    ]
+   },
+   {
+    "path": "CairoMakie/src/plot-primitives.jl",
+    "error_nodes": 9,
+    "lines": [
+     136,
+     137,
+     138,
+     140,
+     143,
+     144,
+     146,
+     158,
+     167
+    ]
+   },
+   {
+    "path": "ComputePipeline/test/system_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     147
+    ]
+   },
+   {
+    "path": "ComputePipeline/test/unit_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "path": "GLMakie/src/GLAbstraction/GLRender.jl",
+    "error_nodes": 6,
+    "lines": [
+     201,
+     204,
+     214,
+     219,
+     221
+    ]
+   },
+   {
+    "path": "GLMakie/src/GLAbstraction/GLRenderObject.jl",
+    "error_nodes": 2,
+    "lines": [
+     65,
+     75
+    ]
+   },
+   {
+    "path": "GLMakie/src/glshaders/image_like.jl",
+    "error_nodes": 2,
+    "lines": [
+     19,
+     20
+    ]
+   },
+   {
+    "path": "GLMakie/src/glshaders/surface.jl",
+    "error_nodes": 2,
+    "lines": [
+     17,
+     18
+    ]
+   },
+   {
+    "path": "GLMakie/src/glshaders/visualize_interface.jl",
+    "error_nodes": 3,
+    "lines": [
+     102,
+     119,
+     121
+    ]
+   },
+   {
+    "path": "Makie/src/colorsampler.jl",
+    "error_nodes": 7,
+    "lines": [
+     166,
+     167,
+     168,
+     169,
+     178,
+     179,
+     180
+    ]
+   },
+   {
+    "path": "Makie/src/basic_recipes/contourf.jl",
+    "error_nodes": 1,
+    "lines": [
+     313
+    ]
+   },
+   {
+    "path": "ReferenceTests/src/tests/dynamicquantities.jl",
+    "error_nodes": 2,
+    "lines": [
+     6,
+     14
+    ]
+   },
+   {
+    "path": "ReferenceTests/src/tests/examples3d.jl",
+    "error_nodes": 1,
+    "lines": [
+     742
+    ]
+   },
+   {
+    "path": "ReferenceTests/src/tests/figures_and_makielayout.jl",
+    "error_nodes": 1,
+    "lines": [
+     873
+    ]
+   },
+   {
+    "path": "WGLMakie/src/events.jl",
+    "error_nodes": 4,
+    "lines": [
+     42,
+     44,
+     46,
+     48
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:57:56+00:00",
+ "wall_seconds": 19.19,
+ "cpu_seconds": 18.43,
+ "peak_memory_mb": 78.2,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 22291,
+ "facts_validation": {
+  "lines": 22292,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 21904,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliaplots__makie.jl/P1/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

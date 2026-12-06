@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "julia",
+ "level": "P0",
+ "repo": "https://github.com/0x0f0f0f/metatheory.jl",
+ "commit": "unknown",
+ "facts": "/home/user/research-work/pilot-runs/julia/0x0f0f0f__metatheory.jl/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/julia/0x0f0f0f__metatheory.jl/P0/records.jsonl.gz",
+ "file_facts": 48,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [
+  "julia.additions.json: types entry ['NTuple{$N, $T}'] overrides the base table",
+  "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
+  "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
+ ],
+ "seconds": 0.078,
+ "sites_in": 534,
+ "records_out": 497,
+ "site_records": 497,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 5
+ },
+ "rejected": {
+  "no-sequence-operation": 34,
+  "R-EXCL-7": 5
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

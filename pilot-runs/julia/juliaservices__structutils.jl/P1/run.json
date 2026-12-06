@@ -1,0 +1,65 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/juliaservices/structutils.jl",
+ "commit": "5efb0a61f5afc29bcb35ca0bc6e17adc8f47faa9",
+ "started": "2026-12-06T03:17:07+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 26,
+  "analysed": 26,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 2,
+  "error_nodes": 6,
+  "error_files": [
+   {
+    "path": "src/macros.jl",
+    "error_nodes": 5,
+    "lines": [
+     158,
+     187,
+     232,
+     317,
+     328
+    ]
+   },
+   {
+    "path": "test/macros.jl",
+    "error_nodes": 1,
+    "lines": [
+     1
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:17:07+00:00",
+ "wall_seconds": 0.62,
+ "cpu_seconds": 0.55,
+ "peak_memory_mb": 42.6,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 449,
+ "facts_validation": {
+  "lines": 450,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 423,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliaservices__structutils.jl/P1/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

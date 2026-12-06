@@ -1,0 +1,46 @@
+{
+ "analyzer": {
+  "name": "julia-p2",
+  "version": "0.1.0",
+  "level": "P2"
+ },
+ "repo": "https://github.com/juliamath/accuratearithmetic.jl",
+ "commit": "3427289bce235db64d31042fc43bc2eaf802f637",
+ "started": "2026-12-06T03:19:26+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 16,
+  "analysed": 16,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:19:26+00:00",
+ "wall_seconds": 0.17,
+ "cpu_seconds": 0.2,
+ "peak_memory_mb": 31.7,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 208,
+ "facts_validation": {
+  "lines": 209,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 192,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliamath__accuratearithmetic.jl/P2/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

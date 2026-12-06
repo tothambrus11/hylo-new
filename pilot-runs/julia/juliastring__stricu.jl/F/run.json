@@ -1,0 +1,94 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/juliastring/stricu.jl",
+ "commit": "6496e1f1924c6cda0541f9372aaa25fafa6ff4f1",
+ "started": "2026-12-06T04:03:34+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 11,
+  "analysed": 11,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:03:53+00:00",
+ "wall_seconds": 18.93,
+ "cpu_seconds": 17.61,
+ "peak_memory_mb": 451.2,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 163,
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "environment_instantiated": true,
+  "package_loaded": true,
+  "tests_ran": true,
+  "tests_passed": true,
+  "instantiate_seconds": 13.3,
+  "resolve_seconds": 5.0,
+  "precompile_seconds": 8.1,
+  "manifest_reresolved": false,
+  "load_test_seconds": 5.5,
+  "test_seconds": 1.4,
+  "trace_compile_statements": 177,
+  "typer_status": {
+   "test_seconds": 1.4,
+   "methods": 148,
+   "method_instances": 88,
+   "tests": "passed",
+   "collect_seconds": 3.3,
+   "seconds": 5.2,
+   "mode": "f",
+   "load": "ok",
+   "julia": "1.13.4",
+   "static_inferences": 41
+  }
+ },
+ "types": {
+  "sites": 152,
+  "resolved": 72,
+  "abstract": 15,
+  "unreached": 65,
+  "resolved_static_only": 31,
+  "values_joined": 48,
+  "values_abstract": 1,
+  "values_ambiguous": 0,
+  "values_unmatched": 12,
+  "stages_joined": 50,
+  "stages_ambiguous": 0,
+  "stages_unmatched": 8,
+  "methods_ambiguous": 2,
+  "instantiations": 25,
+  "sites_executed": 44,
+  "sites_with_coverage_data": 118,
+  "share_resolved": 0.4737,
+  "share_abstract": 0.0987,
+  "share_unreached": 0.4276
+ },
+ "facts_validation": {
+  "lines": 164,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 152,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliastring__stricu.jl/F/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

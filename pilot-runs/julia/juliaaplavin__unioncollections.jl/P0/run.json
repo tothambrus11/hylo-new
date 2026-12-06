@@ -1,0 +1,43 @@
+{
+ "analyzer": {
+  "name": "julia-p0",
+  "version": "0.1.0",
+  "level": "P0"
+ },
+ "repo": "https://github.com/juliaaplavin/unioncollections.jl",
+ "commit": "000000005cd9d7e0f3bbf607ac63f041e6644de9",
+ "started": "2026-12-06T03:20:26+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "front_end": {
+  "name": "common-p0",
+  "exit": 0
+ },
+ "files": {
+  "seen": 5,
+  "analysed": 5,
+  "failed": 0
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:20:26+00:00",
+ "wall_seconds": 0.14,
+ "cpu_seconds": 0.13,
+ "peak_memory_mb": 29.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 132,
+ "facts_validation": {
+  "lines": 133,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 127,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliaaplavin__unioncollections.jl/P0/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

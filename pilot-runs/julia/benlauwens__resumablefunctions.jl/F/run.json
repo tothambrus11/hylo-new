@@ -1,0 +1,110 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/benlauwens/resumablefunctions.jl",
+ "commit": "60268086ff9e5bf338c126bcbd7220a865c5e27e",
+ "started": "2026-12-06T04:06:12+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 24,
+  "analysed": 24,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 2,
+  "error_nodes": 3,
+  "error_files": [
+   {
+    "path": "benchmark/benchmarks.jl",
+    "error_nodes": 1,
+    "lines": [
+     247
+    ]
+   },
+   {
+    "path": "src/transforms.jl",
+    "error_nodes": 2,
+    "lines": [
+     82,
+     90
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:08:42+00:00",
+ "wall_seconds": 150.43,
+ "cpu_seconds": 175.32,
+ "peak_memory_mb": 1578.2,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 557,
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "environment_instantiated": true,
+  "package_loaded": true,
+  "tests_ran": true,
+  "tests_passed": true,
+  "instantiate_seconds": 134.2,
+  "resolve_seconds": 5.6,
+  "precompile_seconds": 128.3,
+  "manifest_reresolved": false,
+  "load_test_seconds": 15.9,
+  "test_seconds": 9.6,
+  "trace_compile_statements": 794,
+  "typer_status": {
+   "test_seconds": 9.6,
+   "methods": 193,
+   "method_instances": 478,
+   "tests": "passed",
+   "collect_seconds": 5.7,
+   "seconds": 15.7,
+   "mode": "f",
+   "load": "ok",
+   "julia": "1.13.4",
+   "static_inferences": 12
+  }
+ },
+ "types": {
+  "sites": 533,
+  "resolved": 152,
+  "abstract": 170,
+  "unreached": 211,
+  "resolved_static_only": 0,
+  "values_joined": 18,
+  "values_abstract": 6,
+  "values_ambiguous": 2,
+  "values_unmatched": 18,
+  "stages_joined": 16,
+  "stages_ambiguous": 2,
+  "stages_unmatched": 6,
+  "methods_ambiguous": 8,
+  "instantiations": 297,
+  "sites_executed": 196,
+  "sites_with_coverage_data": 343,
+  "share_resolved": 0.2852,
+  "share_abstract": 0.3189,
+  "share_unreached": 0.3959
+ },
+ "facts_validation": {
+  "lines": 558,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 533,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/benlauwens__resumablefunctions.jl/F/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

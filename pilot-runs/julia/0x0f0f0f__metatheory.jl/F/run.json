@@ -1,0 +1,136 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/0x0f0f0f/metatheory.jl",
+ "commit": "59a736e8450da6ea3e106051ca1492e221d97c8c",
+ "started": "2026-12-06T04:09:52+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 48,
+  "analysed": 48,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 6,
+  "error_nodes": 10,
+  "error_files": [
+   {
+    "path": "examples/while_superinterpreter_theory.jl",
+    "error_nodes": 2,
+    "lines": [
+     99,
+     100
+    ]
+   },
+   {
+    "path": "src/Syntax.jl",
+    "error_nodes": 2,
+    "lines": [
+     151,
+     347
+    ]
+   },
+   {
+    "path": "test/classic/reductions.jl",
+    "error_nodes": 2,
+    "lines": [
+     21,
+     36
+    ]
+   },
+   {
+    "path": "test/egraphs/analysis.jl",
+    "error_nodes": 2,
+    "lines": [
+     308,
+     345
+    ]
+   },
+   {
+    "path": "test/integration/taylor.jl",
+    "error_nodes": 1,
+    "lines": [
+     13
+    ]
+   },
+   {
+    "path": "test/tutorials/mu.jl",
+    "error_nodes": 1,
+    "lines": [
+     15
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:10:31+00:00",
+ "wall_seconds": 39.5,
+ "cpu_seconds": 46.59,
+ "peak_memory_mb": 1129.5,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 522,
+ "build": {
+  "outcome": "other",
+  "first_error": "The following 1 package failed to precompile:\n\nMetatheory \nFailed to precompile Metatheory [e9d8d322-4543-424a-9be4-0cc815abe26c] to \"/home/user/research-work/analyzers-julia/pilot-depot/compiled/v1.13/Metatheory/jl_pt05kT\" (ProcessExited(1)).\n",
+  "environment_instantiated": true,
+  "package_loaded": false,
+  "tests_ran": false,
+  "tests_passed": null,
+  "instantiate_seconds": 36.2,
+  "resolve_seconds": 6.7,
+  "precompile_seconds": 29.1,
+  "manifest_reresolved": false,
+  "load_test_seconds": 3.0,
+  "test_seconds": null,
+  "trace_compile_statements": 41,
+  "typer_status": {
+   "load_error": "The following 1 package failed to precompile:\n\nMetatheory \nFailed to precompile Metatheory [e9d8d322-4543-424a-9be4-0cc815abe26c] to \"/home/user/research-work/analyzers-julia/pilot-depot/compiled/v1.13/Metatheory/jl_pt05kT\" (ProcessExited(1)).\n",
+   "methods": 0,
+   "method_instances": 0,
+   "tests": "not_run",
+   "collect_seconds": 1.1,
+   "seconds": 2.9,
+   "mode": "f",
+   "load": "failed",
+   "julia": "1.13.4",
+   "static_inferences": 0
+  }
+ },
+ "types": {
+  "sites": 474,
+  "resolved": 0,
+  "abstract": 38,
+  "unreached": 436,
+  "resolved_static_only": 0,
+  "values_joined": 0,
+  "values_abstract": 0,
+  "values_ambiguous": 0,
+  "values_unmatched": 0,
+  "stages_joined": 0,
+  "stages_ambiguous": 0,
+  "stages_unmatched": 0,
+  "methods_ambiguous": 0,
+  "instantiations": 0,
+  "sites_executed": 0,
+  "sites_with_coverage_data": 0,
+  "share_resolved": 0.0,
+  "share_abstract": 0.0802,
+  "share_unreached": 0.9198
+ },
+ "facts_file": null,
+ "facts_note": "no facts file: the level's outcome is neither ok nor partial",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

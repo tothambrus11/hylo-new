@@ -1,0 +1,91 @@
+{
+ "analyzer": {
+  "name": "julia-p3",
+  "version": "0.1.0",
+  "level": "P3"
+ },
+ "repo": "https://github.com/gregdmeyer/iqpwn",
+ "commit": "4af51d684aa162e1d3e5a070a65365ac3b3d3e51",
+ "started": "2026-12-06T04:06:46+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": "definitions only (types, methods; no top-level statements, project macros or tests)",
+ "network_used": false,
+ "files": {
+  "seen": 9,
+  "analysed": 9,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:06:51+00:00",
+ "wall_seconds": 5.15,
+ "cpu_seconds": 5.09,
+ "peak_memory_mb": 373.2,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 185,
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "environment_instantiated": false,
+  "package_loaded": "stdlib-only",
+  "tests_ran": false,
+  "tests_passed": null,
+  "typer_status": {
+   "files_analysed": 9,
+   "files_failed": 0,
+   "definitions_ok": 40,
+   "methods": 57,
+   "method_instances": 0,
+   "collect_seconds": 3.9,
+   "loaded": "stdlib-only",
+   "definitions_failed": 11,
+   "seconds": 4.9,
+   "unresolved_imports": 3,
+   "mode": "p3",
+   "julia": "1.13.4",
+   "skipped_project_macro": 1,
+   "static_inferences": 50
+  }
+ },
+ "types": {
+  "sites": 176,
+  "resolved": 0,
+  "abstract": 86,
+  "unreached": 90,
+  "resolved_static_only": 0,
+  "values_joined": 0,
+  "values_abstract": 6,
+  "values_ambiguous": 0,
+  "values_unmatched": 0,
+  "stages_joined": 6,
+  "stages_ambiguous": 0,
+  "stages_unmatched": 0,
+  "methods_ambiguous": 0,
+  "instantiations": 0,
+  "sites_executed": 0,
+  "sites_with_coverage_data": 0,
+  "share_resolved": 0.0,
+  "share_abstract": 0.4886,
+  "share_unreached": 0.5114
+ },
+ "facts_validation": {
+  "lines": 186,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 176,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/gregdmeyer__iqpwn/P3/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

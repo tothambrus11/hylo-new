@@ -1,0 +1,95 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/railtoolkit/trainruns.jl",
+ "commit": "7ca94cb81230c09153102532ba32225785a9ea42",
+ "started": "2026-12-06T04:01:42+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 20,
+  "analysed": 20,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:03:19+00:00",
+ "wall_seconds": 97.41,
+ "cpu_seconds": 112.86,
+ "peak_memory_mb": 1405.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 1416,
+ "build": {
+  "outcome": "partial",
+  "first_error": "LoadError: Test.TestSetException(8, 0, 1, 0, Union{Test.Error, Test.Fail}[Test.Error(:nontest_error, \"()\", \"LoadError(\\\"/home/user/research-work/analyzers-julia/pilot-work/railtoolkit__trainruns.jl/F/copy/test/df_2_vector.jl\\\", 1, ArgumentError(\\\"Package DataFrames not found in current path.\\\\n- Run `import Pkg; Pkg.add(\\\\\\\"DataFrames\\\\\\\")` to install the DataFrames package.\\\"))\", \"LoadError: ArgumentError: Package DataFrames not found in current path.\\n- Run `import Pkg; Pkg.add(\\\"DataFrames\\\")",
+  "environment_instantiated": true,
+  "package_loaded": true,
+  "tests_ran": true,
+  "tests_passed": false,
+  "instantiate_seconds": 86.5,
+  "resolve_seconds": 7.5,
+  "precompile_seconds": 78.7,
+  "manifest_reresolved": false,
+  "load_test_seconds": 9.9,
+  "test_seconds": 3.3,
+  "trace_compile_statements": 245,
+  "typer_status": {
+   "test_error": "LoadError: Test.TestSetException(8, 0, 1, 0, Union{Test.Error, Test.Fail}[Test.Error(:nontest_error, \"()\", \"LoadError(\\\"/home/user/research-work/analyzers-julia/pilot-work/railtoolkit__trainruns.jl/F/copy/test/df_2_vector.jl\\\", 1, ArgumentError(\\\"Package DataFrames not found in current path.\\\\n- Run `import Pkg; Pkg.add(\\\\\\\"DataFrames\\\\\\\")` to install the DataFrames package.\\\"))\", \"LoadError: ArgumentError: Package DataFrames not found in current path.\\n- Run `import Pkg; Pkg.add(\\\"DataFrames\\\")` to install the DataFrames package.\\nStacktrace:\\n  [1] macro expansion\\n    @ ./loading.jl:2559 [inlined]\\n  [2] macro expansion\\n    @ ./lock.jl:376 [inlined]\\n  [3] __require(into::Module, mod::Symbol)\\n    @ Base ./loading.jl:2542\\n  [4] require\\n    @ ./loading.jl:2518 [inlined]\\n  [5] eval_import_path\\n    @ ./module.jl:36 [inlined]\\n  [6] eval_import_path_all(at::Module, path::Expr, keyword::String)\\n    @ Base ./module.jl:60\\n  [7] _eval_using(to::Module, path::Expr)\\n    @ Base ./modul",
+   "test_seconds": 3.3,
+   "methods": 72,
+   "method_instances": 59,
+   "tests": "failed",
+   "collect_seconds": 5.5,
+   "seconds": 9.8,
+   "mode": "f",
+   "load": "ok",
+   "julia": "1.13.4",
+   "static_inferences": 5
+  }
+ },
+ "types": {
+  "sites": 1396,
+  "resolved": 56,
+  "abstract": 658,
+  "unreached": 682,
+  "resolved_static_only": 5,
+  "values_joined": 71,
+  "values_abstract": 143,
+  "values_ambiguous": 18,
+  "values_unmatched": 29,
+  "stages_joined": 125,
+  "stages_ambiguous": 42,
+  "stages_unmatched": 33,
+  "methods_ambiguous": 0,
+  "instantiations": 38,
+  "sites_executed": 0,
+  "sites_with_coverage_data": 147,
+  "share_resolved": 0.0401,
+  "share_abstract": 0.4713,
+  "share_unreached": 0.4885
+ },
+ "facts_validation": {
+  "lines": 1417,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 1396,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/railtoolkit__trainruns.jl/F/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

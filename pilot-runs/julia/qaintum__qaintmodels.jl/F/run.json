@@ -1,0 +1,89 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/qaintum/qaintmodels.jl",
+ "commit": "50ee63d7658cee0402dd00ca4baf6704e8d68bd1",
+ "started": "2026-12-06T04:03:53+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 4,
+  "analysed": 4,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:05:52+00:00",
+ "wall_seconds": 118.56,
+ "cpu_seconds": 119.36,
+ "peak_memory_mb": 737.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 84,
+ "build": {
+  "outcome": "other",
+  "first_error": "The following 1 package failed to precompile:\n\nQaintmodels \nFailed to precompile Qaintmodels [ab7059c2-a49a-4c6e-9904-a72a0109a3ff] to \"/home/user/research-work/analyzers-julia/pilot-depot/compiled/v1.13/Qaintmodels/jl_9FYGLr\" (ProcessExited(1)).\n",
+  "environment_instantiated": true,
+  "package_loaded": false,
+  "tests_ran": false,
+  "tests_passed": null,
+  "instantiate_seconds": 109.3,
+  "resolve_seconds": 15.0,
+  "precompile_seconds": 93.8,
+  "manifest_reresolved": false,
+  "load_test_seconds": 9.2,
+  "test_seconds": null,
+  "trace_compile_statements": 42,
+  "typer_status": {
+   "load_error": "The following 1 package failed to precompile:\n\nQaintmodels \nFailed to precompile Qaintmodels [ab7059c2-a49a-4c6e-9904-a72a0109a3ff] to \"/home/user/research-work/analyzers-julia/pilot-depot/compiled/v1.13/Qaintmodels/jl_9FYGLr\" (ProcessExited(1)).\n",
+   "methods": 0,
+   "method_instances": 0,
+   "tests": "not_run",
+   "collect_seconds": 1.1,
+   "seconds": 9.0,
+   "mode": "f",
+   "load": "failed",
+   "julia": "1.13.4",
+   "static_inferences": 0
+  }
+ },
+ "types": {
+  "sites": 80,
+  "resolved": 0,
+  "abstract": 0,
+  "unreached": 80,
+  "resolved_static_only": 0,
+  "values_joined": 0,
+  "values_abstract": 0,
+  "values_ambiguous": 0,
+  "values_unmatched": 0,
+  "stages_joined": 0,
+  "stages_ambiguous": 0,
+  "stages_unmatched": 0,
+  "methods_ambiguous": 0,
+  "instantiations": 0,
+  "sites_executed": 0,
+  "sites_with_coverage_data": 0,
+  "share_resolved": 0.0,
+  "share_abstract": 0.0,
+  "share_unreached": 1.0
+ },
+ "facts_file": null,
+ "facts_note": "no facts file: the level's outcome is neither ok nor partial",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

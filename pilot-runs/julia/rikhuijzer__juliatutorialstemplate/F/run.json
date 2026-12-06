@@ -1,0 +1,61 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/rikhuijzer/juliatutorialstemplate",
+ "commit": "729399aafc4534dce9c0a7de0799ea19571787fe",
+ "started": "2026-12-06T04:15:02+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": true,
+ "files": {
+  "seen": 6,
+  "analysed": 6,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:15:08+00:00",
+ "wall_seconds": 5.39,
+ "cpu_seconds": 4.48,
+ "peak_memory_mb": 728.8,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 34,
+ "build": {
+  "outcome": "toolchain-mismatch",
+  "first_error": "ERROR: Unsatisfiable requirements detected for package Pluto [c3e4b0f8]:",
+  "environment_instantiated": false,
+  "package_loaded": null,
+  "tests_ran": null,
+  "tests_passed": null,
+  "instantiate_seconds": 5.4,
+  "manifest_reresolved": false
+ },
+ "types": {
+  "sites": 28,
+  "resolved": 0,
+  "abstract": 0,
+  "unreached": 28,
+  "share_resolved": 0.0,
+  "share_abstract": 0.0,
+  "share_unreached": 1.0,
+  "note": "no typed facts: every site keeps only its syntactic (P2) facts"
+ },
+ "facts_file": null,
+ "facts_note": "no facts file: the level's outcome is neither ok nor partial",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

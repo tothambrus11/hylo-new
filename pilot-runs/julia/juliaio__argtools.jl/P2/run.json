@@ -1,0 +1,55 @@
+{
+ "analyzer": {
+  "name": "julia-p2",
+  "version": "0.1.0",
+  "level": "P2"
+ },
+ "repo": "https://github.com/juliaio/argtools.jl",
+ "commit": "9000f38a8f3d36bcf85b58e2052040ec6265c558",
+ "started": "2026-12-06T03:19:33+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 3,
+  "analysed": 3,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 1,
+  "error_nodes": 2,
+  "error_files": [
+   {
+    "path": "src/ArgTools.jl",
+    "error_nodes": 2,
+    "lines": [
+     34,
+     376
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:19:33+00:00",
+ "wall_seconds": 0.09,
+ "cpu_seconds": 0.12,
+ "peak_memory_mb": 29.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 33,
+ "facts_validation": {
+  "lines": 34,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 30,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliaio__argtools.jl/P2/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

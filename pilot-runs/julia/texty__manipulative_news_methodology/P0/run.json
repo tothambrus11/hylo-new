@@ -1,0 +1,43 @@
+{
+ "analyzer": {
+  "name": "julia-p0",
+  "version": "0.1.0",
+  "level": "P0"
+ },
+ "repo": "https://github.com/texty/manipulative_news_methodology",
+ "commit": "1a7ae1ecd78224c3edd08f21a4bdd00f036b4eb1",
+ "started": "2026-12-06T04:04:41+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "front_end": {
+  "name": "common-p0",
+  "exit": 0
+ },
+ "files": {
+  "seen": 2,
+  "analysed": 2,
+  "failed": 0
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:06:38+00:00",
+ "wall_seconds": 116.57,
+ "cpu_seconds": 114.44,
+ "peak_memory_mb": 133.8,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 2,
+ "facts_validation": {
+  "lines": 3,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 0,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/texty__manipulative_news_methodology/P0/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

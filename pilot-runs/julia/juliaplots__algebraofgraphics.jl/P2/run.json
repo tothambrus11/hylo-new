@@ -1,0 +1,69 @@
+{
+ "analyzer": {
+  "name": "julia-p2",
+  "version": "0.1.0",
+  "level": "P2"
+ },
+ "repo": "https://github.com/juliaplots/algebraofgraphics.jl",
+ "commit": "a233d29eeb1dab2dd504743c3aa0c36d144ba09e",
+ "started": "2026-12-06T04:04:18+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 52,
+  "analysed": 52,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 3,
+  "error_nodes": 4,
+  "error_files": [
+   {
+    "path": "src/draw.jl",
+    "error_nodes": 2,
+    "lines": [
+     246,
+     249
+    ]
+   },
+   {
+    "path": "src/algebra/layers.jl",
+    "error_nodes": 1,
+    "lines": [
+     1032
+    ]
+   },
+   {
+    "path": "src/recipes/poly.jl",
+    "error_nodes": 1,
+    "lines": [
+     72
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:04:22+00:00",
+ "wall_seconds": 3.73,
+ "cpu_seconds": 3.77,
+ "peak_memory_mb": 68.0,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 3164,
+ "facts_validation": {
+  "lines": 3165,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 3112,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliaplots__algebraofgraphics.jl/P2/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

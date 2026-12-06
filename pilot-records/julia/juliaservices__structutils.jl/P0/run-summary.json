@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "julia",
+ "level": "P0",
+ "repo": "https://github.com/juliaservices/structutils.jl",
+ "commit": "unknown",
+ "facts": "/home/user/research-work/pilot-runs/julia/juliaservices__structutils.jl/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/julia/juliaservices__structutils.jl/P0/records.jsonl.gz",
+ "file_facts": 26,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [
+  "julia.additions.json: types entry ['NTuple{$N, $T}'] overrides the base table",
+  "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
+  "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
+ ],
+ "seconds": 0.066,
+ "sites_in": 502,
+ "records_out": 459,
+ "site_records": 459,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "no-sequence-operation": 38,
+  "R-EXCL-7": 5
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

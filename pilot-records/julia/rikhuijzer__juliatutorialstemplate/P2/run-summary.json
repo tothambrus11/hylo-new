@@ -1,0 +1,32 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "julia-syntax",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "julia",
+ "level": "P2",
+ "repo": "https://github.com/rikhuijzer/juliatutorialstemplate",
+ "commit": "unknown",
+ "facts": "/home/user/research-work/pilot-runs/julia/rikhuijzer__juliatutorialstemplate/P2/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/julia/rikhuijzer__juliatutorialstemplate/P2/records.jsonl.gz",
+ "file_facts": 6,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [
+  "julia.additions.json: types entry ['NTuple{$N, $T}'] overrides the base table",
+  "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
+  "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
+ ],
+ "seconds": 0.013,
+ "sites_in": 28,
+ "records_out": 28,
+ "site_records": 28,
+ "instantiation_records": 0,
+ "absorbed": {},
+ "rejected": {},
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,95 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/nluetts/noisysignalintegration.jl",
+ "commit": "6cbad113606f8c026778a808c0b00ebde3f979c5",
+ "started": "2026-12-06T04:08:54+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 23,
+  "analysed": 23,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:09:51+00:00",
+ "wall_seconds": 57.34,
+ "cpu_seconds": 60.75,
+ "peak_memory_mb": 876.2,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 355,
+ "build": {
+  "outcome": "partial",
+  "first_error": "LoadError: ArgumentError: Package Distributions not found in current path.\n- Run `import Pkg; Pkg.add(\"Distributions\")` to install the Distributions package.\nin expression starting at /home/user/research-work/analyzers-julia/pilot-work/nluetts__noisysignalintegration.jl/F/copy/test/runtests.jl:1",
+  "environment_instantiated": true,
+  "package_loaded": true,
+  "tests_ran": true,
+  "tests_passed": false,
+  "instantiate_seconds": 51.3,
+  "resolve_seconds": 7.1,
+  "precompile_seconds": 44.0,
+  "manifest_reresolved": false,
+  "load_test_seconds": 5.8,
+  "test_seconds": 0.5,
+  "trace_compile_statements": 150,
+  "typer_status": {
+   "test_error": "LoadError: ArgumentError: Package Distributions not found in current path.\n- Run `import Pkg; Pkg.add(\"Distributions\")` to install the Distributions package.\nin expression starting at /home/user/research-work/analyzers-julia/pilot-work/nluetts__noisysignalintegration.jl/F/copy/test/runtests.jl:1",
+   "test_seconds": 0.5,
+   "methods": 146,
+   "method_instances": 30,
+   "tests": "failed",
+   "collect_seconds": 3.5,
+   "seconds": 5.6,
+   "mode": "f",
+   "load": "ok",
+   "julia": "1.13.4",
+   "static_inferences": 6
+  }
+ },
+ "types": {
+  "sites": 332,
+  "resolved": 17,
+  "abstract": 17,
+  "unreached": 298,
+  "resolved_static_only": 3,
+  "values_joined": 16,
+  "values_abstract": 0,
+  "values_ambiguous": 0,
+  "values_unmatched": 16,
+  "stages_joined": 9,
+  "stages_ambiguous": 0,
+  "stages_unmatched": 4,
+  "methods_ambiguous": 0,
+  "instantiations": 13,
+  "sites_executed": 0,
+  "sites_with_coverage_data": 0,
+  "share_resolved": 0.0512,
+  "share_abstract": 0.0512,
+  "share_unreached": 0.8976
+ },
+ "facts_validation": {
+  "lines": 356,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 332,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/nluetts__noisysignalintegration.jl/F/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

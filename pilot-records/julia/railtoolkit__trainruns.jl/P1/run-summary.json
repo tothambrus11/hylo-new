@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "julia-syntax",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "julia",
+ "level": "P1",
+ "repo": "https://github.com/railtoolkit/trainruns.jl",
+ "commit": "unknown",
+ "facts": "/home/user/research-work/pilot-runs/julia/railtoolkit__trainruns.jl/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/julia/railtoolkit__trainruns.jl/P1/records.jsonl.gz",
+ "file_facts": 20,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [
+  "julia.additions.json: types entry ['NTuple{$N, $T}'] overrides the base table",
+  "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
+  "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
+ ],
+ "seconds": 0.372,
+ "sites_in": 1396,
+ "records_out": 1360,
+ "site_records": 1360,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 9
+ },
+ "rejected": {
+  "no-sequence-operation": 50,
+  "R-EXCL-7": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

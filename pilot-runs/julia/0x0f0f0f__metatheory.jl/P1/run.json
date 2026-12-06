@@ -1,0 +1,93 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/0x0f0f0f/metatheory.jl",
+ "commit": "59a736e8450da6ea3e106051ca1492e221d97c8c",
+ "started": "2026-12-06T04:00:36+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 48,
+  "analysed": 48,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 6,
+  "error_nodes": 10,
+  "error_files": [
+   {
+    "path": "examples/while_superinterpreter_theory.jl",
+    "error_nodes": 2,
+    "lines": [
+     99,
+     100
+    ]
+   },
+   {
+    "path": "src/Syntax.jl",
+    "error_nodes": 2,
+    "lines": [
+     151,
+     347
+    ]
+   },
+   {
+    "path": "test/classic/reductions.jl",
+    "error_nodes": 2,
+    "lines": [
+     21,
+     36
+    ]
+   },
+   {
+    "path": "test/egraphs/analysis.jl",
+    "error_nodes": 2,
+    "lines": [
+     308,
+     345
+    ]
+   },
+   {
+    "path": "test/integration/taylor.jl",
+    "error_nodes": 1,
+    "lines": [
+     13
+    ]
+   },
+   {
+    "path": "test/tutorials/mu.jl",
+    "error_nodes": 1,
+    "lines": [
+     15
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:00:37+00:00",
+ "wall_seconds": 0.3,
+ "cpu_seconds": 0.36,
+ "peak_memory_mb": 35.8,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 522,
+ "facts_validation": {
+  "lines": 523,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 474,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/0x0f0f0f__metatheory.jl/P1/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

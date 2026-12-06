@@ -1,0 +1,36 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "p0-lexical",
+  "version": "1",
+  "_lvl": "P0"
+ },
+ "language": "julia",
+ "level": "P0",
+ "repo": "https://github.com/deepdip-project/attentionlayer.jl",
+ "commit": "unknown",
+ "facts": "/home/user/research-work/pilot-runs/julia/deepdip-project__attentionlayer.jl/P0/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/julia/deepdip-project__attentionlayer.jl/P0/records.jsonl.gz",
+ "file_facts": 15,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [
+  "julia.additions.json: types entry ['NTuple{$N, $T}'] overrides the base table",
+  "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
+  "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
+ ],
+ "seconds": 0.078,
+ "sites_in": 236,
+ "records_out": 225,
+ "site_records": 225,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 1
+ },
+ "rejected": {
+  "no-sequence-operation": 12
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

@@ -1,0 +1,61 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/baggepinnen/ltvmodels.jl",
+ "commit": "2b01378e6f0e0d199a13d4682b88fa4229e5f5e9",
+ "started": "2026-12-06T04:15:08+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": true,
+ "files": {
+  "seen": 13,
+  "analysed": 13,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:15:13+00:00",
+ "wall_seconds": 4.93,
+ "cpu_seconds": 4.63,
+ "peak_memory_mb": 712.0,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 439,
+ "build": {
+  "outcome": "toolchain-mismatch",
+  "first_error": "ERROR: Unsatisfiable requirements detected for package FillArrays [1a297f60]:",
+  "environment_instantiated": false,
+  "package_loaded": null,
+  "tests_ran": null,
+  "tests_passed": null,
+  "instantiate_seconds": 4.7,
+  "manifest_reresolved": false
+ },
+ "types": {
+  "sites": 426,
+  "resolved": 0,
+  "abstract": 0,
+  "unreached": 426,
+  "share_resolved": 0.0,
+  "share_abstract": 0.0,
+  "share_unreached": 1.0,
+  "note": "no typed facts: every site keeps only its syntactic (P2) facts"
+ },
+ "facts_file": null,
+ "facts_note": "no facts file: the level's outcome is neither ok nor partial",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

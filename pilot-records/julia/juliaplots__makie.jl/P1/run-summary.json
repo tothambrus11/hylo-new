@@ -1,0 +1,40 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "julia-syntax",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "julia",
+ "level": "P1",
+ "repo": "https://github.com/juliaplots/makie.jl",
+ "commit": "unknown",
+ "facts": "/home/user/research-work/pilot-runs/julia/juliaplots__makie.jl/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/julia/juliaplots__makie.jl/P1/records.jsonl.gz",
+ "file_facts": 387,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [
+  "julia.additions.json: types entry ['NTuple{$N, $T}'] overrides the base table",
+  "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
+  "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
+ ],
+ "seconds": 9.86,
+ "sites_in": 21904,
+ "records_out": 21434,
+ "site_records": 21434,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-1": 13,
+  "R-UNIT-5": 39,
+  "R-UNIT-2": 20
+ },
+ "rejected": {
+  "no-sequence-operation": 944,
+  "R-EXCL-8": 81,
+  "R-EXCL-7": 34
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 17
+}

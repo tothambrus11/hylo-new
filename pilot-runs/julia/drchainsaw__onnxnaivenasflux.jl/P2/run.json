@@ -1,0 +1,84 @@
+{
+ "analyzer": {
+  "name": "julia-p2",
+  "version": "0.1.0",
+  "level": "P2"
+ },
+ "repo": "https://github.com/drchainsaw/onnxnaivenasflux.jl",
+ "commit": "beb05a37e61ed9790ab087ec61a9cae9f09b618d",
+ "started": "2026-12-06T03:19:42+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 27,
+  "analysed": 27,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 3,
+  "error_nodes": 19,
+  "error_files": [
+   {
+    "path": "src/baseonnx/onnx3_pb.jl",
+    "error_nodes": 11,
+    "lines": [
+     11,
+     13,
+     14,
+     15,
+     16,
+     41,
+     42,
+     693,
+     694,
+     1047,
+     1048
+    ]
+   },
+   {
+    "path": "test/deserialize/deserialize.jl",
+    "error_nodes": 1,
+    "lines": [
+     374
+    ]
+   },
+   {
+    "path": "test/serialize/serialize.jl",
+    "error_nodes": 7,
+    "lines": [
+     110,
+     211,
+     244,
+     291,
+     329,
+     362,
+     756
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:19:43+00:00",
+ "wall_seconds": 1.32,
+ "cpu_seconds": 1.15,
+ "peak_memory_mb": 55.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 1302,
+ "facts_validation": {
+  "lines": 1303,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 1275,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/drchainsaw__onnxnaivenasflux.jl/P2/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

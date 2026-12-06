@@ -1,0 +1,43 @@
+{
+ "analyzer": {
+  "name": "julia-p0",
+  "version": "0.1.0",
+  "level": "P0"
+ },
+ "repo": "https://github.com/juliaplots/makie.jl",
+ "commit": "b2ab9c3f206e7cde4b45ea8346d6faa8e0e5e85a",
+ "started": "2026-12-06T03:57:28+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "front_end": {
+  "name": "common-p0",
+  "exit": 0
+ },
+ "files": {
+  "seen": 387,
+  "analysed": 387,
+  "failed": 0
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:57:31+00:00",
+ "wall_seconds": 2.89,
+ "cpu_seconds": 2.93,
+ "peak_memory_mb": 29.5,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 23029,
+ "facts_validation": {
+  "lines": 23030,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 22642,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliaplots__makie.jl/P0/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

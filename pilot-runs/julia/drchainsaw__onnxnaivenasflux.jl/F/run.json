@@ -1,0 +1,115 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/drchainsaw/onnxnaivenasflux.jl",
+ "commit": "beb05a37e61ed9790ab087ec61a9cae9f09b618d",
+ "started": "2026-12-06T03:41:40+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 27,
+  "analysed": 27,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 3,
+  "error_nodes": 19,
+  "error_files": [
+   {
+    "path": "src/baseonnx/onnx3_pb.jl",
+    "error_nodes": 11,
+    "lines": [
+     11,
+     13,
+     14,
+     15,
+     16,
+     41,
+     42,
+     693,
+     694,
+     1047,
+     1048
+    ]
+   },
+   {
+    "path": "test/deserialize/deserialize.jl",
+    "error_nodes": 1,
+    "lines": [
+     374
+    ]
+   },
+   {
+    "path": "test/serialize/serialize.jl",
+    "error_nodes": 7,
+    "lines": [
+     110,
+     211,
+     244,
+     291,
+     329,
+     362,
+     756
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:01:41+00:00",
+ "wall_seconds": 1201.9,
+ "cpu_seconds": 957.45,
+ "peak_memory_mb": 2061.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 1302,
+ "build": {
+  "outcome": "timeout",
+  "first_error": "load/test/collect exceeded the time limit",
+  "environment_instantiated": true,
+  "package_loaded": null,
+  "tests_ran": null,
+  "tests_passed": null,
+  "instantiate_seconds": 757.0,
+  "resolve_seconds": 42.0,
+  "precompile_seconds": 714.6,
+  "manifest_reresolved": false,
+  "load_test_seconds": 443.2,
+  "trace_compile_statements": 9567,
+  "typer_status": {}
+ },
+ "types": {
+  "sites": 1275,
+  "resolved": 464,
+  "abstract": 422,
+  "unreached": 389,
+  "resolved_static_only": 0,
+  "values_joined": 72,
+  "values_abstract": 13,
+  "values_ambiguous": 2,
+  "values_unmatched": 245,
+  "stages_joined": 91,
+  "stages_ambiguous": 3,
+  "stages_unmatched": 58,
+  "methods_ambiguous": 34,
+  "instantiations": 3339,
+  "sites_executed": 0,
+  "sites_with_coverage_data": 0,
+  "share_resolved": 0.3639,
+  "share_abstract": 0.331,
+  "share_unreached": 0.3051
+ },
+ "facts_file": null,
+ "facts_note": "no facts file: the level's outcome is neither ok nor partial",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

@@ -1,0 +1,143 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/felipenoris/xlsx.jl",
+ "commit": "9a7e00becd16ab1794b55f0637ddfed5e86ba530",
+ "started": "2026-12-06T04:10:31+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 163,
+  "analysed": 163,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 6,
+  "error_nodes": 12,
+  "error_files": [
+   {
+    "path": "src/XLSX.jl",
+    "error_nodes": 1,
+    "lines": [
+     10
+    ]
+   },
+   {
+    "path": "src/cellref.jl",
+    "error_nodes": 1,
+    "lines": [
+     782
+    ]
+   },
+   {
+    "path": "src/types.jl",
+    "error_nodes": 6,
+    "lines": [
+     679,
+     687,
+     690,
+     950,
+     1123
+    ]
+   },
+   {
+    "path": "src/cellformats/numberformat.jl",
+    "error_nodes": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "path": "src/charts/chartaxes.jl",
+    "error_nodes": 2,
+    "lines": [
+     643,
+     645
+    ]
+   },
+   {
+    "path": "test/test_files/charts/imports.jl",
+    "error_nodes": 1,
+    "lines": [
+     1
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:14:52+00:00",
+ "wall_seconds": 260.98,
+ "cpu_seconds": 291.2,
+ "peak_memory_mb": 2048.1,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 15681,
+ "build": {
+  "outcome": "partial",
+  "first_error": "LoadError: Test.TestSetException(3174, 2, 0, 0, Union{Test.Error, Test.Fail}[Test.Fail(:test, \"sprint(show, f[1]) == \\\"13×4 XLSX.Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\"\", \"\\\"13×4 Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\" == \\\"13×4 XLSX.Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\"\", \"false\", nothing, :(#= /home/user/research-work/analyzers-julia/pilot-work/felipenoris__xlsx.jl/F/copy/test/test_files/xml/strict.jl:147 =#), false, nothing), Test.Fail(:test, \"sprint(show, f[1]) == \\\"13×4 XLSX.Worksheet:",
+  "environment_instantiated": true,
+  "package_loaded": true,
+  "tests_ran": true,
+  "tests_passed": false,
+  "instantiate_seconds": 86.1,
+  "resolve_seconds": 4.3,
+  "precompile_seconds": 81.4,
+  "manifest_reresolved": false,
+  "load_test_seconds": 139.8,
+  "test_seconds": 51.1,
+  "trace_compile_statements": 1392,
+  "typer_status": {
+   "test_error": "LoadError: Test.TestSetException(3174, 2, 0, 0, Union{Test.Error, Test.Fail}[Test.Fail(:test, \"sprint(show, f[1]) == \\\"13×4 XLSX.Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\"\", \"\\\"13×4 Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\" == \\\"13×4 XLSX.Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\"\", \"false\", nothing, :(#= /home/user/research-work/analyzers-julia/pilot-work/felipenoris__xlsx.jl/F/copy/test/test_files/xml/strict.jl:147 =#), false, nothing), Test.Fail(:test, \"sprint(show, f[1]) == \\\"13×4 XLSX.Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\"\", \"\\\"13×4 Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\" == \\\"13×4 XLSX.Worksheet: [\\\\\\\"Tabelle1\\\\\\\"](A2:D14) \\\"\", \"false\", nothing, :(#= /home/user/research-work/analyzers-julia/pilot-work/felipenoris__xlsx.jl/F/copy/test/test_files/xml/strict.jl:161 =#), false, nothing)])\nin expression starting at /home/user/research-work/analyzers-julia/pilot-work/felipenoris__xlsx.jl/F/copy/test/runtests.jl:83",
+   "test_seconds": 51.1,
+   "methods": 6818,
+   "method_instances": 5710,
+   "tests": "failed",
+   "collect_seconds": 87.6,
+   "seconds": 139.4,
+   "mode": "f",
+   "load": "ok",
+   "julia": "1.13.4",
+   "static_inferences": 737
+  }
+ },
+ "types": {
+  "sites": 15518,
+  "resolved": 2200,
+  "abstract": 2223,
+  "unreached": 11095,
+  "resolved_static_only": 202,
+  "values_joined": 1703,
+  "values_abstract": 671,
+  "values_ambiguous": 87,
+  "values_unmatched": 1071,
+  "stages_joined": 1241,
+  "stages_ambiguous": 61,
+  "stages_unmatched": 460,
+  "methods_ambiguous": 174,
+  "instantiations": 2521,
+  "sites_executed": 1786,
+  "sites_with_coverage_data": 5178,
+  "share_resolved": 0.1418,
+  "share_abstract": 0.1433,
+  "share_unreached": 0.715
+ },
+ "facts_validation": {
+  "lines": 15682,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 15518,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/felipenoris__xlsx.jl/F/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

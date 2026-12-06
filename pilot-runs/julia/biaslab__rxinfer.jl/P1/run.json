@@ -1,0 +1,311 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/biaslab/rxinfer.jl",
+ "commit": "e43674e63322c7ac06b2c7071127bcc52bad657a",
+ "started": "2026-12-06T04:00:50+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 118,
+  "analysed": 118,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 32,
+  "error_nodes": 73,
+  "error_files": [
+   {
+    "path": "paper/example.jl",
+    "error_nodes": 2,
+    "lines": [
+     34,
+     40
+    ]
+   },
+   {
+    "path": "src/callbacks/benchmark.jl",
+    "error_nodes": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "path": "src/model/plugins/reactivemp_inference.jl",
+    "error_nodes": 2,
+    "lines": [
+     731,
+     733
+    ]
+   },
+   {
+    "path": "test/error_hints_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     82
+    ]
+   },
+   {
+    "path": "test/callbacks/benchmark_tests.jl",
+    "error_nodes": 2,
+    "lines": [
+     24,
+     97
+    ]
+   },
+   {
+    "path": "test/callbacks/trace_tests.jl",
+    "error_nodes": 2,
+    "lines": [
+     47,
+     250
+    ]
+   },
+   {
+    "path": "test/ext/ProjectionExt/inference_with_projection_tests.jl",
+    "error_nodes": 8,
+    "lines": [
+     102,
+     350,
+     358,
+     359,
+     487,
+     641,
+     644,
+     655
+    ]
+   },
+   {
+    "path": "test/ext/TensorBoardLoggerExt/helpers.jl",
+    "error_nodes": 2,
+    "lines": [
+     135,
+     188
+    ]
+   },
+   {
+    "path": "test/inference/fallback_scheme_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     162
+    ]
+   },
+   {
+    "path": "test/inference/inference_tests.jl",
+    "error_nodes": 14,
+    "lines": [
+     418,
+     859,
+     1806,
+     1838,
+     1839,
+     2004,
+     2113,
+     2196,
+     2206,
+     2309,
+     2357,
+     2369,
+     2389,
+     2394
+    ]
+   },
+   {
+    "path": "test/inference/postprocessing_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     53
+    ]
+   },
+   {
+    "path": "test/inference/prediction_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     395
+    ]
+   },
+   {
+    "path": "test/inference/universal_hooks_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     172
+    ]
+   },
+   {
+    "path": "test/inference/universal_laplace_tests.jl",
+    "error_nodes": 2,
+    "lines": [
+     223,
+     274
+    ]
+   },
+   {
+    "path": "test/model/initialization_strategy_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     121
+    ]
+   },
+   {
+    "path": "test/model/plugins/reactivemp_inference_tests.jl",
+    "error_nodes": 5,
+    "lines": [
+     193,
+     251,
+     307,
+     308
+    ]
+   },
+   {
+    "path": "test/models/models_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     136
+    ]
+   },
+   {
+    "path": "test/models/structured_vmp_initialization_tests.jl",
+    "error_nodes": 6,
+    "lines": [
+     15,
+     59,
+     69,
+     79,
+     90,
+     97
+    ]
+   },
+   {
+    "path": "test/models/aliases/aliases_gamma_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     25
+    ]
+   },
+   {
+    "path": "test/models/autoregressive/ar_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     28
+    ]
+   },
+   {
+    "path": "test/models/autoregressive/lar_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     75
+    ]
+   },
+   {
+    "path": "test/models/iid/mv_iid_covariance_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     16
+    ]
+   },
+   {
+    "path": "test/models/iid/mv_iid_precision_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     19
+    ]
+   },
+   {
+    "path": "test/models/mixtures/gamma_mixture_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     36
+    ]
+   },
+   {
+    "path": "test/models/mixtures/gmm_multivariate_tests.jl",
+    "error_nodes": 2,
+    "lines": [
+     108,
+     123
+    ]
+   },
+   {
+    "path": "test/models/mixtures/gmm_univariate_tests.jl",
+    "error_nodes": 2,
+    "lines": [
+     64,
+     77
+    ]
+   },
+   {
+    "path": "test/models/nonlinear/generic_applicability_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     179
+    ]
+   },
+   {
+    "path": "test/models/statespace/collision_tests.jl",
+    "error_nodes": 2,
+    "lines": [
+     104,
+     108
+    ]
+   },
+   {
+    "path": "test/models/statespace/gcv_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     21
+    ]
+   },
+   {
+    "path": "test/models/statespace/hgf_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     34
+    ]
+   },
+   {
+    "path": "test/models/statespace/hmm_tests.jl",
+    "error_nodes": 1,
+    "lines": [
+     23
+    ]
+   },
+   {
+    "path": "test/reactant/runtests.jl",
+    "error_nodes": 4,
+    "lines": [
+     71,
+     87,
+     102,
+     172
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:00:55+00:00",
+ "wall_seconds": 4.56,
+ "cpu_seconds": 4.61,
+ "peak_memory_mb": 68.2,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 4704,
+ "facts_validation": {
+  "lines": 4705,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 4586,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/biaslab__rxinfer.jl/P1/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

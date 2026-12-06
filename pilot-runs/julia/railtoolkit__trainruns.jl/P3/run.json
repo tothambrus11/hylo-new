@@ -1,0 +1,91 @@
+{
+ "analyzer": {
+  "name": "julia-p3",
+  "version": "0.1.0",
+  "level": "P3"
+ },
+ "repo": "https://github.com/railtoolkit/trainruns.jl",
+ "commit": "7ca94cb81230c09153102532ba32225785a9ea42",
+ "started": "2026-12-06T03:20:14+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": "definitions only (types, methods; no top-level statements, project macros or tests)",
+ "network_used": false,
+ "files": {
+  "seen": 20,
+  "analysed": 20,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:20:24+00:00",
+ "wall_seconds": 10.65,
+ "cpu_seconds": 8.55,
+ "peak_memory_mb": 465.0,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 1416,
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "environment_instantiated": false,
+  "package_loaded": "stdlib-only",
+  "tests_ran": false,
+  "tests_passed": null,
+  "typer_status": {
+   "files_analysed": 20,
+   "files_failed": 0,
+   "definitions_ok": 47,
+   "methods": 60,
+   "method_instances": 0,
+   "collect_seconds": 6.9,
+   "loaded": "stdlib-only",
+   "definitions_failed": 4,
+   "seconds": 9.1,
+   "unresolved_imports": 11,
+   "mode": "p3",
+   "julia": "1.13.4",
+   "skipped_project_macro": 1,
+   "static_inferences": 60
+  }
+ },
+ "types": {
+  "sites": 1396,
+  "resolved": 29,
+  "abstract": 766,
+  "unreached": 601,
+  "resolved_static_only": 29,
+  "values_joined": 64,
+  "values_abstract": 143,
+  "values_ambiguous": 17,
+  "values_unmatched": 27,
+  "stages_joined": 123,
+  "stages_ambiguous": 42,
+  "stages_unmatched": 29,
+  "methods_ambiguous": 0,
+  "instantiations": 0,
+  "sites_executed": 0,
+  "sites_with_coverage_data": 0,
+  "share_resolved": 0.0208,
+  "share_abstract": 0.5487,
+  "share_unreached": 0.4305
+ },
+ "facts_validation": {
+  "lines": 1417,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 1396,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/railtoolkit__trainruns.jl/P3/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

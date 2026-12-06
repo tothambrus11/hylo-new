@@ -1,0 +1,54 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/kabume/topo_1d_phc",
+ "commit": "52a18ccf7facb1a47a8a4a419745f37a9d6b09d7",
+ "started": "2026-12-06T04:07:06+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 11,
+  "analysed": 11,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 1,
+  "error_nodes": 1,
+  "error_files": [
+   {
+    "path": "first_project_ABA_back_bone/topo_2d_ABA.jl",
+    "error_nodes": 1,
+    "lines": [
+     177
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:07:10+00:00",
+ "wall_seconds": 3.08,
+ "cpu_seconds": 2.87,
+ "peak_memory_mb": 52.1,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 1895,
+ "facts_validation": {
+  "lines": 1896,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 1884,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/kabume__topo_1d_phc/P1/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

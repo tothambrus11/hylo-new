@@ -1,0 +1,54 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/juliamath/hypergeometricfunctions.jl",
+ "commit": "cb9d4ff51572d91d324f687370f19508dd8e8d34",
+ "started": "2026-12-06T03:18:58+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 10,
+  "analysed": 10,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 1,
+  "error_nodes": 1,
+  "error_files": [
+   {
+    "path": "src/gauss.jl",
+    "error_nodes": 1,
+    "lines": [
+     90
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:18:59+00:00",
+ "wall_seconds": 0.68,
+ "cpu_seconds": 0.63,
+ "peak_memory_mb": 50.0,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 614,
+ "facts_validation": {
+  "lines": 615,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 604,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliamath__hypergeometricfunctions.jl/P1/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

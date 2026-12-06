@@ -1,0 +1,94 @@
+{
+ "analyzer": {
+  "name": "julia-f",
+  "version": "0.1.0",
+  "level": "F"
+ },
+ "repo": "https://github.com/petrkryslucsd/symrcm.jl",
+ "commit": "370ef03b65680d26b13f25d1fa121ded1b122fc7",
+ "started": "2026-12-06T04:03:20+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": true,
+ "network_used": true,
+ "files": {
+  "seen": 2,
+  "analysed": 2,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:03:34+00:00",
+ "wall_seconds": 14.13,
+ "cpu_seconds": 13.36,
+ "peak_memory_mb": 448.0,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 153,
+ "build": {
+  "outcome": "ok",
+  "first_error": null,
+  "environment_instantiated": true,
+  "package_loaded": true,
+  "tests_ran": true,
+  "tests_passed": true,
+  "instantiate_seconds": 2.8,
+  "resolve_seconds": 2.0,
+  "precompile_seconds": 0.5,
+  "manifest_reresolved": false,
+  "load_test_seconds": 11.2,
+  "test_seconds": 6.9,
+  "trace_compile_statements": 154,
+  "typer_status": {
+   "test_seconds": 6.9,
+   "methods": 36,
+   "method_instances": 75,
+   "tests": "passed",
+   "collect_seconds": 3.7,
+   "seconds": 11.1,
+   "mode": "f",
+   "load": "ok",
+   "julia": "1.13.4",
+   "static_inferences": 0
+  }
+ },
+ "types": {
+  "sites": 151,
+  "resolved": 126,
+  "abstract": 18,
+  "unreached": 7,
+  "resolved_static_only": 0,
+  "values_joined": 97,
+  "values_abstract": 12,
+  "values_ambiguous": 0,
+  "values_unmatched": 6,
+  "stages_joined": 98,
+  "stages_ambiguous": 2,
+  "stages_unmatched": 1,
+  "methods_ambiguous": 0,
+  "instantiations": 118,
+  "sites_executed": 144,
+  "sites_with_coverage_data": 151,
+  "share_resolved": 0.8344,
+  "share_abstract": 0.1192,
+  "share_unreached": 0.0464
+ },
+ "facts_validation": {
+  "lines": 154,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 151,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/petrkryslucsd__symrcm.jl/F/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

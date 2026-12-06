@@ -1,0 +1,46 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/gregdmeyer/iqpwn",
+ "commit": "4af51d684aa162e1d3e5a070a65365ac3b3d3e51",
+ "started": "2026-12-06T04:06:45+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 9,
+  "analysed": 9,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T04:06:45+00:00",
+ "wall_seconds": 0.1,
+ "cpu_seconds": 0.18,
+ "peak_memory_mb": 29.9,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 185,
+ "facts_validation": {
+  "lines": 186,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 176,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/gregdmeyer__iqpwn/P1/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

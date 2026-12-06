@@ -1,0 +1,43 @@
+{
+ "analyzer": {
+  "name": "julia-p0",
+  "version": "0.1.0",
+  "level": "P0"
+ },
+ "repo": "https://github.com/juliadata/csv.jl",
+ "commit": "b9d8f5e35343288c349f85c86f4b085578a8cf99",
+ "started": "2026-12-06T03:17:18+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "front_end": {
+  "name": "common-p0",
+  "exit": 0
+ },
+ "files": {
+  "seen": 34,
+  "analysed": 34,
+  "failed": 0
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:17:19+00:00",
+ "wall_seconds": 1.71,
+ "cpu_seconds": 1.5,
+ "peak_memory_mb": 29.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 4659,
+ "facts_validation": {
+  "lines": 4660,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 4625,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliadata__csv.jl/P0/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

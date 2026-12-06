@@ -1,0 +1,39 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "julia-typed",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "julia",
+ "level": "P3",
+ "repo": "https://github.com/juliaservices/structutils.jl",
+ "commit": "unknown",
+ "facts": "/home/user/research-work/pilot-runs/julia/juliaservices__structutils.jl/P3/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/julia/juliaservices__structutils.jl/P3/records.jsonl.gz",
+ "file_facts": 26,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [
+  "julia.additions.json: types entry ['NTuple{$N, $T}'] overrides the base table",
+  "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
+  "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
+ ],
+ "seconds": 0.184,
+ "sites_in": 423,
+ "records_out": 381,
+ "site_records": 381,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 2,
+  "R-UNIT-1": 5
+ },
+ "rejected": {
+  "no-sequence-operation": 31,
+  "R-EXCL-8": 11,
+  "R-EXCL-1": 2
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

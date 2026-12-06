@@ -1,0 +1,37 @@
+{
+ "engine_version": "1.1.0+2026-12-06.4726eeb08697",
+ "front_end": {
+  "name": "julia-syntax",
+  "version": "0.1.0",
+  "_lvl": "P0"
+ },
+ "language": "julia",
+ "level": "P1",
+ "repo": "https://github.com/ecojulia/simplesdmlayers.jl",
+ "commit": "unknown",
+ "facts": "/home/user/research-work/pilot-runs/julia/ecojulia__simplesdmlayers.jl/P1/facts.jsonl.gz",
+ "records": "/home/user/research-work/pilot-records/julia/ecojulia__simplesdmlayers.jl/P1/records.jsonl.gz",
+ "file_facts": 71,
+ "unreadable_lines": 0,
+ "unreadable": [],
+ "table_additions_log": [
+  "julia.additions.json: types entry ['NTuple{$N, $T}'] overrides the base table",
+  "julia.additions.json: operations entry ['findfirst', 'findnext'] overrides the base table",
+  "julia.additions.json: operations entry ['findlast', 'findprev'] overrides the base table"
+ ],
+ "seconds": 0.17,
+ "sites_in": 781,
+ "records_out": 764,
+ "site_records": 764,
+ "instantiation_records": 0,
+ "absorbed": {
+  "R-UNIT-5": 5
+ },
+ "rejected": {
+  "R-EXCL-8": 5,
+  "no-sequence-operation": 34
+ },
+ "internal_errors": 0,
+ "errors": [],
+ "duplicate_anchors": 0
+}

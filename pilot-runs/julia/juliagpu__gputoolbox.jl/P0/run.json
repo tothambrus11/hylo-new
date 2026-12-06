@@ -1,0 +1,43 @@
+{
+ "analyzer": {
+  "name": "julia-p0",
+  "version": "0.1.0",
+  "level": "P0"
+ },
+ "repo": "https://github.com/juliagpu/gputoolbox.jl",
+ "commit": "49bc1ecd78a0b327c0d2637357a681621158ea7b",
+ "started": "2026-12-06T03:19:16+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "front_end": {
+  "name": "common-p0",
+  "exit": 0
+ },
+ "files": {
+  "seen": 21,
+  "analysed": 21,
+  "failed": 0
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:19:16+00:00",
+ "wall_seconds": 0.2,
+ "cpu_seconds": 0.2,
+ "peak_memory_mb": 29.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 516,
+ "facts_validation": {
+  "lines": 517,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 495,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliagpu__gputoolbox.jl/P0/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}

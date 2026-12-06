@@ -1,0 +1,82 @@
+{
+ "analyzer": {
+  "name": "julia-p2",
+  "version": "0.1.0",
+  "level": "P2"
+ },
+ "repo": "https://github.com/juliaci/coveragetools.jl",
+ "commit": "466e3c32ecbf7191e152fe1277a6bc1568bf6f70",
+ "started": "2026-12-06T03:19:09+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 14,
+  "analysed": 14,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 5,
+  "error_nodes": 5,
+  "error_files": [
+   {
+    "path": "test/BustedPackage/src/error_after_first.jl",
+    "error_nodes": 1,
+    "lines": [
+     4
+    ]
+   },
+   {
+    "path": "test/BustedPackage/src/error_eof.jl",
+    "error_nodes": 1,
+    "lines": [
+     2
+    ]
+   },
+   {
+    "path": "test/BustedPackage/src/error_middle.jl",
+    "error_nodes": 1,
+    "lines": [
+     6
+    ]
+   },
+   {
+    "path": "test/BustedPackage/src/error_start.jl",
+    "error_nodes": 1,
+    "lines": [
+     1
+    ]
+   },
+   {
+    "path": "test/BustedPackage/src/parseerr.jl",
+    "error_nodes": 1,
+    "lines": [
+     7
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": null,
+ "ended": "2026-12-06T03:19:09+00:00",
+ "wall_seconds": 0.17,
+ "cpu_seconds": 0.18,
+ "peak_memory_mb": 30.7,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 0,
+ "candidate_facts": 180,
+ "facts_validation": {
+  "lines": 181,
+  "invalid": 0,
+  "first_error": null
+ },
+ "candidate_sites": 166,
+ "facts_file": "/home/user/research-work/pilot-runs/julia/juliaci__coveragetools.jl/P2/facts.jsonl.gz",
+ "engine_note": "facts only; the shared engine is run centrally (decision D-014)"
+}
