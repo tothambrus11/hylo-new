@@ -22,3 +22,9 @@
 {"task_id": "T86693106fdbc", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 12}
 {"task_id": "T4674b3d1b6ef", "status": "nosite", "minutes": 2, "notes": "TLS handler construction (external NIOSSL types, nil-coalescing); no candidate"}
 {"task_id": "T414d2bef12a7", "status": "labelled", "sites": 1, "undetermined": 2, "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 20, "notes": "taggedResponders[tag] = responder is a keyed Dictionary write (R-EXCL-1); findResponder(in:) calls are repository functions"}
+{"task_id": "T9640ec031950", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 12, "notes": "snapshot.appendSections/appendItems are UIKit snapshot methods receiving containers, not candidates"}
+{"task_id": "Tdd69b4a1d722", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T800ec066f002", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 25, "notes": "logger metadata dictionary literals and interpolations are not sites (R-EXCL-5); group.addTask/cancelAll are not sequence operations"}
+{"task_id": "T62c16ecea8af", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 5}
+{"task_id": "T465242f4bae6", "status": "labelled", "sites": 1, "undetermined": 2, "minutes": 12}
+{"task_id": "T0bd209af3790", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5, "notes": "print interpolation R-EXCL-5"}

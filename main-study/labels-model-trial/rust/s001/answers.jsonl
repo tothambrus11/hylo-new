@@ -44,3 +44,5 @@
 {"task_id":"S0e3ba320094","status":"nosite","rules":["R-EXCL-2","R-EXCL-7"],"minutes":2}
 {"task_id":"S15a0991b790","status":"nosite","rules":["R-EXCL-7"],"minutes":1}
 {"task_id":"S84a186c5bf0","status":"nosite","rules":["R-EXCL-7"],"minutes":1}
+{"task_id":"Sd3e44d22d25","status":"nosite","rules":[],"notes":"function signature with unimplemented!() body","minutes":1}
+{"task_id":"Sfd022d06bad","status":"labelled","sites":10,"undetermined":1,"minutes":30}

@@ -35,3 +35,7 @@
 {"task_id": "T813fa6acc7fa", "status": "nosite", "rules": ["R-SCOPE"], "minutes": 2, "notes": "cbp(sp) = sp.ends returns the container field itself: no traversal or positional access"}
 {"task_id": "T7b829700029d", "status": "labelled", "sites": 6, "undetermined": 16, "minutes": 30}
 {"task_id": "T9a0936683bc8", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 9}
+{"task_id": "T17b79e12deb1", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 12}
+{"task_id": "T4e51958a1af2", "status": "labelled", "sites": 2, "undetermined": 2, "minutes": 12}
+{"task_id": "Tb6df9fd52b24", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 18}
+{"task_id": "T8a6cd361957b", "status": "nosite", "rules": [], "minutes": 2, "notes": "impute!(data::AbstractArray{Missing}, imp) = data returns the argument itself: no traversal or positional access"}

@@ -27,3 +27,10 @@
 {"task_id":"Tb5f13ddabe4b","status":"nosite","rules":[],"minutes":1,"notes":"import and conditional-compilation directives only"}
 {"task_id":"T1fb8aff44417","status":"labelled","sites":2,"undetermined":0,"minutes":8}
 {"task_id":"T657c804fc2f1","status":"nosite","rules":[],"minutes":1,"notes":"imports, declarations and SwiftUI preview construction"}
+{"task_id":"T52a770701313","status":"nosite","rules":[],"minutes":2,"notes":"returns input.rawValue; no sequence candidate"}
+{"task_id":"T9fbb3790b6e8","status":"nosite","rules":[],"minutes":1,"notes":"UITableView reloadData only"}
+{"task_id":"Td478262de83d","status":"labelled","sites":0,"undetermined":2,"minutes":12}
+{"task_id":"T648146368794","status":"nosite","rules":["R-EXCL-3"],"minutes":3,"notes":"Package.swift target declarations: array literals only (code_role build)"}
+{"task_id":"Tc332f79b6bee","status":"nosite","rules":["R-EXCL-7"],"minutes":1,"notes":"call of repository function _baseLogString"}
+{"task_id":"Tf57d488ac0cb","status":"nosite","rules":[],"minutes":3,"notes":"imports, extension headers, MARK comments and closing braces only"}
+{"task_id":"Td92fd3d6e31e","status":"labelled","sites":7,"undetermined":0,"minutes":25}

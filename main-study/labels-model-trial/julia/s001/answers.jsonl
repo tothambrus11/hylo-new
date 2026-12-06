@@ -14,3 +14,6 @@
 {"task_id": "Sbef831264ed", "status": "labelled", "sites": 18, "undetermined": 0, "minutes": 45}
 {"task_id": "S022fd9da032", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 15}
 {"task_id": "Se616c9843f6", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 25}
+{"task_id": "S0e87af8dc9b", "status": "labelled", "sites": 7, "undetermined": 1, "minutes": 40}
+{"task_id": "S4ec678d070f", "status": "labelled", "sites": 1, "undetermined": 1, "minutes": 18}
+{"task_id": "S88f6ae7faac", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-6"], "minutes": 3}

@@ -17,3 +17,11 @@
 {"task_id": "Td05a0a40ae1e", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
 {"task_id": "Tc43e598d911a", "status": "nosite", "rules": [], "minutes": 1, "notes": "empty delegate method (comments only)"}
 {"task_id": "Te64f08980098", "status": "nosite", "rules": ["R-STATUS-1", "R-EXCL-2"], "minutes": 3, "notes": "pop() of a repository linked stack: optional-chained node pointer updates and a counter; _KSStack defines no iteration protocol or integer subscript, so no sequence candidate"}
+{"task_id": "T3ef18b0d7793", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 14}
+{"task_id": "T39272cf65d40", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
+{"task_id": "T93d1ed9ae653", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5}
+{"task_id": "T9571be2e3a07", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 1, "notes": "returns a string interpolation (R-EXCL-5)"}
+{"task_id": "T91532447bddb", "status": "nosite", "rules": ["R-EXCL-11", "R-EXCL-2", "R-EXCL-5"], "minutes": 4, "notes": "SwiftUI ForEach views (tables: not a sequence; unlisted third-party, R-EXCL-11); p.map on String? (pronoun(in:) returns String?, R-EXCL-2); string interpolation (R-EXCL-5)"}
+{"task_id": "T8b2db6d9feed", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 3}
+{"task_id": "Tf6cd099a521d", "status": "nosite", "rules": [], "minutes": 1, "notes": "property initializer closure configuring a UITableView; no sequence candidate"}
+{"task_id": "Tb93da0444bae", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}

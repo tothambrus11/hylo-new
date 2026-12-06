@@ -31,3 +31,10 @@
 {"task_id": "T08737e414e3c", "status": "labelled", "sites": 0, "undetermined": 10, "minutes": 15}
 {"task_id": "T97c25c0cce1e", "status": "labelled", "sites": 1, "undetermined": 2, "minutes": 12}
 {"task_id": "Tb6bd287d4465", "status": "labelled", "sites": 17, "undetermined": 0, "minutes": 35, "notes": "rand(...), ones(...), literals are constructions (R-EXCL-3); wsum/wsum! are repository functions; dot is excluded (R-EXCL-9)"}
+{"task_id": "T63f74dca3395", "status": "labelled", "sites": 3, "undetermined": 7, "minutes": 30}
+{"task_id": "Tf55a0fb2bcbf", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "Tcfddf599c5ba", "status": "labelled", "sites": 0, "undetermined": 3, "minutes": 10}
+{"task_id": "Te73d8e1a822d", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "line ranges hold docstrings and a struct declaration only"}
+{"task_id": "Tbcfda0747f4f", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 7}
+{"task_id": "T9af758749bef", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "OrderedDict(ps) resolves to a constructor defined in this repository (R-EXCL-7a), although the table lists OrderedDict as a collecting constructor"}
+{"task_id": "Tf186dc78ad8d", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "close!(c) forwards to the repository Wrapper.close; no candidate"}

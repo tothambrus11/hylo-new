@@ -1,3 +1,5 @@
 {"task_id": "T604bffa3bd3a", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-3", "R-EXCL-5"], "minutes": 3}
 {"task_id": "T5a0a9266cc64", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 10}
 {"task_id": "T4077916803cb", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 6}
+{"task_id": "T6cfe3f983ab5", "status": "labelled", "sites": 0, "undetermined": 6, "minutes": 18}
+{"task_id": "Tfab65e6dcca6", "status": "labelled", "sites": 4, "undetermined": 0, "minutes": 14}
