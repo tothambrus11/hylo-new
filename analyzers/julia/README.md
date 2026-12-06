@@ -300,7 +300,20 @@ package_loaded, tests_ran, tests_passed, instantiate_seconds, load_test_seconds,
 trace_compile_statements, typer_status}` and `types {sites, resolved, abstract, unreached, share_*, join counts,
 instantiations, sites_executed}`.
 
-## Results (2026-12-06; details in `conformance-results.md`, `pilot-runs/summary.md`, `pilot-runs/pairwise/`)
+## Results after the repair round (spec v2 corpus, engine 2.0.0+2026-12-06.fa4ee22d8619)
+
+- Conformance (166 idioms, `conformance-results.md`): P0 6, P1 7, P2 118, P3 121, F 123 passed; below P2 idioms fail for
+  want of types. Failing idioms P2-F: 37 engine rule or unemitted v2 fact, 6 traced engine issues (engine-issues.md
+  E10-E16), 2 level, 2 suspected expected-record errors, 1 IR gap, 1 by the D-023 generated-file rule (I99).
+- In-sample: P1 and P2 re-run on the 34 eligible pilot checkouts into `/home/user/research-work/pilot-runs-v2/julia/`
+  (69,048 P2 candidate sites, 0 invalid facts). With the frozen engine, receivers resolve to `site` for most candidates
+  (e.g. CSV.jl 2,945 site / 1,690 undetermined, topo_1D_PhC 1,809 / 132); `declaration_not_read` remains for receivers
+  declared in other files (P2 reads one file).
+- Main study: `main-study/runs/julia/`.
+- Not done: v2 facts `secondary`, `continues`, `drains`/`reslices`, `last_element_test`/`zero_test`, recursion exits,
+  `context.conditional`; dereference stages `*` do not arise in Julia (`r[]` is reported as a zero-argument subscript).
+
+## Results (pilot, 2026-12-06; details in `conformance-results.md`, `pilot-runs/summary.md`, `pilot-runs/pairwise/`)
 
 - Conformance (95 idioms): P0 1, P1 2, P2 89, P3 90, F 91 passed. Below P2 almost every idiom fails only because
   source classes are unknown without types (P1 agrees with the expected records on stages, kinds, consumption,

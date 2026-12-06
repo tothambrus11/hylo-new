@@ -1,0 +1,73 @@
+# Main-study walk, Julia (P1 and P2)
+
+Walked on 2026-12-06 (08:35-08:43 UTC; re-analysis with the final front end afterwards) by
+`analyzers/julia/run_units.py` over the Julia rows of `main-study/units.csv` (SHA-256 as in `sample/README.md`),
+following `sampling-plan.md` §4.3 and `pilot/run-protocol.md` §2. Front end `julia-syntax 0.2.0` (IR 2), analyzer
+`0.2.0`; facts only, the coordinator runs the engine (frozen `2.0.0+2026-12-06.fa4ee22d8619`) centrally. The full level
+was not run. Per-unit rows: `units-status.csv` (stratum, rank, outcome code, pin and its source, size, files and lines
+of Julia, code lines, vendored and generated shares, duplicate, fetch error, number among the stratum's OK units, full-arm
+flag from `sample/full-arm-slots.csv`, per level outcome, wall/CPU seconds, peak memory, candidate sites, skipped and
+failed files, function facts).
+
+## Counts per stratum
+
+| stratum | N_h | planned n_h | listed | processed | eligible (OK) | INEL-E12 | INEL-E4 | INEL-E3 | NR-clone (unreachable) | NR-size | eligible short of plan |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A|T1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |  |
+| A|T2 | 5 | 5 | 5 | 5 | 4 | 0 | 0 | 0 | 0 | 1 | 1 |
+| A|T3 | 7 | 5 | 7 | 5 | 5 | 0 | 0 | 0 | 0 | 0 |  |
+| A|T4 | 28 | 5 | 15 | 6 | 5 | 0 | 0 | 0 | 1 | 0 |  |
+| H1|T1 | 52 | 5 | 15 | 6 | 5 | 0 | 1 | 0 | 0 | 0 |  |
+| H1|T2 | 478 | 5 | 15 | 6 | 5 | 0 | 1 | 0 | 0 | 0 |  |
+| H1|T3 | 2649 | 17 | 51 | 25 | 17 | 0 | 7 | 0 | 1 | 0 |  |
+| H1|T4 | 2016 | 14 | 42 | 24 | 14 | 0 | 10 | 0 | 0 | 0 |  |
+| R|T1 | 100 | 5 | 20 | 6 | 5 | 0 | 1 | 0 | 0 | 0 |  |
+| R|T2 | 1108 | 9 | 36 | 9 | 9 | 0 | 0 | 0 | 0 | 0 |  |
+| R|T3 | 4962 | 29 | 116 | 30 | 29 | 0 | 1 | 0 | 0 | 0 |  |
+| R|T4 | 6201 | 34 | 136 | 40 | 34 | 0 | 6 | 0 | 0 | 0 |  |
+| TA | 25 | all (take-all) | 25 | 25 | 25 | 0 | 0 | 0 | 0 | 0 |  |
+| all | | 159 + take-all 25 | 484 | 188 | 158 | 0 | 27 | 0 | 2 | 1 | |
+
+Outcome codes: `OK` eligible and checked out; `INEL-E4` fewer than 300 lines of Julia after E7 (no unit failed E12 or
+E3); `NR-clone` unreachable after two attempts (the second at the end of the walk); `NR-size` source above 300 MB,
+recorded as not processed for size and replaced (deleted). Every non-take-all stratum reached its planned size except
+**A|T2** (listed whole, N_h = 5): rank 3 (`inphyt/covid19-italy-integrated-surveillance-data`, 316 MB) is size-capped
+and there is no reserve, so r_h = 4 (sample README: the inclusion probability formula holds with the observed r_h). The
+take-all stratum (25 units, including the pilot unit `juliadata/csv.jl`, `pilot_overlap = 1`) is complete. 188 units
+were processed for 184 planned (planned 159 + take-all 25; plan §4.3 expected 194).
+
+## Size, time, disk
+
+- 158 eligible units: 6,308 Julia files, 1,308,182 lines (971,164 in-scope code lines in analysed files); median
+  2,268 lines, largest 90,957. Vendored lines occur in 3 units (largest share 0.37), generated lines in 7 (largest 0.67).
+- Source-only checkouts kept for eligible units: 969 MB in `/home/user/research-work/main-units/julia/`; ineligible
+  and size-capped sources deleted; facts and run.json: 36 MB in `/home/user/research-work/main-runs/julia/`.
+- Fetching: 137 s in total; P1+P2 (one pass): 690 s in total, median 0.6 s, largest 86 s (DataFrames.jl), peak memory
+  162 MB. 186,580 P2 candidate sites, 60,161 function facts. P2 outcome `ok` 156, `partial` 2 (one file each fell back
+  to the lexical front end after a Python recursion-depth error: `juliacloud/lazyjson.jl` test/runtests.jl,
+  `klausc/resourcebundles.jl` src/locale_iso_data.jl); 13 files were not analysed under the D-023 rules (size cap,
+  generated, data-like), listed per unit in run.json `skipped_files`. No unit hit the 5-minute limit.
+- 85 OK units carry the full-arm flag (non-take-all: slot of their OK number selected; take-all: `full_arm_provisional`).
+
+## Deviations and decisions
+
+1. **Pins.** Rows the URL check had not reached carry no provisional pin; their pin is the remote HEAD at walk time
+   (`git ls-remote`), recorded with `pin_source`.
+2. **Fetching** is `git init` + `git fetch --depth 1 <url> <pin>` + checkout of FETCH_HEAD (GitHub tarballs are not
+   reachable here); submodules not fetched, LFS objects not smudged; `.git` removed afterwards.
+3. **E10 / unreachable**: a failed fetch is replaced at once and retried once at the end of the walk (about a minute
+   later, not 24 h); both failing units (a data.4tu.nl dataset URL that is not a git repository, and a deleted/private
+   GitHub repository) failed twice. No unit became reachable at the retry, so no surplus unit arose.
+4. **E3** compares a unit with units found eligible earlier in this walk (strata processed concurrently in batches;
+   within a batch in `units.csv` order, then rank); pilot units are not compared (D-026 excludes them from the frame).
+   E1 not tested.
+5. **E7/E4** use the pilot's definitions (all lines of `.jl` files; vendored/generated by the shared engine's context
+   rules on path and head comments); the D-023 file skips (size cap, data-like) do not change eligibility. Code lines are
+   reported in addition.
+6. **Batches never overshoot**: a stratum that needs k more units processes at most its next k ranks, so no unit was
+   processed beyond the walk.
+7. **Front-end changes during the walk**: the first batch was analysed while three v2 facts (creation lengths, worklist
+   condition, guards) and later two small fixes (Pair arguments, `element_is_reference`) were being added; every OK unit
+   was then re-analysed from its kept source at the same pin (`run_units.py --reanalyse`), so all facts in main-runs
+   come from the final front end.
+8. P1 facts are the P2 pass filtered to level P1 (one parse; run.json `shared_pass` says so; times are the shared pass's).

@@ -99,8 +99,14 @@ def extract(repo, level, sem=None, files=None, only=None, log=None, max_file_byt
                     out[L].append(ff)
                 continue
             size = os.path.getsize(os.path.join(repo, rel))
-            if data is not None:
+            late = deadline is not None and time.time() > deadline
+            if data is not None and not late:
                 ff = file_fact(rel, data, included_by.get(rel), in_submodule(rel, subs))
+            elif data is not None:
+                # past the deadline: lexical file fact only (no parse), so that the remaining files are recorded fast
+                ff = {"fact": "file", "path": rel, "language": "cpp", "lvl": "P0",
+                      "head_comments": FC.head_comments_lexical(data), "is_submodule": in_submodule(rel, subs),
+                      "included_by": sorted(included_by.get(rel, [])), "sibling_templates": []}
             else:
                 ff = {"fact": "file", "path": rel, "language": "cpp", "lvl": "P0", "head_comments": [],
                       "is_submodule": in_submodule(rel, subs), "included_by": sorted(included_by.get(rel, [])),

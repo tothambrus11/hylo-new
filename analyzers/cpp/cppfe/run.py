@@ -188,7 +188,7 @@ def main(argv=None):
         elif a.level in ("P1", "P2"):
             from cppfe.facts import extract, write
             lv = [a.level] + ([a.also_level] if a.also_level and a.also_level != a.level else [])
-            byl, fstats = extract(repo, a.level, levels=lv, deadline=start + a.time_limit - 15)
+            byl, fstats = extract(repo, a.level, levels=lv, deadline=start + a.time_limit - 40)
             facts = byl[a.level]
             write(facts, facts_path)
             meta["network"]["note"] = "no network access; no project code run"
@@ -214,7 +214,7 @@ def main(argv=None):
                                  "tus_fatal": sstats["tus_fatal"], "headers_parsed_alone": sstats["headers_parsed_alone"],
                                  "timed_out": sstats["timed_out"], "clang_tidy_runs": sstats["tidy_runs"]}
                 meta["network"]["note"] = "no network access; no project code run; no dependency fetched"
-                facts, fstats = extract(repo, "P3", sem, deadline=start + a.time_limit - 15)
+                facts, fstats = extract(repo, "P3", sem, deadline=start + a.time_limit - 40)
                 meta["time_limit_seconds"] = a.time_limit
                 meta["files_compiled"] = sorted(sem.compiled_files()) if hasattr(sem, "compiled_files") else None
             else:
