@@ -23,22 +23,21 @@ jobs:
       max-parallel: 5
       matrix:
         unit:
-          - {key: vapor__http, url: "https://github.com/vapor/http", sha: 3e49ea0b7c16ee0e0985babff9659d467d4f59fd}
-          - {key: allaboutapps__fetch, url: "https://github.com/allaboutapps/fetch", sha: 3d3adacc353637828cc7791338309850ce029f33}
-          - {key: layoutbox__pinlayout, url: "https://github.com/layoutbox/pinlayout", sha: 72f5300042618340df21500f6c4ce71bb78b93e1}
-          - {key: maustinstar__swiftui-drawer, url: "https://github.com/maustinstar/swiftui-drawer", sha: 6d22f5c1362bfa71f2915c28aebba343b9243363}
-          - {key: aguilarpgc__timelapse, url: "https://github.com/aguilarpgc/timelapse", sha: 3150a438d45ea056d72211e3f595197e095f673c}
-          - {key: ipavlidakis__code-measure-kit, url: "https://github.com/ipavlidakis/code-measure-kit", sha: fa51601449f8bd8d696a5d3d2ebc3cbad238be7f}
-          - {key: william-weng__wwswiftui_charts, url: "https://github.com/william-weng/wwswiftui_charts", sha: a9d7ea9ac7d6c1aa731d73f50d4753a117c38932}
-          - {key: exelban__stats, url: "https://github.com/exelban/stats", sha: 88da8658ed1faaa39516fc8d082ff33ab46443fc}
-          - {key: superhighfives__pika, url: "https://github.com/superhighfives/pika", sha: 5fd0f680ef3c9c3a5c9b7c8f7fc634a2aa923603}
-          - {key: oblador__hush, url: "https://github.com/oblador/hush", sha: 2e96f4f7cde66ecf12f27c75b2c4cd5e64708728}
-          - {key: nathantannar4__parse-dashboard-for-ios, url: "https://github.com/nathantannar4/parse-dashboard-for-ios", sha: 73a11300dad0167f8cb799e2e471744b2d7c0286}
-          - {key: chadkeck__natural-language-clock, url: "https://github.com/chadkeck/natural-language-clock", sha: 0b5b0d9f5004857e48af6d887f118f2573a9c674}
-          - {key: instant-solutions__istimeline, url: "https://github.com/instant-solutions/istimeline", sha: 4c4b8ca7d15288cea38c31eb77e48226d1765a99}
-          - {key: marcosgriselli__easytransitions, url: "https://github.com/marcosgriselli/easytransitions", sha: 7620959e77d28adae3267d19fe56da4911ccfc2c}
-          - {key: zi0p4tch0__collectionviewlayouttolayouttransitions, url: "https://github.com/zi0p4tch0/collectionviewlayouttolayouttransitions", sha: 41148a2f3519c37ffc6b720a1bbc34145a4cb416}
-          - {key: pujiaxin33__jxbottomsheetview, url: "https://github.com/pujiaxin33/jxbottomsheetview", sha: 7bc7ef4b24c0afff445bc74fd8933a56c7db6540}
+          - {key: ronatory__nsurlsession, url: "https://github.com/ronatory/nsurlsession", sha: 24357cb62733c762586be9c522ba7db47f3acfa5}
+          - {key: anthonyh93__nhltracker, url: "https://github.com/anthonyh93/nhltracker", sha: 8aa3516d310dbd7182585a2e23ccf49ddf54d8a7}
+          - {key: gaelfoppolo__analyticem, url: "https://github.com/gaelfoppolo/analyticem", sha: e11d43f4a31457a3dfe08f3cca929d604a483cd7}
+          - {key: starsoft4u__servicelane_swift, url: "https://github.com/starsoft4u/servicelane_swift", sha: a424cbc1ae7e4636f3d2fd57e2cb6cd0bc0bf166}
+          - {key: combinecommunity__combinecocoa, url: "https://github.com/combinecommunity/combinecocoa", sha: 7300c75ff9e072aa7fd0fccefcc88f74aae9bf56}
+          - {key: zoetic-zephyr__pika-park, url: "https://github.com/zoetic-zephyr/pika-park", sha: 770a6e0b3faab61b2726c3b5e0504ffb67a8d656}
+          - {key: natashatherobot__watchconnectivityapplicationcontextdemo, url: "https://github.com/natashatherobot/watchconnectivityapplicationcontextdemo", sha: 8fa0238b21ecb68c51eba717694057fbed5e4889}
+          - {key: pointfreeco__xctest-dynamic-overlay, url: "https://github.com/pointfreeco/xctest-dynamic-overlay", sha: d9308ad679143c26a30dec52daefe82f54af2b82}
+          - {key: kodelit__userdefaultpropertywrapper, url: "https://github.com/kodelit/userdefaultpropertywrapper", sha: 5e64c71ce9993434122386660a0b40aaa88f1af2}
+          - {key: onekapisch__easy-write, url: "https://github.com/onekapisch/easy-write", sha: cdf63d4985b138a6a1fe39aaa77765817ff13294}
+          - {key: phimage__customsegue, url: "https://github.com/phimage/customsegue", sha: daccb44e1e5f10098421aaee5ac129a3746aa1cd}
+          - {key: masashi-sutou__formcell, url: "https://github.com/masashi-sutou/formcell", sha: a6d0ec2e381a42d7b87e87a448b391e3d3f034fd}
+          - {key: aaron-a__project-rainman, url: "https://github.com/aaron-a/project-rainman", sha: 3385addf6a565e01d034acaf21bc30563a605854}
+          - {key: stanfordspezi__spezifirebase, url: "https://github.com/stanfordspezi/spezifirebase", sha: c016500c9d8c1b1d0ed92d9f79b411bab740a320}
+          - {key: mateusmaso__classic-ui-kit, url: "https://github.com/mateusmaso/classic-ui-kit", sha: b86c4e9d3848f8c598e6519c8a0dd1715ab52c95}
     steps:
       - uses: actions/checkout@v7
       - name: F front end
