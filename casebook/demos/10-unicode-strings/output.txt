@@ -8,4 +8,10 @@
 ## Swift: instructions executed inside each operation (valgrind callgrind, deterministic)
    n          Character offset n/4   utf8 offset n/2        utf16 count+offset (1st)     utf16 offset (2nd)           String.count       utf8.count
    10000      752517                 232                    425759                 808                    1780960                182                   
-   100000     7502517                232                   
+   100000     7502517                232                    4205062                920                    17800960               182                   
+   1000000    75002517               232                    42053326               1144                   178000960              182                   
+## Rust: instructions executed inside each operation (callgrind)
+   n          chars().nth(n/3)       byte slice at mid boundary   chars().count()        len()
+   10000      3695                   25                     9787                   5                     
+   100000     35301                  25                     97162                  5                     
+   1000000   
