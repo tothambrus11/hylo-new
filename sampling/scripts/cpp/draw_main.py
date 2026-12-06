@@ -13,8 +13,9 @@ Steps
 1. Units: registry packages are aggregated to repository units by canonical URL
    (union_frame.py); D_i = distinct (registry, dependent) pairs over the unit's
    packages, dependents with the same repository owner excluded (design 1.3).
-2. Pre-rules: pilot units removed by canonical URL (every row of pilot/units.csv and
-   of sampling/pilot-sample/*.csv); E11; E1 (fork flag); E5 (last push before
+2. Pre-rules: processed pilot units (the 160 rows of pilot/units.csv, D-026) removed by
+   canonical URL, except that a pilot unit falling in the take-all stratum stays as a
+   certainty unit with pilot_overlap = 1; E11; E1 (fork flag); E5 (last push before
    2011-09-01); E6-v2 on repository and package NAMES only (D-008); language screen
    (D-010): positive other-language and C labels out, unknown language to U. Where
    sources declare both C and C++ (72 union units, e.g. zlib: Spack cxx, Conan C-only),
@@ -139,8 +140,11 @@ def main():
     for u in units.values():
         d = u["domain"]
         if u["unit_key"] in pilot:
-            excl[(d, "PILOT")] += 1
-            continue
+            if d == "R":
+                u["pilot_overlap"] = 1   # kept only if it falls in the take-all stratum (D-026)
+            else:
+                excl[(d, "PILOT")] += 1
+                continue
         if u["unit_key"] in E11:
             excl[(d, "E11")] += 1
             continue
@@ -173,10 +177,18 @@ def main():
             break
     K = min(K50, CAP_K)
     take = R[:K]
+    # D-026: processed pilot units stay in the take-all stratum (flagged); elsewhere excluded
+    pilot_in_take = [u["unit_key"] for u in take if u.get("pilot_overlap")]
+    for u in R[K:]:
+        if u.get("pilot_overlap"):
+            excl[("R", "PILOT")] += 1
+    elig = [u for u in elig if not (u.get("pilot_overlap") and u["unit_key"] not in {t["unit_key"] for t in take})]
+    R = [u for u in R if not (u.get("pilot_overlap") and u["unit_key"] not in {t["unit_key"] for t in take})]
     take_share = sum(u["D"] for u in take) / Dtot
     take_keys = {u["unit_key"] for u in take}
     print(f"# take-all: R repository units {len(R)}, total D {Dtot}, K50 {K50}, cap {CAP_K}, K {K}, "
           f"share of D {take_share:.3f}, largest unit share {R[0]['D'] / Dtot:.3f}", file=sys.stderr)
+    print(f"# take-all units that were processed pilot units (pilot_overlap=1): {pilot_in_take}", file=sys.stderr)
     # ---- tiers and strata
     for u in elig + unknown:
         u["s"] = u["stars"] or 0

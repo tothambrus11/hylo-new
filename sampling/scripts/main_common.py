@@ -43,16 +43,12 @@ def e6_name(*names):
 
 
 def pilot_keys():
-    """Every unit of pilot/units.csv and every row processed in the pilot walk
-    (all rows of sampling/pilot-sample/*.csv, including INEL and check rows)."""
+    """Units the pilot processed: the 160 rows of pilot/units.csv (decision D-026).
+    Units that appeared only in provisional or reserve draws are not excluded."""
     keys = set()
-    paths = [os.path.join(ROOT, "pilot", "units.csv")]
-    ps = os.path.join(ROOT, "sampling", "pilot-sample")
-    paths += [os.path.join(ps, f) for f in sorted(os.listdir(ps)) if f.endswith(".csv")]
-    for p in paths:
-        for r in csv.DictReader(open(p, newline="", encoding="utf-8")):
-            k = r.get("unit_key") or ""
-            keys.add(canon(k) if k.startswith("http") else k)
+    for r in csv.DictReader(open(os.path.join(ROOT, "pilot", "units.csv"), newline="", encoding="utf-8")):
+        k = r.get("unit_key") or ""
+        keys.add(canon(k) if k.startswith("http") else k)
     keys.discard("")
     return keys
 
@@ -112,6 +108,7 @@ def write_stratum_rows(units, lang, dom, stratum, N_h, n_h, fsha, extra_fields, 
         }
         for k in extra_fields:
             r[k] = u.get(k, "")
+        r["pilot_overlap"] = u.get("pilot_overlap", 0)
         rows.append(r)
     return rows
 
@@ -120,6 +117,6 @@ def write_csv(path, rows, extra_fields):
     for i, r in enumerate(rows, 1):
         r["draw_order"] = i
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=CORE + extra_fields, extrasaction="ignore")
+        w = csv.DictWriter(fh, fieldnames=CORE + ["pilot_overlap"] + extra_fields, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)

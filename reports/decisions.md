@@ -384,3 +384,27 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
   systematic draw, so that an ineligible unit can be replaced by the next one;
   domain balance is checked after the draw. Swift dependents are not filtered by
   owner (recorded in the bias register). The main seed is `MAIN-2026-12-06`.
+
+## D-027 The primary population excludes repositories created after mid-2022 outside registries
+
+- **Decision.** In every language the primary frame is the general registries, the
+  domain catalogues, the application sources and the 2022 host-level snapshot. The
+  sample of repositories created from July 2022 to September 2025 (H2) is a
+  supplementary stratum for C++ only; it is labelled, reported on its own and used
+  in a sensitivity analysis.
+- **Evidence.** Resolving 1,000 creation events took about an hour and yielded 18
+  eligible C++ units, 2 Rust, 3 Swift and 0 Julia. A primary population has to be
+  defined the same way in all four languages. In C++ the estimated eligible size of
+  H2 is about 3.1 million repositories, roughly nine times the star-gated snapshot,
+  so 18 units would carry most of the per-repository weight and decide the C++
+  estimate with an interval too wide to read.
+- **Rejected.** Extending H2 until it supports its own estimate (about 55 lookups
+  per eligible unit, and still infeasible for Julia); including it for C++ only in
+  the primary estimate (breaks comparability).
+- **Stated limit.** The per-repository estimates describe registries, catalogues,
+  application lists and host repositories that existed by mid-2022 with at least
+  one star. The unstarred and recent long tail, which in C++ is most repositories
+  by count, is outside the primary population.
+- **Also accepted.** When registries disagree on whether a unit is C or C++, the
+  host's language label decides (72 units; otherwise C libraries such as zlib top
+  the C++ take-all stratum); a C-labelled check sample estimates the loss.
