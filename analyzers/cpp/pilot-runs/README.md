@@ -1,4 +1,8 @@
-# Pilot runs of the C++ analyzers (2026-12-06)
+# Trial runs of the C++ analyzers before the pilot (2026-12-06)
+
+**Superseded for the pilot**: the protocol run of all 41 C++ units is summarised in `pilot/runs/cpp/`
+(scripts `checkout_units.py`, `pilot_cpp.py`, `summarize_pilot.py` here; environment in `../build-env.md`). The
+files below are the first four-unit trial with front end 0.1.0, before the package list existed.
 
 Four C++ units of `pilot/units.csv`, chosen to differ in build system and style, each run end to
 end at every level with `run_pilot.sh` (records and facts in

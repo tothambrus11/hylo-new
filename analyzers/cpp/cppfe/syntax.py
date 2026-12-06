@@ -3772,6 +3772,12 @@ class Extractor:
         return out
 
     def derivation(self, a, pnames, f):
+        r = self._derivation(a, pnames, f)
+        if r is not None and "k" in r[0] and r[0]["k"] is None:
+            return {"kind": "other"}, r[1]      # a non-integer literal offset (e.g. 1.0f)
+        return r
+
+    def _derivation(self, a, pnames, f):
         a = strip_parens(a)
         cp = self.call_parts(a)
         if cp is not None and cp["syntax"] == "method":

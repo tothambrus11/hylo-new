@@ -66,7 +66,13 @@ def main():
                 o[f"{L}_files_seen"] = m.get("files_seen")
                 o[f"{L}_files_analysed"] = m.get("files_analysed")
                 o[f"{L}_files_failed"] = m.get("files_failed")
-                o[f"{L}_candidate_sites"] = m.get("candidate_facts")
+                cs = m.get("candidate_facts")
+                gz = os.path.join(a.out, s["slug"], L, "facts.jsonl.gz")
+                if cs is None and os.path.exists(gz):
+                    import gzip
+                    with gzip.open(gz, "rt") as fz:
+                        cs = sum(1 for line in fz if '"fact":"site"' in line or '"fact": "site"' in line)
+                o[f"{L}_candidate_sites"] = cs
                 fv = m.get("facts_validation") or {}
                 invalid += fv.get("invalid", 0) or 0
                 if m.get("wall_seconds") is not None:
