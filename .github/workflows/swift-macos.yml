@@ -1,0 +1,33 @@
+name: Research (Swift on macOS)
+# Runs only on the research branch, and only when the CI inputs change, so that
+# ordinary documentation commits do not spend runner time.
+on:
+  push:
+    branches:
+      - claude/collection-usage-research
+    paths:
+      - ".github/workflows/swift-macos.yml"
+      - "ci/swift/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-swift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain facts
+        run: |
+          sw_vers
+          swift --version
+          xcodebuild -version
+          xcrun --show-sdk-path
+          sysctl -n hw.ncpu hw.memsize
+          df -h / | tail -1
+          ls /Applications | grep -i xcode || true

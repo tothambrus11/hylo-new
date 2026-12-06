@@ -1,0 +1,14 @@
+# Bulk data, clones and build products live outside the repository
+# (/home/user/research-work). These patterns are a safety net.
+*.tar.gz
+*.zip
+*.sqlite
+*.db
+*.parquet
+__pycache__/
+*.pyc
+target/
+build/
+.build/
+node_modules/
+.DS_Store
