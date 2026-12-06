@@ -106,7 +106,7 @@ class LoopB:
                 L["element"] = {"names": names, "binding": "destructure" if destr else "value"}
             for ch in node.children:
                 if ch.type == "where_clause":
-                    L["x_where_clause"] = True
+                    L["header_filter"] = True
                     wexpr = [c for c in ch.children if c.is_named and c.type != "where_keyword"]
                     if wexpr:
                         cond_expr = ff.b.build(wexpr[0])

@@ -203,7 +203,7 @@ def main(argv=None):
                 else:
                     sem, sstats, info = semantic.f_semantics(repo, os.path.join(work, "fbuild"), log, timeout=a.build_timeout,
                                                              jobs=a.jobs, run_tidy=not a.no_tidy, c_for_index=cfi,
-                                                             keep_build=a.keep_build, registry=a.registry,
+                                                             keep_build=True, registry=a.registry,
                                                              packages=a.packages, extract_budget=a.extract_budget)
                 meta["executed_project_code"] = bool(info.get("executed_project_code"))
                 meta["build"] = {"outcome": info.get("outcome", "other"), "first_error": info.get("first_error"),
@@ -227,6 +227,14 @@ def main(argv=None):
                                            "itself is not monitored, only declared fetching is reported"}
                 if info.get("outcome") in ("ok", "partial") or a.compile_db:
                     facts, fstats = extract(repo, "F", sem, only=sem.covered)
+                if not a.compile_db and not a.keep_build:
+                    # the copy is kept until extraction (lambda instantiations are read from it), then deleted
+                    for dd in (info.get("build"), info.get("src"), os.path.join(work, "fbuild")):
+                        if dd:
+                            shutil.rmtree(dd, ignore_errors=True)
+                    meta["build"]["build_tree_deleted"] = True
+                if info.get("outcome") in ("ok", "partial") or a.compile_db:
+                    pass
                 else:
                     # no build, no full analysis: F records exist only where the project builds
                     facts, fstats = [{"fact": "run", "ir_version": "1",

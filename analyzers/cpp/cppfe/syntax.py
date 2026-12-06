@@ -739,6 +739,85 @@ class Extractor:
             return {"canonical": "const char*", "element": "char", "via": "literal", "lvl": "P2"}
         return None
 
+    def enclosing_named_function(self, f):
+        while f is not None and f.kind == "lambda":
+            f = f.parent
+        return f
+
+    def lambda_entry(self, lam_node, f):
+        """The compiler's instantiated view of a lambda (sem.lambda_info), keyed by the lambda's '['."""
+        g = self.enclosing_named_function(f)
+        if g is None or self.sem is None or not hasattr(self.sem, "lambda_info"):
+            return None
+        info = self.sem.lambda_info(self.path, g.name)
+        return info.get((lam_node.start_point[0] + 1, lam_node.start_point[1] + 1))
+
+    def lambda_param_type(self, decl):
+        """P3/F: the type a generic lambda's parameter was instantiated with (one instantiation only)."""
+        lf = decl.func
+        if lf is None or lf.kind != "lambda":
+            return None
+        ent = self.lambda_entry(lf.node, lf)
+        if not ent:
+            return None
+        ts = ent["params"].get(decl.name) or []
+        if len(ts) != 1:
+            return None
+        c = T.clean_compiler_spelling(ts[0])
+        out = {"canonical": c, "spelled": T.squash(ts[0])}
+        el = T.element_of(c)
+        if el:
+            out["element"] = el
+        return out
+
+    PASS_ELEMENT = {"filter", "take", "drop", "reverse", "common", "all", "as_const", "stride", "take_while",
+                    "drop_while", "ref", "owning", "as_rvalue"}
+
+    def element_through_chain(self, n, values, depth):
+        """P3/F: element type of a view pipeline, from its source's element type and the compiler's result
+        types of transform closures (range_value_t of the views in the table's adaptor rows)."""
+        if n is None or depth > 12:
+            return None
+        st = self._raw_stage(n)
+        if st is None:
+            if n.type == "identifier":
+                d = self.lookup(self.t(n), n.start_byte, self.func_at(n))
+                if d is None:
+                    return None
+                tfs = []
+                if self.p2:
+                    tf = self.declared_type_fact(d)
+                    if tf:
+                        tfs.append(tf)
+                if self.sem is not None and d.kind != "field":
+                    ti = self.sem.decl_type(self.path, d.line, d.col)
+                    if ti:
+                        tfs.append(ti)
+                for tf in tfs:
+                    if tf.get("element"):
+                        return tf["element"]
+                if d.init is not None:
+                    return self.element_through_chain(strip_parens(d.init), values, depth + 1)
+            return None
+        name = st["name"]
+        src = st.get("receiver")
+        if src is None and st.get("args"):
+            src = st["args"][0]
+        if name in self.PASS_ELEMENT:
+            return self.element_through_chain(strip_parens(src), values, depth + 1)
+        if name == "transform" and st["syntax"] in ("pipe", "call"):
+            lam = None
+            for a in st.get("args", []):
+                a = strip_parens(a)
+                if a is not None and a.type == "lambda_expression":
+                    lam = a
+            if lam is None:
+                return None
+            ent = self.lambda_entry(lam, self.func_at(lam) and self.func_of_node.get(self.key(lam)) or self.func_at(lam))
+            if ent and len(ent["returns"]) == 1:
+                return T.clean_compiler_spelling(ent["returns"][0])
+        return None
+
     def literal_type(self, a):
         a = strip_parens(a)
         if a is None:
@@ -799,6 +878,8 @@ class Extractor:
                 if st is None and node is not None:
                     st = self.sem.expr_type(self.path, node.start_point[0] + 1, node.start_point[1] + 1,
                                             node.end_point[0] + 1, node.end_point[1] + 1)
+                if st is None and decl is not None and decl.kind == "closure_param":
+                    st = self.lambda_param_type(decl)
                 if st is not None:
                     tf = {"canonical": st["canonical"], "via": "compiler", "lvl": self.tlvl}
                     if st.get("spelled"):
@@ -812,6 +893,11 @@ class Extractor:
                     elif st.get("dependent"):
                         tf["x_dependent"] = True
                     out.append(tf)
+                    if not tf.get("element") and decl is not None and decl.init is not None:
+                        el = self.element_through_chain(strip_parens(decl.init), values, 0)
+                        if el:
+                            out.append({"canonical": st["canonical"], "element": el, "via": "inference",
+                                        "lvl": self.tlvl})
             except Exception as e:      # semantic lookups never abort a file
                 self.errors.append(f"sem: {e}")
         return out
@@ -1228,7 +1314,7 @@ class Extractor:
             for root in self.chain_roots_in(f.body):
                 if self.key(root) not in self.site_of_node:
                     self.site_of_node[self.key(root)] = self.new_id("C")
-                    self.chain_roots.append((root, f))
+                    self.chain_roots.append((root, self.func_at(root) or f))   # lambda bodies: the lambda's scope
         self.recursions = []
         for f in funcs:
             if f.kind == "lambda" or f.body is None:
@@ -1685,6 +1771,8 @@ class Extractor:
         stage["arity"] = len([a for a in st.get("args", []) if a is not None])
         pass
         self.stage_decl(stage, name_node)
+        if self.sem is not None and st["syntax"] in ("pipe", "call", "method"):
+            self.stage_result_type(stage, n)
         stages.append(stage)
         # closures: element_of for parameters (filled after the stage index is known)
         return f"stage:{len(stages) - 1}"
@@ -1707,6 +1795,28 @@ class Extractor:
             nm = stage["name"]
             if (self.using_std or nm in self.using_names) and nm in self.tab.op_names and nm not in self.defined_functions:
                 stage["decl"] = {"qualified": "std::" + nm, "origin": "std", "lvl": "P2"}
+
+    def stage_result_type(self, stage, n):
+        """P3/F: the type of the stage's result and, for views, its element type (R-ORDER-2 reads it)."""
+        try:
+            ti = self.sem.expr_type(self.path, n.start_point[0] + 1, n.start_point[1] + 1, n.end_point[0] + 1,
+                                    n.end_point[1] + 1)
+        except Exception:
+            ti = None
+        el = (ti or {}).get("element")
+        via = "compiler"
+        if not el:
+            el = self.element_through_chain(n, None, 0)
+            via = "inference" if el else via
+        rt = dict(stage.get("result_type") or {})
+        if ti and not rt.get("canonical"):
+            rt["canonical"] = ti["canonical"]
+        if el:
+            rt["element"] = el
+        if rt:
+            rt["via"] = via if el and via == "inference" else rt.get("via", "compiler")
+            rt["lvl"] = self.tlvl
+            stage["result_type"] = rt
 
     def lvalue_mode(self, n):
         p = n.parent

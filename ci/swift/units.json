@@ -1,10 +1,85 @@
 {
- "note": "Pilot units (pilot/units.csv, language swift) that need an Apple platform (decision D-009), run at level F on macOS by swift-analyzer-ci.yml. Pins are units.csv head_sha.",
+ "note": "Pilot phase-2 Swift units that are eligible and need an Apple platform (D-009), run at level F on macOS by swift-analyzer-ci.yml. Pins = pilot/units.csv head_sha.",
  "units": [
-  {"key": "swiftui-drawer", "url": "https://github.com/maustinstar/swiftui-drawer", "sha": "6d22f5c1362bfa71f2915c28aebba343b9243363"},
-  {"key": "timelapse", "url": "https://github.com/aguilarpgc/timelapse", "sha": "3150a438d45ea056d72211e3f595197e095f673c"},
-  {"key": "staterestorationdemo", "url": "https://github.com/shagedorn/staterestorationdemo", "sha": "6f1348e675d0de2d2b75897d8dd5d12159159138"},
-  {"key": "time", "url": "https://github.com/dreymonde/time", "sha": "999a19b07607bdfc8f02ddba2275054f1b612984"},
-  {"key": "istimeline", "url": "https://github.com/instant-solutions/istimeline", "sha": "4c4b8ca7d15288cea38c31eb77e48226d1765a99"}
+  {
+   "key": "vapor__http",
+   "url": "https://github.com/vapor/http",
+   "sha": "3e49ea0b7c16ee0e0985babff9659d467d4f59fd"
+  },
+  {
+   "key": "allaboutapps__fetch",
+   "url": "https://github.com/allaboutapps/fetch",
+   "sha": "3d3adacc353637828cc7791338309850ce029f33"
+  },
+  {
+   "key": "layoutbox__pinlayout",
+   "url": "https://github.com/layoutbox/pinlayout",
+   "sha": "72f5300042618340df21500f6c4ce71bb78b93e1"
+  },
+  {
+   "key": "maustinstar__swiftui-drawer",
+   "url": "https://github.com/maustinstar/swiftui-drawer",
+   "sha": "6d22f5c1362bfa71f2915c28aebba343b9243363"
+  },
+  {
+   "key": "aguilarpgc__timelapse",
+   "url": "https://github.com/aguilarpgc/timelapse",
+   "sha": "3150a438d45ea056d72211e3f595197e095f673c"
+  },
+  {
+   "key": "ipavlidakis__code-measure-kit",
+   "url": "https://github.com/ipavlidakis/code-measure-kit",
+   "sha": "fa51601449f8bd8d696a5d3d2ebc3cbad238be7f"
+  },
+  {
+   "key": "william-weng__wwswiftui_charts",
+   "url": "https://github.com/william-weng/wwswiftui_charts",
+   "sha": "a9d7ea9ac7d6c1aa731d73f50d4753a117c38932"
+  },
+  {
+   "key": "exelban__stats",
+   "url": "https://github.com/exelban/stats",
+   "sha": "88da8658ed1faaa39516fc8d082ff33ab46443fc"
+  },
+  {
+   "key": "superhighfives__pika",
+   "url": "https://github.com/superhighfives/pika",
+   "sha": "5fd0f680ef3c9c3a5c9b7c8f7fc634a2aa923603"
+  },
+  {
+   "key": "oblador__hush",
+   "url": "https://github.com/oblador/hush",
+   "sha": "2e96f4f7cde66ecf12f27c75b2c4cd5e64708728"
+  },
+  {
+   "key": "nathantannar4__parse-dashboard-for-ios",
+   "url": "https://github.com/nathantannar4/parse-dashboard-for-ios",
+   "sha": "73a11300dad0167f8cb799e2e471744b2d7c0286"
+  },
+  {
+   "key": "chadkeck__natural-language-clock",
+   "url": "https://github.com/chadkeck/natural-language-clock",
+   "sha": "0b5b0d9f5004857e48af6d887f118f2573a9c674"
+  },
+  {
+   "key": "instant-solutions__istimeline",
+   "url": "https://github.com/instant-solutions/istimeline",
+   "sha": "4c4b8ca7d15288cea38c31eb77e48226d1765a99"
+  },
+  {
+   "key": "marcosgriselli__easytransitions",
+   "url": "https://github.com/marcosgriselli/easytransitions",
+   "sha": "7620959e77d28adae3267d19fe56da4911ccfc2c"
+  },
+  {
+   "key": "zi0p4tch0__collectionviewlayouttolayouttransitions",
+   "url": "https://github.com/zi0p4tch0/collectionviewlayouttolayouttransitions",
+   "sha": "41148a2f3519c37ffc6b720a1bbc34145a4cb416"
+  },
+  {
+   "key": "pujiaxin33__jxbottomsheetview",
+   "url": "https://github.com/pujiaxin33/jxbottomsheetview",
+   "sha": "7bc7ef4b24c0afff445bc74fd8933a56c7db6540"
+  }
  ]
 }

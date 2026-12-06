@@ -3182,6 +3182,10 @@ class FileAnalysis:
                 if name == "partition":
                     return None
                 et = self.iter_element_type(inner)
+                if syn == "subscript" and not self.is_range_index(named(it)[1] if len(named(it)) > 1 else None):
+                    # `m[i]` with a scalar index is one element of m; iterating it yields the element's elements
+                    el = jtypes.element(et) if et else None
+                    return jtypes.canonical(el) if el else None
                 if et and name == "skipmissing" and et.startswith("Union{"):
                     _, ps = jtypes.head_params(et)
                     rest = [p for p in ps if p not in ("Missing", "Nothing")]
@@ -3197,7 +3201,16 @@ class FileAnalysis:
     def rhs_element_types(self, e, ctx):
         """Element types (P2) of the elements an expression reads, or None if any is unknown."""
         out = set()
-        for x in cst.walk(e):
+        stack = [e]
+        while stack:
+            x = stack.pop()
+            if x.type == "index_expression" and len(named(x)) > 1 and not self.is_typed_literal(x):
+                t = self.iter_element_type(named(x)[0])
+                if not t:
+                    return None
+                out.add(t)
+                continue
+            stack.extend(c for c in x.children if c.is_named)
             if x.type == "identifier" and self.t(x) in ctx["elems"]:
                 t = ctx.get("elem_types", {}).get(self.t(x))
                 if not t:
@@ -3205,11 +3218,6 @@ class FileAnalysis:
                 out.add(t)
             elif x.type == "identifier" and (self.t(x) in ctx["ivars"] or self.t(x) in ctx.get("counters", set())):
                 out.add("Int64")
-            elif x.type == "index_expression" and len(named(x)) > 1 and not self.is_typed_literal(x):
-                t = self.iter_element_type(named(x)[0])
-                if not t:
-                    return None
-                out.add(t)
             elif x.type == "float_literal":
                 out.add("Float64")
         return out

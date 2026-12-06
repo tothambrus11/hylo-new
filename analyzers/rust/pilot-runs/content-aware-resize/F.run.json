@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:32:12+00:00",
+ "start": "2026-12-06T02:34:27+00:00",
  "network": {
   "used": true,
   "fetched_dependencies": true,
@@ -39,15 +39,15 @@
   "clippy_info": {
    "ran": true,
    "rc": 101,
-   "seconds": 0.1,
+   "seconds": 0.13,
    "timed_out": false
   },
   "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
  },
- "end": "2026-12-06T02:32:13+00:00",
- "wall_seconds": 1.11,
- "cpu_seconds": 0.64,
- "peak_memory_mb": 37.9,
+ "end": "2026-12-06T02:34:28+00:00",
+ "wall_seconds": 1.2,
+ "cpu_seconds": 0.66,
+ "peak_memory_mb": 37.7,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 2,
  "files_analysed": 2,
@@ -62,7 +62,7 @@
   "parse_errors": 0,
   "macro_regions": 5,
   "macro_regions_failed": 0,
-  "seconds": 0.027,
+  "seconds": 0.029,
   "oracle_crates": 0,
   "oracle_files": 0,
   "clippy_needless_range_loop_hits": 0
@@ -72,13 +72,13 @@
   {
    "step": "cargo-fetch",
    "rc": 101,
-   "seconds": 0.58,
+   "seconds": 0.63,
    "stderr_tail": "warning: `package.edition` is unspecified, defaulting to `2015` while the latest is `2024`\n    Updating crates.io index\n     Locking 59 packages to latest compatible versions\n      Adding image v0.12.4 (available: v0.25.10)\n      Adding imageproc v0.7.0 (available: v0.27.0)\n Downloading crates ...\nerror: failed to download `nalgebra v0.5.1`\n\nCaused by:\n  unable to get packages from source\n\nCaused by:\n  failed to parse manifest at `/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nalgebra-0.5.1/Cargo.toml`\n\nCaused by:\n  dependency (quickcheck) specified without providing a local path, Git repository, version, or workspace dependency to use\n"
   },
   {
    "step": "cargo-check",
    "rc": 101,
-   "seconds": 0.06,
+   "seconds": 0.08,
    "timed_out": false,
    "stderr_tail": "warning: `package.edition` is unspecified, defaulting to `2015` while the latest is `2024`\n Downloading crates ...\nerror: failed to download `nalgebra v0.5.1`\n\nCaused by:\n  unable to get packages from source\n\nCaused by:\n  failed to parse manifest at `/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nalgebra-0.5.1/Cargo.toml`\n\nCaused by:\n  dependency (quickcheck) specified without providing a local path, Git repository, version, or workspace dependency to use\n"
   },
@@ -86,7 +86,7 @@
    "step": "cargo-clippy",
    "ran": true,
    "rc": 101,
-   "seconds": 0.1,
+   "seconds": 0.13,
    "timed_out": false,
    "stderr_tail": "warning: `package.edition` is unspecified, defaulting to `2015` while the latest is `2024`\n Downloading crates ...\nerror: failed to download `nalgebra v0.5.1`\n\nCaused by:\n  unable to get packages from source\n\nCaused by:\n  failed to parse manifest at `/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nalgebra-0.5.1/Cargo.toml`\n\nCaused by:\n  dependency (quickcheck) specified without providing a local path, Git repository, version, or workspace dependency to use\n"
   },

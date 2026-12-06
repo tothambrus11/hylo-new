@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:31:59+00:00",
+ "start": "2026-12-06T02:34:10+00:00",
  "network": {
   "used": false,
   "fetched_dependencies": false
@@ -38,14 +38,14 @@
     "test": false,
     "rc": 0,
     "errors": 43,
-    "seconds": 0.09,
+    "seconds": 0.11,
     "timed_out": false
    }
   ]
  },
- "end": "2026-12-06T02:32:00+00:00",
- "wall_seconds": 0.66,
- "cpu_seconds": 0.65,
+ "end": "2026-12-06T02:34:11+00:00",
+ "wall_seconds": 0.69,
+ "cpu_seconds": 0.68,
  "peak_memory_mb": 137.5,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 11,
@@ -61,7 +61,7 @@
   "parse_errors": 0,
   "macro_regions": 24,
   "macro_regions_failed": 0,
-  "seconds": 0.078,
+  "seconds": 0.081,
   "oracle_crates": 1,
   "oracle_files": 10,
   "clippy_needless_range_loop_hits": 0

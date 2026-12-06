@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:32:14+00:00",
+ "start": "2026-12-06T02:34:30+00:00",
  "network": {
   "used": true,
   "fetched_dependencies": false,
@@ -39,15 +39,15 @@
   "clippy_info": {
    "ran": true,
    "rc": 101,
-   "seconds": 0.16,
+   "seconds": 0.21,
    "timed_out": false
   },
   "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
  },
- "end": "2026-12-06T02:32:15+00:00",
- "wall_seconds": 0.75,
- "cpu_seconds": 0.83,
- "peak_memory_mb": 116.6,
+ "end": "2026-12-06T02:34:31+00:00",
+ "wall_seconds": 0.89,
+ "cpu_seconds": 0.89,
+ "peak_memory_mb": 116.5,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 3,
  "files_analysed": 3,
@@ -72,23 +72,23 @@
   {
    "step": "cargo-fetch",
    "rc": 0,
-   "seconds": 0.06,
+   "seconds": 0.07,
    "stderr_tail": ""
   },
   {
    "step": "cargo-check",
    "rc": 0,
-   "seconds": 0.19,
+   "seconds": 0.25,
    "timed_out": false,
-   "stderr_tail": "    Checking bs58 v0.5.1\n    Checking datex-crypto-facade v0.0.4 (/home/user/research-work/analyzers-rust/runs/crate_datex-crypto-facade-F-5943/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s\n"
+   "stderr_tail": "    Checking bs58 v0.5.1\n    Checking datex-crypto-facade v0.0.4 (/home/user/research-work/analyzers-rust/runs/crate_datex-crypto-facade-F-9355/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s\n"
   },
   {
    "step": "cargo-clippy",
    "ran": true,
    "rc": 101,
-   "seconds": 0.16,
+   "seconds": 0.21,
    "timed_out": false,
-   "stderr_tail": "    Checking datex-crypto-facade v0.0.4 (/home/user/research-work/analyzers-rust/runs/crate_datex-crypto-facade-F-5943/src)\nerror: could not compile `datex-crypto-facade` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `datex-crypto-facade` (lib test) due to 1 previous error; 1 warning emitted\n"
+   "stderr_tail": "    Checking datex-crypto-facade v0.0.4 (/home/user/research-work/analyzers-rust/runs/crate_datex-crypto-facade-F-9355/src)\nerror: could not compile `datex-crypto-facade` (lib test) due to 1 previous error; 1 warning emitted\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `datex-crypto-facade` (lib) due to 1 previous error\n"
   },
   {
    "step": "frontend",

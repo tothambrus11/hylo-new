@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:31:52+00:00",
+ "start": "2026-12-06T02:34:02+00:00",
  "network": {
   "used": true,
   "fetched_dependencies": false,
@@ -39,15 +39,15 @@
   "clippy_info": {
    "ran": true,
    "rc": 0,
-   "seconds": 1.36,
+   "seconds": 1.81,
    "timed_out": false
   },
   "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
  },
- "end": "2026-12-06T02:31:58+00:00",
- "wall_seconds": 5.52,
- "cpu_seconds": 7.96,
- "peak_memory_mb": 234.1,
+ "end": "2026-12-06T02:34:09+00:00",
+ "wall_seconds": 6.99,
+ "cpu_seconds": 8.12,
+ "peak_memory_mb": 233.9,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 6,
  "files_analysed": 6,
@@ -64,7 +64,7 @@
   "macro_regions_failed": 50,
   "macro_bodies": 36,
   "macro_bodies_failed": 6,
-  "seconds": 0.202,
+  "seconds": 0.21,
   "oracle_crates": 9,
   "oracle_files": 6,
   "clippy_needless_range_loop_hits": 0
@@ -74,23 +74,23 @@
   {
    "step": "cargo-fetch",
    "rc": 0,
-   "seconds": 0.2,
+   "seconds": 0.23,
    "stderr_tail": "    Updating crates.io index\n     Locking 4 packages to latest compatible versions\n"
   },
   {
    "step": "cargo-check",
    "rc": 0,
-   "seconds": 2.84,
+   "seconds": 3.75,
    "timed_out": false,
-   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling syn v3.0.10\n    Checking bitfield-macros v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-4582/src/bitfield-macros)\n    Checking bitfield v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-4582/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.80s\n"
+   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n    Checking syn v3.0.10\n    Checking bitfield-macros v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-7946/src/bitfield-macros)\n    Checking bitfield v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-7946/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.71s\n"
   },
   {
    "step": "cargo-clippy",
    "ran": true,
    "rc": 0,
-   "seconds": 1.36,
+   "seconds": 1.81,
    "timed_out": false,
-   "stderr_tail": "   Compiling bitfield-macros v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-4582/src/bitfield-macros)\n    Checking bitfield v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-4582/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.27s\n"
+   "stderr_tail": "   Compiling bitfield-macros v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-7946/src/bitfield-macros)\n    Checking bitfield v0.21.0 (/home/user/research-work/analyzers-rust/runs/https___github.com_dzamlo_rust-bitfield-F-7946/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.73s\n"
   },
   {
    "step": "frontend",

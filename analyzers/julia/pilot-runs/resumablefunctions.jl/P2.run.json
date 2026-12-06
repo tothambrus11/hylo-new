@@ -6,7 +6,7 @@
  },
  "repo": "https://github.com/benlauwens/resumablefunctions.jl",
  "commit": "60268086ff9e5bf338c126bcbd7220a865c5e27e",
- "started": "2026-12-06T02:17:37+00:00",
+ "started": "2026-12-06T02:36:12+00:00",
  "tools": {
   "python": "3.13.18",
   "tree-sitter": "0.27.0",
@@ -46,14 +46,14 @@
  "engine": {
   "exit": 0,
   "message": [
-   "engine: 533 candidate facts -> 447 records (julia, level P2)"
+   "engine: 533 candidate facts -> 488 records (julia, level P2)"
   ]
  },
- "ended": "2026-12-06T02:17:38+00:00",
- "wall_seconds": 0.45,
- "cpu_seconds": 0.53,
- "peak_memory_mb": 34.0,
+ "ended": "2026-12-06T02:36:13+00:00",
+ "wall_seconds": 0.46,
+ "cpu_seconds": 0.52,
+ "peak_memory_mb": 33.9,
  "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
- "records": 447,
+ "records": 488,
  "candidate_facts": 557
 }

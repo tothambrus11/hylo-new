@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:32:16+00:00",
+ "start": "2026-12-06T02:34:32+00:00",
  "network": {
   "used": false,
   "fetched_dependencies": false
@@ -27,10 +27,10 @@
   "proc_macros": false,
   "tests": false
  },
- "end": "2026-12-06T02:32:18+00:00",
- "wall_seconds": 2.08,
- "cpu_seconds": 2.08,
- "peak_memory_mb": 52.1,
+ "end": "2026-12-06T02:34:34+00:00",
+ "wall_seconds": 2.14,
+ "cpu_seconds": 2.13,
+ "peak_memory_mb": 52.0,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
  "files_seen": 126,
  "files_analysed": 126,
@@ -46,7 +46,7 @@
   "macro_regions": 1607,
   "macro_regions_failed": 1,
   "macro_bodies": 8,
-  "seconds": 1.432
+  "seconds": 1.489
  },
  "records": 1703,
  "log": [

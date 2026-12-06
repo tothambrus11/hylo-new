@@ -10,11 +10,11 @@ Detection over the corpus's marker lines: recall = expected records found on the
 
 | Level | idioms passed | pass rate | records found / expected | recall | precision (strict) | precision (marked) | extra on SITE lines | on NOSITE lines | on unmarked lines | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|
-| P0 | 0 / 85 | 0.0% | 88 / 92 | 95.7% | 59.1% | 81.5% | 18 | 2 | 41 | 0.107 |
-| P1 | 0 / 85 | 0.0% | 91 / 92 | 98.9% | 92.9% | 97.8% | 0 | 2 | 5 | 0.128 |
-| P2 | 79 / 85 | 92.9% | 91 / 92 | 98.9% | 94.8% | 100.0% | 0 | 0 | 5 | 0.174 |
-| P3 | 82 / 85 | 96.5% | 91 / 92 | 98.9% | 94.8% | 100.0% | 0 | 0 | 5 | 0.541 |
-| F | 82 / 85 | 96.5% | 92 / 92 | 100.0% | 93.9% | 98.9% | 1 | 0 | 5 | 3.596 |
+| P0 | 0 / 85 | 0.0% | 88 / 92 | 95.7% | 59.1% | 81.5% | 18 | 2 | 41 | 0.091 |
+| P1 | 0 / 85 | 0.0% | 91 / 92 | 98.9% | 92.9% | 97.8% | 0 | 2 | 5 | 0.11 |
+| P2 | 83 / 85 | 97.6% | 91 / 92 | 98.9% | 94.8% | 100.0% | 0 | 0 | 5 | 0.138 |
+| P3 | 84 / 85 | 98.8% | 91 / 92 | 98.9% | 94.8% | 100.0% | 0 | 0 | 5 | 0.462 |
+| F | 84 / 85 | 98.8% | 92 / 92 | 100.0% | 93.9% | 98.9% | 1 | 0 | 5 | 3.044 |
 
 ## Per-field agreement and unknown share
 
@@ -28,10 +28,10 @@ Agreement over matched records where the expected record defines the field (`unk
 | stages.ops | 73.9% (1.1%) | 96.7% (2.2%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | stages.forms | 86.4% (0.0%) | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | uses | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources | 0.0% (0.0%) | 0.0% (0.0%) | 97.8% (0.0%) | 98.9% (0.0%) | 98.9% (0.0%) |
+| sources | 0.0% (0.0%) | 0.0% (0.0%) | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | sources.count | 86.4% (0.0%) | 96.7% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | sources.role | 62.5% (28.7%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| sources.class | 2.3% (85.1%) | 2.0% (95.2%) | 99.0% (1.0%) | 99.0% (1.0%) | 99.0% (1.0%) |
+| sources.class | 2.3% (85.1%) | 2.0% (95.2%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | sources.required | 33.0% (35.6%) | 70.3% (4.8%) | 99.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | sources.required.passes | 56.8% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | sources.required.direction | 64.8% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
@@ -52,8 +52,8 @@ Agreement over matched records where the expected record defines the field (`unk
 | sources.required_min.mutation | 61.4% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | sources.required_min.element | 65.9% (34.1%) | 97.0% (3.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | sources.required_min.order | 52.3% (40.9%) | 72.3% (5.0%) | 99.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
-| consumption.mode | 44.3% (51.1%) | 98.9% (0.0%) | 98.9% (0.0%) | 98.9% (0.0%) | 98.9% (0.0%) |
-| consumption.into | 90.9% (0.0%) | 91.2% (8.8%) | 97.8% (2.2%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| consumption.mode | 44.3% (51.1%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
+| consumption.into | 90.9% (0.0%) | 95.6% (4.4%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | early_exit | 62.5% (34.1%) | 95.6% (3.3%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | mutation | 60.2% (34.1%) | 96.7% (3.3%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
 | execution | 98.9% (0.0%) | 98.9% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) | 100.0% (0.0%) |
@@ -78,15 +78,11 @@ P0 and P1 fail every idiom for one reason that is inherent to the level: without
 
 | Idiom | failing at | failing fields (F, or the highest failing level) | cause | note |
 |---|---|---|---|---|
-| I33 | P2 | I33.a: consumption.into | table gap | at P2 only: the Array result of an eager `map` (`consumption.into`) is library knowledge the table has no entry for (`library_returns` covers free functions); from P3 the stage `result_type` supplies it |
-| I38 | P2 | I38.a: consumption.into | table gap | as I33 |
 | I44 | F | extra instantiation record at idioms.swift:180 | suspected error in the expected record | at F only: an instantiation record of the generic helper `projectHelper`, instantiated by this idiom's call; R-CTX-GENERIC 4 prescribes it, the expected records omit it |
-| I69 | P2, P3, F | I69.a: consumption.mode | engine issue | E-a: `escapes` is now true but `consumption.mode` is `scalar`, expected `lazy_escape` (engine-issues.md) |
 | I81 | P2 | I81.a: sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order | inherent to the level | at P2 only: the element type after `compactMap { $0 }` (Int, not Int?) is not visible without the compiler, so R-ORDER-2 cannot apply; P3/F pass |
-| I91 | P2, P3, F | I91.a: sources, sources.class | engine issue | E-b: the stream value of a `while let` loop is not used as the source (the table addition gives it class io) |
 | I94 | P2, P3 | I94.i: no record at idioms.swift:471 | inherent to the level | the instantiation record I94.i is emitted only at F (ir.md §5.5) |
 
-Failures at F by cause: engine issue: 2, suspected error in the expected record: 1.
+Failures at F by cause: suspected error in the expected record: 1.
 
 ## What changes between levels (observed)
 
@@ -338,8 +334,8 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | `sources.required_min.mutation` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
 | `sources.required_min.element` | 101 | 98 | 0 | 3 | 0 | 97.0% | 100.0% | 3.0% | 0.0% |
 | `sources.required_min.order` | 101 | 73 | 23 | 5 | 0 | 72.3% | 76.0% | 5.0% | 0.0% |
-| `consumption.mode` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `consumption.into` | 91 | 83 | 0 | 8 | 0 | 91.2% | 100.0% | 8.8% | 0.0% |
+| `consumption.mode` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `consumption.into` | 91 | 87 | 0 | 4 | 0 | 95.6% | 100.0% | 4.4% | 0.0% |
 | `early_exit` | 91 | 87 | 1 | 3 | 0 | 95.6% | 98.9% | 3.3% | 0.0% |
 | `mutation` | 91 | 88 | 0 | 3 | 0 | 96.7% | 100.0% | 3.3% | 0.0% |
 | `execution` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
@@ -374,7 +370,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I10 | FAIL | I10.a: sources, sources.class |
 | I11 | FAIL | I11.a: sources, sources.class |
 | I12 | FAIL | I12.a: sources, sources.class |
-| I13 | FAIL | I13.a: consumption.into, sources, sources.class |
+| I13 | FAIL | I13.a: sources, sources.class |
 | I16 | FAIL | I16.a: sources, sources.class |
 | I17 | FAIL | I17.a: early_exit, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.ops |
 | I18 | FAIL | I18.a: consumption.into, early_exit, kind, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.forms, stages.ops |
@@ -386,10 +382,10 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I28 | FAIL | I28.a: sources, sources.class |
 | I29 | FAIL | I29.a: sources, sources.class |
 | I30 | FAIL | I30.a: consumption.into, sources, sources.class |
-| I33 | FAIL | I33.a: consumption.into, sources, sources.class |
+| I33 | FAIL | I33.a: sources, sources.class |
 | I35 | FAIL | I35.a: consumption.into, sources, sources.class |
 | I37 | FAIL | I37.a: sources, sources.class |
-| I38 | FAIL | I38.a: consumption.into, sources, sources.class |
+| I38 | FAIL | I38.a: sources, sources.class |
 | I39 | FAIL | I39.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I40 | FAIL | I40.a: sources, sources.class |
 | I41 | FAIL | I41.a: early_exit, mutation, sources, sources.class, sources.required, sources.required.access, sources.required.direction, sources.required.element, sources.required.mutation, sources.required.order, sources.required.passes, sources.required.position, sources.required.size, sources.required.stability, sources.required_min, sources.required_min.access, sources.required_min.direction, sources.required_min.element, sources.required_min.mutation, sources.required_min.order, sources.required_min.passes, sources.required_min.position, sources.required_min.size, sources.required_min.stability, stages.ops |
@@ -418,14 +414,14 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I66 | FAIL | I66.a: sources, sources.class |
 | I67 | FAIL | I67.a: sources, sources.class, sources.required, sources.required.access |
 | I68 | FAIL | I68.a: sources, sources.class; I68.b: sources, sources.class |
-| I69 | FAIL | I69.a: consumption.mode, sources, sources.class |
+| I69 | FAIL | I69.a: sources, sources.class |
 | I72 | FAIL | I72.a: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role; I72.b: sources, sources.class, sources.count, sources.required, sources.required_min, sources.role |
 | I73 | FAIL | I73.a: sources, sources.class |
 | I76 | FAIL | I76.a: execution, sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I77 | FAIL | I77.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I78 | FAIL | I78.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I79 | FAIL | I79.a: sources, sources.class |
-| I80 | FAIL | I80.a: consumption.into, sources, sources.class |
+| I80 | FAIL | I80.a: sources, sources.class |
 | I81 | FAIL | I81.a: sources, sources.class, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
 | I85 | FAIL | record on NOSITE line idioms.swift:431 |
 | I86 | FAIL | record on NOSITE line idioms.swift:435 |
@@ -462,7 +458,7 @@ Not counted against an idiom unless `--strict-unmarked` is given; `attributed_id
 ## Level P2: swift-analyzer-P2 0.1.0, level P2: language `swift`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **79 / 85** (92.9%).
+- Idioms passed: **83 / 85** (97.6%).
 - Expected records: 92 (91 site, 1 instantiation); traps: 2.
 - Found on their SITE line: 91; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 5.
 
@@ -478,10 +474,10 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | `stages.ops` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `stages.forms` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `uses` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 91 | 89 | 2 | 0 | 0 | 97.8% | 97.8% | 0.0% | 0.0% |
+| `sources` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
 | `sources.count` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.role` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 104 | 103 | 0 | 1 | 0 | 99.0% | 100.0% | 1.0% | 0.0% |
+| `sources.class` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required` | 104 | 103 | 1 | 0 | 0 | 99.0% | 99.0% | 0.0% | 0.0% |
 | `sources.required.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
@@ -502,171 +498,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | `sources.required_min.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required_min.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required_min.order` | 104 | 103 | 1 | 0 | 0 | 99.0% | 99.0% | 0.0% | 0.0% |
-| `consumption.mode` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `consumption.into` | 91 | 89 | 0 | 2 | 0 | 97.8% | 100.0% | 2.2% | 0.0% |
-| `early_exit` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `mutation` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `execution` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escapes` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `escape_kinds` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `idiom` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `nest_depth` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `joint` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `retraversal_group` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.code_role` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.macro` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.vendored` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generated` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.declared` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `context.generic` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-
-### Idioms
-
-| Idiom | Result | Failing fields / reasons |
-|---|---|---|
-| I01 | pass |  |
-| I02 | pass |  |
-| I03 | pass |  |
-| I04 | pass |  |
-| I05 | pass |  |
-| I06 | pass |  |
-| I07 | pass |  |
-| I08 | pass |  |
-| I09 | pass |  |
-| I10 | pass |  |
-| I11 | pass |  |
-| I12 | pass |  |
-| I13 | pass |  |
-| I16 | pass |  |
-| I17 | pass |  |
-| I18 | pass |  |
-| I20 | pass |  |
-| I22 | pass |  |
-| I25 | pass |  |
-| I26 | pass |  |
-| I27 | pass |  |
-| I28 | pass |  |
-| I29 | pass |  |
-| I30 | pass |  |
-| I33 | FAIL | I33.a: consumption.into |
-| I35 | pass |  |
-| I37 | pass |  |
-| I38 | FAIL | I38.a: consumption.into |
-| I39 | pass |  |
-| I40 | pass |  |
-| I41 | pass |  |
-| I42 | pass |  |
-| I43 | pass |  |
-| I44 | pass |  |
-| I45 | pass |  |
-| I46 | pass |  |
-| I47 | pass |  |
-| I48 | pass |  |
-| I49 | pass |  |
-| I50 | pass |  |
-| I51 | pass |  |
-| I52 | pass |  |
-| I53 | pass |  |
-| I54 | pass |  |
-| I55 | pass |  |
-| I56 | pass |  |
-| I57 | pass |  |
-| I58 | pass |  |
-| I59 | pass |  |
-| I60 | pass |  |
-| I62 | pass |  |
-| I63 | pass |  |
-| I64 | pass |  |
-| I66 | pass |  |
-| I67 | pass |  |
-| I68 | pass |  |
-| I69 | FAIL | I69.a: consumption.mode |
-| I72 | pass |  |
-| I73 | pass |  |
-| I76 | pass |  |
-| I77 | pass |  |
-| I78 | pass |  |
-| I79 | pass |  |
-| I80 | pass |  |
-| I81 | FAIL | I81.a: sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
-| I85 | pass |  |
-| I86 | pass |  |
-| I87 | pass |  |
-| I88 | pass |  |
-| I91 | FAIL | I91.a: sources, sources.class |
-| I92 | pass |  |
-| I94 | FAIL | I94.i: no record at idioms.swift:471 |
-| I95 | pass |  |
-| I97 | pass |  |
-| I98 | pass |  |
-| I99 | pass |  |
-| I101 | pass |  |
-| I102 | pass |  |
-| I103 | pass |  |
-| I104 | pass |  |
-| I105 | pass |  |
-| I106 | pass |  |
-| I107 | pass |  |
-| I109 | pass |  |
-| I110 | pass |  |
-
-### Records on unmarked lines (5)
-
-Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
-
-- `idioms.swift:236` col 15 kind access (idiom I52)
-- `idioms.swift:253` col 16 kind access (idiom I54)
-- `idioms.swift:284` col 18 kind access (idiom I57)
-- `idioms.swift:295` col 18 kind access (idiom I58)
-- `idioms.swift:372` col 10 kind access (idiom I68)
-
-
-## Level P3: swift-analyzer-P3 0.1.0, level P3: language `swift`
-
-- Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **82 / 85** (96.5%).
-- Expected records: 92 (91 site, 1 instantiation); traps: 2.
-- Found on their SITE line: 91; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 5.
-
-### Per-field agreement (over matched records)
-
-Agreement (present) = agree / records where the field is present (`unknown` counts as a category of its own, so it lowers this figure). Agreement (known) excludes `unknown` values. Unknown and absent shares are over all matched records where the expected record defines the field.
-
-| Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
-|---|---|---|---|---|---|---|---|---|---|
-| `record_type` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind_family` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `kind` | 86 | 86 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.ops` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `stages.forms` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `uses` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
-| `sources.count` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.role` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 104 | 103 | 0 | 1 | 0 | 99.0% | 100.0% | 1.0% | 0.0% |
-| `sources.required` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.required_min.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.mode` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
+| `consumption.mode` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `consumption.into` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `early_exit` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `mutation` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
@@ -746,7 +578,171 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I66 | pass |  |
 | I67 | pass |  |
 | I68 | pass |  |
-| I69 | FAIL | I69.a: consumption.mode |
+| I69 | pass |  |
+| I72 | pass |  |
+| I73 | pass |  |
+| I76 | pass |  |
+| I77 | pass |  |
+| I78 | pass |  |
+| I79 | pass |  |
+| I80 | pass |  |
+| I81 | FAIL | I81.a: sources, sources.required, sources.required.order, sources.required_min, sources.required_min.order |
+| I85 | pass |  |
+| I86 | pass |  |
+| I87 | pass |  |
+| I88 | pass |  |
+| I91 | pass |  |
+| I92 | pass |  |
+| I94 | FAIL | I94.i: no record at idioms.swift:471 |
+| I95 | pass |  |
+| I97 | pass |  |
+| I98 | pass |  |
+| I99 | pass |  |
+| I101 | pass |  |
+| I102 | pass |  |
+| I103 | pass |  |
+| I104 | pass |  |
+| I105 | pass |  |
+| I106 | pass |  |
+| I107 | pass |  |
+| I109 | pass |  |
+| I110 | pass |  |
+
+### Records on unmarked lines (5)
+
+Not counted against an idiom unless `--strict-unmarked` is given; `attributed_idiom` is the nearest preceding `idiom_<ID>_` definition.
+
+- `idioms.swift:236` col 15 kind access (idiom I52)
+- `idioms.swift:253` col 16 kind access (idiom I54)
+- `idioms.swift:284` col 18 kind access (idiom I57)
+- `idioms.swift:295` col 18 kind access (idiom I58)
+- `idioms.swift:372` col 10 kind access (idiom I68)
+
+
+## Level P3: swift-analyzer-P3 0.1.0, level P3: language `swift`
+
+- Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
+- Idioms passed: **84 / 85** (98.8%).
+- Expected records: 92 (91 site, 1 instantiation); traps: 2.
+- Found on their SITE line: 91; missing: 1; extra records on SITE lines: 0; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 5.
+
+### Per-field agreement (over matched records)
+
+Agreement (present) = agree / records where the field is present (`unknown` counts as a category of its own, so it lowers this figure). Agreement (known) excludes `unknown` values. Unknown and absent shares are over all matched records where the expected record defines the field.
+
+| Field | n | agree | disagree | unknown | absent | agreement (present) | agreement (known) | unknown share | absent share |
+|---|---|---|---|---|---|---|---|---|---|
+| `record_type` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `kind_family` | 88 | 88 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `kind` | 86 | 86 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `stages.ops` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `stages.forms` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `uses` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.count` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.role` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.class` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.access` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.size` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.position` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.stability` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.required_min.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `consumption.mode` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `consumption.into` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `early_exit` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `mutation` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `execution` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escapes` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `escape_kinds` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `idiom` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `nest_depth` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `joint` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `retraversal_group` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.code_role` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.macro` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.vendored` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generated` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.inner_required` | 1 | 1 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.text_op` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `sources.declared` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+| `context.generic` | 2 | 2 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
+
+### Idioms
+
+| Idiom | Result | Failing fields / reasons |
+|---|---|---|
+| I01 | pass |  |
+| I02 | pass |  |
+| I03 | pass |  |
+| I04 | pass |  |
+| I05 | pass |  |
+| I06 | pass |  |
+| I07 | pass |  |
+| I08 | pass |  |
+| I09 | pass |  |
+| I10 | pass |  |
+| I11 | pass |  |
+| I12 | pass |  |
+| I13 | pass |  |
+| I16 | pass |  |
+| I17 | pass |  |
+| I18 | pass |  |
+| I20 | pass |  |
+| I22 | pass |  |
+| I25 | pass |  |
+| I26 | pass |  |
+| I27 | pass |  |
+| I28 | pass |  |
+| I29 | pass |  |
+| I30 | pass |  |
+| I33 | pass |  |
+| I35 | pass |  |
+| I37 | pass |  |
+| I38 | pass |  |
+| I39 | pass |  |
+| I40 | pass |  |
+| I41 | pass |  |
+| I42 | pass |  |
+| I43 | pass |  |
+| I44 | pass |  |
+| I45 | pass |  |
+| I46 | pass |  |
+| I47 | pass |  |
+| I48 | pass |  |
+| I49 | pass |  |
+| I50 | pass |  |
+| I51 | pass |  |
+| I52 | pass |  |
+| I53 | pass |  |
+| I54 | pass |  |
+| I55 | pass |  |
+| I56 | pass |  |
+| I57 | pass |  |
+| I58 | pass |  |
+| I59 | pass |  |
+| I60 | pass |  |
+| I62 | pass |  |
+| I63 | pass |  |
+| I64 | pass |  |
+| I66 | pass |  |
+| I67 | pass |  |
+| I68 | pass |  |
+| I69 | pass |  |
 | I72 | pass |  |
 | I73 | pass |  |
 | I76 | pass |  |
@@ -759,7 +755,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I86 | pass |  |
 | I87 | pass |  |
 | I88 | pass |  |
-| I91 | FAIL | I91.a: sources, sources.class |
+| I91 | pass |  |
 | I92 | pass |  |
 | I94 | FAIL | I94.i: no record at idioms.swift:471 |
 | I95 | pass |  |
@@ -790,7 +786,7 @@ Not counted against an idiom unless `--strict-unmarked` is given; `attributed_id
 ## Level F: swift-analyzer-F 0.1.0, level F: language `swift`
 
 - Generated by `analyzers/common/compare.py conformance` against `spec/conformance/expected.jsonl` (schema.md section 8).
-- Idioms passed: **82 / 85** (96.5%).
+- Idioms passed: **84 / 85** (98.8%).
 - Expected records: 92 (91 site, 1 instantiation); traps: 2.
 - Found on their SITE line: 92; missing: 0; extra records on SITE lines: 1; records on NOSITE lines: 0; HELPER-SITE records ignored: 2; records on unmarked lines: 5.
 
@@ -806,10 +802,10 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | `stages.ops` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `stages.forms` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `uses` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources` | 92 | 91 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
+| `sources` | 92 | 92 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.count` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.role` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `sources.class` | 105 | 104 | 0 | 1 | 0 | 99.0% | 100.0% | 1.0% | 0.0% |
+| `sources.class` | 105 | 105 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required.passes` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required.direction` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
@@ -830,7 +826,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | `sources.required_min.mutation` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required_min.element` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `sources.required_min.order` | 104 | 104 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
-| `consumption.mode` | 91 | 90 | 1 | 0 | 0 | 98.9% | 98.9% | 0.0% | 0.0% |
+| `consumption.mode` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `consumption.into` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `early_exit` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
 | `mutation` | 91 | 91 | 0 | 0 | 0 | 100.0% | 100.0% | 0.0% | 0.0% |
@@ -910,7 +906,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I66 | pass |  |
 | I67 | pass |  |
 | I68 | pass |  |
-| I69 | FAIL | I69.a: consumption.mode |
+| I69 | pass |  |
 | I72 | pass |  |
 | I73 | pass |  |
 | I76 | pass |  |
@@ -923,7 +919,7 @@ Agreement (present) = agree / records where the field is present (`unknown` coun
 | I86 | pass |  |
 | I87 | pass |  |
 | I88 | pass |  |
-| I91 | FAIL | I91.a: sources, sources.class |
+| I91 | pass |  |
 | I92 | pass |  |
 | I94 | pass |  |
 | I95 | pass |  |

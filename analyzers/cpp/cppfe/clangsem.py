@@ -60,6 +60,19 @@ def _clean(s):
     return s
 
 
+def _result_of(qt):
+    """'int (std::span<int>) const' -> 'int' (the text before the top-level parameter list)."""
+    depth = 0
+    for i, ch in enumerate(qt):
+        if ch in "<[":
+            depth += 1
+        elif ch in ">]":
+            depth -= 1
+        elif ch == "(" and depth == 0 and i > 0 and qt[i - 1] == " ":
+            return qt[:i].strip()
+    return None
+
+
 class Semantics:
     def __init__(self, level, roots, repo_files):
         configure()
@@ -76,6 +89,9 @@ class Semantics:
         self.tu_log = []
         self.index = ci.Index.create()
         self._macro_seen = set()
+        self.tu_args = {}       # main file path -> (args, cwd)
+        self.cover_tu = {}      # rel -> main file path of the first unit that reached it
+        self._lambda_cache = {}
 
     # ------------------------------------------------------------------ paths
     def rel(self, path):
@@ -149,13 +165,16 @@ class Semantics:
                     fn = self.rel(loc.file.name) if loc.file else None
                     stat["first_error"] = f"{fn or os.path.basename(loc.file.name) if loc.file else '?'}:{loc.line}: {d.spelling}"[:300]
         main_rel = self.rel(path)
+        self.tu_args[path] = (list(args), cwd)
         if main_rel:
             self.covered.add(main_rel)
+            self.cover_tu.setdefault(main_rel, path)
         try:
             for inc in tu.get_includes():
                 r = self.rel(inc.include.name) if inc.include else None
                 if r:
                     self.covered.add(r)
+                    self.cover_tu.setdefault(r, path)
         except Exception:
             pass
         self._index_tu(tu)
@@ -299,7 +318,15 @@ class Semantics:
             return
         n = ref.get_num_template_arguments()
         if n is None or n < 0:
-            return
+            # a member of a class-template specialisation: the class's template arguments
+            try:
+                par = ref.semantic_parent
+                n = par.get_num_template_arguments()
+                ref = par
+            except Exception:
+                return
+            if n is None or n < 0:
+                return
         args = []
         for i in range(n):
             try:
@@ -366,6 +393,89 @@ class Semantics:
         out = []
         for args, at in sorted(self.insts.get((rel, line, col), {}).items()):
             out.append({"type_args": list(args), "at": at})
+        return out
+
+    # ------------------------------------------------------------------ lambdas (filtered AST dump)
+    def lambda_info(self, rel, func_name):
+        """Instantiated parameter types and result types of the lambdas inside function `func_name`.
+
+        Uses `clang -Xclang -ast-dump=json -Xclang -ast-dump-filter=<func_name>` on the unit that reached the
+        file, with the unit's own arguments: the dump lists the implicit instantiations of a generic lambda's
+        call operator, which the Python bindings do not expose. -> {(line, col): {"params": {name: [types]},
+        "returns": [types]}} keyed by the position of the lambda's call operator (its '[')."""
+        key = (rel, func_name)
+        if key in self._lambda_cache:
+            return self._lambda_cache[key]
+        out = {}
+        self._lambda_cache[key] = out
+        main = self.cover_tu.get(rel)
+        if not main or main not in self.tu_args or not func_name or not re.match(r"^[A-Za-z_]\w*$", func_name):
+            return out
+        args, cwd = self.tu_args[main]
+        a2 = [x for x in args if x not in ("-Wno-everything",)]
+        cmd = ["clang++", "-fsyntax-only", "-Xclang", "-ast-dump=json", "-Xclang", f"-ast-dump-filter={func_name}"] + a2 + [main]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=cwd)
+            txt = r.stdout
+        except Exception:
+            return out
+        if len(txt) > 200_000_000:
+            return out
+        import json as _json
+        dec = _json.JSONDecoder()
+        i, docs = 0, []
+        while i < len(txt):
+            while i < len(txt) and txt[i].isspace():
+                i += 1
+            if i >= len(txt):
+                break
+            try:
+                o, j = dec.raw_decode(txt, i)
+            except ValueError:
+                break
+            docs.append(o)
+            i = j
+        state = {"file": None, "line": None}
+
+        def upd(loc):
+            if isinstance(loc, dict):
+                if "spellingLoc" in loc:
+                    upd(loc["spellingLoc"])
+                    return
+                if "file" in loc:
+                    state["file"] = loc["file"]
+                if "line" in loc:
+                    state["line"] = loc["line"]
+
+        def walk(n, lam):
+            if not isinstance(n, dict):
+                return
+            loc = n.get("loc")
+            upd(loc)
+            here = (state["file"], state["line"], loc.get("col") if isinstance(loc, dict) else None)
+            rng = n.get("range") or {}
+            upd(rng.get("begin"))
+            upd(rng.get("end"))
+            k = n.get("kind")
+            if k == "CXXMethodDecl" and n.get("name") == "operator()" and lam is not None and not n.get("isImplicit"):
+                if here[0] and self.rel(here[0]) == rel and here[1] and here[2]:
+                    ent = out.setdefault((here[1], here[2]), {"params": {}, "returns": []})
+                    qt = (n.get("type") or {}).get("qualType", "")
+                    ret = _result_of(qt)
+                    if ret and "auto" not in ret.split() and ret not in ent["returns"]:
+                        ent["returns"].append(ret)
+                    for c in n.get("inner", []) or []:
+                        if c.get("kind") == "ParmVarDecl" and c.get("name"):
+                            t = (c.get("type") or {}).get("qualType", "")
+                            if t and "auto" not in t.split() and "type-parameter" not in t:
+                                lst = ent["params"].setdefault(c["name"], [])
+                                if t not in lst:
+                                    lst.append(t)
+            for c in n.get("inner", []) or []:
+                walk(c, lam if k != "LambdaExpr" else n)
+
+        for d in docs:
+            walk(d, None)
         return out
 
     def loop_convert(self, rel, line, col):

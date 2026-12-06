@@ -137,10 +137,20 @@ def element_of(canonical):
         return "char"
     if c in ("std::wstring",):
         return "wchar_t"
+    if c.endswith("*") and not c.endswith("**"):
+        return re.sub(r"^const\s+", "", c[:-1].strip())
     head, args = split_template(c)
     if not args:
         return None
     base = head.split("::")[-1]
+    if base == "__normal_iterator" and args:
+        return element_of(args[0])
+    if base == "subrange" and args:
+        it = args[0]
+        m = re.match(r"^(.*)::(const_)?iterator$", it)
+        if m:
+            return element_of(m.group(1))
+        return element_of(it)
     if base in SINGLE_ELEMENT:
         a0 = args[0]
         a0 = re.sub(r"^const\s+", "", a0)

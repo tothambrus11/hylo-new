@@ -186,9 +186,10 @@ Julia's typed code carries file and line, not columns. The join key of a site is
 A join is **ambiguous** when two candidates with different types remain (two methods with the same variables on one
 line, two calls of the same function on one line); the first candidate is used and the case counted.
 `run.json` → `types` reports `values_joined`, `values_ambiguous`, `values_unmatched`, `stages_joined`,
-`stages_ambiguous`, `stages_unmatched` and `methods_ambiguous`; on the conformance corpus at F: 1 ambiguous value join
-of 160, 1 ambiguous stage join of 77, 0 ambiguous method choices (numbers of the final run are in
-`conformance-results.md` and `pilot-runs/`).
+`stages_ambiguous`, `stages_unmatched` and `methods_ambiguous`. On the conformance corpus at F: 153 values joined
+with a concrete type, 1 ambiguous value join, 9 values unmatched; 76 stages joined, 1 ambiguous, 22 unmatched (mostly
+`@view`, comprehension clauses and operators whose lowered call has another name); 0 ambiguous method choices. The pilot
+repositories' figures are in `pilot-runs/*/F.run.json` and in `pilot-runs/summary.md`.
 
 ## Parser (P1 technology) and its failure rate
 

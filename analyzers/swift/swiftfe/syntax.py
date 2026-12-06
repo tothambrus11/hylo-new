@@ -239,7 +239,7 @@ class FileFE:
             sib = [p for p in (stem + ".gyb",) if os.path.exists(p)]
             d["sibling_templates"] = [os.path.relpath(p, self.repo_root) for p in sib]
         if self.imports:
-            d["x_imports"] = {"value": sorted(set(self.imports)), "lvl": "P2"}
+            d["imports"] = {"value": sorted(set(self.imports)), "lvl": "P2"}
         return d
 
     # ------------------------------------------------------------------ driver
@@ -1144,7 +1144,7 @@ class FnCtx:
             if want and [l for l in labels if l] != want:
                 continue
             can = r["returns"]["canonical"].replace("$T", "Int")
-            can = re.sub(r"\$\w+", "_", can)
+            can = re.sub(r"(?<=[<, ])\$\w+", "_", can)
             d = {"canonical": can, "via": "library_return", "lvl": "P2"}
             el = T.element(can)
             if el and el != "_":
@@ -1769,7 +1769,7 @@ class FnCtx:
         s.body = {"stages": out_stages}
         if ctx is not None:
             if write_mode and last["syntax"] == "subscript":
-                out_stages[-1]["x_mode"] = write_mode
+                out_stages[-1]["mode"] = write_mode
             s.result = self.result_obj(ctx, s)
             rv = self.raw_view_param(root)
             if rv and ctx.use in ("passed", "operand", "index_expr"):
@@ -1879,9 +1879,9 @@ class FnCtx:
             if st.get("trailing"):
                 d["trailing_closure"] = True
             if st.get("optional"):
-                d["x_optional_chain"] = True
+                d["optional_chain"] = True
             if st.get("implicit_self"):
-                d["x_implicit_self"] = True
+                d["implicit_self"] = True
             if st.get("unwrap"):
                 d["x_unwrap"] = st["unwrap"]
             ff.stage_exprs[(s.id, len(out))] = (st["expr"], st["tok"])
@@ -1897,7 +1897,7 @@ class FnCtx:
             c["captures_mutable"] = True
         callees = self.closure_unknown_callees(cl)
         if callees:
-            c["x_passes_param_to"] = callees
+            c["passes_param_to"] = callees
         return {"kind": "closure", "closure": c}
 
     def closure_unknown_callees(self, cl):
@@ -1920,7 +1920,7 @@ class FnCtx:
                         while root is not None and root.kind in ("member", "postfix") and root.target is not None:
                             root = strip(root.target)
                         if root is not None and root.kind == "name" and root.name in params:
-                            out.append({"name": nm, "origin": "repo" if nm in self.ff.file_funcs else "unknown"})
+                            out.append({"name": nm, "origin": "repo" if nm in self.ff.file_funcs else "unknown", "known_library": False})
                             break
         return out
 

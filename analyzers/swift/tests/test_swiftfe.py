@@ -146,7 +146,7 @@ class FactsTest(unittest.TestCase):
         chains = [s for s in sites if s["construct"] == "chain"]
         t0 = chains[0]["values"][0]["types"]
         self.assertIn("Array<Int>", [t["canonical"] for t in t0])
-        self.assertTrue(chains[0]["chain"]["stages"][0].get("x_optional_chain"))
+        self.assertTrue(chains[0]["chain"]["stages"][0].get("optional_chain"))
         t1 = chains[1]["values"][0]["types"]
         self.assertEqual(t1[0]["canonical"], "Optional<Int>")
 

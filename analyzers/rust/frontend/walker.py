@@ -1106,6 +1106,13 @@ class FileWalker:
             rt = self._p2_return(nm, recv, stages, site)
             if rt is not None:
                 st["result_type"] = rt
+            if nm == "flatten" and not named_children(field(call, "arguments")):
+                el = self._p2_chain_element(recv, stages, site)
+                m = re.match(r"^&?(?:Option|Result)<(.+?)(?:, .*)?>$", el or "")
+                if m:
+                    # flattening items of type Option<T> (Result<T, E>) yields T (library return, R-CANON-11)
+                    st["result_type"] = {"canonical": "Flatten<_>", "element": m.group(1), "via": "library_return",
+                                         "lvl": "P2"}
             if nm == "lines" and not recv.startswith("stage:") and self._bufread_value(recv, site, ctx):
                 st["result_type"] = {"canonical": "Lines<_>", "via": "library_return", "lvl": "P2"}
         if self.oracle is not None and not (ctx.macro and ctx.macro.get("role") == "body"):
@@ -1133,6 +1140,21 @@ class FileWalker:
                 rty = one("rty")
                 if rty:
                     st["x_receiver_type"] = {"spelled": rty, "canonical": rtypes.strip_refs(rty), "lvl": self.olvl}
+
+    def _p2_chain_element(self, recv, stages, site):
+        """Element type of the chain's base value (P2) when every stage up to `recv` is an identity
+        adaptor (`iter`, `into_iter`, `copied`, `cloned`)."""
+        r = recv
+        while isinstance(r, str) and r.startswith("stage:"):
+            s0 = stages[int(r.split(":")[1])]
+            if s0["name"] not in ("iter", "into_iter", "iter_mut", "copied", "cloned"):
+                return None
+            r = s0.get("receiver")
+        v = next((x for x in site["values"] if x["vid"] == r), None)
+        for t in (v or {}).get("types", []):
+            if t.get("lvl") == "P2" and t.get("element"):
+                return t["element"]
+        return None
 
     def _bufread_value(self, vid, site, ctx):
         """A value whose declared type is a generic parameter bounded by `BufRead`, or a known

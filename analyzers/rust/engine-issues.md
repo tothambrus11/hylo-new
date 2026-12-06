@@ -2,8 +2,11 @@
 
 Cases where the shared engine (`analyzers/common/engine/`) produces a wrong record, or no
 record, from facts that I believe are correct and complete per `analyzers/common/ir.md`. The
-front end does not compensate for any of them. Engine snapshot: files dated 2026-12-06 up to
-02:21 (core.py). Each case gives the facts (abridged, complete enough to reproduce with
+front end does not compensate for any of them. E1–E3 were found with the engine of 02:21
+(core.py) and are **fixed in the engine of 02:30** (re-checked by re-running the facts below:
+E1 now gives the loop record and the `append` access record; I33 and I94 pass at F). E4–E6
+are open with the engine of 02:30 (core.py mtime 2026-12-06 02:30:35), which produced the final
+conformance and pilot results. Each case gives the facts (abridged, complete enough to reproduce with
 `python3 -m engine --facts F --language rust --level P2 --repo r --commit 0000…`) and the
 expected record.
 
@@ -13,7 +16,7 @@ Failures that occur identically when the engine runs on the engine team's own re
 or are recent engine changes the engine team can see with `tests/run_oracle.py`. See
 `conformance-results.md` for the full list.
 
-## E1. A loop whose body calls a method on a value other than the traversed one is dropped (crash)
+## E1 (fixed 02:30). A loop whose body calls a method on a value other than the traversed one is dropped (crash)
 
 `AttributeError: 'Unit' object has no attribute 'pos_used'`; the loop produces **no record**.
 Frequent in real code: 1 record lost in rust-bitfield, 4 in sad, 8 in content-aware-resize and
@@ -36,7 +39,7 @@ sites"), an `access` record `append` (in place) for `out` anchored on `push` wit
 `Δ{append}`. Observed: nothing (the exception escapes from the unit for the stray call; the
 attribute `pos_used` is set in `core.py` and `loops.py` for the other unit kinds only).
 
-## E2. `element_of` is not used: constant-index access to a window element becomes a separate site (R-UNIT-4)
+## E2 (fixed 02:30). `element_of` is not used: constant-index access to a window element becomes a separate site (R-UNIT-4)
 
 Conformance I33, `v.windows(2).map(|w| w[1] - w[0]).collect()`. The front end reports the two
 subscripts as candidates (ir.md §2: over-report rather than under-report) and links the closure
@@ -57,7 +60,7 @@ Observed: two `access`/`index_read` records on line 159, so I33 fails at P1–F.
 not read `element_of` at all (`grep element_of analyzers/common/engine/*.py` finds nothing).
 The reference facts avoid the case by not emitting the subscripts.
 
-## E3. A non-sequence stage with a concrete result type on a generic receiver loses the generic context (R-CTX-GENERIC)
+## E3 (fixed 02:30). A non-sequence stage with a concrete result type on a generic receiver loses the generic context (R-CTX-GENERIC)
 
 Conformance I94, `fn gsum<S: AsRef<[i32]>>(s: S) -> i32 { … for &x in s.as_ref() { t += x; } … }`.
 At P3/F the compiler reports the result type of `as_ref` (correct: `AsRef<[i32]>::as_ref`
@@ -89,3 +92,39 @@ call in I44 (`project_helper(v.iter().filter(..))`, line 221). The engine emits 
 records to lines by `instantiated_at`, so I44 fails with "extra instantiation record". The
 helper's site is a `HELPER-SITE`; either the expected records should list this instantiation
 or the comparator should ignore instantiations whose `site_anchor` is on a `HELPER-SITE` line.
+
+## E5. `multi_use` without `uses` (invalid record)
+
+`validate.py` error `MULTI-USE` ("consumption multi_use requires uses") on 5 P1/P2 records, 4 P3
+and 1 F record of the pilot (gir `src/codegen/doc/mod.rs:883`, `src/config/gobjects.rs:403/407/411`,
+`src/version.rs:84`). Facts (gir, P1), for
+`let self_name = fn_.parameters().iter().find(|p| p.is_instance()).map(|p| p.name());` whose local
+is later passed as a stage argument of two chains inside a closure:
+
+```json
+{"id": "src/codegen/doc/mod.rs:343", "construct": "chain",
+ "chain": {"stages": [{"name": "parameters", "receiver": "v0"}, {"name": "iter", "receiver": "stage:0"},
+                      {"name": "find", "receiver": "stage:1", "args": [{"kind": "closure", ...}]},
+                      {"name": "map", "receiver": "stage:2", "args": [{"kind": "closure", ...}]}]},
+ "result": {"use": "bound", "binding": {"name": "self_name", "reassigned": false,
+   "uses": [{"kind": "passed", "callee": {"name": "macro"}}, {"kind": "source_of", "site": "src/codegen/doc/mod.rs:329"},
+            {"kind": "passed", "callee": {"name": "macro"}}, {"kind": "source_of", "site": "src/codegen/doc/mod.rs:330"}]}}}
+```
+
+Observed record: `stages [find, map]`, `consumption {mode: multi_use}`, no `uses`. Expected: the
+engine either builds the `uses` list from the two consumer sites (R-UNIT-2) or, when it cannot
+(here the `map` after `find` is `Option::map` at F, so the binding is not a lazy pipeline), does
+not choose `multi_use`; a record must not violate schema §3 (`multi_use` iff `uses`).
+
+## E6. Site-level `resolution` of `structure`/`provided` above `unknown` while a source's class is `unknown`
+
+`validate.py` error `RES-KNOWN-VALUE-UNKNOWN` on 222 (P2), 112 (P3) and 98 (F) source fields of
+the pilot. Example (sad `src/argparse.rs:259`, P2): `flagset.extend(args.flags.unwrap_or_default()
+.split_terminator("").skip(1)…)` has two sources: `flagset` with the P2 type fact
+`{"canonical": "Vec<String>", "via": "declaration", "lvl": "P2"}` and `args.flags` with no type
+fact (a field of a struct defined in another file). Observed: `resolution.structure = "P2"`,
+`resolution.provided = "P2"` at site level, no `sources[i].resolution`, and the second source has
+`structure.class = unknown` with every provided axis `unknown`. Expected (schema §6: "a field
+whose value is unknown must have resolution unknown"; "a source may override site-level
+resolution"): `sources[1].resolution = {"structure": "unknown", "provided": "unknown"}` (or the
+site-level value computed per source).
