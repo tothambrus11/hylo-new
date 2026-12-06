@@ -33,3 +33,10 @@
 {"task_id": "Taa3a1cda4ada", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 16, "notes": "serde_json::Value indexing (non-sequence); \"x\".repeat(70_000) construction from a literal with a count (R-EXCL-3); format!/assert_eq! not sites; vec! literals"}
 {"task_id": "T7144c252e5c9", "status": "nosite", "rules": ["R-STATUS-2", "R-EXCL-2", "R-EXCL-11"], "minutes": 5, "notes": "PathBuf::join (PathBuf is a table non-sequence, R-STATUS-1.1); Option as_ref/map_or_else; clap builder and matches methods (third-party, not sequence operations); PathBuf::from conversions"}
 {"task_id": "Te47e67c6115b", "status": "labelled", "sites": 2, "undetermined": 2, "minutes": 20, "notes": "vec![false; n] and Vec::new constructions (R-EXCL-3)"}
+{"task_id": "T2685e2cfdfd8", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "self.iter_mut() resolves to the repository method HashMap::iter_mut defined in the same file (line 378); wrapping it in ValuesMut is a struct construction"}
+{"task_id": "T24822a0c528d", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "tokens.append(..) is TokenStreamExt::append defined in the repository (src/ext.rs:60); Literal::usize_suffixed is a proc_macro2 constructor"}
+{"task_id": "Tec4099416754", "status": "nosite", "rules": [], "minutes": 2, "notes": "lines 1-3, 13, 27, 41 hold a use item and #[test] attributes only"}
+{"task_id": "T0e075f88b084", "status": "nosite", "rules": [], "minutes": 1, "notes": "two mod declarations"}
+{"task_id": "T8158138b875b", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "Default::default calling the repository constructor Self::new()"}
+{"task_id": "T169461ae64e1", "status": "nosite", "rules": [], "minutes": 2, "notes": "a #[cfg(test)] constructor building a struct"}
+{"task_id": "T41e4be7abd78", "status": "labelled", "sites": 6, "undetermined": 0, "minutes": 6, "notes": "the outer [..] is an array literal construction (R-EXCL-3)"}

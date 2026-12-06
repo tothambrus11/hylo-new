@@ -88,6 +88,7 @@ def cache_bytes():
 def prune_caches(force=False):
     """registry/src (unpacked sources, re-created from registry/cache) first, then the downloaded crates and git
     checkouts; the registry index is kept."""
+    t0 = time.time()
     before = cache_bytes()
     if before <= CACHE_PRUNE_BYTES and not force:
         return before, before
@@ -97,7 +98,7 @@ def prune_caches(force=False):
         for sub in (("registry", "cache"), ("git", "db")):
             shutil.rmtree(os.path.join(CARGO_HOME, *sub), ignore_errors=True)
     after = cache_bytes()
-    log("caches pruned: %.2f GB -> %.2f GB" % (before / 1024 ** 3, after / 1024 ** 3))
+    log("caches pruned: %.2f GB -> %.2f GB (%.0f s)" % (before / 1024 ** 3, after / 1024 ** 3, time.time() - t0))
     return before, after
 
 
@@ -265,7 +266,8 @@ def run_unit(row, jobs, budget_left):
            "facts_invalid": n_invalid if n_invalid is not None else "",
            "extraction_outcome": extraction, "extraction_error": (xerr or "").replace("\n", " ")[:300],
            "needs_platform": plat,
-           "declared_toolchain": (meta.get("declared_toolchain") or {}).get("channel", ""),
+           "declared_toolchain": ("%s: %s" % (meta["declared_toolchain"].get("file"), meta["declared_toolchain"].get("channel"))
+                                  if meta.get("declared_toolchain") else ""),
            "jobs": jobs, "manifests": len(man) if isinstance(man, list) else "", "started": started}
     return rec, False
 
@@ -304,6 +306,7 @@ def main():
                 write_status(rows, state)
                 return
             time.sleep(300)
+        log("free disk %.1f GB, caches %.2f GB" % (free_bytes() / 1024 ** 3, cache_bytes() / 1024 ** 3))
         jobs = 1 if other_engine_running() else 2
         log("order %s %s (-j %d)" % (row["order"], row["slug"], jobs))
         rec, cut = run_unit(row, jobs, t_end - time.time())

@@ -1,3 +1,5 @@
 {"task_id":"T37d0199803eb","status":"nosite","rules":["R-EXCL-5"],"minutes":2,"notes":"only a string interpolation of an Int"}
 {"task_id":"T5d5132e98a3d","status":"nosite","rules":[],"minutes":2,"notes":"SwiftUI TextField construction; no sequence candidate"}
 {"task_id":"T52165c9eb9b8","status":"nosite","rules":["R-EXCL-1"],"minutes":3,"notes":"UserDefaults removeObject(forKey:) keyed operations; property-wrapper accesses only"}
+{"task_id":"Tc4dbaed1653e","status":"labelled","sites":1,"undetermined":0,"minutes":12}
+{"task_id":"Tfc8307d6a47e","status":"labelled","sites":3,"undetermined":0,"minutes":15}

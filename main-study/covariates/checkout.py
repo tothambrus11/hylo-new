@@ -382,7 +382,16 @@ def process(u):
             m = re.search(r"swift-tools-version\s*:\s*(\d+(?:\.\d+)*)", pkg_swift_text[f][:400])
             if m: tv = m.group(1)
         r["swift_tools_version"] = tv or "unknown"
-        r["lang_era"] = swift_era(tv) if tv else "unknown"
+        # Fallback for projects without Package.swift: highest SWIFT_VERSION build
+        # setting in non-auxiliary Xcode projects (language mode, not tools version).
+        sv = None
+        if not tv:
+            vs = re.findall(r"SWIFT_VERSION\s*=\s*\"?(\d+(?:\.\d+)?)", pbx_main_text)
+            if vs:
+                sv = max(vs, key=lambda v: tuple(int(x) for x in v.split(".")))
+        r["swift_xcode_version"] = sv or ""
+        r["lang_era"] = swift_era(tv) if tv else (swift_era(sv) if sv else "unknown")
+        r["lang_era_source"] = "Package.swift" if tv else ("xcode SWIFT_VERSION" if sv else "")
     elif lang == "julia":
         rootp = next((m for f, m in projects if f in ("Project.toml", "JuliaProject.toml")), None)
         if rootp is None and projects:

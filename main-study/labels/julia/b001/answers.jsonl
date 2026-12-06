@@ -22,3 +22,7 @@
 {"task_id": "T06414ad7a01b", "status": "labelled", "sites": 5, "undetermined": 8, "minutes": 25}
 {"task_id": "T1d5c4b017e10", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-5"], "minutes": 4}
 {"task_id": "T04b37261e629", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 15}
+{"task_id": "T88495e31d03f", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3}
+{"task_id": "T40bf9c5a0cf2", "status": "labelled", "sites": 0, "undetermined": 9, "minutes": 16}
+{"task_id": "T113463137c78", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 5}
+{"task_id": "T6a0254e6ca74", "status": "nosite", "rules": [], "minutes": 2, "notes": "method returning its argument; no candidate"}

@@ -65,6 +65,26 @@ PLATFORM_RE = [
 ]
 
 
+CURRENT = {"proc": None, "work": None, "outdir": None}
+
+
+def on_signal(signum, frame):
+    """Terminated from outside: kill the running unit, delete its scratch copy, record nothing for it."""
+    pr = CURRENT["proc"]
+    if pr is not None and pr.poll() is None:
+        try:
+            os.killpg(pr.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        pr.wait()
+    if CURRENT["work"]:
+        shutil.rmtree(CURRENT["work"], ignore_errors=True)
+    if CURRENT["outdir"] and not os.path.exists(os.path.join(CURRENT["outdir"], "run.json")):
+        shutil.rmtree(CURRENT["outdir"], ignore_errors=True)
+    log(f"terminated by signal {signum}; the running unit was aborted and not recorded")
+    sys.exit(1)
+
+
 def log(msg):
     print(time.strftime("%Y-%m-%d %H:%M:%S"), msg, flush=True)
 
@@ -229,6 +249,7 @@ def run_unit(u, deadline):
     os.makedirs(aw, exist_ok=True)
     p = subprocess.Popen(cmd, stdout=open(os.path.join(work, "analyze.out"), "w"), stderr=subprocess.STDOUT,
                          start_new_session=True)
+    CURRENT.update(proc=p, work=work, outdir=d)
     killed = None
     while p.poll() is None:
         time.sleep(5)
@@ -298,6 +319,7 @@ def run_unit(u, deadline):
     with open(os.path.join(d, "run.json"), "w") as f:
         json.dump(meta, f, indent=2)
     shutil.rmtree(work, ignore_errors=True)
+    CURRENT.update(proc=None, work=None, outdir=None)
     return outcome
 
 
@@ -308,6 +330,8 @@ def main():
     ap.add_argument("--only", default=None)
     a = ap.parse_args()
     deadline = time.time() + a.budget_hours * 3600
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
     extra = {r["unit_key"]: r for r in csv.DictReader(open(UNITS)) if r["language"] == "cpp"}
     units = sorted([r for r in csv.DictReader(open(ORDER)) if r["language"] == "cpp"], key=lambda r: int(r["order"]))
     for u in units:

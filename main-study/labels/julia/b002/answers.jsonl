@@ -26,3 +26,5 @@
 {"task_id": "Td17c6c69f76d", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-11"], "minutes": 3, "notes": "open(..) do-block and calls of repository functions (parse_ecsv_header, _read_body, _compression_name) and of TranscodingStream (unlisted external)"}
 {"task_id": "T57d88c4fa48b", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 9}
 {"task_id": "T82366d4b8c76", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "docstrings (with example code) and an abstract type declaration only"}
+{"task_id": "T872d43e10daa", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 9}
+{"task_id": "Tdd4a809c41e0", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}

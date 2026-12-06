@@ -1,3 +1,6 @@
 {"task_id": "S2b99e25c7b1", "status": "labelled", "sites": 13, "undetermined": 0, "minutes": 15}
 {"task_id": "S362d7a337b9", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 4, "notes": "only an array literal [t] passed to a constructor"}
 {"task_id": "Sea432b5747d", "status": "labelled", "sites": 16, "undetermined": 0, "minutes": 25}
+{"task_id": "Sc45c4b0fff6", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
+{"task_id": "Sb607d2fd9fd", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 20}
+{"task_id": "Se76d8fdec24", "status": "labelled", "sites": 1, "undetermined": 2, "minutes": 15}

@@ -4,3 +4,10 @@
 {"task_id":"S5ff3840aa5e","status":"labelled","sites":6,"undetermined":3,"minutes":30}
 {"task_id":"Sf1fcf97382e","status":"labelled","sites":17,"undetermined":0,"minutes":12}
 {"task_id":"S664248924d1","status":"labelled","sites":3,"undetermined":0,"minutes":10}
+{"task_id":"Sa9bafb18a82","status":"labelled","sites":21,"undetermined":0,"minutes":12}
+{"task_id":"Seec58510c4b","status":"nosite","rules":["R-EXCL-3","R-EXCL-7"],"minutes":2}
+{"task_id":"S1b4eb573abb","status":"labelled","sites":2,"undetermined":0,"minutes":9}
+{"task_id":"Sb18efa98c3e","status":"labelled","sites":3,"undetermined":0,"minutes":12}
+{"task_id":"S37317f2130b","status":"nosite","rules":["R-EXCL-7"],"minutes":1}
+{"task_id":"Sead974e5a86","status":"labelled","sites":4,"undetermined":0,"minutes":14}
+{"task_id":"S81d705310cb","status":"labelled","sites":1,"undetermined":0,"minutes":8}
