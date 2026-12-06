@@ -14,6 +14,7 @@ mkdir -p "$B"
 RV3=$DEPS/range-v3/include
 FLUX=$DEPS/flux-v0.4.0/include
 SALG=$DEPS/swift-algorithms/Sources/Algorithms
+export SWIFT_BACKTRACE=enable=no
 
 versions() {
   echo "# demo: $DEMO_NAME   run: $(date -u +%Y-%m-%dT%H:%MZ)"
@@ -28,10 +29,10 @@ versions() {
 # cxx NAME SRC [extra flags]: build with g++ -std=c++23 -O2 and include paths for range-v3 and Flux.
 cxx() { local n=$1 s=$2; shift 2; g++ -std=c++23 -O2 -Wno-deprecated-declarations -I"$RV3" -I"$FLUX" "$@" "$DEMO_DIR/$s" -o "$B/$n"; }
 # rust NAME SRC [extra flags]
-rust() { local n=$1 s=$2; shift 2; rustc --edition 2021 -O "$@" "$DEMO_DIR/$s" -o "$B/$n" 2>&1 | grep -v '^warning' >&2 || true; test -x "$B/$n"; }
+rust() { local n=$1 s=$2; shift 2; rustc --edition 2021 -O -A warnings "$@" "$DEMO_DIR/$s" -o "$B/$n" 2>&1 | grep -v '^warning' >&2 || true; test -x "$B/$n"; }
 # swift NAME SRC [--algorithms]: optionally compiles swift-algorithms sources into the same module.
 swift() { local n=$1 s=$2 extra=(); if [ "${3:-}" = --algorithms ]; then extra=($(ls "$SALG"/*.swift | grep -v RandomSample)); fi
-  "$SWIFT_BIN/swiftc" -O -parse-as-library -module-name Demo "$DEMO_DIR/$s" "${extra[@]}" -o "$B/$n" 2>&1 | grep -v 'warning:' >&2 || true; test -x "$B/$n"; }
+  "$SWIFT_BIN/swiftc" -O -suppress-warnings -parse-as-library -module-name Demo "$DEMO_DIR/$s" "${extra[@]}" -o "$B/$n" 2>&1 | grep -v 'warning:' >&2 || true; test -x "$B/$n"; }
 jl() { "$JULIA" --project="$JULIA_ENV" --startup-file=no "$DEMO_DIR/$1" "${@:2}"; }
 
 # expect_compile_error LABEL CMD...: records whether a negative test fails to compile as expected.

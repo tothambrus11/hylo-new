@@ -48,9 +48,11 @@ traverses `a`, the inner loop traverses the row `a[i]` (source expression `a[i]`
 separate sites (the inner `c.iter().sum()` in `v.chunks(3).map(|c| c.iter().sum())`).
 
 **R-UNIT-5 (size queries).** A size query of a site's source is part of that site if it
-occurs in the loop header or bound, or inside an index/argument expression of the site
-(`c[c.size()/2]`, `std::accumulate(v.begin(), v.begin() + v.size()/2, 0)`). Otherwise it
-is its own `access` site with `op: size` (or `is_empty`).
+occurs in the loop header or bound, in a local variable whose only use is that bound,
+inside an index/argument expression of the site (`c[c.size()/2]`,
+`std::accumulate(v.begin(), v.begin() + v.size()/2, 0)`), or in the same argument list as
+the site's raw view (`f(v.data(), v.size())`). Otherwise it is its own `access` site with
+`op: size` (or `is_empty`).
 
 **R-UNIT-6 (results used later).** When a site produces a position that is later used to
 access or modify the source (`v.erase(it)`, `v.insert(i, x)`, `v[i]`), the later use is
@@ -68,12 +70,16 @@ sources it has. Generic and macro-body sites produce one record per definition
 | R-CANON-1 | `find`/`find_if`/`position`/`firstIndex`/`findfirst`/`s.find(c)` whose result is used **only** in an absence test (`!= end`, `!= npos`, `!== nothing`, `.is_some()`, `!= nil`) | `contains` (value) or `any_all` (predicate), `consumption: scalar` |
 | R-CANON-2 | erase-remove: `c.erase(remove_if(b, e, p), e)`, `c.erase(unique(b, e), e)`, `c.erase(remove(b, e, x), e)` | one site, `retain` (or `dedup`), `form: in_place`, mutation `structural` |
 | R-CANON-3 | self-zip at constant offsets: `zip(a, a.dropFirst())`, `zip(v, @view v[2:end])`, `v.iter().zip(v.iter().skip(1))`, `v[2:end] .- v[1:end-1]` | `window` with `k` = offset + 1, `args.k: literal`, one source |
-| R-CANON-4 | lazy stage immediately followed by a materialising `collect` (`.map(f).collect()`, `Array(a.lazy.filter(p))`, `collect(Iterators.take(g, 10))`, `std::vector(r.begin(), r.end())` over a view) | that stage with `form: eager`; the `collect` stage is dropped. If the only preceding stages are `view` adaptors, the site is `collect` |
+| R-CANON-0 | identity adaptors (`view`: `iter()`, `iter_mut()`, `into_iter()`, `copied()`, `cloned()`, `chars()`/`bytes()` (they select the element unit), `.lazy`, `views::all`, `as_const`, `fuse`, `by_ref`, `views::common`) | removed from `stages` (kept in `native`); their effect on element unit or laziness is recorded in `structure` and `form` |
+| R-CANON-4 | lazy stage immediately followed by a materialising `collect` (`.map(f).collect()`, `Array(a.lazy.filter(p))`, `collect(Iterators.take(g, 10))`, `std::vector(r.begin(), r.end())` over a view), after R-CANON-0 | that stage with `form: eager`; the `collect` stage is dropped. If no other stage remains, the site is `collect` |
 | R-CANON-5 | copy-then-reorder: a local initialised by a whole copy or collection of X (copy constructor, `clone()`, `to_vec()`, `collect()`, `Array(X)`, `copy(X)`) whose next use is an in-place reordering (`sort`, `reverse`, `partition`, `dedup`, `shuffle`, `rotate`) | one site: the reordering op with `form: eager` and source X; anchor on the reordering call |
 | R-CANON-6 | composite library operations | `inner_product` → `zip, map, fold`; binary `transform_reduce` → `zip, map, fold`; unary `transform_reduce`, Julia `mapreduce`, `sum(f, v)`, `count(f, v)` stays `count` → `map, fold`; `adjacent_difference`, Julia `diff` → `window(k=2), map`; `adjacent_find` → `window(k=2), find`; Rust `extend` → `append` |
 | R-CANON-7 | slices with constant bounds | constant offset from the front (`v[1..]`, `v[2:end]`, `dropFirst(1)`, `begin()+1`) → `drop` with `k: literal`; constant offset from the back (`v[..len-1]`, `v[1:end-1]`, `dropLast()`, `end()-1`) → `drop_last` with `k: literal`; whole-range stride (`v[1:2:end]`, `stride(from:0, to:n, by:2)` indexing) → `step`; any variable bound → `slice` |
 | R-CANON-8 | `a[i], a[j] = a[j], a[i]` (Julia/Swift tuple swap), `std::swap(a[i], a[j])`, `std::iter_swap` | `swap_elements` (one `access` site) |
 | R-CANON-9 | Julia `view(v, r)`, `@view v[r]`, code under `@views` | `slice`/`drop`/`step` with `form: lazy`; `v[r]` without them: `form: eager` |
+| R-CANON-10 | flattening a literal list or tuple of sequences (`[a, b].joined()`, `Iterators.flatten((a, b))`, `vcat(a, b)`, `[a; b]`, `a + b` on Swift arrays) | `concat` with each listed sequence as a source |
+| R-CANON-11 | skipping absent values (`skipmissing(v)`, `v.iter().flatten()` over options, `compactMap { $0 }`, `views::filter(has_value) \| views::transform(deref)`, `filter_map(\|x\| x)`) | one `filter_map` stage |
+| R-CANON-12 | last-element subscripts (`v[end]`, `v[v.len()-1]`, `a[a.count-1]`, `*(v.end()-1)`, `last(v)`, `v.back()`, `v.last()`, `a.last`) | `back`; first element (`v[0]`, `v[begin]`, `first(v)`, `front()`) → `front` |
 
 ## 2. What is not a site (exclusions)
 
@@ -308,7 +314,9 @@ substitutions may be assumed. Each preserves time and memory.
    same loop, preallocation of an output by `len(a)` inside the site); binary search; the
    `exact` cells of `R-OP` (in-place unstable sort, shuffle, heap operations, parallel
    splitting, reversing a zip or enumerate).
-4. A sink's size is never required (capacity is a precondition, not a capability).
+4. A sink written in lockstep with an input (output iterator, `out[i] = …`, `back_inserter`)
+   gets no size requirement (capacity is a precondition, not a capability). A sink that is
+   itself the traversed range (`fill`, in-place `map`) follows R-SIZE-1.
 
 **R-POS (position).**
 1. `equality` if the site produces, retains, returns or receives a position that
@@ -354,8 +362,9 @@ returned (`T&`, `&T`, `T*`), compared by address. Otherwise `value`. Never `prox
    same elements in a different order: `collect` into an order-preserving container;
    `find` (first match), `find_last`, `scan`, `zip` and `compare` (each input),
    `enumerate`, `take`/`drop`/`window`/`chunk`/`group`/`dedup` (adjacent), in-place
-   `reverse`/`rotate`, `concat`, `for_each` and loops (default, see 3), writing an
-   output in order.
+   `reverse`/`rotate`, `concat`, `for_each` and loops (default, see 3), appending to an
+   output in order. Writing an output at the position just read (`out[i] = f(a[i])`,
+   in-place `map`, parallel `transform`) does not depend on the visiting order.
 2. `fold` and `min_max`: `none` if the operation is commutative and associative on the
    element type and the result cannot reveal which element was chosen: `+`, `*`, `min`,
    `max`, `&`, `|`, `^`, `&&`, `||` on built-in integer and boolean types; set insertion;
@@ -364,7 +373,8 @@ returned (`T&`, `&T`, `T*`), compared by address. Otherwise `value`. Never `prox
    key where equal keys can tie, a position result) `sequenced`.
 3. Loops are `sequenced` unless the body consists only of order-insensitive updates:
    updates of integer/boolean accumulators by the operators of R-ORDER-2, counters,
-   insertion into a hash set, a flag set to a constant followed by `break`.
+   insertion into a hash set, a flag set to a constant followed by `break`, positional
+   writes `out[i] = f(a[i])`, conditional erasure of the current element (retain-like).
 4. `sorted` for `binary_search`, `merge` (sorted merge and sorted set algebra), and the
    recognised `binary_search` loop idiom. Preconditions of other hand-written
    algorithms (two-pointer sum on sorted input) are **not** recorded (§7, J12).
@@ -384,8 +394,9 @@ element result (`scalar`, no position requirement).
 (`break`/`return`/`throw` under a condition depending on elements, `?` in a loop or
 `try_fold`, short-circuiting `find`/`any_all`/`contains`/`compare`/`take_while`/
 `is_sorted`); `count` if it can stop after a number of elements not equal to the source's
-length (`take(k)`, a loop bound `i < k` that is not the source's size, `zip` with a
-shorter partner); `data_and_count` if both; `none` otherwise. The early exit is a
+length (`take(k)`, a loop bound `i < k` that is not the source's size, `zip` with a partner
+known to be shorter or longer, e.g. provided `infinite`); `data_and_count` if both; `none`
+otherwise (a `zip` of inputs not known to differ in length is `none`). The early exit is a
 property of the whole site; per-source finiteness follows `R-SIZE` and `R-ZIP-FIN`.
 
 **R-ZIP-FIN (lockstep inputs).** In a lockstep traversal of several inputs (`zip`,

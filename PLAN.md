@@ -145,6 +145,22 @@ claims; sensitivity analyses; pinned commits and containerised analyzers.
 6. A draft pre-registration for the main study.
 7. Survey matrix, glossary, casebook and annotated bibliography.
 
+## After the preliminary phase (owner's standing instruction, 2026-12-06)
+
+Once the pilot is done, the coordinator does not stop for approval. In order:
+
+1. **Review** all preliminary work critically: surveys, verification results, the
+   sampling design and frames, the spec, the analyzers, pilot data and validation.
+2. **Decide** every open question on scientific grounds and record each decision
+   with its evidence and the alternatives rejected, in `reports/decisions.md`.
+3. **Design** the main study: a frozen pre-registration (primary questions,
+   estimands, sample sizes from the pilot's variance estimates, analysis plan,
+   stopping rules) committed before any confirmatory data is examined.
+4. **Execute** the main study and report it, with the same evidence standard.
+
+All delegated work uses the same model family as the preliminary phase. Pilot
+repositories stay out of the confirmatory sample.
+
 ## Exit criteria
 
 1. Which languages and protocol families get full treatment?
