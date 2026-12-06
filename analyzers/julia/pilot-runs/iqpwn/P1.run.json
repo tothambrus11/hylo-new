@@ -1,0 +1,43 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/gregdmeyer/iqpwn",
+ "commit": "4af51d684aa162e1d3e5a070a65365ac3b3d3e51",
+ "started": "2026-12-06T02:19:55+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 9,
+  "analysed": 9,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 0,
+  "error_nodes": 0,
+  "error_files": [],
+  "failures": []
+ },
+ "engine": {
+  "exit": 0,
+  "message": [
+   "engine: 176 candidate facts -> 152 records (julia, level P1)"
+  ]
+ },
+ "ended": "2026-12-06T02:19:55+00:00",
+ "wall_seconds": 0.16,
+ "cpu_seconds": 0.23,
+ "peak_memory_mb": 29.7,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 152,
+ "candidate_facts": 185
+}

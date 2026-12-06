@@ -17,7 +17,7 @@
   "tree-sitter": "0.27.0",
   "tree-sitter-rust": "0.24.2"
  },
- "start": "2026-12-06T02:15:53+00:00",
+ "start": "2026-12-06T02:18:41+00:00",
  "network": {
   "used": true,
   "fetched_dependencies": false,
@@ -39,31 +39,31 @@
   "clippy_info": {
    "ran": true,
    "rc": 0,
-   "seconds": 3.29,
+   "seconds": 4.46,
    "timed_out": false
   },
   "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
  },
- "end": "2026-12-06T02:16:15+00:00",
- "wall_seconds": 21.72,
- "cpu_seconds": 34.51,
- "peak_memory_mb": 352.9,
+ "end": "2026-12-06T02:19:16+00:00",
+ "wall_seconds": 35.19,
+ "cpu_seconds": 36.27,
+ "peak_memory_mb": 353.6,
  "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
- "files_seen": 127,
- "files_analysed": 127,
+ "files_seen": 126,
+ "files_analysed": 126,
  "files_failed": 0,
  "files_failed_list": [],
  "candidate_facts": 2456,
  "frontend_stats": {
-  "files_seen": 127,
-  "files_analysed": 127,
+  "files_seen": 126,
+  "files_analysed": 126,
   "files_failed": 0,
   "sites": 2456,
   "parse_errors": 0,
   "macro_regions": 1607,
   "macro_regions_failed": 1,
   "macro_bodies": 8,
-  "seconds": 2.162,
+  "seconds": 2.511,
   "oracle_crates": 5,
   "oracle_files": 127,
   "clippy_needless_range_loop_hits": 0
@@ -73,23 +73,23 @@
   {
    "step": "cargo-fetch",
    "rc": 0,
-   "seconds": 0.08,
+   "seconds": 0.16,
    "stderr_tail": ""
   },
   {
    "step": "cargo-check",
    "rc": 0,
-   "seconds": 10.35,
+   "seconds": 21.57,
    "timed_out": false,
-   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.24\n   Compiling serde_core v1.0.229\n    Checking memchr v2.8.3\n   Compiling syn v3.0.4\n   Compiling serde v1.0.229\n    Checking log v0.4.35\n    Checking aho-corasick v1.1.5\n   Compiling syn v2.0.119\n   Compiling serde_derive v1.0.229\n    Checking quick-xml v0.41.0\n    Checking hashbrown v0.17.1\n    Checking winnow v1.0.4\n    Checking equivalent v1.0.2\n    Checking regex-syntax v0.8.12\n    Checking xmlserde v0.13.2\n    Checking indexmap v2.14.1\n    Checking toml_parser v1.1.5+spec-1.1.0\n   Compiling xmlserde_derives v0.13.2\n    Checking regex-automata v0.4.19\n    Checking env_filter v2.0.0\n    Checking log v0.3.9\n    Checking toml_datetime v1.1.3+spec-1.1.0\n    Checking serde_spanned v1.1.3\n    Checking toml_writer v1.2.0+spec-1.1.0\n    Checking clock_ticks v0.1.1\n   Compiling gir v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_gtk-rs_gir-F-6216/src)\n    Checking once_cell v1.21.4\n    Checking unicode-width v0.2.2\n    Checking fix-getters-rules v0.3.2\n    Checking getopts v0.2.24\n    Checking regex v1.13.2\n    Checking hprof v0.1.3\n    Checking toml v1.2.1+spec-1.1.0\n    Checking env_logger v0.11.11\n    Checking gir-parser v0.1.6\n    Checking bitflags v2.13.2\n    Checking rustdoc-stripper v0.1.19\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.31s\n"
+   "stderr_tail": "   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.24\n   Compiling serde_core v1.0.229\n    Checking memchr v2.8.3\n   Compiling syn v3.0.4\n   Compiling serde v1.0.229\n    Checking log v0.4.35\n    Checking aho-corasick v1.1.5\n   Compiling syn v2.0.119\n   Compiling serde_derive v1.0.229\n    Checking quick-xml v0.41.0\n    Checking equivalent v1.0.2\n    Checking hashbrown v0.17.1\n    Checking winnow v1.0.4\n    Checking regex-syntax v0.8.12\n    Checking indexmap v2.14.1\n    Checking toml_parser v1.1.5+spec-1.1.0\n    Checking xmlserde v0.13.2\n   Compiling xmlserde_derives v0.13.2\n    Checking regex-automata v0.4.19\n    Checking env_filter v2.0.0\n    Checking log v0.3.9\n    Checking toml_datetime v1.1.3+spec-1.1.0\n    Checking serde_spanned v1.1.3\n    Checking once_cell v1.21.4\n    Checking unicode-width v0.2.2\n    Checking clock_ticks v0.1.1\n   Compiling gir v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_gtk-rs_gir-F-11767/src)\n    Checking toml_writer v1.2.0+spec-1.1.0\n    Checking toml v1.2.1+spec-1.1.0\n    Checking getopts v0.2.24\n    Checking hprof v0.1.3\n    Checking fix-getters-rules v0.3.2\n    Checking regex v1.13.2\n    Checking env_logger v0.11.11\n    Checking gir-parser v0.1.6\n    Checking rustdoc-stripper v0.1.19\n    Checking bitflags v2.13.2\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.48s\n"
   },
   {
    "step": "cargo-clippy",
    "ran": true,
    "rc": 0,
-   "seconds": 3.29,
+   "seconds": 4.46,
    "timed_out": false,
-   "stderr_tail": "   Compiling gir v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_gtk-rs_gir-F-6216/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.20s\n"
+   "stderr_tail": "   Compiling gir v0.0.1 (/home/user/research-work/analyzers-rust/runs/https___github.com_gtk-rs_gir-F-11767/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.37s\n"
   },
   {
    "step": "frontend",

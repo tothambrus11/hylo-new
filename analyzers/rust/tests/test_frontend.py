@@ -277,9 +277,9 @@ class BuildOutcomes(unittest.TestCase):
         d = tempfile.mkdtemp()
         try:
             os.makedirs(os.path.join(d, "sub"))
-            open(os.path.join(d, "lib.rs"), "w").write("mod a;\n")
-            open(os.path.join(d, "a.rs"), "w").write("fn x() {}\n")
-            open(os.path.join(d, "sub", "solo.rs"), "w").write("fn y() {}\n")
+            for rel, body in (("lib.rs", "mod a;\n"), ("a.rs", "fn x() {}\n"), ("sub/solo.rs", "fn y() {}\n")):
+                with open(os.path.join(d, rel), "w") as f:
+                    f.write(body)
             roots = sorted({os.path.relpath(t["root"], d) for t in build.p3_targets(d, None)})
             self.assertEqual(roots, ["lib.rs", "sub/solo.rs"])
         finally:

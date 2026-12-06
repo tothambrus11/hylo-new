@@ -687,7 +687,8 @@ class FileAnalysis:
                 # object carries the level, as in ir.md section 13.4
                 v["is_scalar"] = True
                 v["lvl"] = "P2"
-        if node.type == "tuple_expression":
+        if node.type == "tuple_expression" and not any(self.is_scalar_literal(m) or m.type in ("string_literal",) for m in named(node)):
+            # a literal tuple of (possible) sequences, `(a, b)` (R-CANON-10 is the engine's)
             members = [site.vid_for(m) for m in named(node)]
             v["literal_list"] = members
         if node.type == "index_expression" and not self.is_typed_literal(node):

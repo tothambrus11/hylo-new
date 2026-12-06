@@ -7,7 +7,7 @@
   "repo": "https://github.com/daniele77/cli",
   "commit": "249d2d6f57d3f5ad75bb866a29f9b9bef80304bf",
   "level": "F",
-  "start_time": "2026-12-06T02:17:37+00:00",
+  "start_time": "2026-12-06T02:19:43+00:00",
   "tool_versions": {
     "python": "3.13.18",
     "tree-sitter": "0.27.0",
@@ -25,7 +25,7 @@
   },
   "executed_project_code": true,
   "build": {
-    "outcome": "partial",
+    "outcome": "dependency-failure",
     "first_error": "CMake Error at /usr/share/cmake-3.28/Modules/FindPackageHandleStandardArgs.cmake:230 (message):\n  Could NOT find Boost (missing: Boost_INCLUDE_DIR unit_test_framework",
     "system": "cmake",
     "commands": [
@@ -42,7 +42,7 @@
       {
         "cmd": "cmake configure with CLI_BuildExamples CLI_BuildTests",
         "rc": 1,
-        "seconds": 0.3
+        "seconds": 0.2
       }
     ],
     "translation_units": 0,
@@ -52,8 +52,7 @@
     "files_reached": 0,
     "clang_tidy_runs": 0,
     "build_seconds": 0.7,
-    "build_tree_deleted": true,
-    "failure_class": "dependency-failure"
+    "build_tree_deleted": true
   },
   "engine": {
     "returncode": 0,
@@ -61,17 +60,17 @@
       "engine: 0 candidate facts -> 0 records (cpp, level F)"
     ]
   },
-  "end_time": "2026-12-06T02:17:38+00:00",
-  "wall_seconds": 0.88,
-  "cpu_seconds": 0.82,
+  "end_time": "2026-12-06T02:19:43+00:00",
+  "wall_seconds": 0.83,
+  "cpu_seconds": 0.8,
   "peak_memory_mb": 83.7,
   "peak_memory_note": "max resident set size of this process and of its largest child (KB from getrusage / 1024)",
   "files_seen": 75,
   "files_analysed": 0,
   "files_failed": 0,
   "files_not_reached": 75,
-  "candidate_facts": 0,
-  "front_end_site_errors": 0,
+  "candidate_facts": null,
+  "front_end_site_errors": null,
   "front_end_errors_sample": [],
   "records": 0,
   "work_dir": "/home/user/research-work/analyzers-cpp/pilot/w-cli-F"

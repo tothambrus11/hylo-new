@@ -57,6 +57,8 @@ class Unit:
         self.notes = []
         self.extra_exact = set()
         self.instantiations = []
+        self.pos_used = False
+        self.pos_compared = False
 
     def add_source(self, key, value, ti):
         if key not in self.sources:
@@ -917,11 +919,12 @@ class Engine:
             u.rules.add("R-SCOPE")
         # position result
         if pos_result:
-            used_as_pos = use in ("returned", "stored", "compared_order") or kinds & {"position_arg", "returned", "stored",
-                                                                                      "compared_order"}
+            used_as_pos = use in ("returned", "stored") or kinds & {"position_arg", "returned", "stored"}
+            u.pos_compared = use == "compared_order" or "compared_order" in kinds
+            if u.pos_compared:
+                u.rules.add("R-RESULT")
             if used_as_pos:
                 u.pos_used = True
-                u.pos_compared = use == "compared_order" or "compared_order" in kinds
                 u.consumption = {"mode": "position", "into": None}
                 u.rules.add("R-RESULT")
                 return
@@ -1007,7 +1010,8 @@ class Engine:
         ek = element_kind(self._elem_ti(u, st, src), self.table)
         u.res.use("required", src.ti.lvl or "P2")
         if ek is None:
-            return "?sequenced"
+            u.rules.add("R-ORDER-O6")
+            return "sequenced"      # O6: not shown integer/boolean
         return "none" if ek in ("integer", "boolean") else "sequenced"
 
     def _row(self, u, st, src, is_principal, exhausted_flag):
@@ -1041,7 +1045,7 @@ class Engine:
                 r["order"] = "sequenced"
             else:
                 ek = element_kind(self._elem_ti(u, st, src), self.table)
-                r["order"] = "?sequenced" if ek is None else ("none" if ek in ("integer", "boolean") else "sequenced")
+                r["order"] = "none" if ek in ("integer", "boolean") else "sequenced"
             u.rules.add("R-ORDER-2")
         elif op == "compare":
             r["order"] = "sequenced"
@@ -1067,6 +1071,7 @@ class Engine:
             r["direction"] = "reverse_only"
             u.rules.add("R-DISJ")
         elif op == "slice":
+            r["order"] = "sequenced"          # O5
             if st.flags.get("lo_variable") or st.flags.get("hi_variable") or st.implicit is False:
                 jump()
         elif op == "size":
@@ -1081,14 +1086,14 @@ class Engine:
             u.reqmin_override[src.key] = "contiguous exact reference"
         elif op in ("map", "filter", "filter_map", "inspect", "enumerate", "take", "take_while", "drop", "drop_while",
                     "intersperse", "split", "flatten", "flat_map", "concat", "step", "zip"):
-            if form == "eager":
+            if form == "eager" and st is u.stages[-1]:
                 into = st.flags.get("collect_into") or (u.consumption or {}).get("into")
                 r["order"] = "none" if into in ("hash_set", "hash_map") else "sequenced"
             elif form == "in_place" and op == "map":
                 if src.written:
                     r["mutation"] = ["assign"]
                 r["order"] = "none"
-            if op in ORDER_SEQ_LAZY and not (op == "zip" and u.stages and u.stages[-1].flags.get("positional_write")):
+            if op in ORDER_SEQ_LAZY and not (op == "zip" and self._positional(u)):
                 r["order"] = "sequenced"
             if op == "drop" and st.args.get("k") == "variable":
                 jump()
@@ -1097,6 +1102,7 @@ class Engine:
             if op == "drop" and form != "eager":
                 pass
         elif op == "drop_last":
+            r["order"] = "sequenced"          # O5
             if st.args.get("k") == "variable":
                 r["direction"] = "reverse_only"
                 u.rules.add("R-DISJ")
@@ -1216,6 +1222,11 @@ class Engine:
             r["order"] = "none"
         return r
 
+    def _positional(self, u):
+        """O2: every value the site writes goes to the position of the input element(s) it came from."""
+        last = u.stages[-1] if u.stages else None
+        return bool(last and ((last.op == "map" and last.form == "in_place") or last.flags.get("positional_write")))
+
     def _exhaustive(self, u, st):
         op, form = st.op, st.form
         if op == U or form == U:
@@ -1300,6 +1311,20 @@ class Engine:
                             req["direction"] = ax_max("direction", req["direction"], "reverse_only")
                             req["size"] = ax_max("size", req["size"], "exact")
                             u.rules.add("R-ZIP-REV")
+            if path and path[-1] != len(u.stages) - 1 and u.stages[path[-1]].form == "eager":
+                # R-PROP v1: downstream order dependence passes through an eager intermediate
+                j = path[-1]
+                seen = {j}
+                while True:
+                    nxt = [k for k, x in enumerate(u.stages) if ("stage", j) in x.inputs and k not in seen]
+                    if not nxt:
+                        break
+                    j = nxt[0]
+                    seen.add(j)
+                    o = self._row(u, u.stages[j], src, False, None).get("order")
+                    if o:
+                        req["order"] = ax_max("order", req["order"], o)
+                u.rules.add("R-PROP")
             if pending_order and req["order"] not in ("sequenced", "sorted"):
                 req["order"] = U   # R-ORDER-2 needs the element type, which the facts do not give
             if outputs_of:
@@ -1321,12 +1346,14 @@ class Engine:
                 u.rules.add("R-SIZE-2")
             if key in self.size_exact_for.get(site["id"], set()):
                 req["size"] = ax_max("size", req["size"], "exact")
+                u.extra_exact.add(key)
                 u.rules.add("R-SIZE-3")
                 u.rules.add("R-UNIT-5")
             # result-derived requirements (R-RESULT)
-            if u.pos_used and path and path[-1] == len(u.stages) - 1 and read:
-                req["passes"] = ax_max("passes", req["passes"], "multi")
-                req["position"] = ax_max("position", req["position"], "equality")
+            if (u.pos_used or u.pos_compared) and path and path[-1] == len(u.stages) - 1 and read and not src.flags.get("pattern"):
+                if u.pos_used:
+                    req["passes"] = ax_max("passes", req["passes"], "multi")
+                    req["position"] = ax_max("position", req["position"], "equality")
                 if u.pos_compared:
                     if req["access"] not in ("random", "contiguous"):
                         req["position"] = ax_max("position", req["position"], "ordered")
@@ -1371,8 +1398,8 @@ class Engine:
                     u.inner[key] = delta("finite") if exhausted else base()
             # used (R-USED, library column for array inputs)
             self._used_library(u, src, path)
-        # early exit
-        u.early = self._early_chain(u)
+        # early exit (access sites: none)
+        u.early = "none" if u.kind == "access" else self._early_chain(u)
         # mutation summary, joint
         if any(st.op == "merge" and st.args.get("_merge_kind") == "intersection" for st in u.stages):
             u.joint = {"finiteness": "any"}
@@ -1417,7 +1444,8 @@ class Engine:
         data = count = False
         unknown = False
         for i, st in enumerate(u.stages):
-            if st.op in SHORT_CIRCUIT or (st.op == "compare" and not st.args.get("_ends_with")):
+            if st.op in SHORT_CIRCUIT or (st.op == "compare" and not st.args.get("_ends_with")) or st.op == "binary_search" \
+                    or (st.op == "merge" and st.args.get("_merge_kind") == "intersection"):
                 data = True
             if st.op == "take" or (st.op == "slice" and st.flags.get("hi_variable")):
                 count = True
@@ -1679,21 +1707,12 @@ class Engine:
             d["required"] = req
             if not all(is_unknown(req, ax) for ax in AXES):
                 pass
-            mo = u.reqmin_override.get(key)
-            if mo:
-                rm = delta(mo)
-                # keep what the R-OP row leaves to the derivation: unknown axes stay unknown
-                for ax in AXES:
-                    if is_unknown(req, ax):
-                        rm[ax] = [U] if ax == "mutation" else U
-                if req.get("position") in ("equality", "ordered"):
-                    rm["position"] = req["position"]
-                    rm["passes"] = "multi"
-                d["required_min"] = rm
-                u.rules.add("ENGINE-REQMIN-TABLE")
-                u.rules.add("R-REQ-MIN")
-            else:
-                d["required_min"] = req_min(req, key in u.write_behind, u.raw_view)
+            rearr = any(st.op in ("sort", "partition", "rotate", "reverse", "shuffle", "select", "heap") and st.form == "in_place"
+                        and ("src", key) in st.inputs[:1] for st in u.stages)
+            semantic = key in u.extra_exact or any(st.op == "size" and ("src", key) in st.inputs for st in u.stages)
+            exhaustive = (u.early == "none" and u.kind != "access" and u.consumption.get("mode") != "lazy_escape"
+                          and getattr(src, "role", None) != "sink")
+            d["required_min"] = req_min(req, key in u.write_behind, u.raw_view, semantic, exhaustive, rearr)
                 u.rules.add("R-REQ-MIN")
             if key in u.inner:
                 d["inner_required"] = u.inner[key]
@@ -1712,7 +1731,7 @@ class Engine:
             srcs = [{"id": "s0", "role": U, "structure": {"class": "unknown"}, "provided": unknown_vec(),
                      "required": unknown_vec(), "required_min": unknown_vec()}]
             msum = U
-        rec = {"schema_version": "0", "record_type": "site", "anchor": anchor_of(u.anchor), "repo": self.repo,
+        rec = {"schema_version": "1", "record_type": "site", "anchor": anchor_of(u.anchor), "repo": self.repo,
                "commit": self.commit, "language": self.lang,
                "analyzer": {"name": self.name, "version": self.version, "level": self.level}}
         fn = u.function or {}
@@ -1757,7 +1776,7 @@ class Engine:
                     if ti.canonical:
                         e["native_type"] = ti.canonical
                     isrcs.append(e)
-                ir = {"schema_version": "0", "record_type": "instantiation", "site_anchor": anchor_of(u.anchor),
+                ir = {"schema_version": "1", "record_type": "instantiation", "site_anchor": anchor_of(u.anchor),
                       "repo": self.repo, "commit": self.commit, "language": self.lang,
                       "analyzer": rec["analyzer"], "type_args": inst.get("type_args", []), "sources": isrcs,
                       "resolution": {"structure": "F", "provided": "F"}}

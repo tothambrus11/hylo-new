@@ -46,9 +46,14 @@ emit(d) = (println(OUTIO, json(d)); flush(OUTIO))
 
 # ----------------------------------------------------------------------------- type spelling
 function tstr(@nospecialize(T))
+    Base.isvarargtype(T) && return string(T)
     T isa Core.Const && return tstr(typeof(T.val))
     T isa Core.PartialStruct && return tstr(T.typ)
-    T = Core.Compiler.widenconst(T)
+    try
+        T = Core.Compiler.widenconst(T)
+    catch
+        return string(T)
+    end
     try
         if T isa DataType && T <: Tuple && !isempty(T.parameters) && !Base.isvarargtype(T.parameters[end]) &&
            all(p -> p === T.parameters[1], T.parameters) && isconcretetype(T)
@@ -60,7 +65,13 @@ function tstr(@nospecialize(T))
         return "?"
     end
 end
-isconc(@nospecialize(T)) = (T = Core.Compiler.widenconst(T); T isa Type && isconcretetype(T) && !(T <: Core.Box))
+isconc(@nospecialize(T)) = try
+    Base.isvarargtype(T) && return false
+    T = Core.Compiler.widenconst(T)
+    T isa Type && isconcretetype(T) && !(T <: Core.Box)
+catch
+    false
+end
 
 function under_root(file)
     f = string(file)
@@ -333,6 +344,7 @@ function collect_methods(mode)
     nmi = 0
     nstatic = 0
     for m in meths
+      try
         rel = under_root(m.file)
         names, decl, conc, generic = sig_info(m)
         key = string(rel, ":", m.line, ":", m.name, ":", hash(m.sig))
@@ -384,6 +396,9 @@ function collect_methods(mode)
             nstatic += 1
             code === nothing || note_types_from(tt)
         end
+      catch e
+        emit(Dict("kind" => "error", "stage" => "collect", "method" => string(m), "error" => sprint(showerror, e)[1:min(end, 300)]))
+      end
     end
     return length(meths), nmi, nstatic
 end

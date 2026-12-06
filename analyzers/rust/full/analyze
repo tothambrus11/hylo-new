@@ -1,0 +1,3 @@
+#!/bin/sh
+# Entry point for level F: the shared wrapper with the level fixed (see ../README.md).
+exec "$(dirname "$0")/../analyze" --level F "$@"

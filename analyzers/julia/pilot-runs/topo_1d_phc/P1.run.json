@@ -1,0 +1,51 @@
+{
+ "analyzer": {
+  "name": "julia-p1",
+  "version": "0.1.0",
+  "level": "P1"
+ },
+ "repo": "https://github.com/kabume/topo_1d_phc",
+ "commit": "52a18ccf7facb1a47a8a4a419745f37a9d6b09d7",
+ "started": "2026-12-06T02:20:02+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 11,
+  "analysed": 11,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 1,
+  "error_nodes": 1,
+  "error_files": [
+   {
+    "path": "first_project_ABA_back_bone/topo_2d_ABA.jl",
+    "error_nodes": 1,
+    "lines": [
+     177
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": {
+  "exit": 0,
+  "message": [
+   "engine: 1884 candidate facts -> 1884 records (julia, level P1)"
+  ]
+ },
+ "ended": "2026-12-06T02:20:05+00:00",
+ "wall_seconds": 3.22,
+ "cpu_seconds": 3.28,
+ "peak_memory_mb": 53.4,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 1884,
+ "candidate_facts": 1895
+}

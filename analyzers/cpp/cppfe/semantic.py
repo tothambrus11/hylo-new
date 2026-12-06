@@ -325,6 +325,11 @@ def f_build(repo, work, log, timeout=1200, jobs=2):
                 info["options_enabled"] = opts
                 rc, dt, to = _run(cmd + [f"-D{o}=ON" for o in opts], build, log, remaining(), env)
                 info["commands"].append({"cmd": "cmake configure with " + " ".join(opts), "rc": rc, "seconds": round(dt, 1)})
+                if rc != 0 and not to:
+                    # nothing else compiles: the test/example targets are the only C++ units, and they cannot be configured
+                    info.update(outcome=classify_failure(log, "configure"), first_error=_first_error(log))
+                    info["seconds"] = round(time.time() - t0, 1)
+                    return info
                 if rc == 0 and not to:
                     rc, dt, to = _run(["cmake", "--build", build, "-j", str(jobs), "--", "-k", "0"], build, log,
                                       remaining(), env)
