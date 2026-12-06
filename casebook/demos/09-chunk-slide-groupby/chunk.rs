@@ -15,16 +15,12 @@ fn main() {
         pulls.set(0);
         let src = (0..n).inspect(|_| pulls.set(pulls.get() + 1));
         let cb = src.chunk_by(|x| x / 100);
-        let groups: Vec<_> = cb.into_iter().collect();          // group handles, nothing consumed yet
+        let groups: Vec<_> = cb.into_iter().collect();          // advance over all group handles first
         let before = pulls.get();
-        let last = groups.last().unwrap().1.clone();             // placeholder to keep types simple
-        let _ = last;
-        let mut it = groups.into_iter();
-        let (_, g_last) = it.next_back().unwrap();
-        let first_of_last: Vec<i64> = g_last.take(1).collect();
-        println!("   N={n}: pulls when handles were collected={before}; pulls to read the last group's first element={} ({} elements buffered for earlier groups)",
-                 pulls.get(), pulls.get() - 1);
-        let _ = first_of_last; let _ = it;
+        let (_, g_last) = groups.into_iter().last().unwrap();
+        let last: Vec<i64> = g_last.collect();
+        println!("   N={n}: collecting the group handles pulled {before} source elements; reading the last group pulled {} more ({} elements were held in buffers)",
+                 pulls.get() - before, before as usize - last.len());
     }
     println!("C. windows of 3: slice::windows reads in place; itertools tuple_windows clones into a buffer");
     for n in [1000i64, 10000, 100000] {
