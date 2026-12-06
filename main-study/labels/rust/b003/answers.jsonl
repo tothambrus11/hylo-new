@@ -34,3 +34,7 @@
 {"task_id": "T6fe3c669e725", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 3, "notes": "calls of repository trait method HasVariables::add_variables"}
 {"task_id": "T0b1c3c32dcfa", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 5}
 {"task_id": "T96ed89f83f18", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 6, "notes": "\"a\".repeat(n) is construction with a size (R-EXCL-3)"}
+{"task_id": "T4dc5af3149b6", "status": "labelled", "sites": 9, "undetermined": 0, "minutes": 15}
+{"task_id": "T33fd5ffa1a46", "status": "nosite", "rules": ["R-EXCL-12", "R-EXCL-5", "R-EXCL-11", "R-EXCL-7"], "minutes": 3, "notes": "&Hash::sha384(..)[..] whole-range view compared by assert_eq!; hex::decode unlisted third-party; Hash::sha384 repository fn"}
+{"task_id": "T23630259e036", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "repository constructor RowByRowCursor::new; no candidate"}
+{"task_id": "T8e181175eea5", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 10, "notes": "value.to_string() / format! excluded (R-EXCL-5)"}

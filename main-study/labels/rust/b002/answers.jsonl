@@ -21,3 +21,6 @@
 {"task_id":"T329ed5154436","status":"labelled","sites":3,"undetermined":1,"minutes":12}
 {"task_id":"T20368976b954","status":"labelled","sites":2,"undetermined":0,"minutes":5}
 {"task_id":"T26eb79d395e7","status":"labelled","sites":6,"undetermined":0,"minutes":5}
+{"task_id":"Tfb6e90d79909","status":"labelled","sites":2,"undetermined":2,"minutes":12,"notes":"&raw_data[..] is a whole-range view passed to serde_json::from_slice (parsing): R-EXCL-12, R-EXCL-5"}
+{"task_id":"T11ef22b1fab4","status":"nosite","rules":["R-EXCL-5"],"minutes":1,"notes":"a raw string literal bound to a local and printed with println! (formatting)"}
+{"task_id":"T54c12a90696c","status":"labelled","sites":2,"undetermined":0,"minutes":6}

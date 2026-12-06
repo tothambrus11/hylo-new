@@ -1,3 +1,4 @@
 {"task_id":"S185f56d5750","status":"nosite","rules":["R-EXCL-12","R-EXCL-2","R-EXCL-7","R-EXCL-3"],"minutes":3}
 {"task_id":"S46d6e572ccf","status":"nosite","rules":["R-EXCL-7","R-EXCL-5"],"minutes":2}
 {"task_id":"S72b7af48400","status":"labelled","sites":2,"undetermined":0,"minutes":6}
+{"task_id":"S5ff3840aa5e","status":"labelled","sites":6,"undetermined":3,"minutes":30}

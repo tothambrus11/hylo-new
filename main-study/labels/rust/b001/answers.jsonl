@@ -26,3 +26,5 @@
 {"task_id": "T8d411c21800a", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8, "notes": "params.get / headers[..] keyed on HashMap (R-EXCL-1); == string comparisons (R-EXCL-5); vec! literal; repository methods"}
 {"task_id": "Tc4aab05b8874", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 4}
 {"task_id": "Td64b4fd1f8d4", "status": "nosite", "rules": ["R-EXCL-2", "R-STATUS-2"], "minutes": 6, "notes": "token_result.refresh_token().map(Into::into): result is assigned to the field refresh_token: Option<RefreshToken> declared in the repository, which only Option::map yields, so the receiver is an Option (R-EXCL-2). Other calls are oauth2 accessors and conversions."}
+{"task_id": "T93ad65628baf", "status": "labelled", "sites": 3, "undetermined": 0, "minutes": 10, "notes": "assert_eq! comparison, to_string conversions/formatting not sites"}
+{"task_id": "T7505a133ea95", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 7}

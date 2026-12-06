@@ -32,12 +32,12 @@
 {"task_id": "T1b3b3b78ccdf", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "Test body calls repository helpers and XCTest; no candidate."}
 {"task_id": "Tc9eb6a6c96b6", "status": "labelled", "sites": 0, "undetermined": 2, "minutes": 8}
 {"task_id": "Tafc535a13e5c", "status": "nosite", "minutes": 1, "notes": "Initialiser with field assignments; no candidate."}
+{"task_id": "T81cf651b89e9", "status": "nosite", "minutes": 3, "notes": "Protocol, struct and initialiser declarations; no candidate in the given line ranges."}
 {"task_id": "T7182546106f6", "status": "nosite", "minutes": 1, "notes": "Initialiser call with scalars; no candidate."}
 {"task_id": "T5e889dcfc9d4", "status": "labelled", "sites": 0, "undetermined": 1, "minutes": 8}
 {"task_id": "T95de7e8be597", "status": "labelled", "sites": 5, "undetermined": 0, "minutes": 8}
-{"task_id": "T8e5216afb43f", "status": "nosite", "minutes": 1, "notes": "viewWithTag and a cast; no candidate."}
-{"task_id": "T81cf651b89e9", "status": "nosite", "minutes": 3, "notes": "Protocol, struct and initialiser declarations; no candidate in the given line ranges."}
 {"task_id": "Te38ec7a982d1", "status": "nosite", "minutes": 5, "notes": "CoreAudio calls; & arguments pass scalars and structs (not arrays), so no raw_view; no candidate."}
+{"task_id": "T8e5216afb43f", "status": "nosite", "minutes": 1, "notes": "viewWithTag and a cast; no candidate."}
 {"task_id": "T765f6af0a4d5", "status": "labelled", "sites": 2, "undetermined": 0, "minutes": 8}
 {"task_id": "T2308cb18f999", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 1, "notes": "Calls of a repository function log(); no candidate."}
 {"task_id": "T554458e08dd1", "status": "labelled", "sites": 8, "undetermined": 0, "minutes": 20}

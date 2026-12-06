@@ -13,3 +13,4 @@
 {"task_id": "Tdd532f189a8e", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 3, "notes": "line ranges hold using statements, a struct declaration and docstrings only"}
 {"task_id": "T15791846af2f", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "module header, integer constants and a docstring only"}
 {"task_id": "Tb0c15af9abff", "status": "labelled", "sites": 1, "undetermined": 0, "minutes": 8}
+{"task_id": "T754eb33e752a", "status": "labelled", "sites": 3, "undetermined": 2, "minutes": 25}
