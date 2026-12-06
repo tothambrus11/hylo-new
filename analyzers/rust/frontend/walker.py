@@ -75,7 +75,7 @@ class Ctx:
 
 
 class FileWalker:
-    def __init__(self, repo_root, path, level, oracle=None, stats=None, is_submodule=False):
+    def __init__(self, repo_root, path, level, oracle=None, stats=None, is_submodule=False, clippy=None):
         self.root = repo_root
         self.path = path
         self.level = level
@@ -86,12 +86,14 @@ class FileWalker:
         self.tree = parse(self.src)
         self.stats = stats if stats is not None else {}
         self.is_submodule = is_submodule
+        self.clippy = clippy if self.oracle is not None else None
         self.facts = []
         self.nid = 0
         self.uses_map = {}        # use aliases: local name -> full path
         self.structs = {}         # struct name -> {field: type node}
         self.aliases = {}         # type alias name -> type node
         self.fn_names = set()     # free functions defined in this file
+        self.macro_defs = set()   # macro_rules! names defined in this file
         self.consumed = set()     # node ids reported as part of a loop
         self.site_of_node = {}    # chain top node id -> fact id
         self.pending_bindings = []  # (fact, decl, fn) for result.binding uses linking
@@ -157,10 +159,17 @@ class FileWalker:
                         if fd.type == "field_declaration":
                             fields[text(field(fd, "name"))] = field(fd, "type")
                 self.structs[name] = fields
+            elif t == "macro_definition":
+                self.macro_defs.add(text(field(n, "name")))
             elif t == "type_item":
                 self.aliases[text(field(n, "name"))] = field(n, "type")
             elif t == "function_item":
                 self.fn_names.add(text(field(n, "name")))
+                if not hasattr(self, "_fn_items"):
+                    self._fn_items = {}
+                if n.parent is not None and n.parent.type in ("source_file", "declaration_list") and \
+                        (n.parent.parent is None or n.parent.parent.type == "mod_item" or n.parent.type == "source_file"):
+                    self._fn_items.setdefault(text(field(n, "name")), n)
 
     def _use(self, arg, prefix):
         if arg is None:
@@ -326,7 +335,12 @@ class FileWalker:
                 reg = self.macro_args.regions.get(n.start_byte) if self.macro_args else None
                 if reg is not None:
                     delim, exprs, mname = reg
-                    mc = Ctx(c.fn, c.attrs, macro={"role": "argument", "name": mname + "!"}, closure=c.closure)
+                    m = {"role": "argument", "name": mname + "!"}
+                    if mname.split("::")[-1] in self.macro_defs:
+                        m["defined_in_repo"] = True
+                    elif mname in STD_MACROS:
+                        m["defined_in_repo"] = False
+                    mc = Ctx(c.fn, c.attrs, macro=m, closure=c.closure)
                     for x in reversed(exprs):
                         stack.append((x, mc))
                 continue
@@ -450,6 +464,12 @@ class FileWalker:
             if len(cs) == 2:
                 bv = self.vid(site, cs[0], ctx)
                 v["derived"] = {"from": bv, "how": "index", "index": self.index_nf(cs[1], set(), {}, ctx)}
+                base = next((x for x in site["values"] if x["vid"] == bv), None)
+                if self.want("P2") and unparen(cs[1]) is not None and unparen(cs[1]).type != "range_expression":
+                    for tf in (base or {}).get("types", []):
+                        if tf.get("lvl") == "P2" and tf.get("element"):
+                            v.setdefault("types", []).append(rtypes.type_fact(tf["element"], "inference", "P2"))
+                            break
         elif node.type in ("array_expression",):
             if self.want("P2"):
                 cs = named_children(node)
@@ -484,6 +504,10 @@ class FileWalker:
                 else:
                     sp = "Range<%s>" % t
                 v["types"] = [rtypes.type_fact(sp, "library_return", "P2")]
+        if node.type == "call_expression" and self.want("P2"):
+            rt = self._same_file_return(node, ctx)
+            if rt is not None:
+                v.setdefault("types", []).append(rt)
         if node.type in ("integer_literal", "float_literal", "boolean_literal", "char_literal"):
             v["is_scalar"] = True
         # compiler type (P3/F); not for metavariables or nodes inside macro bodies
@@ -495,7 +519,11 @@ class FileWalker:
                 core = rtypes.strip_refs(t)
                 if core in fn.generic_names:
                     gp = core
-                v.setdefault("types", []).append(rtypes.type_fact(t, "compiler", self.olvl, generic_param=gp))
+                tf = rtypes.type_fact(t, "compiler", self.olvl, generic_param=gp)
+                item = self.oracle.expr_item(self.path, node)
+                if item and "{type error}" not in item:
+                    tf["element"] = rtypes.clean(item)
+                v.setdefault("types", []).append(tf)
 
     def _reassigned(self, fn, d, pos):
         for a in fn.assigns.get(d.id, []):
@@ -548,6 +576,10 @@ class FileWalker:
                     init is not None and d.tuple_index and init.type != "tuple_expression") else None
                 if t:
                     out.append(t)
+        if self.want("P2") and d.kind == "closure_param" and not d.tuple_index:
+            t = self._closure_param_p2(d, ctx)
+            if t is not None:
+                out.append(t)
         if self.oracle is not None and not (ctx.macro and ctx.macro.get("role") == "body"):
             t = self.oracle.local_type(self.path, d.node)
             if t and "{type error}" not in t:
@@ -555,6 +587,41 @@ class FileWalker:
                 out.append(rtypes.type_fact(t, "compiler", self.olvl,
                                             generic_param=core if core in fn.generic_names else None))
         return out
+
+    def _closure_param_p2(self, d, ctx):
+        """`v.chunks(k).map(|c| ..)`, `v.windows(k).map(|w| ..)`: the closure parameter is a slice
+        `&[T]` of the receiver's element type (library return of the table, local inference)."""
+        cl = d.node
+        while cl is not None and cl.type != "closure_expression":
+            cl = cl.parent
+        if cl is None:
+            return None
+        args = cl.parent
+        call = args.parent if args is not None and args.type == "arguments" else None
+        if call is None or call.type != "call_expression":
+            return None
+        f, _ = self._method_parts(call)
+        if f is None or f.type != "field_expression":
+            return None
+        prev = unparen(field(f, "value"))
+        if prev is None or prev.type != "call_expression":
+            return None
+        g, _ = self._method_parts(prev)
+        if g is None or g.type != "field_expression" or text(field(g, "field")) not in ("chunks", "chunks_exact",
+                                                                                         "windows", "rchunks"):
+            return None
+        base = unparen(field(g, "value"))
+        if base is None or base.type != "identifier":
+            return None
+        bd = resolve(ctx.fn.decls, text(base), base.start_byte)
+        if bd is None or bd.kind == "closure_param":
+            return None
+        for tf in self._decl_types(bd, ctx):
+            if tf.get("lvl") == "P2" and tf.get("element"):
+                h, _ = rtypes.head_and_args(tf.get("canonical") or "")
+                if h in ("Vec", "[;]", "&[]", "[]", "&mut [", "SmallVec") or h.startswith("&"):
+                    return rtypes.type_fact("&[%s]" % tf["element"], "inference", "P2")
+        return None
 
     def _init_type(self, init, ctx):
         """Type of an initialiser visible in the file: literal, constructor, library return (P2)."""
@@ -607,6 +674,28 @@ class FileWalker:
                         if can:
                             return {"canonical": can.replace("$F", "_").replace("$T", "_").replace("$B", "_"),
                                     "via": "library_return", "lvl": "P2"}
+        if t == "call_expression":
+            fnode = field(init, "function")
+            if fnode is not None and fnode.type == "field_expression" and \
+                    text(field(fnode, "field")) in ("clone", "to_vec", "to_owned") and \
+                    not named_children(field(init, "arguments")):
+                recv = unparen(field(fnode, "value"))
+                if recv is not None and recv.type == "identifier":
+                    d = resolve(ctx.fn.decls, text(recv), recv.start_byte)
+                    if d is not None:
+                        for tf in self._decl_types(d, ctx):
+                            if tf.get("lvl") == "P2" and tf.get("canonical"):
+                                can = tf["canonical"]
+                                if text(field(fnode, "field")) == "to_vec":
+                                    el = tf.get("element")
+                                    if not el:
+                                        break
+                                    can = "Vec<%s>" % el
+                                return {"canonical": can, "via": "inference", "lvl": "P2",
+                                        **({"element": rtypes.element_of(can)} if rtypes.element_of(can) else {})}
+            rt = self._same_file_return(init, ctx)
+            if rt is not None:
+                return rt
         if t == "range_expression":
             cs = named_children(init)
             lit = next((rtypes.literal_type(text(c)) for c in cs if c.type == "integer_literal"), None) or "{integer}"
@@ -620,6 +709,20 @@ class FileWalker:
         if t == "type_cast_expression":
             return rtypes.type_fact(text(field(init, "type")), "declaration", "P2")
         return None
+
+    def _same_file_return(self, call, ctx):
+        """Declared return type of a non-generic free function defined in this file (P2)."""
+        fnode = field(call, "function")
+        if fnode is None or fnode.type != "identifier":
+            return None
+        nm = text(fnode)
+        item = self._fn_items.get(nm) if hasattr(self, "_fn_items") else None
+        if item is None or field(item, "type_parameters") is not None:
+            return None
+        rt = field(item, "return_type")
+        if rt is None:
+            return None
+        return self._type_from_node(rt, "declaration", ctx)
 
     def _init_of(self, site, d, use_node, ctx):
         """binding.init (ir.md 5.3) for a local initialised in the same function."""
@@ -831,7 +934,7 @@ class FileWalker:
             return {"base": "end", "offset": const + add, "k": "literal"}
         if base == "end":
             return {"base": "var", "k": "variable"}
-        if lin[3] == "var":
+        if of is not None and (of == "var" or of.startswith("var:")):
             return {"base": "var", "k": "variable"}
         return {"base": "start", "offset": const + add, "k": "literal"}
 
@@ -866,6 +969,9 @@ class FileWalker:
             return {"kind": "value", "value": ref, "lvl": "P1"}
         if inner.type == "identifier" and not self.is_meta(inner, ctx):
             d = resolve(ctx.fn.decls, text(inner), inner.start_byte)
+            prod = self._producer_site(d)
+            if prod is not None:
+                return {"kind": "position", "site": prod, "value": self.vid(site, inner, ctx), "lvl": "P1"}
             if d is None and text(inner)[:1].isupper():
                 return {"kind": "variable", "name": text(inner), "constant": True, "lvl": "P1"}
             if d is not None and d.kind == "local" and not d.mutable and d.init is not None and \
@@ -881,6 +987,16 @@ class FileWalker:
         if t in ("scoped_identifier",):
             return {"kind": "function", "name": text(u), "lvl": "P1"}
         return {"kind": "other", "text": text(u)[:80], "lvl": "P1"}
+
+    def _producer_site(self, d):
+        """Id of the candidate site whose result initialises local d (`let i = v.iter().position(..)`,
+        `if let Some(i) = v.binary_search(..)`)."""
+        if d is None or d.kind != "local" or d.init is None or d.tuple_index:
+            return None
+        top = self._chain_top_of(unparen(d.init))
+        if top is None:
+            return None
+        return self.site_of_node.get(top.id)
 
     def _looks_like_pipeline(self, call):
         """A call argument that is itself a method chain with a table name (inlined as stages)."""
@@ -982,6 +1098,8 @@ class FileWalker:
             rt = self._p2_return(nm, recv, stages, site)
             if rt is not None:
                 st["result_type"] = rt
+            if nm == "lines" and not recv.startswith("stage:") and self._bufread_value(recv, site, ctx):
+                st["result_type"] = {"canonical": "Lines<_>", "via": "library_return", "lvl": "P2"}
         if self.oracle is not None and not (ctx.macro and ctx.macro.get("role") == "body"):
             fs = self.oracle.method(self.path, name_node)
             if fs:
@@ -996,6 +1114,9 @@ class FileWalker:
                 ty = one("ty")
                 if ty and "{type error}" not in ty:
                     st["result_type"] = rtypes.type_fact(ty, "compiler", self.olvl)
+                    item = one("item")
+                    if item and "{type error}" not in item:
+                        st["result_type"]["element"] = rtypes.clean(item)
                 ri = one("riter")
                 if ri is not None:
                     st["receiver_is_iterator"] = bool(ri)
@@ -1004,6 +1125,23 @@ class FileWalker:
                 rty = one("rty")
                 if rty:
                     st["x_receiver_type"] = {"spelled": rty, "canonical": rtypes.strip_refs(rty), "lvl": self.olvl}
+
+    def _bufread_value(self, vid, site, ctx):
+        """A value whose declared type is a generic parameter bounded by `BufRead`, or a known
+        `BufRead` type (`BufReader`, `StdinLock`): `lines` then returns `io::Lines` (table)."""
+        v = next((x for x in site["values"] if x["vid"] == vid), None)
+        for t in (v or {}).get("types", []):
+            if t.get("lvl") != "P2":
+                continue
+            gp = t.get("generic_param")
+            if gp:
+                for g in ctx.fn.generic_params:
+                    if g["name"] == gp and "BufRead" in g.get("constraint", ""):
+                        return True
+            h, _ = rtypes.head_and_args(t.get("canonical") or "")
+            if h in ("BufReader", "StdinLock"):
+                return True
+        return False
 
     def _call_decl(self, st, call):
         if self.oracle is None:
@@ -1028,7 +1166,17 @@ class FileWalker:
 
     def _p2_receiver(self, recv, stages, site):
         if not recv.startswith("stage:"):
+            v = next((x for x in site["values"] if x["vid"] == recv), None)
+            for t in (v or {}).get("types", []):
+                if t.get("lvl") == "P2":
+                    h, _ = rtypes.head_and_args(t.get("canonical") or "")
+                    if h in ("Range", "RangeInclusive", "RangeFrom", "Lines", "FromFn", "Successors"):
+                        return True
             return None
+        k0 = int(recv.split(":")[1])
+        rt0 = stages[k0].get("result_type") or {}
+        if rt0.get("via") == "library_return" and rtypes.head_and_args(rt0.get("canonical") or "")[0] == "Lines":
+            return True
         k = int(recv.split(":")[1])
         prev = stages[k]
         # walk back to the chain base through stages known to yield iterators
@@ -1077,8 +1225,37 @@ class FileWalker:
             return self._known_seq_type(r, site)
         return False
 
+    def _absence_tail(self, top):
+        """`<chain>.is_ok()` / `.is_some()` / `.is_none()` / `.is_err()` as the last call: the inner
+        chain's result is only tested for absence (ir.md section 11, `absence_test`)."""
+        if top.type != "call_expression":
+            return None
+        f, _ = self._method_parts(top)
+        if f is None or f.type != "field_expression" or named_children(field(top, "arguments")):
+            return None
+        if text(field(f, "field")) not in ("is_ok", "is_some", "is_none", "is_err"):
+            return None
+        inner = unparen(field(f, "value"))
+        if inner is None or inner.type not in ("call_expression", "index_expression"):
+            return None
+        return inner
+
     def _chain_site(self, top, ctx):
         """One chain site for the maximal chain at `top` (call or subscript)."""
+        inner = self._absence_tail(top)
+        if inner is not None:
+            site = self.new_site("chain", inner, ctx)
+            stages, base = self._stages(site, inner, ctx)
+            if not stages or not any(s["name"] in TABLE_NAMES for s in stages):
+                return
+            site["anchor"] = dict(stages[-1]["anchor"])
+            site["chain"] = {"stages": stages, "lvl": "P1"}
+            self.site_of_node[top.id] = site["id"]
+            site["result"] = {"use": "absence_test", "lvl": "P1",
+                              "x_tested_by": text(field(self._method_parts(top)[0], "field"))}
+            self._closure_body_sites(site)
+            self._emit(site, top)
+            return
         if top.type == "index_expression":
             cs = named_children(top)
             if len(cs) != 2:
@@ -1096,6 +1273,8 @@ class FileWalker:
                 stages = [st]
         else:
             # candidate only if a stage name is a table name
+            if self._len_normalized(top):
+                return
             site = self.new_site("chain", top, ctx)
             stages, base = self._stages(site, top, ctx)
             if not stages or not any(s["name"] in TABLE_NAMES for s in stages):
@@ -1105,8 +1284,40 @@ class FileWalker:
         site["chain"] = {"stages": stages, "lvl": "P1"}
         self.site_of_node[top.id] = site["id"]
         site["result"] = self._result(site, top, ctx)
+        if top.type == "call_expression" and stages and stages[-1]["name"] in ("collect", "to_vec", "concat", "join"):
+            into = self._into_type(top, stages[-1], ctx)
+            if into:
+                site["result"]["into"] = into
+                el = into.get("element") or ""
+                if el.startswith("&"):
+                    site["result"]["element_refs"] = True
         self._closure_body_sites(site)
         self._emit(site, top)
+
+    def _into_type(self, top, last, ctx):
+        """Type of the container a materialising chain produces: turbofish or `let x: T` (P2),
+        compiler type (P3/F)."""
+        into = None
+        if self.want("P2"):
+            tf = last.get("x_turbofish")
+            if tf:
+                into = rtypes.type_fact(tf.strip()[1:-1].strip(), "declaration", "P2")
+            else:
+                p = top.parent
+                while p is not None and p.type in ("parenthesized_expression", "try_expression"):
+                    p = p.parent
+                if p is not None and p.type == "let_declaration" and field(p, "type") is not None:
+                    into = self._type_from_node(field(p, "type"), "declaration", ctx)
+                elif p is not None and p.type == "block" and self._returns_from_fn(p, ctx):
+                    fnn = ctx.fn.node
+                    rt = field(fnn, "return_type") if fnn is not None and fnn.type == "function_item" else None
+                    if rt is not None:
+                        into = self._type_from_node(rt, "declaration", ctx)
+        if self.oracle is not None and not (ctx.macro and ctx.macro.get("role") == "body"):
+            t = self.oracle.expr_type(self.path, top)
+            if t and "{type error}" not in t:
+                into = rtypes.type_fact(t, "compiler", self.olvl)
+        return into
 
     def _closure_body_sites(self, site):
         """Fill closure.body_sites and element_of for closure parameters (done after all sites exist)."""
@@ -1162,6 +1373,9 @@ class FileWalker:
                     d = next((x for x in ctx.fn.decls if x.node.id == ids[0][0].id), None)
                 if d is not None:
                     r["binding"] = {"name": d.name, "id": d.id, "reassigned": False, "lvl": "P1", "uses": []}
+                    if pat is not None and pat.type == "tuple_struct_pattern" and \
+                            text(named_children(pat)[0]) in ("Some", "Ok"):
+                        r["binding"]["uses"].append({"kind": "absence_test", "lvl": "P1"})
                     self.pending_bindings.append((site, d, ctx))
             r["x_pattern"] = text(pat)
             return r
@@ -1193,6 +1407,10 @@ class FileWalker:
                     r["use"] = "passed"
                     r["callee"] = {"name": nm, "lvl": "P1"}
                     self._callee_origin(r["callee"], call, nm)
+                    raw = self._raw_view_sibling(site, n, p)
+                    if raw is not None:
+                        r = {"use": "arg_with_raw_view", "site": raw, "lvl": "P1", "callee": r["callee"]}
+                        return r
                     # macro wrapper of a re-parsed macro argument: `m(...)`
                     if nm == "m" and ctx.macro and ctx.macro.get("role") == "argument":
                         mn = ctx.macro["name"].rstrip("!")
@@ -1215,6 +1433,9 @@ class FileWalker:
             else:
                 r["use"] = "stored"
             return r
+        ix = self._enclosing_index(n)
+        if ix is not None:
+            return {"use": "index_expr", "lvl": "P1", "x_index_of_node": ix}
         if t == "binary_expression":
             op = text(p.child_by_field_name("operator"))
             other = field(p, "right") if field(p, "left").id == n.id else field(p, "left")
@@ -1263,12 +1484,11 @@ class FileWalker:
                 r["use"] = "stored"
             return r
         if t == "assignment_expression" and field(p, "left") is not None and field(p, "left").id == n.id:
-            r["use"] = "unknown"
-            r["x_assignment_target"] = "="
+            r["use"] = "assignment_target"
             return r
         if t == "compound_assignment_expr" and field(p, "left") is not None and field(p, "left").id == n.id:
-            r["use"] = "unknown"
-            r["x_assignment_target"] = text(p.child_by_field_name("operator"))
+            r["use"] = "assignment_target"
+            r["x_compound_op"] = text(p.child_by_field_name("operator"))
             return r
         if t == "compound_assignment_expr":
             r["use"] = "operand"
@@ -1294,6 +1514,99 @@ class FileWalker:
             return r
         r["use"] = "unknown"
         return r
+
+    def _raw_view_sibling(self, site, n, args):
+        """The id of a raw-view chain (`v.as_ptr()`) in the same argument list on the same receiver."""
+        st = site.get("chain", {}).get("stages", [])
+        if not st or st[-1]["name"] not in ("len",):
+            return None
+        recv_txt = None
+        f, _ = self._method_parts(unparen(n)) if unparen(n).type == "call_expression" else (None, None)
+        if f is not None and f.type == "field_expression":
+            recv_txt = text(unparen(field(f, "value")))
+        for c in named_children(args):
+            u = unparen(c)
+            if u is None or u.id == unparen(n).id or u.type != "call_expression":
+                continue
+            g, _ = self._method_parts(u)
+            if g is not None and g.type == "field_expression" and text(field(g, "field")) in ("as_ptr", "as_mut_ptr") \
+                    and text(unparen(field(g, "value"))) == recv_txt:
+                return self.site_of_node.get(u.id)
+        return None
+
+    def _len_normalized(self, top):
+        """`X.len()` that the enclosing subscript of X already encodes as its end position
+        (`v[1..v.len() - 1]`, `a[a.len() - 1 - i]`): reported inside that subscript's index or
+        range normal form (base `end`), so not a candidate of its own."""
+        f, _ = self._method_parts(top)
+        if f is None or f.type != "field_expression" or text(field(f, "field")) != "len" or \
+                named_children(field(top, "arguments")):
+            return False
+        recv = text(unparen(field(f, "value")))
+        x, p = top, top.parent
+        while p is not None and p.type in ("binary_expression", "parenthesized_expression", "range_expression",
+                                           "type_cast_expression"):
+            x, p = p, p.parent
+        if p is None or p.type != "index_expression":
+            return False
+        cs = named_children(p)
+        if len(cs) != 2 or cs[1].id != x.id or text(unparen(cs[0])) != recv:
+            return False
+        idx = unparen(cs[1])
+        parts = [idx]
+        if idx is not None and idx.type == "range_expression":
+            parts = [c for c in idx.children if c.is_named]
+        for part in parts:
+            if not (part.start_byte <= top.start_byte < part.end_byte):
+                continue
+            lin = self.linear(part, self._loop_names_at(p), {})
+            return lin is not None and lin[2] == "end" and lin[3] == recv
+        return False
+
+    def _loop_names_at(self, n):
+        names = set()
+        for (s0, e0), fid in self.fact_spans.items():
+            if s0 <= n.start_byte < e0:
+                f = self.fact_by_id.get(fid)
+                if f is not None and f.get("construct") == "loop":
+                    def rec(lp):
+                        for iv in lp.get("induction", []):
+                            names.add(iv["name"])
+                        for x in lp.get("loops", []):
+                            rec(x)
+                    rec(f["loop"])
+        return names
+
+    def _enclosing_index(self, n):
+        """[start, end] of the chain top or loop whose subscript index (or slice bounds) contain n,
+        through arithmetic (`c[c.len() / 2]`, `v[1..v.len() - 1]`)."""
+        x, p = n, n.parent
+        while p is not None and p.type in ("binary_expression", "parenthesized_expression", "range_expression",
+                                           "type_cast_expression", "unary_expression"):
+            x, p = p, p.parent
+        if p is None or p.type != "index_expression":
+            return None
+        cs = named_children(p)
+        if len(cs) != 2 or cs[1].id != x.id:
+            return None
+        # the subscript's site: a loop that consumed it, or the chain whose base it is
+        q = p
+        while q.parent is not None and q.parent.type in ("field_expression", "call_expression", "generic_function",
+                                                         "parenthesized_expression", "try_expression",
+                                                         "reference_expression"):
+            q = q.parent
+        if p.id in self.consumed:
+            lp = q
+            while lp is not None and lp.type not in ("for_expression", "while_expression", "loop_expression"):
+                lp = lp.parent
+            if lp is not None and hasattr(self, "_loop_fact_id") and lp.id in self._loop_fact_id:
+                fid = self._loop_fact_id[lp.id]
+                f = self.fact_by_id.get(fid)
+                if f is not None and f.get("_node") is not None:
+                    return [f["_node"].start_byte, f["_node"].end_byte]
+        if q.type == "call_expression" or q.type == "index_expression":
+            return [q.start_byte, q.end_byte]
+        return [p.start_byte, p.end_byte]
 
     def _callee_origin(self, callee, call, nm):
         last = nm.split("::")[-1]
@@ -1386,8 +1699,8 @@ class FileWalker:
         names = [text(x[0]) for x in ids if x[2] == (idx,)]
         if not names:
             return None
-        for lid, ivnames in getattr(self, "_loop_ivars", {}).items():
-            if names[0] in ivnames.get("names", set()) and ivnames.get("fn") == ctx.fn.fid:
+        for start, nm_set, fid, lid in sorted(getattr(self, "_loops_by_pos", [])):
+            if fid == ctx.fn.fid and start >= let.end_byte and names[0] in nm_set:
                 return lid
         return None
 
@@ -1578,24 +1891,71 @@ class FileWalker:
                 ps = field(node, "parameters")
                 if ps is None:
                     continue
+                rcv = f["chain"]["stages"][i].get("receiver")
+                prod = int(rcv.split(":")[1]) if isinstance(rcv, str) and rcv.startswith("stage:") else i
                 for g in inner:
                     for v in g.get("values", []):
                         ds = v.get("_decl_start")
                         if ds is not None and ps.start_byte <= ds < ps.end_byte:
-                            v["element_of"] = {"site": f["id"], "stage": i, "lvl": "P1"}
+                            v["element_of"] = {"site": f["id"], "stage": prod, "lvl": "P1"}
         spans = {}
-        for f in chains:
-            spans[(f["_node"].start_byte, f["_node"].end_byte)] = f["id"]
+        for f in sites:
+            if f.get("_node") is not None:
+                spans.setdefault((f["_node"].start_byte, f["_node"].end_byte), f["id"])
         for f in chains:
             r = f.get("result") or {}
             cw = r.pop("x_compared_with_node", None)
             if cw and tuple(cw) in spans:
                 r["compared_with"] = spans[tuple(cw)]
             io = r.pop("x_index_of_node", None)
-            if io and tuple(io) in spans:
+            if io and tuple(io) in spans and spans[tuple(io)] != f["id"]:
                 r["site"] = spans[tuple(io)]
+            elif io and r.get("use") == "index_expr" and "site" not in r:
+                r["use"] = "operand"
+        if self.level == "F" and self.oracle is not None:
+            for f in sites:
+                self._instantiations(f)
         out = [_strip(f) for f in self.facts]
         return out
+
+    def _instantiations(self, f):
+        """F: one entry per distinct tuple of concrete type arguments seen at calls of the generic
+        function that encloses the site (ir.md 5.5); the values' concrete types by substitution."""
+        ctx = f.get("_ctx")
+        fn = ctx.fn if ctx is not None else None
+        while fn is not None and fn.kind == "lambda":
+            fn = getattr(fn, "parent", None)
+        if fn is None or fn.node is None or fn.node.type != "function_item" or not fn.generic_names:
+            return
+        gvals = []
+        for v in f.get("values", []):
+            for t in v.get("types", []):
+                if t.get("generic_param"):
+                    gvals.append((v, t))
+                    break
+        if not gvals:
+            return
+        insts = self.oracle.instantiations(self.path, field(fn.node, "name"))
+        seen = {}
+        for o in insts:
+            targs = tuple(tuple(x) for x in o.get("type_args", []))
+            if not targs or targs in seen:
+                continue
+            if any(re.search(r"\b[A-Z]\b", t) and t in fn.generic_names for _, t in targs):
+                continue        # a generic-to-generic call: not a concrete instantiation
+            sub = dict(targs)
+            vals = []
+            for v, t in gvals:
+                sp = t.get("spelled") or t.get("canonical") or ""
+                conc = re.sub(r"\b(%s)\b" % "|".join(map(re.escape, sub)), lambda m: sub[m.group(1)], sp)
+                vals.append({"vid": v["vid"], "types": [rtypes.type_fact(conc, "compiler", "F")]})
+            at = o["at"]["s"]
+            seen[targs] = {"type_args": [t for _, t in targs],
+                           "at": {"path": o["at_path"], "line": at[0], "col": at[1] + 1,
+                                  "token": o.get("callee", "").split("::")[-1]},
+                           "values": vals, "lvl": "F"}
+        if seen:
+            f["instantiations"] = list(seen.values())
 
     def _loop_body_sites(self, lp, chains, fact):
         body = lp.get("_body")

@@ -108,6 +108,11 @@ def call_args(src, call):
     pos, kw, do = [], [], child_of_type(call, "do_clause")
     if al is None:
         return pos, kw, do
+    if child_of_type(al, "for_clause") is not None:
+        # a bare generator argument `f(x for x in v)`: the generator is the argument
+        pos_gen = True
+    else:
+        pos_gen = False
     after_semicolon = False
     for c in al.children:
         if c.type == ";":
@@ -120,7 +125,7 @@ def call_args(src, call):
             kw.append((src.text(nm[0]) if nm else "", nm[-1] if len(nm) > 1 else None))
         elif after_semicolon and c.type == "identifier":
             kw.append((src.text(c), c))
-        else:
+        elif not pos_gen:
             pos.append(c)
     return pos, kw, do
 

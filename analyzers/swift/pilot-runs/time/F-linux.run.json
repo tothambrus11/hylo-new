@@ -1,0 +1,56 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/dreymonde/time",
+ "commit": "999a19b07607bdfc8f02ddba2275054f1b612984",
+ "start": "2026-12-06T02:10:14+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.119,
+ "engine_seconds": 0.03,
+ "engine_messages": [
+  "engine: site f14-4: AttributeError: 'Unit' object has no attribute 'pos_used'",
+  "engine: 33 candidate facts -> 30 records (swift, level F)"
+ ],
+ "end": "2026-12-06T02:10:15+00:00",
+ "wall_seconds": 0.15,
+ "cpu_seconds": 0.204,
+ "peak_memory_mb": 76.5,
+ "files_seen": 15,
+ "files_analysed": 15,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 30,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/time/F.facts.jsonl",
+ "build_outcome": "platform-unsupported",
+ "first_error": "needs an Apple platform (imports: Darwin); run on macOS (ci/swift)",
+ "network_used": false,
+ "project_code_run": false,
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)",
+ "platform_scan": {
+  "needs_apple_platform": true,
+  "apple_imports": [
+   "Darwin"
+  ],
+  "apple_import_files": 2,
+  "swift_files": 15,
+  "has_package_manifest": true,
+  "xcode_projects": [
+   "Time.xcodeproj",
+   "Time.xcodeproj/project.xcworkspace"
+  ],
+  "build_platform": "macos",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "linux"
+}

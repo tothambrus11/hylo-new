@@ -1,0 +1,59 @@
+{
+ "analyzer": {
+  "name": "julia-p2",
+  "version": "0.1.0",
+  "level": "P2"
+ },
+ "repo": "https://github.com/benlauwens/resumablefunctions.jl",
+ "commit": "60268086ff9e5bf338c126bcbd7220a865c5e27e",
+ "started": "2026-12-06T02:17:37+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "files": {
+  "seen": 24,
+  "analysed": 24,
+  "failed": 0
+ },
+ "parse": {
+  "parser": "tree-sitter-julia 0.23.1",
+  "files_with_error_nodes": 2,
+  "error_nodes": 3,
+  "error_files": [
+   {
+    "path": "benchmark/benchmarks.jl",
+    "error_nodes": 1,
+    "lines": [
+     247
+    ]
+   },
+   {
+    "path": "src/transforms.jl",
+    "error_nodes": 2,
+    "lines": [
+     82,
+     90
+    ]
+   }
+  ],
+  "failures": []
+ },
+ "engine": {
+  "exit": 0,
+  "message": [
+   "engine: 533 candidate facts -> 447 records (julia, level P2)"
+  ]
+ },
+ "ended": "2026-12-06T02:17:38+00:00",
+ "wall_seconds": 0.45,
+ "cpu_seconds": 0.53,
+ "peak_memory_mb": 34.0,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 447,
+ "candidate_facts": 557
+}

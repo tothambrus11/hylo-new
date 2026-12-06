@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""Julia analyzer, all levels (analyzers/README.md, "Command-line interface").
+
+    analyze --level {P0|P1|P2|P3|F} --repo <checkout> --out <records.jsonl> --run-meta <run.json>
+            [--repo-id ID] [--commit SHA] [--work DIR] [--workload FILE] [--keep-work]
+
+P0 delegates to the shared lexical front end (analyzers/common/p0). P1 and P2 run the tree-sitter
+front end (jfront/). P3 and F run it too, then the Julia typed front end (typed/typer.jl) on a copy
+of the checkout, and join the typed facts to the syntactic ones (jfront/join.py). Every level ends
+with the shared engine (analyzers/common/engine). Nothing is ever written inside the checkout.
+
+P0-P2 run no project code and use no network. P3 evaluates the project's type and method
+definitions (not its other statements, macros or tests) with the standard library only, no
+network. F instantiates the project's environment (network: package server), loads the package
+and runs its test suite (project code). See README.md.
+"""
+import argparse
+import datetime
+import json
+import os
+import platform
+import resource
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VENV_PYTHON = os.environ.get("JULIA_ANALYZER_PYTHON", "/home/user/research-work/analyzers-julia/venv/bin/python")
+try:
+    import tree_sitter  # noqa: F401
+    import tree_sitter_julia  # noqa: F401
+except ImportError:
+    if os.path.exists(VENV_PYTHON) and os.path.abspath(sys.executable) != os.path.abspath(VENV_PYTHON):
+        os.execv(VENV_PYTHON, [VENV_PYTHON, os.path.abspath(__file__)] + sys.argv[1:])
+    sys.exit("tree-sitter and tree-sitter-julia are needed (pip install -r analyzers/julia/requirements.txt)")
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+COMMON = os.path.join(ROOT, "analyzers", "common")
+sys.path.insert(0, HERE)
+
+WORK_DEFAULT = "/home/user/research-work/analyzers-julia/runs"
+JULIA_DEFAULT = "/home/user/research-work/toolchains/julia/bin/julia"
+DEPOT_DEFAULT = "/home/user/research-work/analyzers-julia/depot"
+VERSION = "0.1.0"
+CYCLE_LIMIT = 20 * 60          # seconds for one repository's instantiate-load-test cycle
+BUILD_OUTCOMES = ("ok", "partial", "dependency-failure", "toolchain-mismatch", "platform-unsupported",
+                  "build-script-failure", "timeout", "other")
+
+
+def read_commit(repo):
+    """The checked-out commit, read from the .git directory (no git command is run)."""
+    g = os.path.join(repo, ".git")
+    try:
+        if os.path.isfile(g):
+            with open(g) as f:
+                line = f.read().strip()
+            if line.startswith("gitdir:"):
+                g = os.path.join(repo, line.split(":", 1)[1].strip())
+        head = open(os.path.join(g, "HEAD")).read().strip()
+        if head.startswith("ref:"):
+            ref = head.split(":", 1)[1].strip()
+            p = os.path.join(g, ref)
+            if os.path.exists(p):
+                return open(p).read().strip()
+            pr = os.path.join(g, "packed-refs")
+            if os.path.exists(pr):
+                for line in open(pr):
+                    parts = line.strip().split()
+                    if len(parts) == 2 and parts[1] == ref:
+                        return parts[0]
+            return None
+        return head
+    except OSError:
+        return None
+
+
+def julia_env(depot):
+    env = dict(os.environ)
+    env["JULIA_DEPOT_PATH"] = depot
+    env["JULIA_NUM_PRECOMPILE_TASKS"] = "2"      # at most two Julia worker processes (machine shared by four teams)
+    env["JULIA_PKG_PRECOMPILE_AUTO"] = "0"
+    env["JULIA_CPU_THREADS"] = "2"
+    env.pop("JULIA_PROJECT", None)
+    env.pop("JULIA_LOAD_PATH", None)
+    return env
+
+
+def run_cmd(cmd, cwd=None, env=None, timeout=None, log=None):
+    t0 = time.time()
+    try:
+        r = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout)
+        out = (r.stdout or "") + (r.stderr or "")
+        code = r.returncode
+        to = False
+    except subprocess.TimeoutExpired as e:
+        out = ((e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")) + \
+              ((e.stderr or b"").decode("utf-8", "replace") if isinstance(e.stderr, bytes) else (e.stderr or ""))
+        code, to = None, True
+    if log:
+        with open(log, "a") as f:
+            f.write(f"$ {' '.join(cmd)}\n{out}\n[exit {code}, timeout {to}, {time.time() - t0:.1f}s]\n")
+    return code, out, to, time.time() - t0
+
+
+def first_error(text):
+    for line in (text or "").splitlines():
+        s = line.strip()
+        if s.startswith("ERROR") or "error" in s.lower() and ("Unsatisfiable" in s or "LoadError" in s or "failed" in s):
+            return s[:500]
+    lines = [l for l in (text or "").splitlines() if l.strip()]
+    return lines[-1][:500] if lines else None
+
+
+def copy_checkout(repo, dst):
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(repo, dst, symlinks=True, ignore=shutil.ignore_patterns(".git"))
+
+
+def package_info(root):
+    p = os.path.join(root, "Project.toml")
+    if not os.path.exists(p):
+        return None, None
+    import re
+    txt = open(p, errors="replace").read()
+    name = re.search(r'(?m)^name\s*=\s*"([^"]+)"', txt)
+    uuid = re.search(r'(?m)^uuid\s*=\s*"([^"]+)"', txt)
+    if name and uuid and os.path.exists(os.path.join(root, "src", name.group(1) + ".jl")):
+        return name.group(1), uuid.group(1)
+    return None, "environment"
+
+
+INSTANTIATE_PKG = r"""
+using Pkg
+Pkg.activate(ARGS[1])
+copy = ARGS[2]
+Pkg.develop(path = copy)
+# test dependencies: [extras] + [targets].test of the package, or test/Project.toml
+deps = String[]
+proj = Pkg.TOML.parsefile(joinpath(copy, "Project.toml"))
+extras = get(proj, "extras", Dict())
+for t in get(get(proj, "targets", Dict()), "test", String[])
+    haskey(extras, t) && push!(deps, t)
+end
+tp = joinpath(copy, "test", "Project.toml")
+if isfile(tp)
+    tproj = Pkg.TOML.parsefile(tp)
+    for (k, v) in get(tproj, "deps", Dict())
+        k == proj["name"] && continue
+        push!(deps, k)
+    end
+end
+unique!(deps)
+filter!(d -> d != "Test", deps)
+isempty(deps) || Pkg.add([Pkg.PackageSpec(name = d) for d in deps])
+Pkg.add("Test")
+Pkg.instantiate()
+Pkg.precompile()
+println("INSTANTIATED ", join(deps, ","))
+"""
+
+INSTANTIATE_ENV = r"""
+using Pkg
+Pkg.activate(ARGS[1])
+Pkg.instantiate()
+Pkg.precompile()
+println("INSTANTIATED")
+"""
+
+
+def run_syntax(repo, level, facts):
+    from jfront.repo import run_repo
+    return run_repo(repo, facts, level)
+
+
+def run_engine(facts, level, repo_id, commit, out):
+    code, text, to, dt = run_cmd([sys.executable, "-m", "engine", "--facts", facts, "--language", "julia", "--level", level,
+                                  "--repo", repo_id, "--commit", commit, "--out", out], cwd=COMMON)
+    return code, text
+
+
+def count_lines(p):
+    try:
+        with open(p) as f:
+            return sum(1 for _ in f)
+    except OSError:
+        return 0
+
+
+def tool_versions(julia):
+    v = {"python": platform.python_version()}
+    try:
+        from jfront import cst
+        v.update(cst.GRAMMAR)
+    except Exception:
+        pass
+    try:
+        r = subprocess.run([julia, "--version"], capture_output=True, text=True, timeout=60)
+        v["julia"] = r.stdout.strip()
+    except Exception:
+        v["julia"] = None
+    return v
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--level", required=True, choices=["P0", "P1", "P2", "P3", "F"])
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--run-meta", required=True)
+    ap.add_argument("--repo-id", default=None)
+    ap.add_argument("--commit", default=None)
+    ap.add_argument("--work", default=None, help="scratch directory (default under %s)" % WORK_DEFAULT)
+    ap.add_argument("--workload", default=None, help="F/P3: script to run instead of test/runtests.jl (path relative to the repo)")
+    ap.add_argument("--julia", default=os.environ.get("JULIA", JULIA_DEFAULT))
+    ap.add_argument("--depot", default=os.environ.get("JULIA_DEPOT_PATH", DEPOT_DEFAULT).split(os.pathsep)[0])
+    ap.add_argument("--keep-work", action="store_true")
+    ap.add_argument("--timeout", type=int, default=CYCLE_LIMIT)
+    a = ap.parse_args(argv)
+
+    repo = os.path.abspath(a.repo)
+    repo_id = a.repo_id or os.path.basename(repo.rstrip("/"))
+    commit = a.commit or read_commit(repo) or "0" * 40
+    work = os.path.abspath(a.work or os.path.join(WORK_DEFAULT, f"{repo_id.replace('/', '_')}-{a.level}"))
+    os.makedirs(work, exist_ok=True)
+    out = os.path.abspath(a.out)
+    if out.startswith(repo + os.sep):
+        sys.exit("refusing to write inside the analysed checkout")
+    log = os.path.join(work, "log.txt")
+    open(log, "w").close()
+    t_start = time.time()
+    started = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    meta = {"analyzer": {"name": f"julia-{a.level.lower()}", "version": VERSION, "level": a.level},
+            "repo": repo_id, "commit": commit, "started": started, "tools": tool_versions(a.julia),
+            "project_code_executed": False, "network_used": False}
+    facts = os.path.join(work, "facts.jsonl")
+    syn_stats = None
+    build = None
+    types = None
+    try:
+        if a.level == "P0":
+            code, text, to, dt = run_cmd([sys.executable, "-m", "p0", "--language", "julia", "--repo", repo, "--out", facts],
+                                         cwd=COMMON, log=log)
+            meta["front_end"] = {"name": "common-p0", "exit": code}
+            nfiles = sum(1 for dp, dn, fn in os.walk(repo) if ".git" not in dp for f in fn if f.endswith(".jl"))
+            meta["files"] = {"seen": nfiles, "analysed": nfiles if code == 0 else 0, "failed": 0 if code == 0 else nfiles}
+        else:
+            syn_level = "P2" if a.level in ("P3", "F") else a.level
+            syn_facts = facts if a.level in ("P1", "P2") else os.path.join(work, "facts.syntax.jsonl")
+            syn_stats = run_syntax(repo, syn_level, syn_facts)
+            meta["files"] = {"seen": syn_stats["files_seen"], "analysed": syn_stats["files_analysed"],
+                             "failed": syn_stats["files_failed"]}
+            meta["parse"] = {"parser": "tree-sitter-julia 0.23.1", "files_with_error_nodes": syn_stats["files_with_parse_errors"],
+                             "error_nodes": syn_stats["error_nodes"], "error_files": syn_stats["parse_error_files"][:50],
+                             "failures": syn_stats["failures"][:20]}
+            if a.level in ("P3", "F"):
+                build, types = run_typed(a, repo, work, syn_facts, facts, log, meta)
+        # engine
+        code, text = run_engine(facts, a.level, repo_id, commit, out)
+        meta["engine"] = {"exit": code, "message": (text or "").strip().splitlines()[-1:] or None}
+        if code != 0:
+            meta["engine"]["error"] = first_error(text)
+    except Exception as e:   # failures are data: always write run.json
+        meta["error"] = f"{type(e).__name__}: {e}"
+        if not os.path.exists(out):
+            open(out, "w").close()
+    finally:
+        ru_self = resource.getrusage(resource.RUSAGE_SELF)
+        ru_ch = resource.getrusage(resource.RUSAGE_CHILDREN)
+        meta["ended"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+        meta["wall_seconds"] = round(time.time() - t_start, 2)
+        meta["cpu_seconds"] = round(ru_self.ru_utime + ru_self.ru_stime + ru_ch.ru_utime + ru_ch.ru_stime, 2)
+        meta["peak_memory_mb"] = round(max(ru_self.ru_maxrss, ru_ch.ru_maxrss) / 1024.0, 1)
+        meta["peak_memory_note"] = "max resident set size of this process or of its largest child (getrusage)"
+        meta["records"] = count_lines(out)
+        meta["candidate_facts"] = max(0, count_lines(facts) - 1)
+        if build is not None:
+            meta["build"] = build
+        if types is not None:
+            meta["types"] = types
+        if not a.keep_work:
+            for d in ("copy", "env"):
+                p = os.path.join(work, d)
+                if os.path.exists(p):
+                    shutil.rmtree(p, ignore_errors=True)
+        with open(a.run_meta, "w") as f:
+            json.dump(meta, f, indent=1, ensure_ascii=False)
+    return 0 if os.path.exists(out) else 1
+
+
+def run_typed(a, repo, work, syn_facts, facts, log, meta):
+    """P3 and F: copy, (F: instantiate, load, test), typed facts, join. Returns (build, types)."""
+    from jfront.join import join_files, read_coverage
+    deadline = time.time() + a.timeout
+    copy = os.path.join(work, "copy")
+    copy_checkout(repo, copy)
+    env = julia_env(a.depot)
+    typer = os.path.join(HERE, "typed", "typer.jl")
+    typed = os.path.join(work, "typed.jsonl")
+    build = {"outcome": None, "first_error": None, "environment_instantiated": None, "package_loaded": None,
+             "tests_ran": None, "tests_passed": None}
+    if a.level == "P3":
+        meta["project_code_executed"] = "definitions only (types, methods; no top-level statements, project macros or tests)"
+        code, text, to, dt = run_cmd([a.julia, "--startup-file=no", "--history-file=no", typer, "p3", copy, typed],
+                                     env=env, timeout=max(60, deadline - time.time()), log=log)
+        build.update(environment_instantiated=False, package_loaded="stdlib-only", tests_ran=False)
+        if to:
+            build["outcome"] = "timeout"
+        elif code != 0:
+            build["outcome"] = "other"
+            build["first_error"] = first_error(text)
+        else:
+            build["outcome"] = "ok"
+        coverage = None
+    else:
+        pkg, uuid = package_info(copy)
+        workload = None
+        if a.workload:
+            workload = os.path.join(copy, a.workload)
+        elif os.path.exists(os.path.join(copy, "test", "runtests.jl")):
+            workload = os.path.join(copy, "test", "runtests.jl")
+        project = os.path.join(work, "env")
+        if os.path.exists(project):
+            shutil.rmtree(project)
+        os.makedirs(project)
+        inst_ok = True
+        if pkg is not None or uuid == "environment":
+            meta["network_used"] = True
+            if pkg is not None:
+                code, text, to, dt = run_cmd([a.julia, "--startup-file=no", "--history-file=no", "-e", INSTANTIATE_PKG, project, copy],
+                                             env=env, timeout=max(60, deadline - time.time()), log=log)
+            else:
+                project = copy      # an application environment: its own Project.toml (and Manifest.toml)
+                code, text, to, dt = run_cmd([a.julia, "--startup-file=no", "--history-file=no", "-e", INSTANTIATE_ENV, project],
+                                             env=env, timeout=max(60, deadline - time.time()), log=log)
+            build["instantiate_seconds"] = round(dt, 1)
+            if to:
+                build.update(outcome="timeout", environment_instantiated=False, first_error="instantiate exceeded the time limit")
+                inst_ok = False
+            elif code != 0 or "INSTANTIATED" not in text:
+                inst_ok = False
+                low = text.lower()
+                outcome = "toolchain-mismatch" if ("julia" in low and ("compat" in low or "requires julia" in low or "unsatisfiable" in low and "julia" in low)) \
+                    else ("build-script-failure" if "error building" in low or "build.log" in low else "dependency-failure")
+                build.update(outcome=outcome, environment_instantiated=False, first_error=first_error(text))
+            else:
+                build["environment_instantiated"] = True
+        elif workload is None:
+            build.update(outcome="other", environment_instantiated=False, package_loaded=False, tests_ran=False,
+                         first_error="no package (Project.toml with name, uuid and src/<name>.jl), no environment and no test suite: nothing to load")
+            inst_ok = False
+        else:
+            build["environment_instantiated"] = False      # no Project.toml: the default environment (stdlib)
+        if inst_ok:
+            meta["project_code_executed"] = True
+            trace = os.path.join(work, "trace-compile.jl")
+            cmd = [a.julia, "--startup-file=no", "--history-file=no", "--threads=2", f"--code-coverage=@{copy}",
+                   f"--trace-compile={trace}"]
+            if project != os.path.join(work, "env") or pkg is not None:
+                cmd.append(f"--project={project}")
+            cmd += [typer, "f", copy, typed, pkg or "-"] + ([workload] if workload else [])
+            code, text, to, dt = run_cmd(cmd, env=env, cwd=work, timeout=max(60, deadline - time.time()), log=log)
+            build["load_test_seconds"] = round(dt, 1)
+            st = {}
+            if os.path.exists(typed):
+                for line in open(typed):
+                    if '"kind":"status"' in line:
+                        st = json.loads(line)
+            if to:
+                build.update(outcome="timeout", first_error="load/test/collect exceeded the time limit")
+            elif not st:
+                build.update(outcome="other", first_error=first_error(text))
+            else:
+                if st.get("load") == "ok":
+                    build["package_loaded"] = True
+                elif st.get("load") == "failed":
+                    build["package_loaded"] = False
+                else:
+                    build["package_loaded"] = None
+                build["tests_ran"] = st.get("tests") in ("passed", "failed")
+                build["tests_passed"] = st.get("tests") == "passed" if build["tests_ran"] else None
+                build["test_seconds"] = st.get("test_seconds")
+                if st.get("load") == "failed":
+                    build.update(outcome="build-script-failure" if "build" in (st.get("load_error") or "").lower() else "other",
+                                 first_error=(st.get("load_error") or "")[:500])
+                elif st.get("tests") == "failed":
+                    build.update(outcome="partial", first_error=(st.get("test_error") or "")[:500])
+                else:
+                    build["outcome"] = "ok"
+            if os.path.exists(trace):
+                n = sum(1 for l in open(trace, errors="replace") if l.startswith("precompile("))
+                build["trace_compile_statements"] = n
+        coverage = read_coverage(copy) if os.path.exists(copy) else None
+    tstats = None
+    if os.path.exists(typed) and os.path.getsize(typed) > 0:
+        tstats, tstatus = join_files(syn_facts, typed, a.level, copy, facts, coverage)
+        build["typer_status"] = {k: v for k, v in tstatus.items() if k not in ("kind", "root")}
+    else:
+        shutil.copyfile(syn_facts, facts)
+    types = None
+    if tstats is not None:
+        n = max(1, tstats["sites"])
+        types = dict(tstats)
+        types["share_resolved"] = round(tstats["resolved"] / n, 4)
+        types["share_abstract"] = round(tstats["abstract"] / n, 4)
+        types["share_unreached"] = round(tstats["unreached"] / n, 4)
+    else:
+        nsites = max(0, count_lines(syn_facts) - 1)
+        types = {"sites": nsites, "resolved": 0, "abstract": 0, "unreached": nsites, "share_resolved": 0.0,
+                 "share_abstract": 0.0, "share_unreached": 1.0 if nsites else 0.0,
+                 "note": "no typed facts: every site keeps only its syntactic (P2) facts"}
+    if build["outcome"] not in BUILD_OUTCOMES:
+        build["outcome"] = "other"
+    return build, types
+
+
+if __name__ == "__main__":
+    sys.exit(main())

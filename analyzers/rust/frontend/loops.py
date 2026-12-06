@@ -69,6 +69,15 @@ def _loop_node(self, site, n, ctx, outer, enclosing_ivars):
             ivars[iv["name"]] = iv
             # the range expression itself and its bound queries belong to the loop header
             self.consumed.add(val.id)
+            # baseline proxy: does Clippy's needless_range_loop fire on this index loop (P3/F)?
+            cl = self.clippy
+            if cl is not None and self.path in cl["files"] and not (ctx.macro and ctx.macro.get("role") == "body"):
+                r0, c0 = val.start_point
+                fires = (self.path, r0 + 1, c0) in cl["hits"] or any(
+                    (self.path, x.start_point[0] + 1, x.start_point[1]) in cl["hits"] for x in walk(val)
+                    if x.type == "range_expression")
+                lp["x_needless_range_loop"] = {"fires": bool(fires), "tool": cl.get("tool") or "clippy",
+                                               "lvl": self.olvl}
             ivars.update(self._extra_cursors(site, n, body, ctx, set(enclosing_ivars) | set(ivars), ivars))
         else:
             lp["syntax"] = "for_in"
@@ -152,12 +161,6 @@ def _loop_node(self, site, n, ctx, outer, enclosing_ivars):
                 mp = _midpoint(v, names_all)
                 if mp:
                     midpoints[text(pat)] = mp
-                    for nm in mp:
-                        if nm in ivars:
-                            ivars[nm].setdefault("_derived", []).append({"kind": "midpoint", "of": mp})
-    for nm, iv in ivars.items():
-        if iv.get("_derived"):
-            iv["derived"] = iv.pop("_derived")[:1]
     # updates in the body for while/loop induction variables
     for nm, iv in ivars.items():
         if iv.get("_from_range"):
@@ -180,7 +183,13 @@ def _loop_node(self, site, n, ctx, outer, enclosing_ivars):
     self._body_scan(site, lp, n, body, ctx, all_ivars, ivars, midpoints, taint, counter_names, outer)
     if ivars:
         lp["induction"] = [{k: v for k, v in iv.items() if not k.startswith("_")} for iv in ivars.values()]
-    self._loop_ivars[site["id"] + "#" + str(n.start_byte)] = {"names": set(ivars), "fn": ctx.fn.fid}
+        for nm, mp in midpoints.items():
+            if all(x in all_ivars for x in mp):
+                lp["induction"].append({"name": nm, "kind": "integer", "lvl": "P1",
+                                        "derived": {"kind": "midpoint", "of": mp}})
+    if not hasattr(self, "_loops_by_pos"):
+        self._loops_by_pos = []
+    self._loops_by_pos.append((n.start_byte, frozenset(ivars), ctx.fn.fid, site["id"]))
     self._loop_ivars[site["id"]] = {"names": set(self._loop_ivars.get(site["id"], {}).get("names", set())) | set(ivars),
                                     "fn": ctx.fn.fid}
     return lp
@@ -406,6 +415,13 @@ def _while_ivars(self, site, n, cond, body, ctx, enclosing):
                 nm = next(iter(lin[0]))
                 if nm in updated and nm not in [c[0] for c in cand]:
                     cand.append((nm, op if not flip else _flip(op), other, lin[1]))
+                    # the other side, when it is itself a variable updated in the body, is a second
+                    # induction variable without a test of its own (`lo < hi`, `i + 1 < j`)
+                    lo = self.linear(unparen(other), set(updated), {})
+                    if lo is not None and len(lo[0]) == 1 and lo[2] == "start" and lo[3] is None:
+                        on = next(iter(lo[0]))
+                        if on in updated and on not in [c[0] for c in cand]:
+                            cand.append((on, None, None, 0))
                     break       # one induction variable per comparison (the other side is its bound)
     names = set(enclosing) | {c[0] for c in cand}
     for nm, op, other, off in cand:
@@ -432,10 +448,16 @@ def _while_ivars(self, site, n, cond, body, ctx, enclosing):
                 b["value"] = b["value"] - off
             iv["bound"] = b
         elif op in (">", ">="):
+            # the limit the variable must not go below, written as the lowest visited value
             b = self._pos(site, other, names - {nm}, src, ctx, is_bound=False)
-            if b.get("kind") == "const" and b.get("value") == 0 and src is not None:
-                b = {"kind": "start", "of": self.vid(site, src, ctx), "offset": 0}
-            b["inclusive"] = op == ">="
+            add = 1 if op == ">" else 0
+            if b.get("kind") == "const" and isinstance(b.get("value"), int) and src is not None:
+                b = {"kind": "start", "of": self.vid(site, src, ctx), "offset": b["value"] + add}
+            elif "offset" in b:
+                b["offset"] = b["offset"] + add - off
+            elif b.get("kind") == "const" and isinstance(b.get("value"), int):
+                b["value"] = b["value"] + add - off
+            b["inclusive"] = True
             iv["bound"] = b
         elif op == "!=":
             iv["bound"] = self._pos(site, other, names - {nm}, src, ctx, is_bound=True)
@@ -629,12 +651,29 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
     for x in walk(body):
         if x.type in LOOP_TYPES:
             ivnames |= self._own_ivars.get(x.id, set())
-    # element-derived temporaries: `let key = a[i];`, `let x = v[i] * 2;`
+    # element-derived temporaries: `let key = a[i];`, `let x = v[i] * 2;` (also reported as effects)
+    let_effects = []
     for x in _body_nodes(body):
         if x.type == "let_declaration":
             v = field(x, "value")
-            if v is not None and _reads(self, v, ivnames, taint, counter_names, site, ctx, None)["elements"]:
-                taint.update(text(i[0]) for i in pattern_idents(field(x, "pattern")))
+            pat = field(x, "pattern")
+            info = _reads(self, v, ivnames, taint, counter_names, site, ctx, None) if v is not None else None
+            if info is not None and info["elements"]:
+                taint.update(text(i[0]) for i in pattern_idents(pat))
+            if v is not None and pat is not None and pat.type in ("identifier", "mut_pattern") and \
+                    not _midpoint(unparen(v), set(all_ivars)):
+                if _single_element(v, ivnames, taint):
+                    rhs = "element"
+                elif unparen(v) is not None and unparen(v).type == "identifier" and text(unparen(v)) in own_ivars:
+                    rhs = "position"
+                elif info["literal_only"]:
+                    rhs = "const"
+                elif info["elements"]:
+                    rhs = "other"
+                else:
+                    rhs = "other"
+                let_effects.append({"kind": "assign", "var": text(pattern_idents(pat)[0][0]), "rhs": rhs, "lvl": "P1",
+                                    "x_let": True})
     # condition accesses of while loops
     regions = [body]
     if cond is not None and cond.type != "let_condition":
@@ -695,10 +734,14 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                 if not self._is_chain_top(x):
                     continue
                 single = recv is not None and recv.type in ("identifier", "field_expression", "self", "index_expression")
+                if region is not body and name in ("len", "is_empty"):
+                    continue        # size query in the loop condition: part of the bound (induction)
                 if single and name in SOURCE_CALLS:
                     args = named_children(field(x, "arguments"))
                     c = {"value": self.vid(site, recv, ctx), "name": name, "spelled": text(f), "position": None,
                          "anchor": self.a(field(f, "field")), "lvl": "P1"}
+                    if region is body and _conditional(x, body):
+                        c["conditional"] = True
                     if name in ("insert", "remove", "swap_remove", "swap", "split_off", "truncate") and args:
                         c["position"] = self.index_nf(args[0], ivnames, midpoints, ctx,
                                                       source_txt=text(recv))
@@ -800,8 +843,9 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                         _root_ident(left) not in self._local_names_in(body)):
                     # write through the for-each element binding
                     if lp.get("iterates") is not None:
-                        accesses.append({"value": _iterated_vid(lp), "mode": "write" if t == "assignment_expression"
-                                         else "readwrite", "syntax": "element", "lvl": "P1"})
+                        accesses.append({"value": _iterated_vid(lp), "index": {"var": True},
+                                         "mode": "write" if t == "assignment_expression" else "readwrite",
+                                         "syntax": "element", "lvl": "P1"})
                     continue
                 if left.type != "identifier":
                     continue
@@ -836,6 +880,10 @@ def _body_scan(self, site, lp, loop, body, ctx, all_ivars, own_ivars, midpoints,
                         accesses.append(acc)
                         self.consumed.add(x.id)
             stack.extend(x.children)
+    effects = let_effects + effects
+    for c in calls:
+        if c.get("anchor") is not None:
+            pass
     lp["accesses"] = accesses
     if calls or "calls" in lp:
         lp["calls"] = lp.get("calls", []) + calls
@@ -937,6 +985,8 @@ def _effect(self, x, var, d, right, ivnames, own_ivars, taint, counter_names, si
             else:
                 rhs = "other"
             eff.update({"kind": "assign", "var": var, "rhs": rhs})
+    if self.is_meta(left_node_of(x), ctx):
+        eff["var"] = "$" + var[1:]
     vt = self._var_type(d, ctx)
     if vt:
         eff["var_type"] = vt[0]
@@ -1192,7 +1242,7 @@ def _recursion(self, fn, ctx):
         fnn = field(call, "function") if call is not None else None
         if fnn is not None and text(fnn).split("::")[-1] in ("max", "min"):
             comb = {"kind": "binop", "op": text(fnn).split("::")[-1]}
-    rec["combine"] = comb
+    rec["combine"] = {"shape": comb, "lvl": "P1"}
     site["recursion"] = rec
     r = self._result(site, top, ctx)
     # the value of the recursion is the function's result when the combining expression is returned
@@ -1309,3 +1359,7 @@ def _header_is_chain(self, u):
             from .walker import FREE_SEQ_FNS
             return last in FREE_SEQ_FNS
     return False
+
+
+def left_node_of(x):
+    return unparen(field(x, "left"))

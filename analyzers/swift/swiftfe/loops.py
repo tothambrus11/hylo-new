@@ -479,8 +479,11 @@ class LoopB:
             if la is None or lb is None or la.get("special") or lb.get("special"):
                 continue
             op = c.op
-            for (x, y, xe, ye, o) in ((la, lb, c.lhs, c.rhs, op), (lb, la, c.rhs, c.lhs, self.flip(op))):
+            for side, (x, y, xe, ye, o) in enumerate(((la, lb, c.lhs, c.rhs, op), (lb, la, c.rhs, c.lhs, self.flip(op)))):
                 if len(x["terms"]) != 1 or x.get("vars"):
+                    continue
+                if side == 1 and y["terms"]:
+                    # two induction variables compared: the bound belongs to the left-hand one (ir.md 13.6)
                     continue
                 (n, coef), = x["terms"].items()
                 if coef != 1 or n not in byname or "derived" in byname[n]:

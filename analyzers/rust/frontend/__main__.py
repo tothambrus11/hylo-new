@@ -28,10 +28,24 @@ def main(argv=None):
     ap.add_argument("--stats", help="write counts (files seen/analysed/failed) here")
     ap.add_argument("--only", nargs="*", help="restrict to these relative paths (tests)")
     ap.add_argument("--debug", action="store_true", help="raise on the first failing file")
+    ap.add_argument("--clippy", help="clippy.json written by the wrapper (needless_range_loop hits)")
+    ap.add_argument("--files-from", help="analyse exactly these relative paths (one per line): the files of the "
+                    "original checkout when --repo is the build copy (build scripts may add files to the copy)")
     a = ap.parse_args(argv)
     repo = os.path.realpath(a.repo)
     oracle = Oracle(repo, a.oracle, a.level) if a.oracle and a.level in ("P3", "F") else None
+    clippy = None
+    if a.clippy and oracle is not None:
+        with open(a.clippy) as f:
+            c = json.load(f)
+        if c.get("ran"):
+            clippy = {"hits": {tuple(h) for h in c.get("hits", [])}, "files": oracle.clean_files(),
+                      "tool": c.get("tool")}
     files = a.only or rust_files(repo)
+    if a.files_from:
+        with open(a.files_from) as f:
+            want = [l.strip() for l in f if l.strip()]
+        files = [p for p in want if os.path.exists(os.path.join(repo, p))]
     subs = submodule_paths(repo)
     stats = {"files_seen": len(files), "files_analysed": 0, "files_failed": 0, "failed": [], "sites": 0}
     t0 = time.time()
@@ -40,7 +54,7 @@ def main(argv=None):
                               "language": "rust", "level": a.level, "lvl": "P0"}) + "\n")
         for p in files:
             try:
-                fw = FileWalker(repo, p, a.level, oracle=oracle, stats=stats,
+                fw = FileWalker(repo, p, a.level, oracle=oracle, stats=stats, clippy=clippy,
                                 is_submodule=any(p == s or p.startswith(s + "/") for s in subs))
                 fw.run()
                 facts = fw.finish()

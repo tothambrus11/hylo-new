@@ -60,6 +60,45 @@ def include_graph(repo, files):
     return inc
 
 
+_P0 = None
+
+
+def p0_rescue(repo, rel, fa, file_no):
+    """Fallback for tree-sitter error regions (README, "parser"): the shared lexical front end's facts
+    whose anchor lies on a line inside an ERROR/MISSING node of the tree, re-labelled for this file.
+    They carry only P0 information (anchor, construct, stage names, loop keyword)."""
+    global _P0
+    regions = []
+    for e in fa.src.error_nodes():
+        regions.append((e.start_point[0] + 1, e.end_point[0] + 1))
+    if not regions:
+        return []
+    try:
+        if _P0 is None:
+            import sys
+            common = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common")
+            if common not in sys.path:
+                sys.path.insert(0, os.path.abspath(common))
+            from p0.frontend import FrontEnd
+            _P0 = FrontEnd("julia")
+        from p0.frontend import FileScan
+        sites = FileScan(_P0, os.path.join(repo, rel), rel).scan()
+    except Exception:
+        return []
+    taken = {(s.fact["anchor"]["line"], s.fact["anchor"]["col"]) for s in fa.sites if "anchor" in s.fact}
+    out = []
+    for i, x in enumerate(sites):
+        a = x.get("anchor") or {}
+        ln = a.get("line", 0)
+        if not any(lo <= ln <= hi for lo, hi in regions) or (ln, a.get("col")) in taken:
+            continue
+        x = dict(x)
+        x["id"] = f"j{file_no}-r{i}"
+        x["x_fallback"] = "p0-lexical: anchor inside a tree-sitter error region"
+        out.append(x)
+    return out
+
+
 def level_filter(obj, inherited, level):
     """The engine's level filter (ir.md section 3), applied when writing a single-level facts file."""
     if isinstance(obj, dict):
@@ -111,7 +150,12 @@ def run_repo(repo, out_path, level, max_file_bytes=2_000_000):
                 stats["failures"].append({"path": f, "error": f"{type(e).__name__}: {e}"[:300]})
                 continue
             stats["files_analysed"] += 1
+            for err in fa.stats.get("site_errors", []):
+                stats.setdefault("site_errors", []).append(dict(err, path=f))
             if fa.stats["error_nodes"]:
+                rescued = p0_rescue(repo, f, fa, k)
+                facts.extend(rescued)
+                stats["rescued_sites"] = stats.get("rescued_sites", 0) + len(rescued)
                 stats["files_with_parse_errors"] += 1
                 stats["error_nodes"] += fa.stats["error_nodes"]
                 stats["parse_error_files"].append({"path": f, "error_nodes": fa.stats["error_nodes"],

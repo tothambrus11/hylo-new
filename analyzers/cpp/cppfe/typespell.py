@@ -57,13 +57,38 @@ def squash(s):
     return s
 
 
+def _top_level(s, fn):
+    """Apply fn to the parts of s outside template brackets."""
+    out, depth, cur = [], 0, ""
+    for ch in s:
+        if ch == "<":
+            if depth == 0:
+                out.append(fn(cur))
+                cur = ""
+            depth += 1
+            cur += ch
+            continue
+        if ch == ">":
+            depth -= 1
+            cur += ch
+            if depth == 0:
+                out.append(cur)
+                cur = ""
+            continue
+        cur += ch
+    out.append(fn(cur) if depth == 0 else cur)
+    return "".join(out)
+
+
 def strip_cv_ref(s):
-    """Remove top-level references, cv-qualifiers and storage specifiers; keep pointer stars."""
+    """Remove top-level references, cv-qualifiers and storage specifiers; keep pointer stars and template args."""
     s = squash(s)
     s = re.sub(r"(&&|&)$", "", s).strip()
-    # cv after a pointer star ('char *const') and leading cv
-    s = re.sub(r"\*\s*const\b", "*", s)
-    s = CV_RE.sub("", s)
+
+    def f(part):
+        part = re.sub(r"\*\s*const\b", "*", part)
+        return CV_RE.sub("", part)
+    s = _top_level(s, f)
     s = re.sub(r"^(class|struct|enum|union)\s+", "", s.strip())
     return squash(s)
 

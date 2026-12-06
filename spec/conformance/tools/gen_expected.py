@@ -8,7 +8,7 @@ import copy, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from idioms import IDIOMS, DECLARED_I94, L4  # noqa: E402
+from idioms import IDIOMS, DECLARED, L4  # noqa: E402
 
 AXES = ["passes", "direction", "access", "size", "position", "stability", "mutation", "element", "order"]
 BASE = {"passes": "single", "direction": "forward", "access": "sequential", "size": "none", "position": "none",
@@ -25,12 +25,18 @@ ORDER = {"passes": ["single", "restartable", "multi"], "direction": ["forward", 
 
 
 def delta(s, unknown=()):
+    """codebook v1 Delta notation: at most one value per axis (two values on one axis is an error)."""
     v = copy.deepcopy(BASE)
+    seen = set()
     for tok in (s or "").split():
         if tok in MUT:
             v["mutation"].append(tok)
         else:
-            v[VAL2AX[tok]] = tok
+            ax = VAL2AX[tok]
+            if ax in seen:
+                raise ValueError(f"Delta notation: two values on axis {ax} in {s!r}")
+            seen.add(ax)
+            v[ax] = tok
     for ax in unknown:
         v[ax] = ["unknown"] if ax == "mutation" else "unknown"
     return v
@@ -40,17 +46,40 @@ def ge(ax, a, b):
     return ORDER[ax].index(a) >= ORDER[ax].index(b)
 
 
-def req_min(req, stages, write_behind):
-    """codebook R-REQ-MIN"""
+REARRANGE = {"sort", "partition", "rotate", "reverse", "shuffle", "select", "heap"}
+POSITIONAL_TERMINALS = {"index_read", "index_write", "nth", "back", "front", "size", "is_empty", "raw_view",
+                        "swap_elements", "insert", "erase", "append"}
+
+
+def req_min(req, stages, write_behind, exhaustive, semantic_exact):
+    """codebook v1 R-REQ-MIN (steps M1-M6)."""
     m = copy.deepcopy(req)
     ops = [s[0] for s in stages or []]
-    if not (m["access"] == "contiguous" and "raw_view" in ops):
+    rearr = any(o in REARRANGE and f == "in_place" for o, f in stages or [])
+    raw = "raw_view" in ops
+    # M1 access
+    if not (m["access"] == "contiguous" and raw):
         m["access"] = "sequential"
+    # M2 direction
     m["direction"] = "forward"
-    if m["size"] == "exact":
+    # M3 size
+    if raw and req["size"] == "exact":
+        m["size"] = "exact"
+    elif req["size"] == "finite":
         m["size"] = "finite"
-    keep_multi = ("swap" in m["mutation"]) or write_behind or m["position"] in ("equality", "ordered")
-    m["passes"] = "multi" if (keep_multi and req["passes"] == "multi") or ("swap" in m["mutation"]) else "single"
+    elif req["size"] == "exact":
+        m["size"] = "finite" if (semantic_exact or exhaustive) else "none"
+    # M4 passes
+    if rearr or "swap" in req["mutation"] or req["position"] in ("equality", "ordered"):
+        m["passes"] = "multi"
+    elif write_behind:
+        m["passes"] = req["passes"]
+    else:
+        m["passes"] = "single"
+    # M5 mutation: a rearrangement needs only swap
+    if rearr and "assign" in m["mutation"]:
+        m["mutation"] = ["swap" if f == "assign" else f for f in m["mutation"]]
+        m["mutation"] = list(dict.fromkeys(m["mutation"]))
     return m
 
 
@@ -70,17 +99,23 @@ def kind_family_of(kind):
             "access": "access"}.get(kind)
 
 
-def expand_sources(srcs, stages, lang=None, iid=None):
+def expand_sources(srcs, stages, lang=None, iid=None, site=None):
     out = []
+    site = site or {}
     for i, s in enumerate(srcs):
         e = {"id": f"s{i}", "role": s["role"], "structure": {"class": s["class"]}}
         if s["required"] is not None:
             e["required"] = delta(s["required"])
-            e["required_min"] = req_min(e["required"], stages, s.get("wb", False))
+            ops = [st[0] for st in stages or []]
+            exhaustive = (site.get("early") == "none" and site.get("fam") != "access"
+                          and site.get("mode") != "lazy_escape" and s["role"] != "sink"
+                          and not (ops and ops[-1] in POSITIONAL_TERMINALS))
+            semantic = s.get("sem_exact", False) or (ops and ops[-1] in ("size", "raw_view"))
+            e["required_min"] = req_min(e["required"], stages, s.get("wb", False), exhaustive, semantic)
         if "inner" in s:
             e["inner_required"] = delta(s["inner"])
         if s.get("declared") == "DECL" and lang:
-            native, d, unk = DECLARED_I94[lang]
+            native, d, unk = DECLARED[iid][lang]
             e["declared_native"] = native
             e["declared"] = delta(d, unk)
         out.append(e)
@@ -121,17 +156,18 @@ def build(idm, r, lang=None):
         e["kind"] = kind
     if r["uses"]:
         e["uses"] = [{"op": o, "form": f} for o, f in r["uses"]]
-    e["sources"] = expand_sources(srcs, stages, lang, idm["id"])
     mode = ov.get("mode", r["mode"])
+    e["sources"] = expand_sources(srcs, stages, lang, idm["id"],
+                                  site={"early": ov.get("early", r["early"]), "fam": r["fam"], "mode": mode})
     into = ov.get("into", r["into"]) if "into" in ov else r["into"]
     e["consumption"] = {"mode": mode, "into": into}
-    e["early_exit"] = r["early"]
+    e["early_exit"] = ov.get("early", r["early"])
     e["mutation"] = mut_summary(e["sources"])
     e["execution"] = r["execution"]
     e["escapes"] = r["escapes"]
     if r["escape_kinds"]:
         e["escape_kinds"] = r["escape_kinds"]
-    e["idiom_field"] = r["idiom"]
+    e["idiom_field"] = ov.get("idiom", r["idiom"])
     if r["nest"]:
         e["nest_depth"] = r["nest"]
     if r["joint"]:
@@ -139,6 +175,8 @@ def build(idm, r, lang=None):
     if r["retrav"]:
         e["retraversal_group"] = r["retrav"]
     e["context"] = ctx
+    if r.get("body"):
+        e["_body"] = r["body"]
     return e
 
 
@@ -185,7 +223,7 @@ def check(idm, e, lang):
             errs.append(f"{tag}: R-ORDER-4 sorted")
         if fam == "loop" and q["order"] == "none" and s["role"] != "sink":
             if e.get("idiom_field") not in ORDER_FREE_IDIOMS and "structural" not in q["mutation"] \
-                    and q["passes"] == "single":
+                    and q["passes"] == "single" and e.get("_body") != "order_free_inner_loop":
                 errs.append(f"{tag}: R-ORDER-3 loop with order none but idiom {e.get('idiom_field')}")
         if "swap" in q["mutation"] and s["required_min"]["passes"] != "multi":
             errs.append(f"{tag}: R-REQ-MIN swap needs multi")
@@ -218,7 +256,7 @@ def full_record(e, lang):
                 "site_anchor": {"path": "x", "line": 1, "col": 1}, "repo": "r", "commit": "0" * 40,
                 "language": lang, "analyzer": {"name": "expected", "version": "0", "level": "L"},
                 "type_args": ["T"], "sources": [dict(e["sources"][0], provided=unk)], "resolution": {}}
-    rec = {k: v for k, v in e.items() if k not in ("idiom", "record", "idiom_field")}
+    rec = {k: v for k, v in e.items() if k not in ("idiom", "record", "idiom_field", "_body")}
     rec.update({"schema_version": "0", "anchor": {"path": "x", "line": 1, "col": 1}, "repo": "r",
                 "commit": "0" * 40, "language": lang,
                 "analyzer": {"name": "expected", "version": "0", "level": "L"},
@@ -237,7 +275,7 @@ def main():
     for idm in IDIOMS:
         for r in idm["records"]:
             base = build(idm, r, None)
-            out = dict(base)
+            out = {k: v for k, v in base.items() if k != "_body"}
             ovs = {}
             for lang in L4:
                 if idm["natural"][lang].startswith("n:"):
@@ -246,7 +284,7 @@ def main():
                 errs += check(idm, e, lang)
                 for err in validator.iter_errors(full_record(copy.deepcopy(e), lang)):
                     errs.append(f"{idm['id']}.{r['sub']}[{lang}] schema: {err.message[:200]}")
-                d = diff_override(base, e)
+                d = {k: v for k, v in diff_override(base, e).items() if k != "_body"}
                 if d:
                     ovs[lang] = d
             errs += check(idm, base, None)

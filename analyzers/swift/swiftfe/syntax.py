@@ -36,6 +36,8 @@ SEQ_ARG_STAGES = {"zip", "elementsEqual", "starts", "lexicographicallyPrecedes",
                   "subtracting", "symmetricDifference", "isSubset", "isSuperset", "isDisjoint", "formUnion",
                   "formIntersection", "subtract"}
 SEQ_ARG_LABELS = {"contentsOf", "with"}
+TEXT_SEQ_ARG = {"firstRange", "ranges", "range", "contains", "hasPrefix", "hasSuffix", "starts", "firstIndex",
+                "lastRange", "replacing", "split", "trimmingPrefix", "components"}
 NUMERIC_CONVERSIONS = {"Double", "Float", "Int", "UInt", "CGFloat", "Int64", "Int32", "UInt64", "UInt32", "Float80",
                        "Int8", "Int16", "UInt8", "UInt16"}
 CONTAINER_CTORS = {"Array", "ContiguousArray", "Set", "Dictionary", "ArraySlice", "Deque", "OrderedSet",
@@ -1930,6 +1932,9 @@ class FnCtx:
             d = {"kind": "other", "text": ""}
         elif a0.kind == "closure":
             d = self.closure_arg(s, a0, len(out_so_far))
+        elif a0.kind == "literal" and a0.lit == "string" and (st["name"] in SEQ_ARG_STAGES or st["name"] in TEXT_SEQ_ARG):
+            # a string literal searched for or compared with is itself a sequence (`firstRange(of: "ab")`)
+            d = {"kind": "value", "value": self.value_for_expr(s, a0)}
         elif a0.kind == "literal":
             d = {"kind": "literal", "literal": a0.name}
         elif a0.kind == "opref":

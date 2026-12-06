@@ -756,8 +756,34 @@ class Extractor:
             return "bool"
         return None
 
+    def library_return_fact(self, node):
+        """P2: the type of a call listed in the table's library_returns (std::views::iota(1))."""
+        cp = self.call_parts(node)
+        if cp is None or cp["syntax"] != "call":
+            return None
+        q = (cp["qualifier"] + "::" if cp["qualifier"] else ("std::" if self.using_std else "")) + cp["name"]
+        row = self.tab.library_return(q, len(cp["args"]))
+        if row is None and q.startswith("std::ranges::views::"):
+            row = self.tab.library_return(q.replace("std::ranges::views::", "std::views::"), len(cp["args"]))
+        if row is None:
+            return None
+        canon = row["returns"].get("canonical", "")
+        for i, a in enumerate(cp["args"], 1):
+            canon = canon.replace(f"$A{i}", self.literal_type(a) or f"$A{i}")
+        if "$" in canon:
+            return None
+        tf = {"canonical": canon, "via": "library_return", "lvl": "P2"}
+        el = T.element_of(canon)
+        if el:
+            tf["element"] = el
+        return tf
+
     def type_facts(self, node, decl, values):
         out = []
+        if self.p2 and decl is None and node is not None and node.type == "call_expression":
+            tf = self.library_return_fact(node)
+            if tf is not None:
+                out.append(tf)
         if self.p2 and decl is not None:
             tf = self.declared_type_fact(decl)
             if tf is None and decl.is_auto:
@@ -1121,6 +1147,8 @@ class Extractor:
                 return {"terms": [], "const": const}
             if end_base and not other:
                 return {"terms": [], "const": const, "base": "end"}
+            if self.mentions(n, ivars):
+                return {"unknown": True}     # a non-linear function of an induction variable
             return {"var": True}
         if other:
             if self.mentions(n, ivars):
@@ -1617,6 +1645,9 @@ class Extractor:
             fact["result"] = res
         if values.items:
             fact["values"] = values.items
+        inst = self.instantiations_obj(f, values)
+        if inst:
+            fact["instantiations"] = inst
         self.facts.append(fact)
 
     def build(self, n, values, stages, sid):
@@ -1717,6 +1748,8 @@ class Extractor:
                 return {"kind": "inserter", "name": cp["spelled"], "value": values.vid(cp["args"][0]), "lvl": "P1"}
             if cp and cp["syntax"] == "constructor" and not cp["args"]:
                 return {"kind": "function", "name": self.squash(a), "lvl": "P1"}
+            if cp and cp["syntax"] == "call" and self.is_library_source_call(cp):
+                return {"kind": "value", "value": values.vid(a), "lvl": "P1"}
         if t == "compound_literal_expression":
             init = field(a, "value")
             if init is None or not children(init):
@@ -2226,6 +2259,57 @@ class Extractor:
             p = p.parent
         return None
 
+    # ------------------------------------------------------------------ template instantiations (F)
+    def template_name_pos(self, f):
+        decl = field(f.node, "declarator")
+        while decl is not None and decl.type in ("reference_declarator", "pointer_declarator"):
+            decl = decl.named_children[-1] if decl.named_children else None
+        if decl is None or decl.type != "function_declarator":
+            return None
+        nn = field(decl, "declarator")
+        while nn is not None and nn.type == "qualified_identifier":
+            nn = field(nn, "name")
+        if nn is None:
+            return None
+        return nn.start_point[0] + 1, nn.start_point[1] + 1
+
+    def instantiations_obj(self, f, values):
+        if self.sem is None or self.level != "F":
+            return None
+        g = f
+        while g is not None and g.kind == "lambda":
+            g = g.parent
+        if g is None or not g.generic_params:
+            return None
+        pos = self.template_name_pos(g)
+        if pos is None:
+            return None
+        insts = self.sem.instantiations(self.path, pos[0], pos[1])
+        if not insts:
+            return None
+        order = [gp["name"] for gp in g.generic_params if gp["kind"] == "type"] + \
+                [gp["name"] for gp in g.generic_params if gp["kind"] == "auto"]
+        out = []
+        for inst in insts:
+            args = inst["type_args"]
+            sub = {nm: args[i] for i, nm in enumerate(order) if i < len(args)}
+            vals = []
+            for v in values.items:
+                for tf in v.get("types", []):
+                    gp = tf.get("generic_param")
+                    if gp and gp in sub and tf.get("spelled") is not None:
+                        spelled = re.sub(r"(?<![A-Za-z0-9_])" + re.escape(gp) + r"(?![A-Za-z0-9_])", sub[gp], tf["spelled"])
+                        canon = T.clean_compiler_spelling(spelled)
+                        t2 = {"canonical": canon, "via": "compiler", "lvl": "F"}
+                        el = T.element_of(canon)
+                        if el:
+                            t2["element"] = el
+                        vals.append({"vid": v["vid"], "types": [t2]})
+                        break
+            at = dict(inst["at"])
+            out.append({"type_args": args, "at": at, "values": vals, "lvl": "F"})
+        return out or None
+
     # ------------------------------------------------------------------ function / context objects
     def function_obj(self, f):
         o = {"id": f.id, "name": f.name, "qualified": f.qualified, "kind": f.kind, "lvl": "P1"}
@@ -2302,6 +2386,9 @@ class Extractor:
             fact["context"] = ctx
         if values.items:
             fact["values"] = values.items
+        inst = self.instantiations_obj(f, values)
+        if inst:
+            fact["instantiations"] = inst
         self.facts.append(fact)
 
     def loop_keyword(self, lp):
@@ -3669,11 +3756,10 @@ class Extractor:
             seg = bytes(self.src.data[start:end]).replace(b"\\\n", b" \n").replace(b"\\\r\n", b"  \n")
             # strip a trailing comment of the body
             data[start:end] = seg
-            header = b"void __macro_body__(){"
-            line_start = self.src.data.rfind(b"\n", 0, start) + 1
-            # put the wrapper at the start of the file (positions of the body are preserved)
-            if line_start >= len(header) or start - line_start >= len(header):
-                pos = 0 if line_start >= len(header) else line_start
+            header = b"void m(){"
+            # the wrapper overwrites the (blanked) '#define NAME(...)' prefix, so body positions are preserved
+            pos = node.start_byte
+            if start - pos >= len(header):
                 data[pos:pos + len(header)] = header
                 data.extend(b"\n;}\n")
                 sub = Extractor(self.path, bytes(data), self.level, None, macro_body=(name, params, node.start_point[0] + 1))

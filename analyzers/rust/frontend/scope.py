@@ -140,9 +140,12 @@ def collect_decls(fn, root):
             target = field(par, "consequence") or field(par, "body")
             if target is None:
                 continue
+            some = pat is not None and pat.type == "tuple_struct_pattern" and named_children(pat) and \
+                text(named_children(pat)[0]) in ("Some", "Ok") and len(named_children(pat)) == 2
             for idn, mut, tp in pattern_idents(pat):
+                # `if let Some(i) = e`: i is the value inside e's result (no tuple position)
                 decls.append(Decl(text(idn), "local", idn, target.start_byte, target.end_byte, init=val, mutable=mut,
-                                  pattern=pat, tuple_index=tp))
+                                  pattern=pat, tuple_index=(() if some and tp == (0,) else tp)))
         elif t == "match_arm":
             pat = field(n, "pattern")
             for idn, mut, tp in pattern_idents(pat):

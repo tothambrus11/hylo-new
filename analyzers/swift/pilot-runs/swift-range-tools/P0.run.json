@@ -1,0 +1,36 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P0",
+ "language": "swift",
+ "repo": "https://github.com/rougeware/swift-range-tools",
+ "commit": "8efcac712d0bd765ac903cb9fd27cc49b6b4ce58",
+ "start": "2026-12-06T02:17:48+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.034,
+ "engine_seconds": 0.026,
+ "engine_messages": [
+  "engine: 0 candidate facts -> 0 records (swift, level P0)"
+ ],
+ "end": "2026-12-06T02:17:48+00:00",
+ "wall_seconds": 0.06,
+ "cpu_seconds": 0.111,
+ "peak_memory_mb": 20.5,
+ "files_seen": 6,
+ "files_analysed": 6,
+ "files_failed": 0,
+ "functions_failed": null,
+ "parse_errors": null,
+ "records": 0,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/swift-range-tools/P0.facts.jsonl",
+ "network_used": false,
+ "project_code_run": false
+}

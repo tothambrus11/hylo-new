@@ -21,6 +21,11 @@ class Oracle:
         self.fns = {}          # (path, line, col) -> fact
         self.crates = []
         self.files_by_crate = []
+        kinds_path = os.path.join(fact_dir, "..", "target-kinds.json")
+        self.kinds = {}
+        if os.path.exists(kinds_path):
+            with open(kinds_path) as f:
+                self.kinds = json.load(f)
         for fn in sorted(glob.glob(os.path.join(fact_dir, "*.jsonl"))):
             with open(fn, encoding="utf-8") as f:
                 crate = None
@@ -33,6 +38,9 @@ class Oracle:
                     if k == "crate":
                         crate = o
                         o["files"] = [self.rel(p) for p in o.get("files", [])]
+                        root = self.rel(o.get("root"))
+                        if root is not None and root in self.kinds:
+                            o["x_target_kind"] = self.kinds[root]
                         self.crates.append(o)
                         continue
                     if k == "e":
@@ -91,6 +99,9 @@ class Oracle:
                 return t
         return self._one(fs, "ty")
 
+    def expr_item(self, path, node):
+        return self._one(self.expr(path, node), "item")
+
     def method(self, path, name_node):
         r, c = name_node.start_point
         return self.methods.get((path, r + 1, c), [])
@@ -109,6 +120,14 @@ class Oracle:
             s.update(p for p in c.get("files", []) if p)
         return s
 
+    def clean_files(self):
+        """Files of crates the compiler type-checked without errors."""
+        s = set()
+        for c in self.crates:
+            if not c.get("errors"):
+                s.update(p for p in c.get("files", []) if p)
+        return s
+
     def build_roles(self):
         """path -> role from the targets that loaded the file: a file loaded only by test,
         bench, example or build-script targets gets that role (cargo target kinds)."""
@@ -121,9 +140,10 @@ class Oracle:
                 if p:
                     roles.setdefault(p, set()).add(kind)
         out = {}
+        names = {"test": "test", "bench": "bench", "example": "example", "build": "build"}
         for p, ks in roles.items():
             if "lib" in ks or "bin" in ks or "src" in ks:
                 continue
-            if len(ks) == 1:
-                out[p] = next(iter(ks))
+            if len(ks) == 1 and next(iter(ks)) in names:
+                out[p] = names[next(iter(ks))]
         return out

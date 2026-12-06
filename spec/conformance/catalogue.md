@@ -16,7 +16,7 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I08 | `contains_value` | y | y | y | y | a: contains(terminal) → input contiguous_growable Δ{} | contains |
 | I09 | `min_value` | y | y | y | y | a: min_max(terminal) → input contiguous_growable Δ{finite} | min_max order none |
 | I10 | `max_by_key` | y | y | y | y | a: min_max(terminal) → input contiguous_growable Δ{finite, sequenced} | min_max with key -> sequenced |
-| I11 | `sort_ints_in_place` | y | y | y | y | a: sort(in_place) → inout contiguous_growable Δ{multi, reverse_step, random, exact, finite, swap} [overrides: swift, julia] | sort in place; library memory differs (codebook 8.1) |
+| I11 | `sort_ints_in_place` | y | y | y | y | a: sort(in_place) → inout contiguous_growable Δ{multi, reverse_step, random, exact, swap} [overrides: swift, julia] | sort in place; library memory differs (codebook 8.1) |
 | I12 | `stable_sort_by_key` | y | y | y | y | a: sort(in_place) → inout contiguous_growable Δ{multi, finite, assign, sequenced} | buffer-based stable sort (EoP sort_n_with_buffer) |
 | I13 | `sorted_copy` | y | y | y | y | a: sort(eager) → input contiguous_growable Δ{finite} | R-CANON-5, R-RW-10: sorted copy needs a single pass |
 | I14 | `binary_search_contains` | y | y | – | y | a: binary_search(terminal) → input contiguous_growable Δ{multi, random, exact, sorted} | binary_search, order sorted |
@@ -33,10 +33,10 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I25 | `append_all` | y | y | y | y | a: append(in_place) → sink contiguous_growable Δ{append}; input contiguous_growable Δ{finite, sequenced} | append; sink role |
 | I26 | `zip_dot_int` | y | y | y | y | a: zip(lazy),map(lazy),fold(terminal) → input contiguous_growable Δ{finite, sequenced}; input contiguous_growable Δ{finite, sequenced} | R-CANON-6 inner_product, R-ZIP-FIN |
 | I27 | `zip_with_infinite_counter` | y | y | y | y | a: zip(eager) → input contiguous_growable Δ{finite, sequenced}; input integer_range Δ{sequenced} | zip of different capabilities; provided infinite input |
-| I28 | `zip_reverse_loop` | y | y | y | y | a: zip(lazy),reverse(lazy),for_each(terminal) → input contiguous_growable Δ{reverse_only, exact, finite, sequenced}; input contiguous_growable Δ{reverse_only, exact, finite, sequenced} [overrides: swift] | R-ZIP-REV; Swift zip is a Sequence (codebook 8.2) |
+| I28 | `zip_reverse_loop` | y | y | y | y | a: zip(lazy),reverse(lazy),for_each(terminal) → input contiguous_growable Δ{reverse_only, exact, sequenced}; input contiguous_growable Δ{reverse_only, exact, sequenced} [overrides: swift] | R-ZIP-REV; Swift zip is a Sequence (codebook 8.2) |
 | I29 | `enumerate_loop` | y | y | y | y | a: enumerate(lazy),for_each(terminal) → input contiguous_growable Δ{finite, sequenced} | enumerate |
 | I30 | `take_from_infinite` | y | y | y | y | a: map(lazy),take(eager) → input integer_range Δ{sequenced} | take, infinite provided, R-CANON-4 |
-| I31 | `step_by_2_sum` | y | y | – | y | a: step(lazy),fold(terminal) → input contiguous_growable Δ{finite} | step constant (R-RW-2); Julia v[1:2:end] -> step (R-CANON-7) |
+| I31 | `step_by_2_sum` | y | y | – | y | a: step(lazy),fold(terminal) → input contiguous_growable Δ{finite, sequenced} | step constant (R-RW-2); Julia v[1:2:end] -> step (R-CANON-7) |
 | I32 | `chunks_sum` | y | y | – | y | a: chunk(lazy),map(eager) → input contiguous_growable Δ{finite, sequenced} [overrides: julia]<br>b: fold(terminal) → input slice_view Δ{finite} | chunk consumed once (R-OP chunk), closure is its own site (R-UNIT-4); Julia Iterators.partition trap |
 | I33 | `adjacent_diffs` | y | y | y | y | a: window(lazy),map(eager) → input contiguous_growable Δ{finite, sequenced} | window k=2 literal (R-RW-7); Swift self-zip (R-CANON-3); Julia diff (R-CANON-6) |
 | I34 | `moving_sum_k` | y | y | – | – | a: window(lazy),map(eager) → input contiguous_growable Δ{multi, finite, sequenced}<br>b: fold(terminal) → input slice_view Δ{finite} | window variable k -> multi |
@@ -61,7 +61,7 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I53 | `neighbors_diff_loop` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite, sequenced}; sink contiguous_growable Δ{append} | R-RW-7 constant offset buffer; Clippy L4 |
 | I54 | `hand_binary_search` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{multi, random, exact, sorted} | R-IDIOM binary_search |
 | I55 | `compaction_two_cursor` | y | y | y | y | a: for_each(terminal) → inout contiguous_growable Δ{multi, finite, assign, sequenced} | two pointers same direction (R-PASS-4) |
-| I56 | `nested_arrays_sum` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite, sequenced}<br>b: for_each(terminal) → input contiguous_growable Δ{finite} | R-UNIT-3 nested subscripts are two sites |
+| I56 | `nested_arrays_sum` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite}<br>b: for_each(terminal) → input contiguous_growable Δ{finite} | R-UNIT-3 nested subscripts are two sites |
 | I57 | `dense_storage_order` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} [overrides: julia] | loop nest jointly indexing one source |
 | I58 | `dense_cross_order` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{restartable, random, finite} [overrides: julia] | cross-order nest: random + restartable |
 | I59 | `erase_while_iterating` | y | y | y | y | a: for_each(terminal) → inout contiguous_growable Δ{finite, structural} | R-LOOP-5; C++ cursor loop, others index loop |
@@ -71,23 +71,23 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I63 | `len_bound_absorbed` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-UNIT-5 absorption; trap: no separate size site |
 | I64 | `cursor_loop_explicit` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | cursor loop |
 | I65 | `c_string_sentinel` | y | – | – | – | a: for_each(terminal) → input string Δ{finite} | sentinel-terminated source: provided size none |
-| I66 | `subrange_sum_const_ends` | y | y | y | y | a: drop(lazy),drop_last(lazy),fold(terminal) → input contiguous_growable Δ{finite} | C++ iterator-pair arithmetic, R-CANON-7; trap: not random access |
+| I66 | `subrange_sum_const_ends` | y | y | y | y | a: drop(lazy),drop_last(lazy),fold(terminal) → input contiguous_growable Δ{finite, sequenced} | C++ iterator-pair arithmetic, R-CANON-7; trap: not random access |
 | I67 | `kth_character` | y | y | y | y | a: index_read(terminal) → input string Δ{} [overrides: cpp, rust] | Swift index(_:offsetBy:); R-ACC-1 on a sequential source (codebook 8.3) |
 | I68 | `insertion_sort` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{restartable, finite, sequenced}<br>b: for_each(terminal) → inout contiguous_growable Δ{restartable, reverse_step, assign, sequenced} | reverse_step from an interior position |
 | I69 | `pass_to_c_api` | y | y | y | y | a: raw_view(terminal) → input contiguous_growable Δ{contiguous, exact, reference} [overrides: julia] | contiguous, reference |
 | I70 | `collect_refs` | y | y | – | – | a: filter(eager) → input contiguous_growable Δ{finite, reference, sequenced} [overrides: cpp] | element reference required; C++ natural form is a loop |
 | I71 | `bitvector_count` | y | – | – | y | a: count(terminal) → input bit_array Δ{finite} | proxy provided |
-| I72 | `compare_substring_positions` | y | y | y | y | a: search_subseq(terminal) → input string Δ{multi, ordered, sequenced}<br>b: search_subseq(terminal) → input string Δ{multi, ordered, sequenced} | position ordered required (R-POS-2) |
+| I72 | `compare_substring_positions` | y | y | y | y | a: search_subseq(terminal) → input string Δ{multi, ordered, sequenced}; input string Δ{multi, sequenced}<br>b: search_subseq(terminal) → input string Δ{multi, ordered, sequenced}; input string Δ{multi, sequenced} | position ordered required (R-POS-2) |
 | I73 | `string_contains_char` | y | y | y | y | a: contains(terminal) → input string Δ{} | R-CANON-1 find != npos; trap |
 | I74 | `sorted_intersection` | y | y | – | – | a: merge(terminal) → input contiguous_growable Δ{sorted}; input contiguous_growable Δ{sorted}; sink contiguous_growable Δ{append} [overrides: rust] | merge: order sorted; joint finiteness |
-| I75 | `parallel_map` | y | – | – | y | a: map(in_place) → input contiguous_growable Δ{multi, random, exact, finite}; sink contiguous_growable Δ{multi, random, exact, assign} [overrides: julia] | R-PAR (judgement J10) |
+| I75 | `parallel_map` | y | – | – | y | a: map(in_place) → input contiguous_growable Δ{multi, random, exact}; sink contiguous_growable Δ{multi, random, exact, assign} [overrides: julia] | R-PAR (judgement J10) |
 | I76 | `async_stream_sum` | – | – | y | – | a: for_each(terminal) → input generator Δ{finite} | execution async |
 | I77 | `recursive_sum` | y | y | y | y | a: for_each(terminal) → input slice_view Δ{finite} [overrides: julia] | R-REC constant drop from the front |
-| I78 | `recursive_max_split` | y | y | y | y | a: for_each(terminal) → input slice_view Δ{multi, random, exact, finite} [overrides: julia] | R-REC midpoint split |
-| I79 | `broadcast_axpy_inplace` | y | y | y | y | a: map(in_place) → inout contiguous_growable Δ{finite, assign}; input contiguous_growable Δ{finite} [overrides: rust, swift, julia] | Julia fused broadcast; kinds differ across languages |
+| I78 | `recursive_max_split` | y | y | y | y | a: for_each(terminal) → input slice_view Δ{multi, random, exact} [overrides: julia] | R-REC midpoint split |
+| I79 | `broadcast_axpy_inplace` | y | y | y | y | a: zip(lazy),map(in_place) → inout contiguous_growable Δ{finite, assign}; input contiguous_growable Δ{finite} [overrides: rust, swift, julia] | Julia fused broadcast; kinds differ across languages |
 | I80 | `broadcast_scalar_map` | y | y | y | y | a: map(eager) → input contiguous_growable Δ{finite, sequenced} [overrides: julia] | Julia v .+ 1: scalar is not a source |
 | I81 | `skip_absent_sum` | y | y | y | y | a: filter_map(lazy),fold(terminal) → input contiguous_growable Δ{finite} | Julia skipmissing (shares parent indices, no cache), R-CANON-11 |
-| I82 | `eachline_reverse` | – | – | – | y | a: reverse(lazy),for_each(terminal) → input io Δ{reverse_only, finite, sequenced} | single pass yet reversible (Julia eachline) |
+| I82 | `eachline_reverse` | – | – | – | y | a: reverse(lazy),for_each(terminal) → input io Δ{reverse_only, finite, sequenced}; sink contiguous_growable Δ{append} | single pass yet reversible (Julia eachline) |
 | I83 | `heterogeneous_tuple_trap` | y | – | – | y | no record (trap) | R-EXCL-4; trap |
 | I84 | `ntuple_map` | – | y | – | y | a: map(eager) → input fixed_array Δ{finite, sequenced} | Julia NTuple is a site; contrast I83 |
 | I85 | `option_map_trap` | y | y | y | – | no record (trap) | R-EXCL-2; trap |
@@ -96,25 +96,25 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 | I88 | `hashmap_values_sum_loop` | y | y | y | y | a: for_each(terminal) → input hash_map Δ{finite} | order none on an unordered source |
 | I89 | `sorted_map_keys` | y | y | – | – | a: map(eager) → input sorted_map Δ{finite, sequenced} | provided sorted + distinct |
 | I90 | `list_sum` | y | y | – | – | a: fold(terminal) → input linked_list Δ{finite} | non-random source |
-| I91 | `io_count_nonempty` | y | y | y | y | a: count(terminal) → input io Δ{finite} [overrides: cpp, swift, rust] | I/O source single pass; construct not prescribed |
+| I91 | `io_count_nonempty` | y | y | y | y | a: count(terminal) → input io Δ{finite} [overrides: cpp, swift] | I/O source single pass; construct not prescribed |
 | I92 | `macro_argument_all` | y | y | y | y | a: any_all(terminal) → input contiguous_growable Δ{} [overrides: swift] | R-CTX-MACRO argument |
 | I93 | `macro_body_loop` | y | y | – | y | a: for_each(terminal) → input unknown Δ{finite, sequenced} | R-CTX-MACRO body; one record per definition |
-| I94 | `generic_overconstrained` | y | y | y | y | a: for_each(terminal) → input unknown Δ{finite}<br>i: instantiation record (F only) | R-CTX-GENERIC; declared vs required; instantiation record |
+| I94 | `generic_overconstrained` | y | y | y | y | a: for_each(terminal) → input unknown Δ{finite} [overrides: julia]<br>i: instantiation record (F only) | R-CTX-GENERIC; declared vs required; instantiation record |
 | I95 | `generic_unconstrained_index` | y | – | y | y | a: index_read(terminal) → input unknown Δ{random, exact} | R-ACC-CONV, absorbed size (R-UNIT-5) |
-| I96 | `uninstantiated_sort` | y | – | – | y | a: sort(in_place) → inout unknown Δ{multi, reverse_step, random, exact, finite, swap} [overrides: julia] | call whose source type is unknown |
+| I96 | `uninstantiated_sort` | y | – | – | y | a: sort(in_place) → inout unknown Δ{multi, reverse_step, random, exact, swap} [overrides: julia] | call whose source type is unknown |
 | I97 | `test_code_site` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-ROLE |
 | I98 | `vendored_site` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-VENDOR |
 | I99 | `generated_site` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-GEN |
 | I100 | `header_dedup` | y | – | – | – | a: for_each(terminal) → input contiguous_growable Δ{finite} | R-CTX-HEADER |
 | I101 | `index_write_single` | y | y | y | y | a: index_write(in_place) → sink contiguous_growable Δ{random, assign} | index write |
 | I102 | `swap_two` | y | y | y | y | a: swap_elements(in_place) → inout contiguous_growable Δ{multi, random, swap} | R-CANON-8, swap only |
-| I103 | `slice_variable_sum` | y | y | y | y | a: slice(lazy),fold(terminal) → input contiguous_growable Δ{random} | slice with variable bounds -> random (R-ACC-1) |
+| I103 | `slice_variable_sum` | y | y | y | y | a: slice(lazy),fold(terminal) → input contiguous_growable Δ{random, sequenced} | slice with variable bounds -> random (R-ACC-1) |
 | I104 | `back_access` | y | y | y | y | a: back(terminal) → input contiguous_growable Δ{reverse_only, finite} | back; Julia v[end] (R-CANON-12) |
 | I105 | `prealloc_then_fill` | y | y | y | y | a: size(terminal) → input contiguous_growable Δ{exact} [overrides: rust]<br>b: for_each(terminal) → input contiguous_growable Δ{finite}; sink contiguous_growable Δ{assign} | length before traversal |
-| I106 | `pop_back` | y | y | y | y | a: erase(in_place) → inout contiguous_growable Δ{reverse_only, finite, structural} | structural at the back |
+| I106 | `pop_back` | y | y | y | y | a: erase(in_place) → inout contiguous_growable Δ{reverse_only, finite, structural} [overrides: rust, julia] | structural at the back |
 | I107 | `push_back` | y | y | y | y | a: append(in_place) → sink contiguous_growable Δ{append} | append |
 | I108 | `matrix_column_sums` | – | – | – | y | a: fold(terminal) → input multidim_array Δ{finite} | Julia sum(A; dims=1) |
-| I109 | `nested_pairs_loop` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{restartable, finite, sequenced}<br>b: for_each(terminal) → input contiguous_growable Δ{restartable, finite} | R-RW-11 restart, nested retraversal |
+| I109 | `nested_pairs_loop` | y | y | y | y | a: for_each(terminal) → input contiguous_growable Δ{restartable, finite}<br>b: for_each(terminal) → input contiguous_growable Δ{restartable, finite} | R-RW-11 restart, nested retraversal |
 | I110 | `is_empty_check` | y | y | y | y | a: is_empty(terminal) → input contiguous_growable Δ{} | is_empty |
 
 ## Descriptions and missing forms
@@ -232,15 +232,15 @@ Naturalness: **y** natural, **a** awkward but implemented, **–** no natural fo
 
 ## Coverage of required values (number of expected source vectors with each value)
 
-- **passes**: multi 20, restartable 8, single 104
-- **direction**: double_ended 2, forward 119, reverse_only 8, reverse_step 3
-- **access**: contiguous 1, random 14, sequential 117
-- **size**: exact 8, finite 91, none 33
-- **position**: equality 5, none 125, ordered 2
-- **stability**: none 131, stable 1
-- **mutation**: [] 103, append 5, assign 10, structural 8, swap 6
-- **element**: reference 2, value 130
-- **order**: none 75, sequenced 52, sorted 5
+- **passes**: multi 22, restartable 8, single 105
+- **direction**: double_ended 2, forward 122, reverse_only 8, reverse_step 3
+- **access**: contiguous 1, random 14, sequential 120
+- **size**: exact 14, finite 85, none 36
+- **position**: equality 5, none 128, ordered 2
+- **stability**: none 134, stable 1
+- **mutation**: [] 105, append 6, assign 10, structural 8, swap 6
+- **element**: reference 2, value 133
+- **order**: none 75, sequenced 55, sorted 5
 
 Expected site kinds, counted per (record, language): (not prescribed) 26, access 39, broadcast 2, call 141, comprehension 3, cursor_loop 6, foreach_loop 65, index_loop 76, pipeline 46, recursion 8.
 Provided-only values are exercised by the source types of the implementations: `infinite` (I27, I30), `proxy` (I71 `std::vector<bool>`, C++ `views::zip` in I27/I28), `sorted` + distinct (I74 Rust `BTreeSet`, I89), order `none` (I87, I88), `stable` (I61 `std::list`). Not covered: provided `transient` (no idiom uses a lending iterator) and `restartable` provided sources (Swift `StrideTo` appears only in I50 as an index range).

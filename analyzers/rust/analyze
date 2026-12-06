@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""Rust analyzer, all levels (analyzers/README.md, command-line interface):
+
+    analyze --level {P0|P1|P2|P3|F} --repo <checkout or unpacked crate> --out <records.jsonl> --run-meta <run.json>
+            [--repo-id ID] [--commit SHA] [--work DIR] [--keep-facts FILE] [--jobs 2] [--timeout 1200]
+
+P0 delegates to the shared lexical front end (analyzers/common/p0). P1/P2 run the syntax-tree
+front end (frontend/, tree-sitter-rust). P3 runs the rustc driver on every crate root with
+guessed flags and no dependencies (no build scripts, no procedural macros, errors tolerated);
+F runs it as cargo's RUSTC_WORKSPACE_WRAPPER in `cargo check --workspace --all-targets`
+(dependencies fetched and built, build scripts and procedural macros run), followed by
+`cargo clippy` for the needless_range_loop baseline. Every level then runs the shared engine.
+
+The checkout is never written to: P3/F work on a copy under --work with a separate target
+directory that is deleted at the end. Exit status 0 whenever records were produced.
+"""
+import argparse
+import datetime
+import json
+import os
+import platform
+import re
+import resource
+import shutil
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+COMMON = os.path.join(REPO_ROOT, "analyzers", "common")
+DEFAULT_WORK = "/home/user/research-work/analyzers-rust"
+VENV_PY = os.path.join(DEFAULT_WORK, "venv", "bin", "python")
+
+# Re-exec under the pinned virtual environment (tree-sitter) when available.
+if os.environ.get("RSFRONT_REEXEC") != "1" and os.path.exists(VENV_PY) and \
+        os.path.realpath(sys.prefix) != os.path.realpath(os.path.dirname(os.path.dirname(VENV_PY))):
+    os.environ["RSFRONT_REEXEC"] = "1"
+    os.execv(VENV_PY, [VENV_PY, "-I", os.path.realpath(__file__)] + sys.argv[1:])
+
+sys.path.insert(0, HERE)
+from frontend import NAME, VERSION  # noqa: E402
+from frontend import build as B  # noqa: E402
+
+ANALYZER = "rust-analyzer-ladder"
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def tool_versions():
+    v = {"python": platform.python_version()}
+    for cmd, key in ((["rustc", "-Vv"], "rustc"), (["cargo", "-V"], "cargo"), (["cargo", "clippy", "-V"], "clippy")):
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.strip()
+            v[key] = out.splitlines()[0] if key != "rustc" else " ".join(
+                l for l in out.splitlines() if l.startswith(("rustc", "commit-hash")))
+        except Exception:
+            v[key] = None
+    try:
+        from frontend.ts import VERSIONS
+        v.update(VERSIONS)
+    except Exception:
+        pass
+    return v
+
+
+def detect_identity(repo, repo_id, commit):
+    """Repository id and commit: given, or read from .git (without running git), or, for an
+    unpacked registry crate, from .cargo_vcs_info.json / Cargo.toml (name@version)."""
+    if commit is None:
+        head = os.path.join(repo, ".git", "HEAD")
+        if os.path.isfile(head):
+            ref = open(head).read().strip()
+            if ref.startswith("ref:"):
+                r = ref.split(None, 1)[1]
+                p = os.path.join(repo, ".git", r)
+                if os.path.exists(p):
+                    commit = open(p).read().strip()
+                else:
+                    pr = os.path.join(repo, ".git", "packed-refs")
+                    if os.path.exists(pr):
+                        for line in open(pr):
+                            if line.strip().endswith(" " + r):
+                                commit = line.split()[0]
+            else:
+                commit = ref
+        vcs = os.path.join(repo, ".cargo_vcs_info.json")
+        if commit is None and os.path.exists(vcs):
+            try:
+                commit = json.load(open(vcs)).get("git", {}).get("sha1")
+            except ValueError:
+                pass
+    if repo_id is None:
+        man = B.read_toml(os.path.join(repo, "Cargo.toml")) or {}
+        pkg = man.get("package") or {}
+        if pkg.get("name") and not os.path.isdir(os.path.join(repo, ".git")):
+            repo_id = "crate:%s@%s" % (pkg["name"], pkg.get("version", "?"))
+        else:
+            repo_id = os.path.basename(os.path.abspath(repo))
+    return repo_id, commit or "unknown"
+
+
+def count_lines(path):
+    try:
+        with open(path) as f:
+            return sum(1 for _ in f)
+    except OSError:
+        return 0
+
+
+def run_engine(facts, level, repo_id, commit, out, log):
+    r = subprocess.run([sys.executable, "-m", "engine", "--facts", facts, "--language", "rust", "--level", level,
+                        "--repo", repo_id, "--commit", commit, "--out", out, "--analyzer-name", ANALYZER],
+                       cwd=COMMON, capture_output=True, text=True)
+    log.append({"step": "engine", "rc": r.returncode, "stderr_tail": r.stderr[-3000:]})
+    return r.returncode
+
+
+def run_frontend(level, src_root, facts, stats, oracle=None, clippy=None, log=None, files_from=None):
+    cmd = [sys.executable, "-m", "frontend", "--level", level, "--repo", src_root, "--facts", facts, "--stats", stats]
+    if files_from:
+        cmd += ["--files-from", files_from]
+    if oracle:
+        cmd += ["--oracle", oracle]
+    if clippy:
+        cmd += ["--clippy", clippy]
+    r = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
+    log.append({"step": "frontend", "rc": r.returncode, "stderr_tail": r.stderr[-3000:]})
+    if r.returncode != 0:
+        raise RuntimeError("front end failed: " + r.stderr[-1000:])
+    return json.load(open(stats))
+
+
+def p3_extract(copy, odir, drv, env0, log, deadline):
+    """Driver with guessed flags on every crate root; no dependencies, no build scripts or
+    procedural macros; errors are recorded, not fatal."""
+    meta = B.cargo_metadata_no_deps(copy, log)
+    targets = B.p3_targets(copy, meta)
+    results = []
+    first_error = None
+    clippy_msgs = []
+    cdrv = os.path.join(B.sysroot(), "bin", "clippy-driver")
+    tmp_out = os.path.join(odir, "..", "p3-out")
+    os.makedirs(tmp_out, exist_ok=True)
+    for t in targets:
+        left = deadline - time.time()
+        if left <= 5:
+            results.append({"root": t["root"], "timed_out": True})
+            break
+        args = ["--edition", str(t["edition"]), "--crate-name", t["name"], "--crate-type",
+                "proc-macro" if t.get("proc_macro") and not t["test"] else t["crate_type"],
+                "--cap-lints", "allow", "--error-format", "json", "--out-dir", tmp_out, "--emit", "metadata"]
+        if t["test"]:
+            args.append("--test")
+        if t.get("proc_macro"):
+            args += ["--extern", "proc_macro"]
+        for f in t["features"]:
+            args += ["--cfg", 'feature="%s"' % f]
+        env = dict(env0, RSFACTS_OUT=odir, RSFACTS_MODE="P3")
+        r = B.run_limited([drv] + args + [t["root"]], env=env, timeout=left)
+        diags = [json.loads(l) for l in r["stderr"].splitlines() if l.startswith("{")]
+        errs = [d for d in diags if d.get("level") == "error"]
+        if errs and first_error is None:
+            first_error = (errs[0].get("message") or "").strip()
+        results.append({"root": os.path.relpath(t["root"], copy), "kind": t["kind"], "test": t["test"],
+                        "rc": r["rc"], "errors": len(errs), "seconds": r["seconds"], "timed_out": r["timed_out"]})
+        # Clippy's baseline lint with the same guessed flags (only meaningful where the crate type-checks)
+        if os.path.exists(cdrv) and not errs:
+            left = deadline - time.time()
+            if left > 5:
+                cargs = [a for a in args if a != "allow" and a != "--cap-lints"]
+                rc = B.run_limited([cdrv] + cargs + ["--force-warn", "clippy::needless_range_loop", t["root"]],
+                                   env=env0, timeout=left)
+                for l in rc["stderr"].splitlines():
+                    if l.startswith("{"):
+                        try:
+                            clippy_msgs.append(json.loads(l))
+                        except ValueError:
+                            pass
+    shutil.rmtree(tmp_out, ignore_errors=True)
+    n_err = sum(1 for x in results if x.get("errors"))
+    n_to = sum(1 for x in results if x.get("timed_out"))
+    if n_to:
+        outcome = "timeout"
+    elif not results:
+        outcome = "other"
+        first_error = first_error or "no crate roots found"
+    elif n_err == 0:
+        outcome = "ok"
+    elif n_err == len(results):
+        outcome = "dependency-failure" if first_error and re.search(
+            r"unresolved import|can.t find crate|cannot find (module or )?crate|failed to resolve|cannot find (derive |attribute )?macro|use of unresolved",
+            first_error) else "other"
+    else:
+        outcome = "partial"
+    return {"targets": results, "outcome": outcome, "first_error": first_error, "clippy": clippy_msgs,
+            "kinds": {os.path.relpath(t["root"], copy): t["kind"] for t in targets}}
+
+
+def f_extract(copy, odir, drv, env0, log, deadline, jobs, target_dir):
+    """`cargo check --workspace --all-targets` with the driver as RUSTC_WORKSPACE_WRAPPER, then
+    `cargo clippy` for the needless_range_loop baseline; dependencies are fetched and built,
+    build scripts and procedural macros run (recorded in run.json)."""
+    if not os.path.exists(os.path.join(copy, "Cargo.toml")):
+        B.synth_manifest(copy, log)
+    man = os.path.join(copy, "Cargo.toml")
+    env = dict(env0, CARGO_TARGET_DIR=target_dir, CARGO_BUILD_JOBS=str(jobs), CARGO_TERM_COLOR="never",
+               CARGO_INCREMENTAL="0")
+    meta = subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-deps", "--manifest-path", man],
+                          capture_output=True, text=True, env=env, cwd=copy)
+    members, kinds = [], {}
+    try:
+        md = json.loads(meta.stdout)
+        for p in md.get("packages", []):
+            members.append(p["id"])
+            for t in p.get("targets", []):
+                k = t["kind"][0] if t.get("kind") else "lib"
+                kinds[os.path.relpath(t["src_path"], copy)] = "build" if k == "custom-build" else (
+                    "lib" if k in ("lib", "rlib", "proc-macro", "cdylib", "staticlib", "dylib") else k)
+    except ValueError:
+        pass
+    # fetch (network) with the lock file in the copy
+    fetch = B.run_limited(["cargo", "fetch", "--manifest-path", man], env=env, cwd=copy,
+                          timeout=max(10, deadline - time.time()))
+    log.append({"step": "cargo-fetch", "rc": fetch["rc"], "seconds": fetch["seconds"],
+                "stderr_tail": fetch["stderr"][-1500:]})
+    msgs_path = os.path.join(odir, "..", "cargo-check.jsonl")
+    envw = dict(env, RUSTC_WORKSPACE_WRAPPER=drv, RSFACTS_OUT=odir, RSFACTS_MODE="F")
+    chk = B.run_limited(["cargo", "check", "--workspace", "--all-targets", "--message-format", "json", "-j", str(jobs),
+                         "--manifest-path", man], env=envw, cwd=copy, timeout=max(10, deadline - time.time()),
+                        stdout_path=msgs_path)
+    log.append({"step": "cargo-check", "rc": chk["rc"], "seconds": chk["seconds"], "timed_out": chk["timed_out"],
+                "stderr_tail": chk["stderr"][-3000:]})
+    msgs = B.parse_messages(msgs_path)
+    outcome, first = B.classify(msgs, chk["stderr"] + ("\n" + fetch["stderr"] if fetch["rc"] else ""),
+                                chk["timed_out"], members)
+    if fetch["rc"] != 0 and chk["rc"] != 0 and outcome in ("other", "partial"):
+        outcome, first = "dependency-failure", next((l for l in fetch["stderr"].splitlines() if "error" in l), first)
+    built = sum(1 for m in msgs if m.get("reason") == "compiler-artifact")
+    scripts = sum(1 for m in msgs if m.get("reason") == "build-script-executed")
+    clippy_msgs, clippy_info = [], {"ran": False}
+    left = deadline - time.time()
+    if left > 30 and not chk["timed_out"]:
+        cl_path = os.path.join(odir, "..", "cargo-clippy.jsonl")
+        cl = B.run_limited(["cargo", "clippy", "--workspace", "--all-targets", "--message-format", "json", "-j",
+                            str(jobs), "--manifest-path", man, "--", "--force-warn", "clippy::needless_range_loop"],
+                           env=env, cwd=copy, timeout=left, stdout_path=cl_path)
+        clippy_msgs = [m for m in B.parse_messages(cl_path) if m.get("reason") == "compiler-message"]
+        clippy_info = {"ran": True, "rc": cl["rc"], "seconds": cl["seconds"], "timed_out": cl["timed_out"]}
+        log.append({"step": "cargo-clippy", **clippy_info, "stderr_tail": cl["stderr"][-1500:]})
+    return {"outcome": outcome, "first_error": first, "cargo_check_rc": chk["rc"], "artifacts": built,
+            "build_scripts_run": scripts, "fetched_dependencies": fetch["rc"] == 0 and "Downloaded" in fetch["stderr"]
+            or "Downloading" in fetch["stderr"], "fetch_rc": fetch["rc"], "clippy": clippy_msgs,
+            "clippy_info": clippy_info, "kinds": kinds, "members": members}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--level", required=True, choices=["P0", "P1", "P2", "P3", "F"])
+    ap.add_argument("--repo", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--run-meta", required=True)
+    ap.add_argument("--repo-id")
+    ap.add_argument("--commit")
+    ap.add_argument("--work", default=DEFAULT_WORK)
+    ap.add_argument("--keep-facts", help="also copy the site facts here")
+    ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--timeout", type=int, default=1200, help="wall-clock limit for one repository's build (s)")
+    a = ap.parse_args(argv)
+
+    t0, started = time.time(), now()
+    self0 = resource.getrusage(resource.RUSAGE_SELF)
+    repo = os.path.realpath(a.repo)
+    repo_id, commit = detect_identity(repo, a.repo_id, a.commit)
+    tag = re.sub(r"[^A-Za-z0-9_.-]", "_", repo_id)[-60:] + "-" + a.level + "-" + str(os.getpid())
+    run_dir = os.path.join(a.work, "runs", tag)
+    os.makedirs(run_dir, exist_ok=True)
+    facts = os.path.join(run_dir, "facts.jsonl")
+    stats_p = os.path.join(run_dir, "stats.json")
+    log = []
+    meta = {"analyzer": {"name": ANALYZER, "version": VERSION, "front_end": NAME + " " + VERSION, "level": a.level},
+            "level": a.level, "repo": repo_id, "commit": commit, "checkout": repo, "tool_versions": tool_versions(),
+            "start": started, "network": {"used": False, "fetched_dependencies": False},
+            "project_code_run": {"build_scripts": False, "proc_macros": False, "tests": False}}
+    stats = {}
+    try:
+        if a.level == "P0":
+            r = subprocess.run([sys.executable, "-m", "p0", "--language", "rust", "--repo", repo, "--out", facts],
+                               cwd=COMMON, capture_output=True, text=True)
+            log.append({"step": "p0", "rc": r.returncode, "stderr_tail": r.stderr[-2000:]})
+            from frontend.files import rust_files
+            nfiles = len(rust_files(repo))
+            m = re.search(r"p0: (\d+) files", r.stderr)
+            stats = {"files_seen": nfiles, "files_analysed": int(m.group(1)) if m else None,
+                     "files_failed": (nfiles - int(m.group(1))) if m else None}
+        elif a.level in ("P1", "P2"):
+            stats = run_frontend(a.level, repo, facts, stats_p, log=log)
+        else:
+            drv = B.ensure_driver(a.work, log)
+            sysroot = B.sysroot()
+            env0 = dict(os.environ, LD_LIBRARY_PATH=os.path.join(sysroot, "lib") + (
+                ":" + os.environ["LD_LIBRARY_PATH"] if os.environ.get("LD_LIBRARY_PATH") else ""))
+            env0.pop("RUSTC_BOOTSTRAP", None)
+            copy = B.copy_tree(repo, os.path.join(run_dir, "src"))
+            from frontend.files import rust_files
+            files_from = os.path.join(run_dir, "files.txt")
+            with open(files_from, "w") as f:
+                f.write("\n".join(rust_files(repo)) + "\n")
+            odir = os.path.join(run_dir, "oracle")
+            os.makedirs(odir, exist_ok=True)
+            deadline = time.time() + a.timeout
+            target_dir = os.path.join(run_dir, "target")
+            if a.level == "P3":
+                res = p3_extract(copy, odir, drv, env0, log, deadline)
+                meta["build"] = {"outcome": res["outcome"], "first_error": res["first_error"], "mode": "rustc driver "
+                                 "on each crate root with guessed flags (edition, default features), no dependencies",
+                                 "targets": res["targets"]}
+            else:
+                res = f_extract(copy, odir, drv, env0, log, deadline, a.jobs, target_dir)
+                meta["build"] = {k: res[k] for k in ("outcome", "first_error", "cargo_check_rc", "artifacts",
+                                                     "build_scripts_run", "fetch_rc", "clippy_info")}
+                meta["build"]["mode"] = "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+                meta["network"] = {"used": True, "fetched_dependencies": bool(res["fetched_dependencies"]),
+                                   "note": "cargo fetch / check may download crates from the registry"}
+                meta["project_code_run"] = {"build_scripts": res["build_scripts_run"] > 0, "proc_macros": True,
+                                            "tests": False, "note": "cargo check runs build scripts and loads "
+                                            "procedural macros of the project and its dependencies"}
+            # target kinds for build roles, and the files Clippy checked
+            kinds_path = os.path.join(odir, "..", "target-kinds.json")
+            json.dump(res.get("kinds", {}), open(kinds_path, "w"))
+            hits = B.clippy_hits(res.get("clippy", []), copy)
+            clippy_path = os.path.join(run_dir, "clippy.json")
+            json.dump({"hits": sorted(hits), "ran": bool(res.get("clippy")) or (a.level == "F" and
+                                                                               res.get("clippy_info", {}).get("ran")),
+                       "tool": meta["tool_versions"].get("clippy")}, open(clippy_path, "w"))
+            stats = run_frontend(a.level, copy, facts, stats_p, oracle=odir, clippy=clippy_path, log=log,
+                                 files_from=files_from)
+            stats["clippy_needless_range_loop_hits"] = len(hits)
+            shutil.rmtree(target_dir, ignore_errors=True)
+        rc = run_engine(facts, a.level, repo_id, commit, a.out, log)
+        if rc != 0:
+            raise RuntimeError("engine failed")
+    except Exception as e:  # recorded; exit status reflects whether records exist
+        log.append({"step": "error", "error": "%s: %s" % (type(e).__name__, str(e)[:2000])})
+        if a.level in ("P3", "F"):
+            meta.setdefault("build", {"outcome": "other", "first_error": str(e)[:500]})
+    finally:
+        if a.level in ("P3", "F"):
+            for d in ("src", "target"):
+                shutil.rmtree(os.path.join(run_dir, d), ignore_errors=True)
+    self1 = resource.getrusage(resource.RUSAGE_SELF)
+    ch = resource.getrusage(resource.RUSAGE_CHILDREN)
+    meta.update({
+        "end": now(), "wall_seconds": round(time.time() - t0, 2),
+        "cpu_seconds": round((self1.ru_utime - self0.ru_utime) + (self1.ru_stime - self0.ru_stime) + ch.ru_utime +
+                             ch.ru_stime, 2),
+        "peak_memory_mb": round(max(self1.ru_maxrss, ch.ru_maxrss) / 1024.0, 1),
+        "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+        "files_seen": stats.get("files_seen"), "files_analysed": stats.get("files_analysed"),
+        "files_failed": stats.get("files_failed"), "files_failed_list": stats.get("failed", [])[:50],
+        "candidate_facts": stats.get("sites"), "frontend_stats": {k: v for k, v in stats.items() if k != "failed"},
+        "records": count_lines(a.out) if os.path.exists(a.out) else 0, "log": log,
+    })
+    if a.keep_facts and os.path.exists(facts):
+        shutil.copy(facts, a.keep_facts)
+    with open(a.run_meta, "w") as f:
+        json.dump(meta, f, indent=1)
+    return 0 if os.path.exists(a.out) and meta["records"] >= 0 and not any(x.get("step") == "error" and "engine" in
+                                                                           x.get("error", "") for x in log) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

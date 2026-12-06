@@ -1,0 +1,9 @@
+#!/bin/sh
+# Contract command line for the C++ analyzers (analyzers/README.md):
+#   analyze --level {P0|P1|P2|P3|F} --repo <checkout dir> --out <records.jsonl> --run-meta <run.json> [options]
+# Uses the virtual environment named by CPPFE_VENV (default: /home/user/research-work/analyzers-cpp/venv).
+HERE="$(cd "$(dirname "$0")" && pwd)"
+VENV="${CPPFE_VENV:-/home/user/research-work/analyzers-cpp/venv}"
+PY="$VENV/bin/python"
+[ -x "$PY" ] || PY=python3
+exec "$PY" -I "$HERE/cppfe/run.py" "$@"

@@ -1,0 +1,104 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "crate:datex-crypto-facade",
+ "commit": "sha256:337cd47bb87f8282ac74f393eb249a064ea11ad9d31d2687714dd871db76b437",
+ "checkout": "/home/user/research-work/analyzers-rust/pilot/tarball/datex-crypto-facade-0.0.4",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T02:18:22+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "toolchain-mismatch",
+  "first_error": "error[E0554]: `#![feature]` may not be used on the stable release channel",
+  "cargo_check_rc": 0,
+  "artifacts": 3,
+  "build_scripts_run": 0,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 101,
+   "seconds": 0.2,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T02:18:22+00:00",
+ "wall_seconds": 0.93,
+ "cpu_seconds": 0.88,
+ "peak_memory_mb": 116.5,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 3,
+ "files_analysed": 3,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 9,
+ "frontend_stats": {
+  "files_seen": 3,
+  "files_analysed": 3,
+  "files_failed": 0,
+  "sites": 9,
+  "parse_errors": 1,
+  "macro_regions": 19,
+  "macro_regions_failed": 0,
+  "seconds": 0.011,
+  "oracle_crates": 2,
+  "oracle_files": 3,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": 6,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.07,
+   "stderr_tail": ""
+  },
+  {
+   "step": "cargo-check",
+   "rc": 0,
+   "seconds": 0.25,
+   "timed_out": false,
+   "stderr_tail": "    Checking bs58 v0.5.1\n    Checking datex-crypto-facade v0.0.4 (/home/user/research-work/analyzers-rust/runs/crate_datex-crypto-facade-F-11155/src)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 101,
+   "seconds": 0.2,
+   "timed_out": false,
+   "stderr_tail": "    Checking datex-crypto-facade v0.0.4 (/home/user/research-work/analyzers-rust/runs/crate_datex-crypto-facade-F-11155/src)\nerror: could not compile `datex-crypto-facade` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `datex-crypto-facade` (lib test) due to 1 previous error; 1 warning emitted\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "engine",
+   "rc": 0,
+   "stderr_tail": "engine: 9 candidate facts -> 6 records (rust, level F)\n"
+  }
+ ]
+}

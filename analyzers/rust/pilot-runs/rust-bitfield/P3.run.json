@@ -1,0 +1,152 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P3"
+ },
+ "level": "P3",
+ "repo": "https://github.com/dzamlo/rust-bitfield",
+ "commit": "61ab07f58cfc282b617a524ef5a9b313f37b5f52",
+ "checkout": "/home/user/research-work/analyzers-rust/pilot/rust-bitfield",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T02:17:46+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "build": {
+  "outcome": "dependency-failure",
+  "first_error": "cannot find module or crate `syn` in this scope",
+  "mode": "rustc driver on each crate root with guessed flags (edition, default features), no dependencies",
+  "targets": [
+   {
+    "root": "bitfield-macros/src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 37,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "bitfield-macros/src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 37,
+    "seconds": 0.11,
+    "timed_out": false
+   },
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": false,
+    "rc": 0,
+    "errors": 2,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   {
+    "root": "src/lib.rs",
+    "kind": "lib",
+    "test": true,
+    "rc": 0,
+    "errors": 2,
+    "seconds": 0.13,
+    "timed_out": false
+   },
+   {
+    "root": "examples/bits_position.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 0,
+    "errors": 4,
+    "seconds": 0.05,
+    "timed_out": false
+   },
+   {
+    "root": "examples/ipv4.rs",
+    "kind": "example",
+    "test": false,
+    "rc": 0,
+    "errors": 4,
+    "seconds": 0.04,
+    "timed_out": false
+   },
+   {
+    "root": "tests/lib.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 0,
+    "errors": 114,
+    "seconds": 0.24,
+    "timed_out": false
+   },
+   {
+    "root": "tests/visibility.rs",
+    "kind": "test",
+    "test": true,
+    "rc": 0,
+    "errors": 9,
+    "seconds": 0.04,
+    "timed_out": false
+   }
+  ]
+ },
+ "end": "2026-12-06T02:17:48+00:00",
+ "wall_seconds": 1.83,
+ "cpu_seconds": 1.82,
+ "peak_memory_mb": 132.5,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 6,
+ "files_analysed": 6,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 38,
+ "frontend_stats": {
+  "files_seen": 6,
+  "files_analysed": 6,
+  "files_failed": 0,
+  "sites": 38,
+  "parse_errors": 0,
+  "macro_regions": 503,
+  "macro_regions_failed": 50,
+  "macro_bodies": 36,
+  "macro_bodies_failed": 6,
+  "seconds": 0.177,
+  "oracle_crates": 8,
+  "oracle_files": 6,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": 17,
+ "log": [
+  {
+   "step": "cargo-metadata-no-deps",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "engine",
+   "rc": 0,
+   "stderr_tail": "engine: site bitfield-macros/src/lib.rs:76: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: 38 candidate facts -> 17 records (rust, level P3)\n"
+  }
+ ]
+}

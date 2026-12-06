@@ -1,0 +1,58 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "P0"
+ },
+ "level": "P0",
+ "repo": "https://github.com/martinhath/content-aware-resize",
+ "commit": "0bf25b6a00667d4a10cde4a4c02b4eba5b4516c8",
+ "checkout": "/home/user/research-work/analyzers-rust/pilot/content-aware-resize",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T02:18:15+00:00",
+ "network": {
+  "used": false,
+  "fetched_dependencies": false
+ },
+ "project_code_run": {
+  "build_scripts": false,
+  "proc_macros": false,
+  "tests": false
+ },
+ "end": "2026-12-06T02:18:16+00:00",
+ "wall_seconds": 0.25,
+ "cpu_seconds": 0.22,
+ "peak_memory_mb": 29.4,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 2,
+ "files_analysed": 2,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": null,
+ "frontend_stats": {
+  "files_seen": 2,
+  "files_analysed": 2,
+  "files_failed": 0
+ },
+ "records": 50,
+ "log": [
+  {
+   "step": "p0",
+   "rc": 0,
+   "stderr_tail": "p0: 2 files, 73 candidate facts -> /home/user/research-work/analyzers-rust/runs/https___github.com_martinhath_content-aware-resize-P0-10720/facts.jsonl\n"
+  },
+  {
+   "step": "engine",
+   "rc": 0,
+   "stderr_tail": "engine: 73 candidate facts -> 50 records (rust, level P0)\n"
+  }
+ ]
+}

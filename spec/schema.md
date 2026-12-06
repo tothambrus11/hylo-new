@@ -1,6 +1,10 @@
-# Neutral traversal-site record, version 0
+# Neutral traversal-site record, version 1
 
-Status: draft v0 (workstream D2). Companion files: `record.schema.json` (machine
+Status: version 1, frozen for the pilot (workstream D2). Every change from v0, with its
+reason and compatibility, is in `CHANGELOG.md`. All v1 changes to the record format are
+additions of optional fields or enumeration values; v0 records remain valid against the v1
+JSON schema (`schema_version` accepts `"0"` and `"1"`), but v0 *values* of the fields listed
+in the changelog may differ from what v1 rules give. Companion files: `record.schema.json` (machine
 schema, JSON Schema 2020-12), `codebook.md` (decision rules; every rule id such as
 `R-LOOP-3` cited here is defined there), `conformance/` (idioms with expected
 records), `open-questions.md`.
@@ -82,6 +86,13 @@ The anchor is a token **as spelled in the source file before any canonicalisatio
 | `recursion` | The callee name token of the first recursive call in source order. |
 | `access` | Subscript: the opening `[` (Julia `v[i]`, C++ `v[i]`, Swift `a[i]`, Rust `v[i]`). Method or function: its name token (`back`, `push_back`, `push!`, `insert`, `len`, `size`, `count`, `data`). |
 
+`R-ANCHOR-7` (v1): a stage spelled as a **constructor** (`std::vector<int>(r.begin(),
+r.end())`, `Array(x)`, `Set(seq)`, `vector<T> out(a.size())` for a size site) anchors on the
+type-name token (`vector`, `Array`, `Set`); for a qualified or templated name, the last
+identifier before the template arguments or the parenthesis. After `R-CANON-4` drops a
+`collect` stage, the anchor still stays on its spelled token (canonicalisation never moves
+an anchor).
+
 `R-ANCHOR-5` (macro and generic code): the anchor is always the **spelling
 location** in a source file: for a token that came from a macro argument, its
 position at the macro invocation; for a token that came from a macro body, its
@@ -115,7 +126,17 @@ records for the same repository and commit:
    over exact matches, per field and per capability axis, with `unknown` kept as
    its own category (confusion matrices include an `unknown` row and column).
 5. `instantiation` records are excluded from detection matching; they are compared
-   on (`site_anchor`, `type_args`) where both sides emit them.
+   on (`site_anchor`, `type_args`) where both sides emit them. In the conformance corpus they
+   are placed on the line of `instantiated_at` (fallback `site_anchor`).
+6. Each side filters its own records by context (rule 3), so a context disagreement shows
+   up as a detection miss in the filtered scope. Per-`kind_family` precision is computed by
+   the test record's family, recall by the reference record's family.
+7. Duplicate anchors in a malformed output are counted as an error and paired first come,
+   first served.
+8. Several sites on one line (I32, I72 in the corpus) have distinct columns and match by
+   anchor like any other; where a comparator works per line (conformance mode), records on
+   one line are paired with the expected records so as to maximise agreeing fields.
+   Records on lines without any marker are reported and attributed to the enclosing idiom.
 
 ## 3. Record fields (record_type = `site`)
 
@@ -125,7 +146,8 @@ codebook lets an analyzer *infer* has an entry in `resolution` (§6).
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema_version`† | `"0"` | |
+| `schema_version`† | `"1"` (v1 records); `"0"` is accepted for v0 records | |
+| `confidence` | `high` `medium` `low` (optional; labellers; v1 addition replacing the `conf=` header in `notes`) | |
 | `record_type`† | `"site"` | |
 | `anchor`† | object (§2.1) | |
 | `repo`† | string | repository identifier (URL or frame id) |
@@ -141,7 +163,7 @@ codebook lets an analyzer *infer* has an entry in `resolution` (§6).
 | `early_exit`† | `none` `data` `count` `data_and_count` `unknown` | can the traversal stop before the source is exhausted, and why (`R-EXIT`) |
 | `mutation`† | `none` `assign` `swap` `append` `structural` `unknown` | strongest mutation of any source by the site (summary of `sources[].required.mutation`; order none < swap < assign < append < structural for the summary only) |
 | `execution`† | `sequential` `parallel` `async` `unknown` | |
-| `escapes`† | boolean or `unknown` | the traversed sequence, or a lazy pipeline over it, leaves the enclosing function (returned, stored in a field / global / outer variable or captured by an escaping closure, or passed to a callee that is not a known library operation). If true, every `required` vector is a **lower bound** (`R-SCOPE`) |
+| `escapes`† | boolean or `unknown` | a value created by the site that still gives access to the source — a lazy pipeline, iterator, view, slice or position — leaves the enclosing function (returned, stored in a field / global / outer variable or captured by an escaping closure, or passed to a callee that is not a known library operation). Returning or storing the **container itself** is not an escape, nor are collected element references (`element: reference`) (codebook `R-SCOPE`, v1 wording). If true, every `required` vector is a **lower bound** |
 | `escape_kinds` | array of `returned` `stored` `passed_unknown` `captured` | present iff `escapes` is true |
 | `idiom` | operation id (§5.2) or null | for loops and recursion only: the recognised higher-level algorithm from the closed list in `R-IDIOM`, else null |
 | `nest_depth` | integer ≥ 1 | number of loops in a loop-nest site (`R-UNIT-3`); 1 otherwise |
@@ -165,7 +187,7 @@ a property of the definition.
 | Field | Meaning |
 |---|---|
 | `op`† | neutral operation id (§5.2) |
-| `form`† | `lazy` (produces a view or iterator), `eager` (produces a new materialised value), `in_place` (modifies an input), `terminal` (consumes and produces a scalar/position/side effect), `unknown` |
+| `form`† | `lazy` (produces a view or iterator), `eager` (produces a new materialised value), `in_place` (modifies one of the site's sources: an input in place, **or the existing storage of a sink**, e.g. `std::transform(par, a.begin(), a.end(), out.begin(), f)`), `terminal` (consumes and produces a scalar/position/side effect), `unknown` |
 | `native` | spelled name(s), e.g. `"std::ranges::sort"`, `"iter().rev()"`, `"sorted"` |
 | `inputs` | source ids or `"stage:<n>"` (output of stage n) feeding this stage |
 | `syntax` | `call` `method` `operator` `pipe` `comprehension` `broadcast` `macro` `subscript` `loop` |
@@ -185,7 +207,7 @@ target, `push!` target) is a source with `role: sink`.
 | Field | Meaning |
 |---|---|
 | `id`† | `s0`, `s1`, … in order of first appearance in the source text |
-| `role`† | `input` (read only), `inout` (read and modified), `sink` (written only) |
+| `role`† | `input` (read only), `inout` (read and modified; **every structural operation** — `insert`, `erase`, `pop`, `retain`, `dedup` in place — makes its source `inout`, also when no element value is read, because positions and length are), `sink` (only written: elements assigned without being read (`fill`, `out[i] = …`, `v[k] = x`), or appended to (`push`, `back_inserter`, `extend` target)) |
 | `expr` | expression as spelled (`v`, `self.items`, `m[i]`) |
 | `native_type` | the type as the analyzer knows it, spelled in the language, or `unknown` |
 | `structure`† | object `{class, over, element_unit, std}`: `class` from §5.3; `over` (nested structure object) for `lazy_adaptor`, `slice_view` and nested containers; `element_unit` for strings (`code_unit` `byte` `scalar` `grapheme`); `std` (bool: standard library type) |
@@ -456,6 +478,16 @@ corpus contains sources that are high on one and low on another (Rust `iter_mut(
 `ordered`, size `finite`). Laziness is **not** an axis: it is a property of stages
 (`form: lazy`) and of the structure class `lazy_adaptor`.
 
+### 4.5 Needed-capability class (for sampling and reporting)
+
+The sampling design (`sampling/`) and the agreement statistics use a five-class summary of
+a site's `required` vectors. It is derived, never recorded: for each non-sink source,
+`random` if access is `random` or `contiguous`; else `bidirectional` if direction is
+`reverse_only`, `double_ended` or `reverse_step`; else `multipass` if passes is
+`restartable` or `multi`; else `single`. The site's class is the highest over its non-sink
+sources (`random` > `bidirectional` > `multipass` > `single`); `unknown` when an `unknown`
+axis could raise the class. (Adopted from `analyzers/common/docs/validation.md` §7 A7.)
+
 ## 5. Vocabularies
 
 ### 5.1 Site kinds
@@ -472,7 +504,7 @@ corpus contains sources that are high on one and low on another (Rust `iter_mut(
 | `recursion` | recursion | function recursing on a sub-sequence of its sequence argument (`R-REC`) |
 | `access` | access | single positional access or structural modification not inside a loop site of the same source |
 
-The kind is decided **after** canonicalisation (codebook §1): a library-family site is `comprehension` if a comprehension or generator expression drives it, `broadcast` if a dotted broadcast drives it, otherwise `call` when exactly one stage remains (and no `uses`) and `pipeline` when more remain (so C++ `inner_product`, canonically `zip, map, fold`, is a `pipeline`).
+The kind is decided **after** canonicalisation (codebook §1) and after `R-UNIT-2` merges statements: a library-family site is `comprehension` if a comprehension or generator expression *drives* it — the comprehension's own value is the site's result (materialised, returned or stored); a generator that is an argument of another call (`sum(x for x in v)`, `collect(Iterators.take((… for …), 10))`) is a stage and the site is a `pipeline` —, `broadcast` if a dotted broadcast drives it in the same sense, otherwise `call` when exactly one stage remains (and no `uses`) and `pipeline` when more remain (so C++ `inner_product`, canonically `zip, map, fold`, is a `pipeline`).
 
 ### 5.2 Operations (closed vocabulary)
 
@@ -524,12 +556,12 @@ cannot name.
 
 | `mode` | Meaning |
 |---|---|
-| `materialize` | result stored into a new container (`into` = its class) |
+| `materialize` | result stored into a container created for this result (`into` = its class), including an empty local filled through an output iterator or `back_inserter` in the same function (C++ I74 `set_intersection(…, back_inserter(out))`) |
 | `scalar` | a single value: aggregate, boolean, element, count, or an integer used only as a number (`R-RESULT`) |
 | `position` | a position into a source that is later used as a position (access, erase, insert, slice) or returned/stored (`R-RESULT`) |
 | `loop` | the site is a loop; its body consumes the elements |
 | `side_effect` | `for_each` with a closure |
-| `in_place` | the site modifies a source and produces nothing else used |
+| `in_place` | the site modifies an existing source (input or pre-existing sink storage) and produces nothing else used |
 | `lazy_escape` | a lazy pipeline that is returned, stored or passed on unevaluated (`escapes` is true) |
 | `multi_use` | a lazy pipeline bound to a local and consumed several times in the function (`uses` lists the terminals) |
 | `discarded` | result unused |
@@ -557,9 +589,22 @@ the field, using the names fixed in `analyzers/README.md`:
 | `L` | human or agent labeller reading the source file (no compiler) |
 | `unknown` | not determined; the field's value must be `unknown` |
 
-An analyzer at level X never reports a resolution higher than X. A source may
-override site-level resolution (`sources[i].resolution`). A field whose value is
-`unknown` must have resolution `unknown`, and vice versa.
+An analyzer at level X never reports a resolution higher than X. `L` is not on the
+ladder: labeller records (`analyzer.level = L`) use only `L` or `unknown`, and ladder
+analyzers never use `L`. A source may override site-level resolution
+(`sources[i].resolution`).
+
+**Keys.** The recognised keys are `kind`, `op` (the stage list), `structure`, `provided`,
+`required`, `required_min`, `used`, `consumption`, `early_exit`, `mutation`, `execution`,
+`escapes`, `idiom`, `context`, and dotted forms naming one part of a field
+(`required.access`, `context.code_role`). A missing key for a known value is allowed.
+
+**Unknown.** A field whose value is `unknown` must have resolution `unknown`, and vice
+versa. For multi-valued fields (a capability vector, the stage list, `context`) the field
+counts as unknown only when **all** its values are `unknown`; a partly unknown field keeps
+the level of the information used for its known parts (validators may warn,
+`RES-PARTLY-UNKNOWN`). For the site `mutation` summary with an unknown source mutation,
+`unknown` or any value at least the strongest known flag is valid.
 
 ## 7. Native-protocol mapping tables
 
@@ -603,7 +648,8 @@ compiled probe; V for the rows I re-checked by compiling `conformance/cpp`):
 | `std::set` / `std::map` | multi | reverse_step | sequential | exact | equality | stable | structural (map: + assign of mapped value) | reference | sorted (distinct) |
 | `std::unordered_set/map` | multi | forward | sequential | exact | equality | none (rehash invalidates iterators) | structural (map: + assign) | reference | none |
 | `std::span`, `string_view` | multi | reverse_step | contiguous | exact | ordered | none | swap, assign (span of non-const) | reference | sequenced |
-| `const char*` C string (loop `while (*p)`) | multi | reverse_step | contiguous | none (sentinel) | ordered | none | swap, assign | reference | sequenced |
+| `std::ranges::subrange` of contiguous iterators (the element of `views::chunk`/`slide` over a vector; class `slice_view`) | multi | reverse_step | contiguous | exact | ordered | none | as the base | reference | sequenced (status U: values of the `std::span` row; v1 addition, engine table issue D3) |
+| `const char*` C string (loop `while (*p)`) | multi | reverse_step | contiguous | none (sentinel) | ordered | none | [] (`char*`: swap, assign) | reference | sequenced |
 | `istream_view`, `istream_iterator` | single | forward | sequential | none | none | none | [] | value | sequenced |
 | `iota_view(a,b)` / `iota_view(a)` | multi | reverse_step | random | exact / infinite | ordered | none | [] | value | sorted (distinct) |
 | `filter_view<V>` | multi if V forward | min(V, reverse_step) | sequential | finite | equality | none | assign (C++20/23: UB if the new value no longer satisfies the predicate; current draft after P3725R3: a note, UB only for a forward base when the predicate is re-evaluated on that element, S `survey/cpp.md` F2.7(d)); `provided_traits.costs: cached_first`, `const_iterable: false` | as V | as V |
@@ -629,7 +675,7 @@ Trait mapping (traits: `core::iter::traits`, S via `survey/rust.md` §1; the
 | `IndexMut`, `iter_mut` | mutation assign |
 | `<[T]>::swap` | mutation swap |
 | `Vec::{insert, remove, retain, truncate}` / `push`, `extend` | mutation structural / append |
-| Iterator adaptors | provided computed from the base by the adaptor rows of the probe table |
+| Iterator adaptors | provided computed from the base by the adaptor rows of the probe table (`survey/rust/trait-probe-results.md`); adaptors absent from that table and C++ views absent from §7.1 (e.g. `chunk_by_view` sizing: `finite`, not sized) are filled in the mapping tables with status U (engine table issue D4) |
 
 | Class / type | passes | direction | access | size | position | stability | mutation | element | order |
 |---|---|---|---|---|---|---|---|---|---|
@@ -640,7 +686,7 @@ Trait mapping (traits: `core::iter::traits`, S via `survey/rust.md` §1; the
 | `HashMap`, `HashSet` | multi | forward | sequential | exact | none | none | structural (map: + assign via `iter_mut`/`values_mut`) | reference | none |
 | `BTreeMap`, `BTreeSet` | multi | double_ended | sequential | exact | none | none | structural (map: + assign) | reference | sorted (distinct) |
 | `BinaryHeap` (`iter`) | multi | double_ended | sequential | exact | none | none | append, structural | reference | none |
-| `str` via `chars()` | multi | double_ended | sequential | finite | ordered (byte offsets) | none | append, structural (`String` only) | value | sequenced (`element_unit: scalar`) |
+| `str` via `chars()`, **and `String`/`&str` methods that select neither view** (`find`, `contains`, `split`; v1, engine table issue D2) | multi | double_ended | sequential | finite | ordered (byte offsets) | none | append, structural (`String` only) | value | sequenced (`element_unit: scalar`) |
 | `str` via `bytes()` / `as_bytes()` | multi | reverse_step | contiguous | exact | ordered | none | [] | value | sequenced (`element_unit: byte`) |
 | `Range<i32>` and other ExactSize ranges | multi | double_ended | random (O(1) `nth` by implementation: `Step::forward_checked`, `core/src/iter/range.rs:832-842, 1007`, V; no documented complexity, so `provided_basis.access = assumption`) | exact | none | none | [] | value | sorted (distinct) |
 | `Range<u64>`, `RangeInclusive<i32>` | multi | double_ended | random | finite (not ExactSize, S) | none | none | [] | value | sorted (distinct) |
@@ -778,8 +824,9 @@ and what depends on the library implementation (`used`). An analyzer passes an i
 a language when, after applying that language's `lang_overrides`, its records anchored
 on `SITE` marker lines match the expected records on:
 1. `record_type`; `kind_family` (when not null); `kind` (only when present);
-2. the stage `op` sequence after canonicalisation (codebook §1), and the `form` of
-   terminal and in-place stages; `uses`;
+2. the stage `op` sequence after canonicalisation (codebook §1), and the `form` at every
+   position where **either** side has `terminal` or `in_place` (op sequences of different
+   length disagree); `uses`;
 3. the **multiset** of sources, each compared on `role`, `structure.class`, `required`,
    `required_min`, `inner_required` and `declared` (source ids are not compared, since the
    order of first appearance differs between languages);
@@ -788,4 +835,16 @@ on `SITE` marker lines match the expected records on:
    `context` flags given.
 Records anchored on lines marked `HELPER-SITE` are ignored; lines marked `NOSITE` must
 produce no record. Per-language differences that are semantic, not analyzer errors, are
-the `lang_overrides` (codebook §8 explains each).
+the `lang_overrides` (codebook §8 explains each); an override replaces a top-level key of
+the expected record wholesale.
+
+File conventions of `expected.jsonl` (v1 makes them explicit): the key `idiom` holds the
+idiom id and the record's own `idiom` field is stored as `idiom_field`; `record` is the
+record letter; `languages` lists where the idiom is natural; a line with `record_type:
+"none"` is a trap. Optional fields absent from an expected or tested record take their
+defaults: `idiom` null, `nest_depth` 1, `escape_kinds` [], `uses` [], `joint` none,
+`retraversal_group` null, `inner_required` and `declared` not applicable; `required_min`
+and the required fields of §3 have no default (absent = disagreement). An expected record
+with `kind_family: null` does not compare `kind_family`, but compares `kind` when present
+(Julia I79). Labeller confidence goes in the optional `confidence` field (v1); v0 labels
+used a `conf=` header at the start of `notes`.

@@ -581,7 +581,7 @@ class FileAnalysis:
             parts = []
             for e in named(n):
                 ft = self.expr_type_facts(e, depth + 1)
-                parts.append(ft[0]["canonical"] if ft else None)
+                parts.append(ft[0].get("canonical") if ft else None)
             if parts and all(parts):
                 if len(set(parts)) == 1:
                     return [self.type_fact(f"NTuple{{{len(parts)}, {parts[0]}}}", "literal")]
@@ -639,7 +639,7 @@ class FileAnalysis:
                 if asg:
                     byte, anode, rhs, lhs, annot = asg[-1]
                     if rhs is not None and anode.type == "assignment" and lhs.type in ("identifier", "typed_expression"):
-                        ft = self.expr_type_facts(rhs, depth + 1)
+                        ft = [x for x in self.expr_type_facts(rhs, depth + 1) if x.get("canonical")]
                         if ft:
                             via = ft[0]["via"]
                             return [dict(ft[0], via="inference" if via == "declaration" else via)]
@@ -655,6 +655,12 @@ class FileAnalysis:
                         return [self.type_fact(s["fields"][self.t(nm[1])], "declaration")]
             return []
         return []
+
+    def is_scalar_type(self, can):
+        if not can:
+            return False
+        return can in self.table.scalar_names or can in ("Int64", "UInt64", "Char", "Bool", "Float64", "Float32", "Symbol",
+                                                          "Nothing", "Missing", "Complex{Float64}", "Rational{Int64}")
 
     def is_scalar_literal(self, n):
         n = strip_parens(n)
@@ -676,6 +682,11 @@ class FileAnalysis:
         types = self.expr_type_facts(node)
         if types:
             v["types"] = types
+            if not v.get("is_scalar") and any(self.is_scalar_type(t.get("canonical")) for t in types):
+                # known not to be a sequence from a declaration/literal type: a P2 observation; the value
+                # object carries the level, as in ir.md section 13.4
+                v["is_scalar"] = True
+                v["lvl"] = "P2"
         if node.type == "tuple_expression":
             members = [site.vid_for(m) for m in named(node)]
             v["literal_list"] = members
@@ -891,10 +902,13 @@ class FileAnalysis:
                 elif s.construct == "recursion":
                     self.build_recursion(s)
                 self.common(s)
-            except Exception as e:   # one bad site must not lose the file
-                s.fact["x_front_end_error"] = f"{type(e).__name__}: {e}"
+            except Exception as e:   # one bad site must not lose the file: it is dropped and counted
+                s.failed = f"{type(e).__name__}: {e}"
+                self.stats.setdefault("site_errors", []).append({"line": self.src.line(s.node), "error": s.failed[:200]})
         facts = [self.file_fact()]
         for s in self.sites:
+            if getattr(s, "failed", None):
+                continue
             if s.values:
                 s.fact["values"] = s.values
             facts.append(s.fact)
@@ -1189,6 +1203,8 @@ class FileAnalysis:
         ctx["in_doc_comment"] = False
         f["context"] = ctx
         f.setdefault("anchor", self.src.anchor(anchor_node))
+        # line span of the construct (used by the P3/F join, analyzers/julia/README.md "join")
+        f["x_span"] = [s.node.start_point[0] + 1, s.node.end_point[0] + 1]
 
     # ------------------------------------------------------------------ results (ir.md section 11)
     def init_target(self, node):
@@ -1368,6 +1384,8 @@ class FileAnalysis:
             return {"use": "discarded", "lvl": "P1"}
         if ty == "arrow_function_expression":
             return {"use": "returned", "lvl": "P1"}
+        if ty in ("comprehension_expression", "parenthesized_expression", "argument_list") and child_of_type(p, "for_clause") is not None:
+            return {"use": "operand", "lvl": "P1"}
         if ty == "interpolation_expression" or ty == "string_interpolation":
             return {"use": "passed", "lvl": "P1", "callee": {"name": "string", "lvl": "P1"}}
         if ty == "splat_expression":
@@ -1583,6 +1601,10 @@ class FileAnalysis:
                 return {"kind": "absence_test", "lvl": "P1"}
             if op in CMP_OPS:
                 u = {"kind": "compared_order", "lvl": "P1"}
+                if other:
+                    os_ = self.producing_site(other[0])
+                    if os_:
+                        u["site"] = os_
                 return u
             if op in ("&&", "||"):
                 return {"kind": "operand", "lvl": "P1"}
@@ -1596,7 +1618,13 @@ class FileAnalysis:
                 if nm in ("first", "last") and call.parent is not None and call.parent.type == "binary_expression":
                     op, _ = cst.op_text(self.src, call.parent)
                     if op in CMP_OPS:
-                        return {"kind": "compared_order", "lvl": "P1"}
+                        u = {"kind": "compared_order", "lvl": "P1"}
+                        other = [c for c in named(call.parent) if c != call and c.type != "operator"]
+                        if other:
+                            os_ = self.producing_site(other[0])
+                            if os_:
+                                u["site"] = os_
+                        return u
                 return {"kind": "passed", "callee": self.callee(call), "lvl": "P1"}
         if ty == "return_statement" or self.is_last_expression(cur):
             return {"kind": "returned", "lvl": "P1"}
@@ -1628,6 +1656,23 @@ class FileAnalysis:
         if ty in ("compound_assignment_expression", "unary_expression"):
             return {"kind": "number", "lvl": "P1"}
         return {"kind": "operand", "lvl": "P1"}
+
+    def producing_site(self, e):
+        """Id of the candidate site whose result the expression holds (`r2`, `first(r2)`), if any."""
+        e = strip_parens(e)
+        if e.type == "call_expression" and callee_parts(self.src, e)[0] in ("first", "last"):
+            pos, kw, do = call_args(self.src, e)
+            if pos:
+                e = strip_parens(pos[0])
+        rs = self.root_site_at(e)
+        if rs is not None:
+            return rs.id
+        if e.type == "identifier":
+            b, info = self.binding_for(e, e)
+            init = (b or {}).get("init") or {}
+            if init.get("kind") == "site_result":
+                return init["site"]
+        return None
 
     def arg_role_in_chain(self, chain_node, n):
         """'source' | 'position' | 'index' | None: how identifier `n` enters the chain rooted at chain_node."""
@@ -1855,6 +1900,9 @@ class FileAnalysis:
         if last is not None:
             s.anchor_node = s.stage_anchor_nodes[-1]
         s.fact["result"] = self.result_of(s, s.node)
+        into = self.into_p2(s, stages)
+        if into is not None:
+            s.fact["result"]["into"] = into
 
     def chain_stages(self, s, n, stages):
         """Append the stages of the chain ending at candidate `n` (data-flow order); return its ref."""
@@ -1937,6 +1985,34 @@ class FileAnalysis:
         s.stage_anchor_nodes.append(nn)
         return f"stage:{len(stages) - 1}"
 
+    ONE_D_EAGER = {"collect", "diff", "vcat", "map", "filter", "sort", "reverse", "unique", "accumulate", "cumsum", "cumprod",
+                   "circshift", "Vector", "Array"}
+
+    def into_p2(self, s, stages):
+        """Container a materialising chain produces, by local inference at P2: `collect` of anything,
+        and the eager Base operations of ONE_D_EAGER over a one-dimensional input, yield a Vector."""
+        last = stages[-1] if stages else None
+        if last is None or last.get("name") not in self.ONE_D_EAGER:
+            return None
+        if last["name"] in ("collect", "Vector"):
+            t = self.type_fact("Vector{Any}", "inference")
+            t.pop("element", None)
+            return t
+        # the principal input: first value argument or the previous stage's chain origin
+        for a in last.get("args", []):
+            if a.get("kind") == "value":
+                v = next((x for x in s.values if x["vid"] == a["value"]), None)
+                for t in (v or {}).get("types", []):
+                    h, _ = jtypes.head_params(t.get("canonical", ""))
+                    if h in ("Vector", "UnitRange", "StepRange", "Base.OneTo", "OneTo", "BitVector"):
+                        el = jtypes.element(t.get("canonical", "")) if last["name"] not in ("map",) else None
+                        tt = self.type_fact(f"Vector{{{el}}}" if el else "Vector{Any}", "inference")
+                        if not el:
+                            tt.pop("element", None)
+                        return tt
+                break
+        return None
+
     def generator_arg(self, s, gen, stages):
         ref = self.generator_stage(s, gen, stages)
         a = {"kind": "stage", "stage": ref}
@@ -2008,10 +2084,14 @@ class FileAnalysis:
                 out["value"] = base
             out.update(d)
             return out
+        base = recv if not str(recv).startswith("stage:") else None
         if x.type == "identifier" and self.t(x) in ("begin",):
-            return {"kind": "index", "index": {"terms": [], "const": 0}}
-        nf = self.index_nf(s, x, {}, None)
-        return {"kind": "index", "index": nf}
+            d = {"kind": "index", "index": {"terms": [], "const": 0}}
+        else:
+            d = {"kind": "index", "index": self.index_nf(s, x, {}, None)}
+        if base:
+            d["value"] = base
+        return d
 
     def pos_spec(self, s, e, base_vid, upper):
         """bound_spec of a range end: {base, offset, k} relative to the subscripted value."""
@@ -2327,6 +2407,7 @@ class FileAnalysis:
     def build_loop(self, s):
         s.all_ivars = self.loop_ivar_names(s.node)
         loop = self.loop_obj(s, s.node, outer=True)
+        loop.setdefault("accesses", []).extend(loop.pop("_bubble", []))
         s.fact["loop"] = loop
         s.anchor_node = s.node.children[0]
         # sites in the body (informative)
@@ -2346,7 +2427,7 @@ class FileAnalysis:
         if not outer or binding_index > 0:
             lp["anchor"] = self.src.anchor(kw if binding_index == 0 else cst.children_of_type(node, "for_binding")[binding_index])
         ctx = {"ivars": dict(ctx["ivars"]), "mids": dict(ctx["mids"]), "elems": set(ctx["elems"]),
-               "counters": set(ctx.get("counters", set()))}
+               "counters": set(ctx.get("counters", set())), "elem_types": dict(ctx.get("elem_types", {}))}
         if node.type == "for_statement":
             fbs = cst.children_of_type(node, "for_binding")
             if len(fbs) > 1 and binding_index == 0:
@@ -2375,9 +2456,18 @@ class FileAnalysis:
                 binding = "destructure" if target is not None and target.type in ("tuple_expression", "open_tuple", "parenthesized_expression") else "value"
                 lp["element"] = {"names": names, "binding": binding}
                 ctx["elems"] |= set(names)
+                et = self.iter_element_type(it)
                 if it.type == "call_expression" and callee_parts(self.src, it)[0] in ("enumerate", "pairs") and names:
                     ctx["counters"].add(names[0])
                     ctx["elems"].discard(names[0])
+                    for nm_ in names[1:]:
+                        ctx.setdefault("elem_types", {})[nm_] = et
+                elif len(names) == 1:
+                    ctx.setdefault("elem_types", {})[names[0]] = et
+                elif et and et.startswith("Pair{"):
+                    _, ps = jtypes.head_params(et)
+                    for nm_, t_ in zip(names, ps):
+                        ctx.setdefault("elem_types", {})[nm_] = t_
             if len(fbs) > binding_index + 1:
                 inner = self.loop_obj(s, node, outer=False, binding_index=binding_index + 1, ctx=ctx)
                 lp["loops"] = [inner]
@@ -2812,6 +2902,8 @@ class FileAnalysis:
                             c["result_to_ivar"] = self.t(named(par)[0])
                         else:
                             c["result_to_ivar"] = None
+                        if conditional or self.is_conditional(n, loop_node):
+                            c["conditional"] = True
                         calls.append(c)
                     for p in pos[1:]:
                         visit(p, conditional)
@@ -3027,29 +3119,101 @@ class FileAnalysis:
                 eff = {"kind": "assign", "var": var, "rhs": ak}
         if conditional:
             eff["conditional"] = True
-        vt = self.var_type(var, n)
-        if vt is not None:
-            if vt[1] == "P1":
-                eff["var_type"] = vt[0]
-            else:
-                eff["x_var_type"] = {"value": vt[0], "lvl": vt[1]}
+        vt = self.var_type(var, n, rhs, ctx) if eff["kind"] == "update" else None
         eff["lvl"] = "P1"
+        if vt is not None:
+            # the IR gives var_type no level of its own: the effect object takes the level of the type
+            # information (as the shared oracle facts do), so a P1 run does not see it (ir-requests.md R2)
+            eff["var_type"] = vt[0]
+            eff["lvl"] = vt[1]
         return eff
 
-    def var_type(self, var, at):
-        """Type of an accumulator: from its literal initialiser (the token kind, P1) or its declaration (P2)."""
+    ELEMENT_PRESERVING = {"reverse", "filter", "take", "drop", "takewhile", "dropwhile", "rest", "cycle", "sort", "unique",
+                          "view", "@view", "collect", "copy", "Iterators.reverse", "Iterators.filter", "partition"}
+
+    def iter_element_type(self, it):
+        """P2 element type of what a for-each iterates (declared/literal types through element-preserving stages)."""
+        it = strip_parens(it)
+        sn = self.stage_name(it)
+        if sn is not None:
+            name, sp, q, nn, syn = sn
+            if name in ("enumerate", "pairs", "skipmissing") or name in self.ELEMENT_PRESERVING or syn == "subscript":
+                if syn == "subscript":
+                    inner = named(it)[0]
+                elif syn == "macro":
+                    ma = macro_args(it)
+                    inner = named(ma[0])[0] if ma and ma[0].type == "index_expression" else None
+                else:
+                    pos, kw, do = call_args(self.src, it)
+                    seq = [p for p in pos if not (p.type == "identifier" and self.resolve(self.t(p), p)[0] is None) and
+                           p.type not in ("arrow_function_expression",) and not (p.type == "call_expression" and
+                                                                                 p.children[0].type == "operator")]
+                    inner = seq[-1] if name in ("filter", "Iterators.filter") and seq else (seq[0] if seq else None)
+                if inner is None:
+                    return None
+                if name == "partition":
+                    return None
+                et = self.iter_element_type(inner)
+                if et and name == "skipmissing" and et.startswith("Union{"):
+                    _, ps = jtypes.head_params(et)
+                    rest = [p for p in ps if p not in ("Missing", "Nothing")]
+                    return rest[0] if len(rest) == 1 else None
+                return et
+            return None
+        for t in self.expr_type_facts(it):
+            el = jtypes.element(t.get("canonical", ""))
+            if el:
+                return jtypes.canonical(el)
+        return None
+
+    def rhs_element_types(self, e, ctx):
+        """Element types (P2) of the elements an expression reads, or None if any is unknown."""
+        out = set()
+        for x in cst.walk(e):
+            if x.type == "identifier" and self.t(x) in ctx["elems"]:
+                t = ctx.get("elem_types", {}).get(self.t(x))
+                if not t:
+                    return None
+                out.add(t)
+            elif x.type == "identifier" and (self.t(x) in ctx["ivars"] or self.t(x) in ctx.get("counters", set())):
+                out.add("Int64")
+            elif x.type == "index_expression" and len(named(x)) > 1 and not self.is_typed_literal(x):
+                t = self.iter_element_type(named(x)[0])
+                if not t:
+                    return None
+                out.add(t)
+            elif x.type == "float_literal":
+                out.add("Float64")
+        return out
+
+    def var_type(self, var, at, rhs=None, ctx=None):
+        """Type of an accumulator at P2: its declaration, or (Julia is dynamically typed) the type of its
+        literal initialiser combined with the element types it is updated with."""
         decl, sc, prm = self.resolve(var, at)
         if sc is None:
             return None
         asg = [a for a in sc.assigns.get(var, []) if a[0] < at.start_byte and a[1].type == "assignment"]
         if not asg:
             return None
-        byte, anode, rhs, lhs, annot = asg[0]
+        byte, anode, rhs0, lhs, annot = asg[0]
         if annot:
             return jtypes.canonical(annot), "P2"
-        r = strip_parens(rhs) if rhs is not None else None
+        r = strip_parens(rhs0) if rhs0 is not None else None
         if r is not None and r.type in ("integer_literal", "float_literal", "boolean_literal"):
-            return jtypes.literal_type(r.type, self.t(r)), "P1"
+            init = jtypes.literal_type(r.type, self.t(r))
+            if init in ("Float64", "Float32"):
+                return init, "P2"
+            if rhs is None or ctx is None:
+                return None
+            ets = self.rhs_element_types(rhs, ctx)
+            if ets is None:
+                return None
+            ints = set(jtypes.ALIASES.values()) | {"Int8", "Int16", "Int32", "Int64", "Int128", "UInt8", "UInt16", "UInt32", "UInt64", "Bool"}
+            if all(t in ints for t in ets):
+                return ("Bool" if init == "Bool" and all(t == "Bool" for t in ets) else "Int64"), "P2"
+            if any(t in ("Float64", "Float32") for t in ets):
+                return "Float64", "P2"
+            return None
         if r is not None and r.type == "call_expression":
             nm, sp, q, nn = callee_parts(self.src, r)
             pos, kw, do = call_args(self.src, r)
@@ -3130,6 +3294,7 @@ class FileAnalysis:
             t = self.type_fact(spelled, "literal")
             t.pop("element", None)
             comp["into"] = t
+            s.comp_into = t
         drv = (s.extra or {}).get("driver") if s.extra else None
         if drv is not None:
             ds = self.root_site_at(drv) or self.chain_root_site(drv)
@@ -3140,6 +3305,8 @@ class FileAnalysis:
         if n.type == "argument_list":
             s.fact["anchor"] = self.src.anchor(s.anchor_node)
         s.fact["result"] = self.result_of(s, n) if drv is None else {"use": "iterated", "lvl": "P1"}
+        if getattr(s, "comp_into", None) is not None:
+            s.fact["result"]["into"] = dict(s.comp_into)
         # element variables of the comprehension used by sites in the element expression
         for x in cst.walk(elem) if elem is not None else []:
             o = self.site_of_node.get(self.key(x))
@@ -3260,7 +3427,10 @@ class FileAnalysis:
         pname = info[0][2][0]
         sc = self.scopes[self.key(d)]
         prm = sc.param(pname)
-        pv = s.vid_for(prm.node if prm.node.type == "identifier" else named(prm.node)[0])
+        pv = s.add_value(pname, binding={"name": pname, "id": f"{sc.id}#{pname}", "decl": "param", "reassigned": False, "lvl": "P1"})
+        tf = self.param_type_facts(prm, sc)
+        if tf:
+            s.values[-1]["types"] = tf
         calls = []
         for x, i, (pn, rng, copies) in info:
             calls.append({"anchor": self.src.anchor(callee_parts(self.src, x)[3]), "derivation": self.rec_derivation(rng, pn),

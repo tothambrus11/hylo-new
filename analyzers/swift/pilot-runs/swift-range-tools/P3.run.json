@@ -1,0 +1,55 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/rougeware/swift-range-tools",
+ "commit": "8efcac712d0bd765ac903cb9fd27cc49b6b4ce58",
+ "start": "2026-12-06T02:17:49+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 0.331,
+ "engine_seconds": 0.032,
+ "engine_messages": [
+  "engine: 0 candidate facts -> 0 records (swift, level P3)"
+ ],
+ "end": "2026-12-06T02:17:49+00:00",
+ "wall_seconds": 0.363,
+ "cpu_seconds": 0.386,
+ "peak_memory_mb": 124.1,
+ "files_seen": 6,
+ "files_analysed": 6,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 0,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/swift-range-tools/P3.facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Tests/RangeToolsTests/RangeToolsTests.swift:79:39: error: cannot find type 'RangeWithLowerBound' in scope",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 0.22,
+ "files_typechecked": 5,
+ "compiler_errors": 24,
+ "imports_blanked": {
+  "PackageDescription": 1,
+  "RangeToolsTests": 1,
+  "RangeTools": 1
+ },
+ "modules": 3,
+ "enrichment": {
+  "values_typed": 0,
+  "values_seen": 0,
+  "stages_resolved": 0,
+  "stages_seen": 0,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

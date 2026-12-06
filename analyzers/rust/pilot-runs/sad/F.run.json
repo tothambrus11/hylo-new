@@ -1,0 +1,104 @@
+{
+ "analyzer": {
+  "name": "rust-analyzer-ladder",
+  "version": "0.1.0",
+  "front_end": "rust-frontend 0.1.0",
+  "level": "F"
+ },
+ "level": "F",
+ "repo": "https://github.com/ms-jpq/sad",
+ "commit": "e3c319d5afd88866f7aea1425ee251895feb3bc2",
+ "checkout": "/home/user/research-work/analyzers-rust/pilot/sad",
+ "tool_versions": {
+  "python": "3.13.18",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07) commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "clippy": "clippy 0.1.97 (2d8144b788 2026-07-07)",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-rust": "0.24.2"
+ },
+ "start": "2026-12-06T02:17:58+00:00",
+ "network": {
+  "used": true,
+  "fetched_dependencies": false,
+  "note": "cargo fetch / check may download crates from the registry"
+ },
+ "project_code_run": {
+  "build_scripts": true,
+  "proc_macros": true,
+  "tests": false,
+  "note": "cargo check runs build scripts and loads procedural macros of the project and its dependencies"
+ },
+ "build": {
+  "outcome": "toolchain-mismatch",
+  "first_error": "error[E0658]: use of unstable library feature `result_option_map_or_default`",
+  "cargo_check_rc": 0,
+  "artifacts": 59,
+  "build_scripts_run": 6,
+  "fetch_rc": 0,
+  "clippy_info": {
+   "ran": true,
+   "rc": 101,
+   "seconds": 1.14,
+   "timed_out": false
+  },
+  "mode": "cargo check --workspace --all-targets (RUSTC_WORKSPACE_WRAPPER=rsfacts-driver)"
+ },
+ "end": "2026-12-06T02:18:15+00:00",
+ "wall_seconds": 17.37,
+ "cpu_seconds": 17.45,
+ "peak_memory_mb": 341.4,
+ "peak_memory_note": "maximum resident set size of this process or of its largest descendant (getrusage)",
+ "files_seen": 11,
+ "files_analysed": 11,
+ "files_failed": 0,
+ "files_failed_list": [],
+ "candidate_facts": 144,
+ "frontend_stats": {
+  "files_seen": 11,
+  "files_analysed": 11,
+  "files_failed": 0,
+  "sites": 144,
+  "parse_errors": 0,
+  "macro_regions": 24,
+  "macro_regions_failed": 0,
+  "seconds": 0.121,
+  "oracle_crates": 3,
+  "oracle_files": 11,
+  "clippy_needless_range_loop_hits": 0
+ },
+ "records": 71,
+ "log": [
+  {
+   "step": "cargo-fetch",
+   "rc": 0,
+   "seconds": 0.12,
+   "stderr_tail": ""
+  },
+  {
+   "step": "cargo-check",
+   "rc": 0,
+   "seconds": 15.08,
+   "timed_out": false,
+   "stderr_tail": "   Compiling libc v0.2.191\n   Compiling proc-macro2 v1.0.107\n   Compiling quote v1.0.47\n   Compiling unicode-ident v1.0.27\n   Compiling syn v3.0.9\n    Checking memchr v2.8.3\n   Compiling rustix v1.1.6\n    Checking utf8parse v0.2.2\n    Checking futures-core v0.3.34\n    Checking pin-project-lite v0.2.17\n    Checking bitflags v2.13.2\n    Checking linux-raw-sys v0.12.1\n    Checking futures-sink v0.3.34\n    Checking futures-channel v0.3.34\n    Checking anstyle-parse v1.0.0\n    Checking futures-io v0.3.34\n    Checking colorchoice v1.0.5\n    Checking is_terminal_polyfill v1.70.2\n    Checking futures-task v0.3.34\n    Checking anstyle-query v1.1.5\n    Checking slab v0.4.12\n   Compiling getrandom v0.4.3\n    Checking anstyle v1.0.14\n    Checking anstream v1.0.0\n    Checking terminal_size v0.4.4\n    Checking aho-corasick v1.1.5\n    Checking errno v0.3.14\n    Checking clap_lex v1.1.1\n   Compiling heck v0.5.0\n   Compiling futures-macro v0.3.34\n    Checking regex-syntax v0.8.11\n    Checking futures-util v0.3.34\n    Checking cfg-if v1.0.5\n    Checking strsim v0.11.1\n    Checking clap_builder v4.6.7\n    Checking futures-executor v0.3.34\n    Checking regex-automata v0.4.18\n   Compiling clap_derive v4.6.7\n    Checking signal-hook-registry v1.4.8\n    Checking mio v1.2.4\n    Checking socket2 v0.6.5\n   Compiling sad v0.4.33 (/home/user/research-work/analyzers-rust/runs/https___github.com_ms-jpq_sad-F-9780/src)\n    Checking bytes v1.12.1\n    Checking clap v4.6.7\n    Checking regex v1.13.1\n    Checking tokio v1.54.1\n    Checking uuid v1.29.0\n    Checking futures v0.3.34\n    Checking which v8.0.6\n    Checking ansi_term v0.12.1\n    Checking shlex v2.0.1\n    Checking difflib v0.4.0\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.03s\n"
+  },
+  {
+   "step": "cargo-clippy",
+   "ran": true,
+   "rc": 101,
+   "seconds": 1.14,
+   "timed_out": false,
+   "stderr_tail": "   Compiling sad v0.4.33 (/home/user/research-work/analyzers-rust/runs/https___github.com_ms-jpq_sad-F-9780/src)\nerror: could not compile `sad` (bin \"sad\" test) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `sad` (bin \"sad\") due to 1 previous error\n"
+  },
+  {
+   "step": "frontend",
+   "rc": 0,
+   "stderr_tail": ""
+  },
+  {
+   "step": "engine",
+   "rc": 0,
+   "stderr_tail": "engine: site src/argparse.rs:20: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/displace.rs:7: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/fs_pipe.rs:1: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: site src/udiff.rs:27: AttributeError: 'Unit' object has no attribute 'pos_used'\nengine: 144 candidate facts -> 71 records (rust, level F)\n"
+  }
+ ]
+}

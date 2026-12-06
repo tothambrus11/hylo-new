@@ -1,0 +1,3 @@
+#!/bin/sh
+# Entry point of level P1 (same as ../analyze --level P1).
+exec "$(cd "$(dirname "$0")" && pwd)/../analyze" --level P1 "$@"

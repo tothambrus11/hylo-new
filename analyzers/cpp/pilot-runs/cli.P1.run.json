@@ -1,0 +1,45 @@
+{
+  "analyzer": {
+    "name": "cpp-frontend-p1",
+    "version": "0.1.0",
+    "level": "P1"
+  },
+  "repo": "https://github.com/daniele77/cli",
+  "commit": "249d2d6f57d3f5ad75bb866a29f9b9bef80304bf",
+  "level": "P1",
+  "start_time": "2026-12-06T02:17:03+00:00",
+  "tool_versions": {
+    "python": "3.13.18",
+    "tree-sitter": "0.27.0",
+    "tree-sitter-cpp": "0.23.4",
+    "libclang (python)": "18.1.1",
+    "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "clang-tidy": "Ubuntu LLVM version 18.1.3",
+    "cmake": "cmake version 3.28.3"
+  },
+  "network": {
+    "used": false,
+    "note": "no network access; no project code run"
+  },
+  "executed_project_code": false,
+  "engine": {
+    "returncode": 0,
+    "message": [
+      "engine: 482 candidate facts -> 425 records (cpp, level P1)"
+    ]
+  },
+  "end_time": "2026-12-06T02:17:04+00:00",
+  "wall_seconds": 0.48,
+  "cpu_seconds": 0.48,
+  "peak_memory_mb": 65.9,
+  "peak_memory_note": "max resident set size of this process and of its largest child (KB from getrusage / 1024)",
+  "files_seen": 75,
+  "files_analysed": 75,
+  "files_failed": 0,
+  "files_not_reached": 0,
+  "candidate_facts": 482,
+  "front_end_site_errors": 0,
+  "front_end_errors_sample": [],
+  "records": 425,
+  "work_dir": "/home/user/research-work/analyzers-cpp/pilot/w-cli-P1"
+}

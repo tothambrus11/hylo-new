@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Contract command line for the Swift analyzers (see README.md):
+#   analyze --level {P0|P1|P2|P3|F} --repo <checkout> --out <records.jsonl> --run-meta <run.json>
+# Uses $SWIFTFE_PYTHON (default: python3 of the venv in $SWIFTFE_VENV, else python3 on PATH).
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+py="${SWIFTFE_PYTHON:-}"
+if [ -z "$py" ]; then
+  if [ -n "${SWIFTFE_VENV:-}" ] && [ -x "$SWIFTFE_VENV/bin/python3" ]; then py="$SWIFTFE_VENV/bin/python3"; else py="python3"; fi
+fi
+export PYTHONPATH="$here:$here/../common${PYTHONPATH:+:$PYTHONPATH}"
+exec "$py" -m swiftfe.analyze "$@"

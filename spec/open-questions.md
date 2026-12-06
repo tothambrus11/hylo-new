@@ -1,4 +1,7 @@
-# Open questions for the measurement spec v0
+# Open questions for the measurement spec (v1)
+
+Updated for v1 (`CHANGELOG.md`). Q1–Q21 are from v0 (their v1 status follows the table);
+Q22–Q27 are new.
 
 The design decisions I am least sure of, the alternatives considered, and the pilot
 evidence that would settle each. Ordered by how much I expect them to move the headline
@@ -30,38 +33,49 @@ spec-versus-survey table in `survey/verification.md`, whose resolution is in §2
 | Q19 | Canonicalisation rules (R-CANON-0…15) that need local data flow (copy-then-sort fusion, lazy bindings, self-zip) | purely syntactic stage lists | P0/P1 proxies cannot apply the data-flow rules; their errors will concentrate there | Proxy error rates on the canonicalised idioms of the corpus (I13, I33, I39, I42, I63, I66, I73) |
 | Q20 | Anchor columns in UTF-8 bytes; anchor token = last data-flow stage, loop keyword, opening bracket, broadcast dot | first stage; statement start | Near-match rate between tools | The near-match diagnostic of schema §2.3 on the pilot; a rate above ~2% means anchors need redefinition |
 | Q21 | Conformance comparator ignores `form` of non-terminal stages and compares sources as a multiset; idioms without a prescribed construct compare only `kind_family` (or nothing) | stricter comparison | Lenient comparison may hide analyzer differences | Run the four analyzers on the corpus and inspect disagreements the comparator ignored |
+| Q22 | **Order axis (v1 O1–O7)**: positional element-wise outputs are order-free for all inputs (O2, J23); selection by count or from an end is `sequenced` even before an order-free terminal (O5, J24); access sites are `none` (O3, J22) | (a) a pure "visit order" notion (then `find`, `collect` would be order-free); (b) a pure "permutation of the source" notion (then positional maps, W14 v0, would be `sequenced`) | The blind labellers recorded `none` for I31/I66/I103 against the literal rule; agreement on `order` is the field most likely to stay low | Per-class agreement on `order` in the pilot, split by O-step; if O5 cases stay below ~0.8 agreement, report `order` with and without them |
+| Q23 | **`required_min` derivation (M1–M6)** with "semantic" versus "algorithmic" `exact` (J26) | keep the R-OP column as an independent authority (v0 engine) | Classification of a size need is the one non-syntactic step | Agreement on `required_min.size` in the pilot |
+| Q24 | Recursion idioms (`fold` for head ⊕ recursion) | `idiom` null for every recursion | Both labellers wrote `null` for I77 in v0, the engine and the expected record `fold` | Recursion sites are rare; check agreement once in the pilot |
+| Q25 | Inline generic lambdas take the stage's element class (J25) | apply R-CTX-GENERIC literally (class `unknown`, as both labellers did) | A labeller must know what the stage yields | Frequency of generic lambdas as stage arguments in C++ pilot repositories |
+| Q26 | Size-derived loop bounds that reach the end are end detection (R-LOOP-4, J27) | any bound other than the size makes a prefix (engine's v0 literal reading) | Requires reading arithmetic | Count of size-derived bounds in the pilot and agreement on `early_exit` for them |
+| Q27 | Language differences that come from the code, not the library (Julia I94 untyped accumulator; Rust/Julia `pop` returns the element) | normalise them away in the expected records | Cross-language comparisons will show them | Report them separately in cross-language tables |
 
-## 2. Resolution of the seventeen spec-versus-survey mismatches (`survey/verification.md`)
+**v1 status of Q1–Q21.** Unchanged and still open: Q1, Q3, Q4, Q5, Q6, Q7, Q8, Q10, Q11,
+Q13, Q14, Q15, Q16, Q17, Q18, Q20. Q2: `required_min` is now fully derived (Q23); `used`
+for library calls remains the weakest field. Q9: superseded by Q22 (order rewritten as
+O1–O7). Q12: R-PAR now applies to sinks too (A14); still a convention. Q19: the blind
+labellers applied the data-flow canonicalisations (I13, I42, I63, I73) without
+disagreement, so the risk is confined to P0/P1. Q21: the comparator's interpretations are
+now written into schema §8.
+
+## 2. Resolution of the seventeen spec-versus-survey mismatches (`survey/verification.md`, v0)
 
 | # | Resolution |
 |---|---|
-| S1 | **Changed.** `direction` now separates `reverse_only` (Julia `Iterators.reverse`, Flux `reverse_iterable`), `double_ended` (Rust `DoubleEndedIterator`, D bidirectional ranges) and `reverse_step` (C++, Swift, EoP, rs-stl), ordered `forward < reverse_only < double_ended < reverse_step` (schema §4.1); codebook R-DIR, R-RW-5/6, R-OP and every expected record updated (in-place reverse and the converging two-pointer require `double_ended`; reverse loops, `back`, `pop` and reversing a zip require `reverse_only`). |
-| S2 | **Changed.** `position: ordered` is defined as a traversal-consistent order; a default order counts as `equality` with a note (schema §4.1). Whether a separate value is needed is Q8. |
-| S3 | **Changed.** `passes` gained `restartable` between `single` and `multi` (schema §4.1, codebook R-PASS-2, R-RW-11); retraversal, `cycle`, `product` and `multi_use` now require `restartable`. |
-| S4 | **Changed.** `provided_traits.costs` records `linear_first`, `cached_first`, `linear_end`, `departure`; R-REQ-0 computes time with these costs (schema §4.2). |
-| S5 | **Changed.** Lazy stages carry `evaluation: recompute | memoize` (schema §3.1, §4.2). |
-| S6 | **Partly changed.** `element` gained `transient` (provided only; codebook R-ELEM-2 says when it satisfies `value`). Projections are kept out of v0 (Q14). |
-| S7 | **Changed.** `provided_traits.splittable: none | unbalanced | balanced`. Kept off the axes (Q15). |
-| S8 | **Changed.** `provided_traits.segmented` and `provided_traits.const_iterable`. |
-| S9 | **Changed.** `provided_traits.size_hint`; schema §4.1 notes that Rust `ExactSizeIterator` may lie and maps it to `exact` with basis `doc`. A size estimate is never required. |
-| S10 | **Changed.** `sorted_unique` removed from `order`; distinctness is `provided_traits.distinct`, so hash sets (distinct, unordered) are representable. |
-| S11 | **Changed.** The `filter_view` row now states both the C++20/23 rule and the current draft's P3725R3 note. |
-| S12 | **Kept, with evidence.** `Range<i32>` keeps `access: random`; I verified that `Range::nth` is O(1) by implementation (`Step::forward_checked`, `core/src/iter/range.rs:832-842, 1007` at rustc 1.97.0), while no complexity is documented, so the row now says `provided_basis.access = assumption`. |
-| S13 | **Changed.** `String.UTF8View` size is `finite` (documented O(n) contract), with the O(1) native implementation noted. |
-| S14 | **Changed.** The EoP paragraph now names D bidirectional ranges (double-ended consumption), rs-stl `ReorderableCollection`, Hylo `swap_at`, D `hasSwappableElements`, swift-collections `PermutableContainer` (swap-only), and D infinite random-access ranges (close to `IndexedIterator`). |
-| S15 | **Changed.** Schema §7.2 and codebook R-PROV-2 note the interior-mutability exception (rule tag `R-PROV-2-INTERIOR`). |
-| S16 | **Kept.** `StrideTo`/`StrideThrough` stay non-`Collection` (refuted survey claim R3). With the new `passes` value they are `restartable` by implementation (basis `assumption`), not `multi`. |
-| S17 | **Kept.** `stability` stays an axis with `provided_basis: doc` always (schema §4.1 now says so). |
+| S1 | **Changed.** `direction` separates `reverse_only` (Julia `Iterators.reverse`, Flux `reverse_iterable`), `double_ended` (Rust `DoubleEndedIterator`, D bidirectional ranges) and `reverse_step` (C++, Swift, EoP, rs-stl), ordered `forward < reverse_only < double_ended < reverse_step` (schema §4.1); codebook R-DIR, R-RW-5/6, R-OP and the expected records follow. |
+| S2 | **Changed.** `position: ordered` is a traversal-consistent order; a default order counts as `equality` with a note (Q8). |
+| S3 | **Changed.** `passes` gained `restartable` between `single` and `multi`. |
+| S4 | **Changed.** `provided_traits.costs` (`linear_first`, `cached_first`, `linear_end`, `departure`); R-REQ-0 uses these costs. |
+| S5 | **Changed.** Lazy stages carry `evaluation: recompute | memoize`. |
+| S6 | **Partly changed.** `element` gained `transient` (provided only, `R-ELEM-2`); projections deferred (Q14). |
+| S7 | **Changed.** `provided_traits.splittable`. |
+| S8 | **Changed.** `provided_traits.segmented`, `provided_traits.const_iterable`. |
+| S9 | **Changed.** `provided_traits.size_hint`; Rust `ExactSizeIterator` maps to `exact` with basis `doc`. |
+| S10 | **Changed.** `sorted_unique` removed; distinctness is `provided_traits.distinct`. |
+| S11 | **Changed.** The `filter_view` row states the C++20/23 rule and the draft's P3725R3 note. |
+| S12 | **Kept, with evidence.** `Range<i32>` access `random`: `Range::nth` is O(1) by implementation (`core/src/iter/range.rs:832-842, 1007`, rustc 1.97.0), undocumented, so basis `assumption`. |
+| S13 | **Changed.** `String.UTF8View` size `finite` (documented contract). |
+| S14 | **Changed.** EoP paragraph names D, rs-stl, Hylo and swift-collections precedents. |
+| S15 | **Changed.** Interior-mutability exception for `Clone` multipass (`R-PROV-2-INTERIOR`). |
+| S16 | **Kept.** Swift strides are `Sequence` only; `restartable` by implementation. |
+| S17 | **Kept.** `stability` is an axis with `provided_basis: doc` always. |
 
-Refuted survey claims (verification.md §0): no mapping table relies on R1 (the
-`cached_first` trait says copy behaviour of C++ complexity caches is unspecified), R2 (the
-Rust `Clone` exception is recorded), R3 (Swift strides are `Sequence` only) or R4 (LINQ is
-not in the tables).
+No mapping table relies on a refuted survey claim (verification.md §0, R1–R4).
 
 ## 3. What the conformance corpus could not settle
 
-- Expected records were written by me from the codebook; no second labeller has derived
-  them independently. The first inter-rater exercise should be the corpus itself.
-- Swift and Julia files were compile-checked (Swift: typecheck only; Julia: every idiom
-  executed once), but no analyzer exists yet, so the records' derivability has been
-  checked only by me and by the mechanical checks in `conformance/tools/gen_expected.py`.
+- v1 expected records have been checked by the engine (C++ and Rust, ideal facts) and by two
+  blind labellers (C++ and Julia). The Swift records have no independent check yet.
+- Five changed (record, language) pairs (I31 C++; I66 and I103 in C++ and Julia) follow the
+  literal order rule against both labellers (J24); the pilot must measure agreement on them
+  before the main study relies on O5.

@@ -1,0 +1,17 @@
+{
+  "table_version": "1-additions",
+  "written_by": "analyzers/cpp (C++ front-end team); merged by analyzers/common/engine/tables.py before the base entries",
+  "status_marks": {
+    "V-table": "verified while writing this table (source given)"
+  },
+  "collisions": [
+    {
+      "names": ["move", "forward"],
+      "rule": "R-EXCL-7",
+      "when": {"arity": 1, "qualifiers": ["std"]},
+      "status": "V-table",
+      "source": "libstdc++ 13 on the analysis machine: one-argument std::move(_Tp&&) and std::forward are casts, /usr/include/c++/13/bits/move.h:97 and :70; the algorithm std::move(_II, _II, _OI) of the operations table has three arguments, /usr/include/c++/13/bits/stl_algobase.h:657 ([utility.move] versus [alg.move])",
+      "reason": "one-argument std::move / std::forward is a cast, not the move algorithm; seen 20 times in daniele77/cli at P2 as op copy"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://example.invalid/research/spec/record.schema.json",
- "title": "Neutral traversal-site record, version 0 (see spec/schema.md)",
+ "title": "Neutral traversal-site record, version 1 (see spec/schema.md and spec/CHANGELOG.md)",
  "oneOf": [
   {
    "$ref": "#/$defs/site"
@@ -647,7 +647,10 @@
    ],
    "properties": {
     "schema_version": {
-     "const": "0"
+     "enum": [
+      "0",
+      "1"
+     ]
     },
     "record_type": {
      "const": "site"
@@ -934,6 +937,13 @@
     },
     "notes": {
      "type": "string"
+    },
+    "confidence": {
+     "enum": [
+      "high",
+      "medium",
+      "low"
+     ]
     }
    }
   },
@@ -954,7 +964,10 @@
    ],
    "properties": {
     "schema_version": {
-     "const": "0"
+     "enum": [
+      "0",
+      "1"
+     ]
     },
     "record_type": {
      "const": "instantiation"

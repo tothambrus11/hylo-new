@@ -1,4 +1,7 @@
-# Codebook v0: decision rules for traversal-site records
+# Codebook v1: decision rules for traversal-site records
+
+Version 1 (frozen for the pilot). Every change from v0 is listed, with its reason, in
+`CHANGELOG.md`; rule ids are unchanged unless the changelog says otherwise.
 
 Companion to `schema.md` (field definitions). Every rule has an id; records may list
 the ids they applied in `rules`. The rules are written so that a labeller with only
@@ -9,7 +12,12 @@ cannot be determined), and so that an analyzer at any level can implement them.
 the **baseline** `{passes: single, direction: forward, access: sequential, size: none,
 position: none, stability: none, mutation: [], element: value, order: none}`. Value
 names are unique across axes, so `Δ{multi, random, exact, sorted}` is unambiguous;
-`Δ{}` is the baseline.
+`Δ{}` is the baseline. **At most one value per axis** may appear (mutation flags
+excepted, which form a set): a stronger value implies the weaker ones on its axis, so
+`exact` already means the source is finite and `Δ{…, exact, finite, …}` is ill-formed
+(v0 wrote it in five places; `tools/gen_expected.py` now rejects it). A cell that adds
+values to a row (`+finite`, `+multi, equality`) replaces the row's value on that axis by
+the stronger of the two.
 
 Contents: §1 site units and canonical forms · §2 what is not a site · §3 context ·
 §4 required capability (definition, rewrites, axis rules, operation table, loop rules)
@@ -39,7 +47,12 @@ of the site (stages first, then `for_each`). Accesses in the body to a source *t
 the loop's induction variable(s) or iterator* belong to the loop site (index reads and
 writes, `*it`, `it->x`, `erase(it)`, `a[i+1]`), and appends to a sink whose appended
 value is computed from the loop's elements (`out.push(f(a[i]))`: the sink is a source of
-the loop site with role `sink`). All other accesses in the body are separate sites. A **loop nest** whose induction variables appear together in one
+the loop site with role `sink`). An access whose subscript uses an induction variable of a
+loop belongs to **that** loop's site, also when it is written after that loop has ended
+(insertion sort: `a[j] = key` after the inner loop uses the inner loop's `j`, so it belongs
+to the inner loop's site, and the outer loop's source is `input`). All other accesses in the
+body are separate sites, anchored per schema §2.2 (`[` for a subscript, the method or
+function name for a call such as `v.size()`). A **loop nest** whose induction variables appear together in one
 subscript of one source (`m[i, j]`, `a[i*ncols + j]`) is one site anchored at the
 outermost loop involved, with `nest_depth`; inner loops that do nothing else are
 absorbed. A nested subscript `a[i][j]` (array of arrays) is two sites: the outer loop
@@ -62,8 +75,22 @@ the site's raw view (`f(v.data(), v.size())`). Otherwise it is its own `access` 
 
 **R-UNIT-6 (results used later).** When a site produces a position that is later used to
 access or modify the source (`v.erase(it)`, `v.insert(i, x)`, `v[i]`), the later use is
-a separate `access` site; the requirement that the position stays meaningful is
-recorded on the producing site (`R-RESULT`).
+a separate `access` site. **Both sites carry the position requirement**, because each
+needs it on its own: the producing site gets `Δ{multi, equality}` because its result is
+retained and revisited (`R-RESULT`); the consuming site gets `Δ{multi, equality}` because it
+receives a position obtained elsewhere (`R-PASS-3`, `R-POS-1`, R-OP `insert`/`erase` "at a
+held position"). This is not double counting: the records are of two different sites.
+A position is *held* (comes from elsewhere) when it was produced by another site or an
+earlier statement; the current cursor of the loop that performs the mutation is not a held
+position (`R-STAB` covers whether it survives the mutation; W9).
+
+**R-UNIT-8 (position arithmetic inside a subscript).** A call that only computes a position
+of the same source from a start position and a count, and whose result is used only as the
+subscript of that source in the same expression (Julia `s[nextind(s, 0, k)]`, Swift
+`s[s.index(s.startIndex, offsetBy: k)]`, C++ `*std::next(v.begin(), k)`), is part of the
+access site: one `index_read` (or `index_write`) site anchored at the `[` (or the
+dereferenced call's name), whose jump is decided by `R-ACC-1` on the provided access. It is
+not a separate `nth` site.
 
 **R-UNIT-7 (one record).** One site produces exactly one `site` record, however many
 sources it has. Generic and macro-body sites produce one record per definition
@@ -79,14 +106,14 @@ sources it has. Generic and macro-body sites produce one record per definition
 | R-CANON-0 | identity adaptors (`view`: `iter()`, `iter_mut()`, `into_iter()`, `copied()`, `cloned()`, `chars()`/`bytes()` (they select the element unit), `.lazy`, `views::all`, `as_const`, `fuse`, `by_ref`, `views::common`) | removed from `stages` (kept in `native`); their effect on element unit or laziness is recorded in `structure` and `form` |
 | R-CANON-4 | lazy stage immediately followed by a materialising `collect` (`.map(f).collect()`, `Array(a.lazy.filter(p))`, `collect(Iterators.take(g, 10))`, `std::vector(r.begin(), r.end())` over a view), after R-CANON-0 | that stage with `form: eager`; the `collect` stage is dropped. If no other stage remains, the site is `collect` |
 | R-CANON-5 | copy-then-reorder: a local initialised by a whole copy or collection of X (copy constructor, `clone()`, `to_vec()`, `collect()`, `Array(X)`, `copy(X)`) whose next use is an in-place reordering (`sort`, `reverse`, `partition`, `dedup`, `shuffle`, `rotate`) | one site: the reordering op with `form: eager` and source X; anchor on the reordering call |
-| R-CANON-6 | composite library operations | `inner_product` → `zip, map, fold`; binary `transform_reduce` → `zip, map, fold`; unary `transform_reduce`, Julia `mapreduce`, `sum(f, v)`, `count(f, v)` stays `count` → `map, fold`; `adjacent_difference`, Julia `diff` → `window(k=2), map`; `adjacent_find` → `window(k=2), find`; Rust `extend` → `append` |
+| R-CANON-6 | composite library operations and element-wise operations over several sources | binary `std::transform`/`ranges::transform` (two input ranges) and a dotted broadcast or `map` over two or more non-scalar sources → `zip, map`; `inner_product` → `zip, map, fold`; binary `transform_reduce` → `zip, map, fold`; unary `transform_reduce`, Julia `mapreduce`, `sum(f, v)`, `count(f, v)` stays `count` → `map, fold`; `adjacent_difference`, Julia `diff` → `window(k=2), map`; `adjacent_find` → `window(k=2), find`; Rust `extend` → `append` |
 | R-CANON-7 | slices with constant bounds | constant offset from the front (`v[1..]`, `v[2:end]`, `dropFirst(1)`, `begin()+1`) → `drop` with `k: literal`; constant offset from the back (`v[..len-1]`, `v[1:end-1]`, `dropLast()`, `end()-1`) → `drop_last` with `k: literal`; whole-range stride (`v[1:2:end]`, `stride(from:0, to:n, by:2)` indexing) → `step`; any variable bound → `slice` |
 | R-CANON-8 | `a[i], a[j] = a[j], a[i]` (Julia/Swift tuple swap), `std::swap(a[i], a[j])`, `std::iter_swap` | `swap_elements` (one `access` site; anchor: the call name, or for the tuple form the first `[`) |
 | R-CANON-9 | Julia `view(v, r)`, `@view v[r]`, code under `@views` | `slice`/`drop`/`step` with `form: lazy`; `v[r]` without them: `form: eager` |
 | R-CANON-10 | flattening a literal list or tuple of sequences (`[a, b].joined()`, `Iterators.flatten((a, b))`, `vcat(a, b)`, `[a; b]`, `a + b` on Swift arrays) | `concat` with each listed sequence as a source |
 | R-CANON-11 | skipping absent values (`skipmissing(v)`, `v.iter().flatten()` over options, `compactMap { $0 }`, `views::filter(has_value) \| views::transform(deref)`, `filter_map(\|x\| x)`) | one `filter_map` stage |
 | R-CANON-13 | `filter(p)` immediately followed by `count()` / `.count` (`v.iter().filter(p).count()`, `a.filter(p).count`) | `count` with a predicate |
-| R-CANON-14 | `count`, `size`, `length`, `len`, `distance` without a predicate | `size` (an `access` site) if the source's provided size is `exact`, else `count` (a traversal); when the provided size is unknown, `size` with rule tag `R-CANON-14-GUESS` |
+| R-CANON-14 | `count`, `size`, `length`, `len`, `distance` with neither a predicate nor a value argument | `size` (an `access` site) if the source's provided size is `exact`, else `count` (a traversal); when the provided size is unknown, `size` with rule tag `R-CANON-14-GUESS`. Exception by meaning, not by idiom: Julia one-argument `count(itr)` counts the elements equal to `true` (an implicit predicate), so it is always `count` with a predicate, never `size` |
 | R-CANON-15 | insertion at the end (`v.insert(v.end(), b, e)`, `insert(v, lastindex(v)+1, x)`), Rust `extend`, `extend_from_slice`; flattening of a slice of slices (`vv.concat()`, `vv.join(sep)`), Julia `reduce(vcat, vv)`, `vcat(vv...)` | `append`; `flatten` (eager) |
 | R-CANON-12 | last-element subscripts (`v[end]`, `v[v.len()-1]`, `a[a.count-1]`, `*(v.end()-1)`, `last(v)`, `v.back()`, `v.last()`, `a.last`) | `back`; first element (`v[0]`, `v[begin]`, `first(v)`, `front()`) → `front` |
 
@@ -108,7 +135,12 @@ sources it has. Generic and macro-body sites produce one record per definition
 **R-SCOPE-TEXT.** String operations are sites (`structure.class = string`), flagged
 `context.text_op = true` when the operation is text-specific (search, split, trim,
 case mapping, `contains(substring)`), so that analyses can include or drop them.
-`std::string::find(c)` is a `find` over code units; `s.find("ab")` is `search_subseq`.
+`std::string::find(c)` is a `find` over code units; `s.find("ab")` is `search_subseq`. The
+choice is made from the **argument**: a single element (character literal, a variable of the
+element type, a predicate) gives `find`; a sequence (string literal, a variable of string
+type) gives `search_subseq`. Front ends must therefore report the argument's kind
+(literal kind or type). A `search_subseq` has two sources: the haystack and the pattern
+(also when the pattern is a literal), each with the R-OP row's requirement.
 
 ## 3. Context rules
 
@@ -172,7 +204,16 @@ true`). Then:
    `instantiation` record per distinct tuple of concrete type arguments they see, with
    the concrete `structure` and `provided`; labellers and P0–P2 do not.
 A Julia method with untyped arguments is a generic definition even if only one
-concrete type ever reaches it.
+concrete type ever reaches it. An **unconstrained** parameter (C++ template without a
+concept, Julia untyped argument) still gets `declared` (every axis `unknown`) and
+`declared_native: "unconstrained"` (v1; v0's expected records omitted `declared` there).
+**Inline generic lambdas are not generic definitions**: a lambda with `auto` parameters
+written as an argument of a library stage in the same expression (`views::transform([](auto
+c) { … })` over `views::chunk`) is instantiated only by that stage, so its parameter's type is
+the stage's element type: record the class that the stage yields (a chunk or window of a
+contiguous source: `slice_view`; schema §7.1 `std::ranges::subrange`) and
+`in_generic_definition: false`. A labeller who cannot tell records the class from the stage
+(R-OP `chunk`/`window` yield sub-ranges of their input).
 
 **R-SCOPE (escapes; fixed in `PLAN.md` D5).** Required capability is judged **within
 the enclosing function**. `escapes = true` when a value created by the site that still
@@ -185,7 +226,12 @@ languages are known) (`passed_unknown`). With `escapes = true`, every `required`
 vector of the site is a **lower bound**, and `consumption.mode` is `lazy_escape` (or
 `position` for an escaping position). Passing the *container itself* to another
 function after the site does not make the site escape: the callee's traversals are its
-own sites. Examples:
+own sites; likewise **returning or storing the container itself** (Julia `sort!(v)` and
+`push!(v, x)` return `v`; `return v`) is not an escape. Element references or pointers
+collected into a new container and returned (C++ I70 `std::vector<const int*>`) are not
+an escape either: they are recorded as `element: reference` (`R-ELEM`), not as escaping
+positions. A lazy site that escapes has `size: none` on its sources unless a stage of the
+site itself exhausts them (nothing in the site runs to the end; `R-SIZE-1`). Examples:
 - `return v.iter().map(f)` — escapes (`returned`), required = what `map` itself needs.
 - `let it = v.iter().filter(p); helper(it)` with `helper` a project function — escapes
   (`passed_unknown`). Same with `sum(it)`/`it.sum()` — does not escape.
@@ -228,13 +274,33 @@ labeller may not invent other algorithms. **If no rule covers a site, `required`
 §7).
 
 **R-REQ-MIN.** `required_min` is the weakest vector under which the operation is
-possible at all, ignoring time and memory: start from `required`, then set access to
-`sequential` unless it is `contiguous` from a raw view, direction to `forward`, size
-`exact` to `finite`, and passes to `single` (a re-traversal can be replaced by a buffer), except that passes stays `multi` when (a)
-mutation includes `swap` (a rearrangement: EoP §11 p.189, forward is "the weakest
-concept that allows rearrangements", S `survey/eop.md`), (b) the site writes at a
-position other than the one most recently read, or (c) position is `equality` or
-higher. Position, stability, mutation, element and order are unchanged.
+possible at all, ignoring time and memory. It is **derived from `required` by steps M1–M6
+for every site**, library calls included; the `required_min` column of the R-OP table is
+the result of this derivation for each row and is checked against it (v0 had a column
+that disagreed with the derivation in four rows; both are now the same):
+- **M1 access**: `sequential`, except `contiguous` when the site's op is `raw_view`.
+- **M2 direction**: `forward`.
+- **M3 size**: `exact` stays `exact` for `raw_view` (a pointer and length is handed out).
+  Otherwise `finite` stays `finite`. `exact` becomes `finite` when it is *semantic* (the
+  count is part of what the site computes: an `op: size` site, a size absorbed into an index
+  or offset by `R-UNIT-5` such as `c[c.size()/2]`) or when the site is exhaustive (no early
+  exit, not an access site, not a lazy escape, not a sink); otherwise (an *algorithmic*
+  `exact`, needed only for the conventional algorithm's speed: binary search, R-PAR
+  splitting of a sink, reversing a zip under early exit) it becomes `none`.
+- **M4 passes**: `multi` if the site rearranges elements in place (op `sort`, `partition`,
+  `rotate`, `reverse`, `shuffle`, `select`, `heap` with form `in_place`), or mutation
+  includes `swap`, or position is `equality` or higher (EoP §11 p.189: forward is "the
+  weakest concept that allows rearrangements", S `survey/eop.md`). Otherwise, if the site
+  writes at a position other than the one most recently read (write-behind, two-cursor
+  compaction, insertion-sort shifting), passes keeps its `required` value (`restartable` or
+  `multi`). Otherwise `single` (a re-traversal can be replaced by a buffer).
+- **M5 mutation**: for an in-place rearrangement, `assign` becomes `swap` (a rearrangement
+  is possible with exchanges only); other flags unchanged.
+- **M6** position, stability, element and order are unchanged.
+Because M4 can raise `passes` to `multi` where `required` used `double_ended` with
+`single` (in-place reverse), `required_min` is not always below `required` on every axis:
+the two are alternative minimal points of the lattice (`R-DISJ`), and `required_min` is
+never stronger on the axes other than passes.
 
 **R-USED.** `used` records what the code exercises: for loops, integer indexing of a
 source is `random` (the language's subscript is a jump), `p[k]`/`p + k` on iterators
@@ -337,8 +403,9 @@ substitutions may be assumed. Each preserves time and memory.
 1. `equality` if the site produces, retains, returns or receives a position that
    outlives one step: a `position` result (`R-RESULT`), a position stored in a variable
    and used after further traversal, an iterator received from another site, an
-   insertion/erasure at a held position; or compares two positions for equality other
-   than with the end.
+   insertion/erasure at a held position (a position produced by another site or an earlier
+   statement; not the current cursor of the loop performing the mutation, `R-UNIT-6`);
+   or compares two positions for equality other than with the end.
 2. `ordered` if the site compares two positions of the same source by order (`<`, `min`,
    sorting positions, storing them in an ordered container) **and** the site does not
    also require `random` (random access provides distance, hence order). Comparisons of
@@ -375,29 +442,59 @@ returned (`T&`, `&T`, `T*`), compared by address. Otherwise `value`. Never `prox
 uses each element only within the step that read it, or copies it (copyable type);
 record `R-ELEM-2` in `rules` when relying on the copy.
 
-**R-ORDER (order).**
-1. `sequenced` if the observable result would change were the source to enumerate the
-   same elements in a different order: `collect` into an order-preserving container;
-   `find` (first match), `find_last`, `scan`, `zip` and `compare` (each input),
-   `enumerate`, `take`/`drop`/`window`/`chunk`/`group`/`dedup` (adjacent), in-place
-   `reverse`/`rotate`, `concat`, `for_each` and loops (default, see 3), appending to an
-   output in order. Writing an output at the position just read (`out[i] = f(a[i])`,
-   in-place `map`, parallel `transform`) does not depend on the visiting order.
-2. `fold` and `min_max`: `none` if the operation is commutative and associative on the
-   element type and the result cannot reveal which element was chosen: `+`, `*`, `min`,
-   `max`, `&`, `|`, `^`, `&&`, `||` on built-in integer and boolean types; set insertion;
-   counting; `std::reduce`/`transform_reduce` (order unspecified by contract). Otherwise
-   (floating point, user closures, string concatenation, `min_by_key`/`max(by:)` with a
-   key where equal keys can tie, a position result) `sequenced`.
-3. Loops are `sequenced` unless the body consists only of order-insensitive updates:
-   updates of integer/boolean accumulators by the operators of R-ORDER-2, counters,
-   insertion into a hash set, a flag set to a constant followed by `break`, positional
-   writes `out[i] = f(a[i])`, conditional erasure of the current element (retain-like).
-4. `sorted` for `binary_search`, `merge` (sorted merge and sorted set algebra), and the
-   recognised `binary_search` loop idiom. Preconditions of other hand-written
-   algorithms (two-pointer sum on sorted input) are **not** recorded (§7, J12).
-5. In-place `sort`, `retain`, `partition` (unstable), `set_algebra`, `count`, `contains`,
-   `any_all`: `none`. Stable sort/partition with a key or comparator: `sequenced`.
+**R-ORDER (order).** Decide each input source's `order` by the first of these steps that
+applies (v1 rewrote this rule into ordered steps; the definition behind it is R-REQ-0: would
+the values the site returns or writes change if the source enumerated the same elements in
+another order).
+- **O1 sorted**: `binary_search`, `merge` (sorted merge and sorted set algebra), and the
+  recognised `binary_search` loop idiom. Preconditions of other hand-written algorithms
+  (two-pointer sum on sorted input) are **not** recorded (§7, J12).
+- **O2 positional element-wise output → none.** If every value the site writes goes to the
+  position of the input element(s) it was computed from — `out[i] = f(a[i], b[i])` with one
+  index, an in-place `map`, a binary `transform` writing back into one of its inputs, a
+  dotted broadcast, a for-each over a `zip` writing through one zipped element, a parallel
+  `transform` — every input of that computation is `none`, zip and broadcast partners
+  included: each output position depends only on the inputs at the same position. (W14
+  follows this step; v0's W14 said `sequenced`.)
+- **O3 access sites → none.** `index_read`, `index_write`, `front`, `back`, `size`,
+  `is_empty`, `raw_view`, `swap_elements`, `insert`, `erase`, `append` address one position
+  or the whole container and carry `none`; the order of the container is not a traversal
+  property (convention, §7 J22).
+- **O4 sequenced** if the result's own order is observable and follows the source:
+  `collect` and any eager stage whose output is the site's result (materialised into an
+  order-preserving container), appending to an output in order, `scan`, in-place `reverse`
+  and `rotate`, `for_each` and loop bodies (but see O6), `concat`.
+- **O5 sequenced** if which elements contribute, or how they are paired, depends on their
+  place in the enumeration: `find` (first match), `find_last`; selection by count or from an
+  end — `take`, `drop`, `drop_last`, `step`, `slice`, `nth`, `window`, `chunk`, `group`,
+  adjacent `dedup`, `take_while`, `drop_while` — even when the terminal is order-free
+  (`drop(1), drop_last(1), fold(+)` sums a different multiset if the order differs; I66);
+  pairing by enumeration — `zip`, `compare`, `enumerate` — when O2 does not apply (I26).
+  Value-based selection (`filter`, `filter_map`) does not by itself make a site sequenced.
+- **O6 order-free terminals and loop bodies → none**, when nothing in O4/O5 applies:
+  - `fold` and `min_max` whose operation is commutative and associative on the element type
+    and cannot reveal which element was chosen: `+`, `*`, `min`, `max`, `&`, `|`, `^`, `&&`,
+    `||` on built-in integer and boolean types; set insertion; counting;
+    `std::reduce`/`transform_reduce` (order unspecified by contract). Floating point, user
+    closures, string concatenation, `min_by_key`/`max(by:)` with a key where equal keys can
+    tie, and position results are `sequenced`. **If the accumulator's or element's type is
+    not shown to be a built-in integer or boolean type** (unknown element type in a generic
+    or macro body, at P0/P1, or for a labeller), record `sequenced` — for library folds and
+    loops alike (v0 left library folds undecided; the engine wrote `unknown`). Types visible
+    in the definition decide: C++ `int s += x` converts to `int` and is order-free; Julia
+    `s = 0; s += x` with `x` of unknown type is `sequenced` (I94; codebook §8).
+  - loops whose body consists only of order-insensitive updates: updates of integer/boolean
+    accumulators by the operators above, counters, insertion into a hash set, a flag set to
+    a constant followed by `break`, positional writes (O2), conditional erasure of the
+    current element (retain-like), **and inner loops whose own body satisfies this list
+    recursively** (v1: the outer loops of I56 and I109 are order-free).
+  - in-place `sort`, `retain`, `partition` (unstable), `set_algebra`, `count`, `contains`,
+    `any_all`. Stable sort/partition with a key or comparator: `sequenced`.
+- **O7 otherwise** `sequenced` for loops; for library rows the row's own entry.
+v0 rule numbers still used elsewhere map as follows: R-ORDER-1 → O4/O5, R-ORDER-2 → O6
+(first item), R-ORDER-3 → O6 (second item), R-ORDER-4 → O1, R-ORDER-5 → O6 (third item).
+An eager stage whose output is consumed inside the same site does not by itself add
+`sequenced` (its intermediate is not observable); the downstream stages decide (`R-PROP`).
 
 **R-RESULT (results).** A result that is a position (iterator, index, `String.Index`,
 byte offset, `findfirst` result) is `consumption: position` if it is used to access,
@@ -411,10 +508,14 @@ element result (`scalar`, no position requirement).
 **R-EXIT (early exit).** `data` if the traversal can stop because of element values
 (`break`/`return`/`throw` under a condition depending on elements, `?` in a loop or
 `try_fold`, short-circuiting `find`/`any_all`/`contains`/`compare`/`take_while`/
-`is_sorted`); `count` if it can stop after a number of elements not equal to the source's
+`is_sorted`, **every `binary_search`** (library or idiom: it stops when the bisection,
+driven by element comparisons, ends), and a sorted `merge` intersection, which stops when
+whichever input the data exhausts first ends); `count` if it can stop after a number of elements not equal to the source's
 length (`take(k)`, a loop bound `i < k` that is not the source's size, `zip` with a partner
-known to be shorter or longer, e.g. provided `infinite`); `data_and_count` if both; `none`
-otherwise (a `zip` of inputs not known to differ in length is `none`). The early exit is a
+known to be shorter or longer, e.g. provided `infinite`; a `slice` whose upper bound is a
+variable); `data_and_count` if both; `none` otherwise (a `zip` of inputs not known to differ
+in length is `none`; a constant `drop_last` is `none`, `R-RW-12`). **Access sites** (kind
+`access`) always have `early_exit: none`. The early exit is a
 property of the whole site; per-source finiteness follows `R-SIZE` and `R-ZIP-FIN`.
 
 **R-ZIP-FIN (lockstep inputs).** In a lockstep traversal of several inputs (`zip`,
@@ -436,9 +537,16 @@ every input (the ends must be aligned by count; Rust requires `ExactSizeIterator
 input, with these changes: `filter`/`filter_map`/`take_while`/`drop_while`/`flatten` turn a
 downstream `random` into `sequential` plus `multi` on their input only if the downstream
 use visits elements more than once (they cannot be indexed); `take(k)` adds an early exit;
-`enumerate` adds nothing; `zip` follows `R-ZIP-FIN`/`R-ZIP-REV`. An eager stage
-(`form: eager`) stops propagation: what the downstream does with the materialised
-container is a separate site.
+`enumerate` adds nothing; `zip` follows `R-ZIP-FIN`/`R-ZIP-REV`. **Eager stages inside a
+site** (v1, replaces v0's sentence that contradicted R-UNIT-1): one expression is one site
+(R-UNIT-1), and an eager stage that is not the site's last stage materialises an
+intermediate that the downstream stages consume. The materialised copy satisfies the
+downstream's capability needs (indexing, reversal, multiple passes), so those are **not**
+propagated to the eager stage's input; only the downstream's order dependence (`R-ORDER`)
+is, because the copy keeps the source order. The eager stage itself contributes `finite`
+(it materialises everything) and its own row's requirements. Example: Julia
+`sum(v[1:2:end])` = `step` (eager), `fold`: `v` gets `Δ{finite, sequenced}` (step selects by
+count, O5), the same as C++ `fold_left(v | views::stride(2))`.
 
 **R-DISJ (incomparable alternatives).** When two incomparable vectors both meet
 `R-REQ-0` (drop the last k: `exact` size or `reverse_only`; in-place partition:
@@ -446,17 +554,21 @@ container is a separate site.
 baseline; on a tie, the one that is lower on `direction`. The `R-OP` table already
 applies this rule; its choices are marked "(R-DISJ)".
 
-**R-PAR (parallel execution).** Inputs of a parallel site (C++ execution policies other
-than `seq`, `Threads.@threads`, rayon `par_iter`, `DispatchQueue.concurrentPerform`)
-get `Δ{multi, random, exact}` in addition to what the operation needs: worst-case
+**R-PAR (parallel execution).** **Every source** of a parallel site, sinks included (each
+worker must jump to its part of the output as well as of the input) (C++ execution
+policies other than `seq`, `Threads.@threads`, rayon `par_iter`,
+`DispatchQueue.concurrentPerform`) gets `Δ{multi, random, exact}` in addition to what the
+operation needs (v0 said "inputs"; the expected records already applied it to sinks): worst-case
 parallel time (span) is taken as the time resource, and splitting into balanced parts in
 O(1) needs offset and size. (Judgement, §7 J10: C++ parallel algorithms accept forward
 iterators; EoP `reduce_balanced` is single pass.)
 
 ### 4.4 Operation table (`R-OP`)
 
-Required vector for the principal input (Δ notation; `+fin` = add `finite` when the
-operation is exhaustive under `R-SIZE`). "EoP" cites the algorithm-to-weakest-concept
+Required vector for the principal input (Δ notation, one value per axis; `+finite` = add
+`finite` when the operation is exhaustive under `R-SIZE`). The `required_min` column is the
+result of `R-REQ-MIN` (M1–M6) applied to the `required` column; "same" means identical.
+Order entries are those of `R-ORDER` (O1–O7). "EoP" cites the algorithm-to-weakest-concept
 table in `survey/eop.md` (S; page numbers of the EoP authors' edition). `used` is what
 the named implementations use on a vector/array input.
 
@@ -469,23 +581,23 @@ the named implementations use on a vector/array input.
 | `find` (position result, `R-RESULT`) | `Δ{multi, equality, sequenced}` | same | sequential | |
 | `find_last` | `Δ{finite, sequenced}` (R-RW-13); position result: `+multi, equality` | same | C++ `find_end`/reverse iterators, Rust `rposition`: double_ended | EoP backward search is `BidirectionalIterator`, but its worst case equals the forward scan |
 | `min_max` | `Δ{finite}` + `sequenced` per R-ORDER-2 | same | sequential | |
-| `compare` | each input `Δ{sequenced}`; `ends_with`: each `Δ{reverse_only, finite, sequenced}` | `Δ{sequenced}` | sequential | EoP pairwise compare: `Iterator` |
+| `compare` | each input `Δ{sequenced}`; `ends_with`: each `Δ{reverse_only, finite, sequenced}` | `Δ{sequenced}`; `ends_with`: `Δ{finite, sequenced}` | sequential | EoP pairwise compare: `Iterator` |
 | `search_subseq` | haystack and pattern `Δ{multi, sequenced}` | `Δ{sequenced}` (buffer) | C++ `std::search`: forward; Rust `str::find`: two-way (random on bytes) | judgement J8 |
 | `is_sorted` | `Δ{sequenced}` | same | sequential | EoP adjacent compare copies the previous value: `Iterator` |
-| `nth`, `index_read`, `index_write` (variable k) | `random` iff provided random (R-ACC), else `Δ{}`; write adds `assign` | `Δ{}` | random | |
+| `nth`, `index_read`, `index_write` (variable k) | `random` iff provided random (R-ACC), else `Δ{}`; write adds `assign`; an absorbed size (`c[c.size()/2]`) adds `exact` | `Δ{}`; absorbed size: `Δ{finite}` (semantic `exact`, M3) | random | order `none` (O3) |
 | `index_read`, `front` (constant k) | `Δ{}` | same | random | |
 | `back` | `Δ{reverse_only, finite}` (R-DISJ over `exact`+`random`) | `Δ{finite}` | random | |
-| `slice` (variable bounds) | `random` iff provided random (R-ACC), else `Δ{}`; followed by the consumer's needs | `Δ{}` | random | |
+| `slice` (variable bounds) | `random` iff provided random (R-ACC), else `Δ{}`; `sequenced` (O5); followed by the consumer's needs; `early_exit: count` when the upper bound is variable | `Δ{sequenced}` | random | |
 | `size` | `Δ{exact}` | `Δ{finite}` | exact | |
 | `is_empty` | `Δ{}` | same | | |
 | `raw_view` | `Δ{contiguous, exact, reference}` | same | contiguous | |
 | `map`, `filter`, `filter_map`, `inspect`, `view`, `enumerate`, `take`, `take_while`, `drop` (constant), `drop_while`, `intersperse`, `split` (lazy) | `Δ{}` + propagation (R-PROP) | same | sequential | |
-| any of the above with `form: eager` | `Δ{finite, sequenced}` (into hash containers: no `sequenced`) | same | sequential | |
+| any of the above with `form: eager` | `+finite` only if exhaustive (an eager `take(k)` over an infinite source stays `size: none`, I30); `+sequenced` if the eager output is the site's result and is order-preserving (O4; into hash containers: no `sequenced`); an eager intermediate consumed inside the site follows `R-PROP` | same | sequential | |
 | `map` (`in_place`) | `Δ{finite, assign}` | `Δ{finite, assign}` | sequential | |
 | `drop` (variable k), `step` (variable stride) | R-ACC | `Δ{}` | random | |
 | `drop_last` (constant k) | `Δ{}` (R-RW-12) | same | Rust/Swift/Julia slicing: random | |
 | `drop_last` (variable k) | `Δ{reverse_only, finite}` (R-DISJ) | `Δ{finite}` | | |
-| `step` (constant) | `Δ{}` | same | random on arrays | |
+| `step` (constant) | `Δ{sequenced}` (O5) | same | random on arrays | |
 | `chunk`, `group` | `Δ{sequenced}` if each chunk/group is consumed once, in order, element by element or materialised; `Δ{multi, sequenced}` if a chunk is retained, measured, indexed or traversed twice | `Δ{sequenced}` | Rust `chunks`, Julia `Iterators.partition`: random (slices/views) | judgement J5 |
 | `window` | constant k: `Δ{sequenced}` (R-RW-7); variable k: `Δ{multi, sequenced}`; window passed on as a slice: `+contiguous` | `Δ{sequenced}` | Rust `windows`: contiguous | EoP adjacent compare (no copy) is forward |
 | `flatten`, `flat_map` | outer `Δ{}` + propagation; `inner_required` `Δ{}` (+`finite` if exhaustive) | same | | |
@@ -509,14 +621,14 @@ the named implementations use on a vector/array input.
 | `reverse` (`eager`) | `Δ{finite, sequenced}` (R-RW-10) | same | | |
 | `rotate` (`in_place`) | `Δ{multi, finite, swap, sequenced}` | same | C++ `std::rotate` dispatches on category (forward/bidirectional/random); Rust `rotate_left`, Julia `circshift!`: random | EoP rotate forward 3(n − gcd) assignments, O(n), O(1) (p.177-186, Table 10.1) |
 | `partition` (`in_place`, unstable) | `Δ{multi, finite, swap}` (R-DISJ over `double_ended`) | same | C++ `std::partition`: bidirectional when available; Swift `partition(by:)`: bidirectional | EoP `partition_semistable` forward (p.190-191); `partition_bidirectional` fewer assignments (p.191-192) |
-| `partition` (`in_place`, stable) | `Δ{multi, finite, assign, sequenced}` | same | C++ `stable_partition` (buffer) | EoP `partition_stable_with_buffer` forward + buffer (p.193-195) |
+| `partition` (`in_place`, stable) | `Δ{multi, finite, assign, sequenced}` | `Δ{multi, finite, swap, sequenced}` (M5) | C++ `stable_partition` (buffer) | EoP `partition_stable_with_buffer` forward + buffer (p.193-195) |
 | `partition` (`eager`, two outputs) | `Δ{finite, sequenced}` | same | | EoP `partition_copy`: `Iterator` |
-| `sort` (`in_place`), implementation with O(log n) or O(1) auxiliary memory (C++ `std::sort`, Rust `sort_unstable*`, `select_nth_unstable`) | `Δ{multi, reverse_step, random, exact, finite, swap}` | `Δ{multi, finite, swap}` | random | judgement J7: EoP has no forward-iterator unstable sort with these bounds; the conventional introsort is assumed |
-| `sort` (`in_place`), implementation with an O(n) buffer (C++ `stable_sort`, `list::sort` (relinks: `structural`), Rust `sort*` (stable), Swift `sort()` (stable; uses a buffer, V `Sort.swift`), Julia `sort!` default (stable `DEFAULT_STABLE`, scratch space, V `base/sort.jl:1563`)) | `Δ{multi, finite, assign}` + `sequenced` if `key`/comparator given | `Δ{multi, finite, swap}` | random (contiguous for Rust/Swift) | EoP `sort_n_with_buffer`: forward + buffer, "the weakest concept that allows rearrangements" (§11 p.189, p.199-205) |
+| `sort` (`in_place`), implementation with O(log n) or O(1) auxiliary memory (C++ `std::sort`, Rust `sort_unstable*`, `select_nth_unstable`) | `Δ{multi, reverse_step, random, exact, swap}` | `Δ{multi, finite, swap}` | random | judgement J7: EoP has no forward-iterator unstable sort with these bounds; the conventional introsort is assumed |
+| `sort` (`in_place`), implementation with an O(n) buffer (C++ `stable_sort`, `list::sort` (relinks: `structural`), Rust `sort*` (stable), Swift `sort()` (stable; uses a buffer, V `Sort.swift`), Julia `sort!` default (stable `DEFAULT_STABLE`, scratch space, V `base/sort.jl:1563`)) | `Δ{multi, finite, assign}` + `sequenced` if `key`/comparator given | `Δ{multi, finite, swap}` + `sequenced` if `key`/comparator given (M5, M6) | random (contiguous for Rust/Swift) | EoP `sort_n_with_buffer`: forward + buffer, "the weakest concept that allows rearrangements" (§11 p.189, p.199-205) |
 | `sort` (`eager`: `sorted()`, Julia `sort(v)`, itertools `sorted`, R-CANON-5) | `Δ{finite}` + `sequenced` if stable with key | same | | R-RW-10 |
 | `select` (`eager`: top-k into new storage) | `Δ{finite}` | same | | |
-| `shuffle`, `heap` | `Δ{multi, random, exact, finite, swap}` | `Δ{multi, finite, swap}` | random | |
-| `binary_search` | `Δ{multi, random, exact, sorted}` if provided random, else `Δ{sorted}` (a forward scan matches the O(n) steps; plus `multi, equality` for a position result); direction `forward` | `Δ{sorted}` | random | EoP bisection is `ForwardIterator` with O(log n) predicate calls and up to n successors (p.104-107); O(log n) time needs `IndexedIterator` = `random` + `forward` (p.107) |
+| `shuffle`, `heap` | `Δ{multi, random, exact, swap}` | `Δ{multi, finite, swap}` | random | |
+| `binary_search` | `Δ{multi, random, exact, sorted}` if provided random, else `Δ{sorted}` (a forward scan matches the O(n) steps; plus `multi, equality` for a position result); direction `forward`; `early_exit: data` | `Δ{sorted}` (algorithmic `exact`, M3); position result: `Δ{multi, equality, sorted}` | random | EoP bisection is `ForwardIterator` with O(log n) predicate calls and up to n successors (p.104-107); O(log n) time needs `IndexedIterator` = `random` + `forward` (p.107) |
 | `merge` | each input `Δ{sorted}`; union/merge exhaustive: `+finite`; intersection: R-ZIP-FIN | same | sequential | EoP merge copy: `Iterator` |
 | `set_algebra` | each input `Δ{finite}` | same | | |
 
@@ -553,9 +665,16 @@ decide access and direction; (c) decides position (`R-POS`) unless covered by
 `R-RW-7` (buffer), not jumps; record `window` semantics in `access_pattern` only.
 
 **R-LOOP-4 (bounds).** A bound equal to the source's size (`i < v.size()`, `0..v.len()`,
-`1:length(v)`, `eachindex(v)`, `a.indices`) is `R-RW-3`. A bound that is a different
-expression makes the traversal a prefix (`early_exit: count` unless the bound is the size
-of another lockstep source). A bound re-evaluated each iteration while the body changes
+`1:length(v)`, `eachindex(v)`, `a.indices`, `axes(A, d)`) is `R-RW-3`. **A bound derived from
+the source's size** — an expression that contains a size query of the source, directly or
+through a local variable assigned from such an expression (`rows = a.size() / cols`,
+`n - 1`, `length(v) ÷ 2`) — is also `R-RW-3` when the loop (or loop nest) visits positions
+up to the end of the source (v1; resolves R-LOOP-2 against R-LOOP-4 for I57/I58:
+`early_exit: none`, `finite`); when it visits only part (`for i in 0..len/2` reading
+`a[i]`), it is a prefix (`early_exit: count`). Any other bound expression makes the
+traversal a prefix (`early_exit: count` unless the bound is the size of another lockstep
+source). A loop over a reversed index range (`reverse(eachindex(a))`, `a.indices.reversed()`,
+`(0..n).rev()`) is the shape of the index sequence (`R-RW-5`), not a `reverse` stage. A bound re-evaluated each iteration while the body changes
 the source's size makes the site traverse a changing sequence: record the body's
 mutation (`append`/`structural`) and decide passes from the remaining rules.
 
@@ -569,7 +688,9 @@ index is a lockstep input (`R-RW-1`, `R-ZIP-FIN`).
 
 **R-IDIOM (loop idiom).** Set `idiom` only when the loop matches one of these
 signatures exactly; else `null`: `fold` (one accumulator updated with each element by a
-binary operation, nothing else), `count` (a counter incremented under a condition),
+binary operation, nothing else), `count` (a counter incremented by a constant, under a
+condition or unconditionally, and nothing else in the body except advancing the cursor;
+v1: v0 said "under a condition", which contradicted I65),
 `find` (early exit that returns or stores the element or position), `any_all` (a boolean
 set to a constant then `break`/`return`), `min_max` (compare-and-replace of a scalar),
 `map` (`out[i] = f(a[i])` or `push(out, f(x))` for every element), `filter`
@@ -577,7 +698,11 @@ set to a constant then `break`/`return`), `min_max` (compare-and-replace of a sc
 comparison with early `false`), `binary_search` (`lo`, `hi`, `mid = lo + (hi-lo)/2` or
 `(lo+hi)/2`, one of `lo`/`hi` set to `mid`±1 each iteration), `fill` (assign one value to
 every element). The idiom does not change `required`, except `binary_search`, which
-takes the `R-OP` row (including `sorted`).
+takes the `R-OP` row (including `sorted`). **Recursion sites** use the same list read on
+the recursive structure: `fold` when the function combines the head (or a constant number
+of end elements) with the recursive result on the rest by a binary operation (`s[0] +
+f(&s[1..])`); `null` for split recursion (`max(f(l), f(r))`) and anything else. A recursion
+site has one stage, `for_each` with form `terminal`.
 
 **R-REC (structural recursion).** A function with a sequence parameter `s` that calls
 itself with an argument derived from `s` is one site (kind `recursion`, anchored at the
@@ -704,8 +829,9 @@ structural, sequenced}`. Index version with `i += 2` after `insert(i, x)` → st
 arithmetic → separate `size` site `Δ{exact}` (`R-UNIT-5`).
 
 **W11 Sort and sorted copy.** `std::sort(v.begin(), v.end())` → `Δ{multi, reverse_step,
-random, exact, finite, swap}`. Rust `v.sort()` (stable, buffer) on integers → `Δ{multi,
-finite, assign}`. `let mut w = v.clone(); w.sort_unstable();` → R-CANON-5: one site,
+random, exact, swap}`, `required_min` `Δ{multi, finite, swap}`. Rust `v.sort()` (stable,
+buffer) on integers → `Δ{multi, finite, assign}`, `required_min` `Δ{multi, finite, swap}`
+(M5). `let mut w = v.clone(); w.sort_unstable();` → R-CANON-5: one site,
 `sort` eager, source `v`: `Δ{finite}`. Swift `a.sorted()` and Julia `sort(v)` → same.
 
 **W12 Reverse.** In place → `Δ{double_ended, finite, swap, sequenced}` (`required_min`
@@ -721,13 +847,14 @@ surprise 6, S); a Swift `String` provides neither (it is not a `MutableCollectio
 **W14 Length before or after the traversal.** `n = len(a); for i in 0..n { s += a[i] }`
 → `R-UNIT-5`: the size is a loop bound, absorbed, no `exact`. `s = sum(a); avg = s /
 len(a)` → two sites: `fold` `Δ{finite}`, and `size` `Δ{exact}`. `out = zeros(len(a));
-for i in eachindex(a) out[i] = f(a[i]) end` → `size` site `Δ{exact}` plus the loop site
-(`a`: `Δ{finite, sequenced}`; `out` sink `Δ{assign}`).
+for i in eachindex(a) out[i] = f(a[i]) end` → `size` site `Δ{exact}` (`required_min`
+`Δ{finite}`) plus the loop site (`a`: `Δ{finite}` — positional write, R-ORDER O2; v0 wrote
+`sequenced` here, contradicting its own rules; `out` sink `Δ{assign}`).
 
 **W15 Zip with different capabilities.** `v.iter().zip(1..).collect()` → `zip` +
 `collect` (R-CANON-4 makes zip eager): `v` `Δ{finite, sequenced}`, `1..` (provided
 infinite) `Δ{sequenced}` (R-ZIP-FIN). `a.iter().zip(b).rev()` → R-ZIP-REV: both
-`Δ{reverse_only, exact, finite, sequenced}`.
+`Δ{reverse_only, exact, sequenced}`.
 
 **W16 Lazy pipeline indexed or iterated twice.** `auto t = v | views::transform(f);
 return t[k];` → R-UNIT-2 (one use), stages `map, index_read`, `Δ{random}` (provided
@@ -758,12 +885,13 @@ f(T& xs) { std::sort(xs.begin(), xs.end()); }` uninstantiated → same, with the
 ## 6. Labelling without a compiler
 
 A labeller reads only the file (and may open other files of the same repository by
-name, but runs nothing). Rules:
+name, but runs nothing). Labeller records use `analyzer.level: L`; their `resolution`
+values are `L` or `unknown` only. Rules:
 
 | Field | Record when the type or definition cannot be determined from what was read |
 |---|---|
 | anchor, kind, kind_family | always determinable (syntax) |
-| stages[].op | from the name and call shape; if the receiver is not shown to be a sequence (declared, constructed, iterated or indexed in the file), the candidate is **not a site** (R-EXCL-7) |
+| stages[].op | from the name and call shape; if the receiver is not shown to be a sequence (declared, constructed, iterated or indexed in the file), the candidate is **not a site** (R-EXCL-7). This rule is for labellers only: analyzers at P0/P1 (which never see types) keep a candidate unless a collision is *confirmed* by their facts (a known non-sequence or associative receiver, scalar arguments to `min`/`max`); the precision cost is measured, not avoided |
 | sources[].structure.class | from a visible declaration, constructor, literal or library return type (P2 table); else `unknown` |
 | provided, provided_basis | from the class via `schema.md` §7; if the class is `unknown`, every axis `unknown` |
 | provided_traits | from the per-type tables when the type is known; otherwise omit the field |
@@ -819,6 +947,12 @@ be sampled deliberately in the pilot.
 | J19 | Results that are keys of a map (Julia `findfirst` on a `Dict` returns a key; C++/Rust return `it->first`/`k`) | R-RESULT | keys are lookup values, not positions, so `scalar`; Julia treats them as indices |
 | J20 | `restartable` versus `multi` when an inner loop starts at a position computed by the outer loop (insertion sort) | R-RW-11 | rests on worst-case time; under expected-case time the record would be `multi` |
 | J21 | Whether a size query belongs to a site (absorbed) or is its own site | R-UNIT-5 | locals used for a bound and for arithmetic, sizes passed to helpers |
+| J22 | Access sites carry `order: none` | R-ORDER O3 | a convention: reading `v.back()` of a sequence whose order were different would give another element |
+| J23 | Positional element-wise outputs are order-free for all inputs, zip and broadcast partners included | R-ORDER O2 | permuting one lockstep input alone changes the pairs; the rule follows visit-order independence (both labellers, the engine and coordinator decision a) |
+| J24 | Selection by count or from an end makes a site `sequenced` even before an order-free terminal | R-ORDER O5 | both labellers recorded `none` for I66/I31/I103; v1 follows the literal v0 rule and R-REQ-0 (a different multiset reaches the fold) |
+| J25 | Inline generic lambdas take the stage's element class | R-CTX-GENERIC | both labellers applied the generic rule literally (class `unknown`) in v0 |
+| J26 | Semantic versus algorithmic `exact` in `required_min` | R-REQ-MIN M3 | the classification of a size need as part of the result or as speed only |
+| J27 | Whether a size-derived loop bound reaches the end of the source | R-LOOP-4 | needs reading the arithmetic (`rows * cols` covering the array) |
 
 ## 8. Semantic differences between languages (conformance overrides)
 
@@ -841,6 +975,12 @@ because the libraries do different things. These are recorded as `lang_overrides
 5. Kinds differ where one language has no library form (Swift in-place update is a loop;
    Julia uses comprehensions); idioms that do not prescribe the construct compare only
    `kind_family` or nothing.
+6. Accumulator types differ in the code itself: the C++, Rust and Swift versions of I94
+   declare or constrain an integer accumulator, the Julia version (`s = 0; s += x` with `x`
+   of an unconstrained element type) does not, so Julia's I94 is `sequenced` (R-ORDER O6).
+7. Removing the last element returns it in Rust (`pop`) and Julia (`pop!`), and the idiom
+   returns that value (`consumption: scalar`); C++ `pop_back` returns nothing and Swift's
+   `removeLast()` result is discarded (`in_place`).
 
 ## 9. Sources
 

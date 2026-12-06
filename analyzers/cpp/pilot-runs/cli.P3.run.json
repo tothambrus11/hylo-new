@@ -1,0 +1,58 @@
+{
+  "analyzer": {
+    "name": "cpp-frontend-p3",
+    "version": "0.1.0",
+    "level": "P3"
+  },
+  "repo": "https://github.com/daniele77/cli",
+  "commit": "249d2d6f57d3f5ad75bb866a29f9b9bef80304bf",
+  "level": "P3",
+  "start_time": "2026-12-06T02:17:05+00:00",
+  "tool_versions": {
+    "python": "3.13.18",
+    "tree-sitter": "0.27.0",
+    "tree-sitter-cpp": "0.23.4",
+    "libclang (python)": "18.1.1",
+    "clang": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "clang-tidy": "Ubuntu LLVM version 18.1.3",
+    "cmake": "cmake version 3.28.3"
+  },
+  "network": {
+    "used": false,
+    "note": "no network access; no project code run; no dependency fetched"
+  },
+  "executed_project_code": false,
+  "build": {
+    "outcome": "partial",
+    "first_error": "examples/asyncsession.cpp:52: either CLI_EXAMPLES_USE_STANDALONEASIO_SCHEDULER or CLI_EXAMPLES_USE_BOOSTASIO_SCHEDULER must be defined",
+    "mode": "no build: guessed flags",
+    "guessed_standard": "c++14",
+    "standard_basis": "build files",
+    "translation_units": 27,
+    "tus_with_errors": 23,
+    "tus_fatal": 0,
+    "headers_parsed_alone": 8,
+    "timed_out": false,
+    "clang_tidy_runs": 27
+  },
+  "engine": {
+    "returncode": 0,
+    "message": [
+      "engine: 482 candidate facts -> 422 records (cpp, level P3)"
+    ]
+  },
+  "end_time": "2026-12-06T02:17:37+00:00",
+  "wall_seconds": 32.58,
+  "cpu_seconds": 32.46,
+  "peak_memory_mb": 231.1,
+  "peak_memory_note": "max resident set size of this process and of its largest child (KB from getrusage / 1024)",
+  "files_seen": 75,
+  "files_analysed": 75,
+  "files_failed": 0,
+  "files_not_reached": 0,
+  "candidate_facts": 482,
+  "front_end_site_errors": 0,
+  "front_end_errors_sample": [],
+  "records": 422,
+  "work_dir": "/home/user/research-work/analyzers-cpp/pilot/w-cli-P3"
+}

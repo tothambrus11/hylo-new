@@ -1,0 +1,40 @@
+{
+ "analyzer": {
+  "name": "julia-p0",
+  "version": "0.1.0",
+  "level": "P0"
+ },
+ "repo": "https://github.com/juliaservices/structutils.jl",
+ "commit": "5efb0a61f5afc29bcb35ca0bc6e17adc8f47faa9",
+ "started": "2026-12-06T02:17:27+00:00",
+ "tools": {
+  "python": "3.13.18",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-julia": "0.23.1",
+  "julia": "julia version 1.13.4"
+ },
+ "project_code_executed": false,
+ "network_used": false,
+ "front_end": {
+  "name": "common-p0",
+  "exit": 0
+ },
+ "files": {
+  "seen": 26,
+  "analysed": 26,
+  "failed": 0
+ },
+ "engine": {
+  "exit": 0,
+  "message": [
+   "engine: 502 candidate facts -> 437 records (julia, level P0)"
+  ]
+ },
+ "ended": "2026-12-06T02:17:27+00:00",
+ "wall_seconds": 0.27,
+ "cpu_seconds": 0.36,
+ "peak_memory_mb": 29.3,
+ "peak_memory_note": "max resident set size of this process or of its largest child (getrusage)",
+ "records": 437,
+ "candidate_facts": 528
+}

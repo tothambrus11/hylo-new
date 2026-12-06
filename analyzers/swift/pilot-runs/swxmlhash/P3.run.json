@@ -1,0 +1,56 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "P3",
+ "language": "swift",
+ "repo": "https://github.com/drmohundro/swxmlhash",
+ "commit": "9da68435c9698e2849aba00b541285201be017e1",
+ "start": "2026-12-06T02:18:06+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 8.722,
+ "engine_seconds": 0.311,
+ "engine_messages": [
+  "engine: site f6-1: AttributeError: 'Unit' object has no attribute 'pos_used'",
+  "engine: site f13-8: AttributeError: 'Unit' object has no attribute 'pos_used'",
+  "engine: 193 candidate facts -> 177 records (swift, level P3)"
+ ],
+ "end": "2026-12-06T02:18:15+00:00",
+ "wall_seconds": 9.033,
+ "cpu_seconds": 7.847,
+ "peak_memory_mb": 165.1,
+ "files_seen": 45,
+ "files_analysed": 45,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 177,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/swxmlhash/P3.facts.jsonl",
+ "build_outcome": "partial",
+ "first_error": "Source/FullXMLParser.swift:43:23: error: cannot find type 'ParsingError' in scope",
+ "network_used": false,
+ "project_code_run": false,
+ "compiler_seconds": 8.31,
+ "files_typechecked": 41,
+ "compiler_errors": 508,
+ "imports_blanked": {
+  "PackageDescription": 4,
+  "SWXMLHash": 13
+ },
+ "modules": 6,
+ "enrichment": {
+  "values_typed": 178,
+  "values_seen": 199,
+  "stages_resolved": 55,
+  "stages_seen": 309,
+  "instantiations": 0
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)"
+}

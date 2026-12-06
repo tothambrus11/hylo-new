@@ -1,0 +1,71 @@
+{
+ "analyzer": {
+  "name": "swift-analyzer",
+  "version": "0.1.0"
+ },
+ "level": "F",
+ "language": "swift",
+ "repo": "https://github.com/elegantchaos/coercion",
+ "commit": "d1cbf3a59358e30702748f0b1f1f877e054b8c4f",
+ "start": "2026-12-06T02:17:57+00:00",
+ "tool_versions": {
+  "python": "3.13.18",
+  "os": "Linux 6.18.44-fc-v1252",
+  "tree-sitter": "0.27.0",
+  "tree-sitter-swift": "0.7.4"
+ },
+ "host": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "front_end_seconds": 7.456,
+ "engine_seconds": 0.047,
+ "engine_messages": [
+  "engine: 32 candidate facts -> 4 records (swift, level F)"
+ ],
+ "end": "2026-12-06T02:18:05+00:00",
+ "wall_seconds": 7.504,
+ "cpu_seconds": 7.251,
+ "peak_memory_mb": 405.1,
+ "files_seen": 22,
+ "files_analysed": 22,
+ "files_failed": 0,
+ "functions_failed": 0,
+ "parse_errors": 0,
+ "records": 4,
+ "facts": "../../../../../research-work/analyzers-swift/pilot/coercion/F.facts.jsonl",
+ "build_outcome": "ok",
+ "first_error": null,
+ "network_used": true,
+ "project_code_run": true,
+ "build_system": "swiftpm",
+ "build_seconds": 6.05,
+ "dump_seconds": 1.1,
+ "files_typechecked": 20,
+ "dump_errors": 0,
+ "build_modules": [
+  "Coercion",
+  "CoercionPackageTests",
+  "CoercionTests"
+ ],
+ "enrichment": {
+  "values_typed": 32,
+  "values_seen": 32,
+  "stages_resolved": 32,
+  "stages_seen": 32,
+  "instantiations": 1
+ },
+ "toolchain": "Swift version 6.3.2 (swift-6.3.2-RELEASE)",
+ "platform_scan": {
+  "needs_apple_platform": false,
+  "apple_imports": [],
+  "apple_import_files": 0,
+  "swift_files": 22,
+  "has_package_manifest": true,
+  "xcode_projects": [
+   ".swiftpm/xcode/package.xcworkspace"
+  ],
+  "build_platform": "linux",
+  "rule": "D-009: macOS whenever an Apple-only import is found (or an Xcode project without Package.swift)"
+ },
+ "host_platform": "linux",
+ "built_tests": true,
+ "dump_first_error": null
+}

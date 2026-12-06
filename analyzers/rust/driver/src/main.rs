@@ -68,7 +68,11 @@ struct Callbacks {
 }
 
 impl rustc_driver::Callbacks for Callbacks {
-    fn after_analysis<'tcx>(&mut self, _compiler: &Compiler, tcx: TyCtxt<'tcx>) -> Compilation {
+    /// Extraction runs right after name resolution and macro expansion, type-checking each body
+    /// on demand: unlike `after_analysis`, this is reached even when the crate has errors
+    /// (P3: missing dependencies; F: a target that fails), so the facts of the bodies that do
+    /// type-check are kept and errors become error types.
+    fn after_expansion<'tcx>(&mut self, _compiler: &Compiler, tcx: TyCtxt<'tcx>) -> Compilation {
         if let Some(dir) = &self.out_dir {
             let mut ex = Extractor::new(tcx);
             ex.run();
@@ -94,6 +98,7 @@ struct Extractor<'tcx> {
     iter_trait: Option<rustc_hir::def_id::DefId>,
     cur_owner: Option<rustc_hir::def_id::LocalDefId>,
     typeck: Option<&'tcx ty::TypeckResults<'tcx>>,
+    failed_bodies: usize,
 }
 
 impl<'tcx> Extractor<'tcx> {
@@ -105,6 +110,7 @@ impl<'tcx> Extractor<'tcx> {
             iter_trait: tcx.get_diagnostic_item(sym::Iterator),
             cur_owner: None,
             typeck: None,
+            failed_bodies: 0,
         }
     }
 
@@ -126,15 +132,24 @@ impl<'tcx> Extractor<'tcx> {
             if tcx.is_typeck_child(def_id.to_def_id()) {
                 continue; // closures and inline consts are visited inside their root body
             }
-            let typeck = tcx.typeck(def_id);
-            self.typeck = Some(typeck);
-            self.cur_owner = Some(def_id);
-            self.fn_fact(def_id);
-            let body = tcx.hir_body_owned_by(def_id);
-            for p in body.params {
-                self.visit_pat(p.pat);
+            // A body whose type checking raises a fatal error (rustc aborts the session on some
+            // error paths) is skipped and counted; the other bodies are still extracted.
+            let before = self.lines.len();
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let typeck = tcx.typeck(def_id);
+                self.typeck = Some(typeck);
+                self.cur_owner = Some(def_id);
+                self.fn_fact(def_id);
+                let body = tcx.hir_body_owned_by(def_id);
+                for p in body.params {
+                    self.visit_pat(p.pat);
+                }
+                self.visit_expr(body.value);
+            }));
+            if r.is_err() {
+                self.lines.truncate(before);
+                self.failed_bodies += 1;
             }
-            self.visit_expr(body.value);
         }
     }
 
@@ -212,6 +227,22 @@ impl<'tcx> Extractor<'tcx> {
         Some(infcx.type_implements_trait(iter, [t], param_env).must_apply_modulo_regions())
     }
 
+    /// `<T as Iterator>::Item`, normalized, when `t` implements `Iterator`.
+    fn iter_item(&self, t: Ty<'tcx>) -> Option<String> {
+        let item = self.tcx.get_diagnostic_item(sym::IteratorItem)?;
+        let owner = self.cur_owner?;
+        if self.implements_iterator(t) != Some(true) {
+            return None;
+        }
+        let t = self.tcx.erase_and_anonymize_regions(t);
+        let proj = Ty::new_projection(self.tcx, item, [t]);
+        let typing_env = ty::TypingEnv::post_analysis(self.tcx, owner.to_def_id());
+        self.tcx
+            .try_normalize_erasing_regions(typing_env, ty::Unnormalized::new(proj))
+            .ok()
+            .map(|x| self.ty_str(x))
+    }
+
     fn fn_fact(&mut self, def_id: rustc_hir::def_id::LocalDefId) {
         let tcx = self.tcx;
         if !matches!(tcx.def_kind(def_id), DefKind::Fn | DefKind::AssocFn) {
@@ -279,7 +310,7 @@ impl<'tcx> Extractor<'tcx> {
             .unwrap_or_default();
         let _ = writeln!(
             f,
-            "{{\"k\":\"crate\",\"name\":{},\"root\":{},\"types\":[{}],\"test\":{},\"edition\":{},\"mode\":{},\"errors\":{},\"files\":[{}]}}",
+            "{{\"k\":\"crate\",\"name\":{},\"root\":{},\"types\":[{}],\"test\":{},\"edition\":{},\"mode\":{},\"errors\":{},\"failed_bodies\":{},\"files\":[{}]}}",
             esc(&crate_name),
             esc(&root),
             types.join(","),
@@ -287,6 +318,7 @@ impl<'tcx> Extractor<'tcx> {
             esc(&tcx.sess.edition().to_string()),
             esc(mode),
             errors,
+            self.failed_bodies,
             files.join(",")
         );
         for l in &self.lines {
@@ -316,6 +348,11 @@ impl<'tcx> Extractor<'tcx> {
         let mut s = format!("{{\"k\":\"e\",\"ek\":{},\"f\":{}", esc(ek), Self::pos_json(&p));
         if let Some(t) = typeck.expr_ty_opt(e) {
             let _ = write!(s, ",\"ty\":{}", esc(&self.ty_str(t)));
+            if matches!(e.kind, ExprKind::MethodCall(..) | ExprKind::Call(..) | ExprKind::Path(..) | ExprKind::Field(..)) {
+                if let Some(it) = self.iter_item(t.peel_refs()) {
+                    let _ = write!(s, ",\"item\":{}", esc(&it));
+                }
+            }
             let at = typeck.expr_ty_adjusted(e);
             if at != t {
                 let _ = write!(s, ",\"aty\":{}", esc(&self.ty_str(at)));

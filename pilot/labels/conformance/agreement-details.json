@@ -92,92 +92,38 @@
   ]
  },
  "cpp:L1-E": {
-  "required_min.passes": [
+  "required.size": [
    [
     [
      "cpp/idioms.cpp",
-     80
+     76
     ],
-    "multi",
-    "single"
+    "finite",
+    "exact"
    ],
    [
     [
      "cpp/idioms.cpp",
-     408
+     151
     ],
-    "restartable",
-    "single"
-   ]
-  ],
-  "required_min.mutation": [
-   [
-    [
-     "cpp/idioms.cpp",
-     80
-    ],
-    "swap",
-    "assign"
-   ]
-  ],
-  "early_exit": [
-   [
-    [
-     "cpp/idioms.cpp",
-     90
-    ],
-    "data",
-    "none"
+    "finite",
+    "exact"
    ],
    [
     [
      "cpp/idioms.cpp",
-     94
+     151
     ],
-    "data",
-    "none"
+    "finite",
+    "exact"
    ],
    [
     [
      "cpp/idioms.cpp",
-     447
+     452
     ],
-    "data",
-    "none"
-   ]
-  ],
-  "required_min.size": [
-   [
-    [
-     "cpp/idioms.cpp",
-     90
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     94
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     299
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     423
-    ],
-    "exact",
-    "finite"
+    "finite",
+    "exact"
    ],
    [
     [
@@ -185,14 +131,22 @@
      452
     ],
     "none",
-    "finite"
+    "exact"
+   ],
+   [
+    [
+     "cpp/idioms.cpp",
+     559
+    ],
+    "finite",
+    "exact"
    ]
   ],
   "required.order": [
    [
     [
      "cpp/idioms.cpp",
-     319
+     168
     ],
     "none",
     "sequenced"
@@ -200,7 +154,15 @@
    [
     [
      "cpp/idioms.cpp",
-     596
+     397
+    ],
+    "none",
+    "sequenced"
+   ],
+   [
+    [
+     "cpp/idioms.cpp",
+     571
     ],
     "none",
     "sequenced"
@@ -210,7 +172,7 @@
    [
     [
      "cpp/idioms.cpp",
-     319
+     168
     ],
     "none",
     "sequenced"
@@ -218,54 +180,18 @@
    [
     [
      "cpp/idioms.cpp",
-     596
+     397
     ],
     "none",
     "sequenced"
-   ]
-  ],
-  "consumption": [
-   [
-    [
-     "cpp/idioms.cpp",
-     438
-    ],
-    "scalar",
-    "position"
    ],
    [
     [
      "cpp/idioms.cpp",
-     438
+     571
     ],
-    "scalar",
-    "position"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     447
-    ],
-    "materialize",
-    "in_place"
-   ]
-  ],
-  "sources_n": [
-   [
-    [
-     "cpp/idioms.cpp",
-     438
-    ],
-    "2",
-    "1"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     438
-    ],
-    "2",
-    "1"
+    "none",
+    "sequenced"
    ]
   ],
   "required.passes": [
@@ -287,131 +213,9 @@
     "sequential",
     "random"
    ]
-  ],
-  "required.size": [
-   [
-    [
-     "cpp/idioms.cpp",
-     452
-    ],
-    "none",
-    "exact"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     464
-    ],
-    "exact",
-    "finite"
-   ]
-  ],
-  "ops": [
-   [
-    [
-     "cpp/idioms.cpp",
-     469
-    ],
-    "('zip', 'map')",
-    "('map',)"
-   ]
   ]
  },
  "cpp:L2-E": {
-  "required.size": [
-   [
-    [
-     "cpp/idioms.cpp",
-     76
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     151
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     151
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     452
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     452
-    ],
-    "none",
-    "exact"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     464
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     559
-    ],
-    "exact",
-    "finite"
-   ]
-  ],
-  "required_min.passes": [
-   [
-    [
-     "cpp/idioms.cpp",
-     80
-    ],
-    "multi",
-    "single"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     99
-    ],
-    "single",
-    "multi"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     408
-    ],
-    "restartable",
-    "single"
-   ]
-  ],
-  "required_min.mutation": [
-   [
-    [
-     "cpp/idioms.cpp",
-     80
-    ],
-    "swap",
-    "assign"
-   ]
-  ],
   "required_min.order": [
    [
     [
@@ -424,7 +228,7 @@
    [
     [
      "cpp/idioms.cpp",
-     319
+     168
     ],
     "none",
     "sequenced"
@@ -432,29 +236,57 @@
    [
     [
      "cpp/idioms.cpp",
-     596
+     397
+    ],
+    "none",
+    "sequenced"
+   ],
+   [
+    [
+     "cpp/idioms.cpp",
+     571
+    ],
+    "none",
+    "sequenced"
+   ]
+  ],
+  "required_min.passes": [
+   [
+    [
+     "cpp/idioms.cpp",
+     99
+    ],
+    "single",
+    "multi"
+   ]
+  ],
+  "required.order": [
+   [
+    [
+     "cpp/idioms.cpp",
+     168
+    ],
+    "none",
+    "sequenced"
+   ],
+   [
+    [
+     "cpp/idioms.cpp",
+     397
+    ],
+    "none",
+    "sequenced"
+   ],
+   [
+    [
+     "cpp/idioms.cpp",
+     571
     ],
     "none",
     "sequenced"
    ]
   ],
   "early_exit": [
-   [
-    [
-     "cpp/idioms.cpp",
-     90
-    ],
-    "data",
-    "none"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     94
-    ],
-    "data",
-    "none"
-   ],
    [
     [
      "cpp/idioms.cpp",
@@ -470,74 +302,6 @@
     ],
     "count",
     "none"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     447
-    ],
-    "data",
-    "none"
-   ]
-  ],
-  "required_min.size": [
-   [
-    [
-     "cpp/idioms.cpp",
-     90
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     94
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     299
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     423
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     452
-    ],
-    "none",
-    "finite"
-   ]
-  ],
-  "required.order": [
-   [
-    [
-     "cpp/idioms.cpp",
-     319
-    ],
-    "none",
-    "sequenced"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     596
-    ],
-    "none",
-    "sequenced"
    ]
   ],
   "consumption": [
@@ -548,48 +312,6 @@
     ],
     "position",
     "lazy_escape"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     438
-    ],
-    "scalar",
-    "position"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     438
-    ],
-    "scalar",
-    "position"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     447
-    ],
-    "materialize",
-    "in_place"
-   ]
-  ],
-  "sources_n": [
-   [
-    [
-     "cpp/idioms.cpp",
-     438
-    ],
-    "2",
-    "1"
-   ],
-   [
-    [
-     "cpp/idioms.cpp",
-     438
-    ],
-    "2",
-    "1"
    ]
   ],
   "required.passes": [
@@ -612,14 +334,14 @@
     "random"
    ]
   ],
-  "ops": [
+  "required.size": [
    [
     [
      "cpp/idioms.cpp",
-     469
+     452
     ],
-    "('zip', 'map')",
-    "('map',)"
+    "none",
+    "exact"
    ]
   ]
  },
@@ -730,124 +452,30 @@
   ]
  },
  "julia:L1-E": {
-  "required_min.passes": [
+  "required.size": [
    [
     [
      "julia/idioms.jl",
-     39
+     80
     ],
-    "multi",
-    "single"
+    "finite",
+    "exact"
    ],
    [
     [
      "julia/idioms.jl",
-     41
+     80
     ],
-    "multi",
-    "single"
+    "finite",
+    "exact"
    ],
    [
     [
      "julia/idioms.jl",
-     324
+     361
     ],
-    "multi",
-    "single"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     330
-    ],
-    "restartable",
-    "single"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     437
-    ],
-    "multi",
-    "single"
-   ]
-  ],
-  "required_min.mutation": [
-   [
-    [
-     "julia/idioms.jl",
-     39
-    ],
-    "swap",
-    "assign"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     41
-    ],
-    "swap",
-    "assign"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     437
-    ],
-    "swap",
-    "assign"
-   ]
-  ],
-  "early_exit": [
-   [
-    [
-     "julia/idioms.jl",
-     45
-    ],
-    "data",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     48
-    ],
-    "data",
-    "none"
-   ]
-  ],
-  "required_min.size": [
-   [
-    [
-     "julia/idioms.jl",
-     45
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     48
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     214
-    ],
-    "none",
-    "finite"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     347
-    ],
-    "exact",
-    "finite"
+    "finite",
+    "exact"
    ],
    [
     [
@@ -855,22 +483,14 @@
      361
     ],
     "none",
-    "finite"
+    "exact"
    ]
   ],
   "required.order": [
    [
     [
      "julia/idioms.jl",
-     96
-    ],
-    "sequenced",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     239
+     322
     ],
     "none",
     "sequenced"
@@ -878,15 +498,7 @@
    [
     [
      "julia/idioms.jl",
-     427
-    ],
-    "sequenced",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     469
+     449
     ],
     "none",
     "sequenced"
@@ -896,15 +508,7 @@
    [
     [
      "julia/idioms.jl",
-     96
-    ],
-    "sequenced",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     239
+     322
     ],
     "none",
     "sequenced"
@@ -912,15 +516,7 @@
    [
     [
      "julia/idioms.jl",
-     427
-    ],
-    "sequenced",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     469
+     449
     ],
     "none",
     "sequenced"
@@ -962,6 +558,80 @@
     ],
     "equality",
     "none"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     352
+    ],
+    "none",
+    "ordered"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     352
+    ],
+    "ordered",
+    "none"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     353
+    ],
+    "none",
+    "ordered"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     353
+    ],
+    "ordered",
+    "none"
+   ]
+  ],
+  "required_min.passes": [
+   [
+    [
+     "julia/idioms.jl",
+     324
+    ],
+    "multi",
+    "single"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     352
+    ],
+    "single",
+    "multi"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     352
+    ],
+    "multi",
+    "single"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     353
+    ],
+    "single",
+    "multi"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     353
+    ],
+    "multi",
+    "single"
    ]
   ],
   "required_min.position": [
@@ -972,58 +642,38 @@
     ],
     "equality",
     "none"
-   ]
-  ],
-  "consumption": [
+   ],
    [
     [
      "julia/idioms.jl",
      352
     ],
-    "scalar",
-    "position"
+    "none",
+    "ordered"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     352
+    ],
+    "ordered",
+    "none"
    ],
    [
     [
      "julia/idioms.jl",
      353
     ],
-    "scalar",
-    "position"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     461
-    ],
-    "scalar",
-    "in_place"
-   ]
-  ],
-  "sources_n": [
-   [
-    [
-     "julia/idioms.jl",
-     352
-    ],
-    "2",
-    "1"
+    "none",
+    "ordered"
    ],
    [
     [
      "julia/idioms.jl",
      353
     ],
-    "2",
-    "1"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     387
-    ],
-    "2",
-    "1"
+    "ordered",
+    "none"
    ]
   ],
   "required.access": [
@@ -1035,115 +685,9 @@
     "sequential",
     "random"
    ]
-  ],
-  "required.size": [
-   [
-    [
-     "julia/idioms.jl",
-     361
-    ],
-    "none",
-    "exact"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     372
-    ],
-    "exact",
-    "finite"
-   ]
-  ],
-  "ops": [
-   [
-    [
-     "julia/idioms.jl",
-     377
-    ],
-    "('zip', 'map')",
-    "('map',)"
-   ]
-  ],
-  "mutation": [
-   [
-    [
-     "julia/idioms.jl",
-     387
-    ],
-    "append",
-    "none"
-   ]
   ]
  },
  "julia:L2-E": {
-  "required_min.passes": [
-   [
-    [
-     "julia/idioms.jl",
-     39
-    ],
-    "multi",
-    "single"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     41
-    ],
-    "multi",
-    "single"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     52
-    ],
-    "single",
-    "multi"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     330
-    ],
-    "restartable",
-    "single"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     437
-    ],
-    "multi",
-    "single"
-   ]
-  ],
-  "required_min.mutation": [
-   [
-    [
-     "julia/idioms.jl",
-     39
-    ],
-    "swap",
-    "assign"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     41
-    ],
-    "swap",
-    "assign"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     437
-    ],
-    "swap",
-    "assign"
-   ]
-  ],
   "required_min.order": [
    [
     [
@@ -1156,15 +700,7 @@
    [
     [
      "julia/idioms.jl",
-     96
-    ],
-    "sequenced",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     239
+     322
     ],
     "none",
     "sequenced"
@@ -1172,135 +708,59 @@
    [
     [
      "julia/idioms.jl",
-     427
-    ],
-    "sequenced",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     469
+     449
     ],
     "none",
     "sequenced"
    ]
   ],
-  "early_exit": [
+  "required_min.passes": [
    [
     [
      "julia/idioms.jl",
-     45
+     52
     ],
-    "data",
-    "none"
+    "single",
+    "multi"
    ],
    [
     [
      "julia/idioms.jl",
-     48
+     352
     ],
-    "data",
-    "none"
-   ]
-  ],
-  "required_min.size": [
-   [
-    [
-     "julia/idioms.jl",
-     45
-    ],
-    "none",
-    "finite"
+    "single",
+    "multi"
    ],
    [
     [
      "julia/idioms.jl",
-     48
+     352
     ],
-    "none",
-    "finite"
+    "multi",
+    "single"
    ],
    [
     [
      "julia/idioms.jl",
-     214
+     353
     ],
-    "none",
-    "finite"
+    "single",
+    "multi"
    ],
    [
     [
      "julia/idioms.jl",
-     347
+     353
     ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     361
-    ],
-    "none",
-    "finite"
-   ]
-  ],
-  "required.size": [
-   [
-    [
-     "julia/idioms.jl",
-     80
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     80
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     361
-    ],
-    "exact",
-    "finite"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     361
-    ],
-    "none",
-    "exact"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     372
-    ],
-    "exact",
-    "finite"
+    "multi",
+    "single"
    ]
   ],
   "required.order": [
    [
     [
      "julia/idioms.jl",
-     96
-    ],
-    "sequenced",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     239
+     322
     ],
     "none",
     "sequenced"
@@ -1308,15 +768,7 @@
    [
     [
      "julia/idioms.jl",
-     427
-    ],
-    "sequenced",
-    "none"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     469
+     449
     ],
     "none",
     "sequenced"
@@ -1330,56 +782,74 @@
     ],
     "position",
     "lazy_escape"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     352
-    ],
-    "scalar",
-    "position"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     353
-    ],
-    "scalar",
-    "position"
-   ],
-   [
-    [
-     "julia/idioms.jl",
-     461
-    ],
-    "scalar",
-    "in_place"
    ]
   ],
-  "sources_n": [
+  "required.position": [
    [
     [
      "julia/idioms.jl",
      352
     ],
-    "2",
-    "1"
+    "none",
+    "ordered"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     352
+    ],
+    "ordered",
+    "none"
    ],
    [
     [
      "julia/idioms.jl",
      353
     ],
-    "2",
-    "1"
+    "none",
+    "ordered"
    ],
    [
     [
      "julia/idioms.jl",
-     387
+     353
     ],
-    "2",
-    "1"
+    "ordered",
+    "none"
+   ]
+  ],
+  "required_min.position": [
+   [
+    [
+     "julia/idioms.jl",
+     352
+    ],
+    "none",
+    "ordered"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     352
+    ],
+    "ordered",
+    "none"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     353
+    ],
+    "none",
+    "ordered"
+   ],
+   [
+    [
+     "julia/idioms.jl",
+     353
+    ],
+    "ordered",
+    "none"
    ]
   ],
   "required.passes": [
@@ -1402,24 +872,14 @@
     "random"
    ]
   ],
-  "ops": [
+  "required.size": [
    [
     [
      "julia/idioms.jl",
-     377
+     361
     ],
-    "('zip', 'map')",
-    "('map',)"
-   ]
-  ],
-  "mutation": [
-   [
-    [
-     "julia/idioms.jl",
-     387
-    ],
-    "append",
-    "none"
+    "none",
+    "exact"
    ]
   ]
  }
