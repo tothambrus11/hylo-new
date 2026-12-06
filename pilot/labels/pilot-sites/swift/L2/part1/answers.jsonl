@@ -89,3 +89,4 @@
 {"task_id":"Tda33fb2515f8","status":"nosite","rules":["R-EXCL-1","R-EXCL-7"],"minutes":2,"notes":"parser![\"root\"][\"attributeItem\"]: XMLIndexer subscript by element name (keyed lookup on a project type)"}
 {"task_id":"T6a4f77ca862a","status":"nosite","rules":["R-EXCL-3"],"minutes":3,"notes":"conf=low; String(self) on a StringProtocol value: conversion between string containers of the same elements (R-EXCL-3); the contrast case (construction from a range or iterator = collect) was considered"}
 {"task_id":"Td24f759558d4","status":"labelled","labels":6,"minutes":10,"notes":"control.conflicts != conflicts is a whole-array comparison (R-EXCL-5)"}
+{"task_id":"T060964e21bdf","status":"labelled","labels":4,"minutes":14}

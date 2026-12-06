@@ -51,3 +51,7 @@
 {"task_id": "T2ea6848e793b", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "Tca87fbe4bf2c", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "only matrix and vector literals ([[..] [..]] hcat of literal vectors) returned per branch: construction from literals"}
 {"task_id": "Ted3fa2e5eae7", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T5d5d0a742ca5", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Tcf23a83ffe11", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "Td4f5be451754", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T529d55ca0024", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 4, "notes": "TEMP_CLEANUP[] dereferences a Base.Lockable, not a sequence index"}

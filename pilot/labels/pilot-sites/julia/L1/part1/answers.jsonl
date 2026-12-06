@@ -58,3 +58,13 @@
 {"task_id": "Tc76bda574331", "status": "labelled", "labels": 6, "minutes": 6}
 {"task_id": "Te04a3276f670", "status": "labelled", "labels": 1, "minutes": 3}
 {"task_id": "T5c30dac00fa6", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T5e43c129a371", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 3, "notes": "lines 101-110 build quoted Exprs in the @require macro; file ends at 110"}
+{"task_id": "T07ea41802774", "status": "nosite", "rules": ["R-EXCL-1", "R-EXCL-7"], "minutes": 3, "notes": "result.posteriors[:x1] is a lookup by Symbol; the enclosing first(mean(...)) takes first of the mean of a univariate Normal posterior (a number, not a sequence)"}
+{"task_id": "Tc0164152043e", "status": "nosite", "rules": ["R-EXCL-3", "R-EXCL-7"], "minutes": 3, "notes": "matrix literal rows, sparse(B) conversion and a call of the project function symrcm"}
+{"task_id": "T981deb1273ab", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "Tae6e5b508e2e", "status": "nosite", "rules": ["R-EXCL-3", "R-EXCL-5"], "minutes": 2, "notes": "constructions with sizes (rand(Bool, (5,5)), Matrix(nothing, (3,5))), project constructors and scalar field tests"}
+{"task_id": "Tee1efeccc688", "status": "labelled", "labels": 1, "minutes": 4}
+{"task_id": "T9984ac06c731", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T3c40d60b8a57", "status": "nosite", "rules": ["R-EXCL-4", "R-UNIT-4"], "minutes": 3, "notes": "last(p) on a Pair argument (heterogeneous pair) inside the comprehension body; the comprehension itself is anchored at its ["}
+{"task_id": "T87c5ad06348a", "status": "nosite", "rules": ["R-EXCL-10"], "minutes": 2, "notes": "comments, a docstring and scalar field reads"}
+{"task_id": "T01c10135f345", "status": "labelled", "labels": 1, "minutes": 4}

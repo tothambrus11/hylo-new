@@ -11,7 +11,7 @@
 {"task_id": "T76393dd45bcd", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 2, "notes": "allocation.map(..) on Option<(u64,u64,usize)>"}
 {"task_id": "Te65eccd91692", "status": "labelled", "labels": 1, "minutes": 6}
 {"task_id": "T37db3866864c", "status": "nosite", "rules": ["R-EXCL-5"], "minutes": 2, "notes": "only format! calls"}
-{"task_id": "Tb679b8106aae", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "lines of a literal array of string pairs; the .iter().cloned().collect() is at line 836, outside the range"}
+{"task_id": "Tb679b8106aae", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 2, "notes": "lines of a literal array of string pairs; the .iter().cloned().collect() is at line 837, outside the range"}
 {"task_id": "Ta0289b42da55", "status": "nosite", "rules": ["R-EXCL-3"], "minutes": 1, "notes": "imports, constants and a trait declaration only (FIELDS is a literal slice)"}
 {"task_id": "T23e0fe13df65", "status": "nosite", "rules": ["R-EXCL-7"], "minutes": 2, "notes": "item.len() is the user method Item::len on a struct element, not a sequence"}
 {"task_id": "T013c4a9effa2", "status": "labelled", "labels": 1, "minutes": 4}
@@ -88,3 +88,9 @@
 {"task_id": "T4daac2b0e740", "status": "nosite", "rules": [], "minutes": 2, "notes": "arithmetic on Range fields and allocator init; no sequence operation"}
 {"task_id": "T1e6193a28fbb", "status": "nosite", "rules": ["R-EXCL-2"], "minutes": 1, "notes": "Option::unwrap_or after a keyed store lookup"}
 {"task_id": "Tb245a4981239", "status": "nosite", "rules": ["R-CTX-MACRO"], "minutes": 1, "notes": "struct declarations with derives (derive output is generated code, not recorded)"}
+{"task_id": "Ta798163acf64", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Te2733f65d131", "status": "labelled", "labels": 1, "minutes": 2}
+{"task_id": "Tfbd7eeb39f88", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "active_subscriptions: Arc<DashMap<String, SubscriptionHandle>> (line 36); keyed insert"}
+{"task_id": "Tacdb86a67b8a", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Taa52e2645b5c", "status": "labelled", "labels": 1, "minutes": 9}
+{"task_id": "T335e1be70d1f", "status": "labelled", "labels": 1, "minutes": 10}

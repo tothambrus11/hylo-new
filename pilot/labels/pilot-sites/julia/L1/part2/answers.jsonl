@@ -47,3 +47,14 @@
 {"task_id": "Tee98d380b422", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 2, "notes": "results is a parsed JSON dictionary; keyed lookup"}
 {"task_id": "T927f313d92ac", "status": "labelled", "labels": 1, "minutes": 4}
 {"task_id": "Te190e317bec6", "status": "labelled", "labels": 3, "minutes": 10}
+{"task_id": "T291fea6e8e6e", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T8377d61d194d", "status": "labelled", "labels": 10, "minutes": 25}
+{"task_id": "Ta0d74f3e88eb", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "T756e49c82150", "status": "labelled", "labels": 15, "minutes": 30}
+{"task_id": "Ta723bd9db3e7", "status": "labelled", "labels": 0, "minutes": 1, "notes": "same anchor (test/runtests.jl:144:23) already labelled for sample-B task T357342ea01ff; not duplicated"}
+{"task_id": "T923949a28558", "status": "labelled", "labels": 1, "minutes": 3}
+{"task_id": "T74c00e6a1b88", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 1, "notes": "pa[:color] = pa[:seriescolor]: keyed store/lookup in the attribute dictionary"}
+{"task_id": "T4e400666bf92", "status": "labelled", "labels": 9, "minutes": 20, "notes": "occursin at line 420 col 20 is in range but was already labelled for sample-A task Tc43811915513; not duplicated"}
+{"task_id": "Te55978d768ce", "status": "labelled", "labels": 1, "minutes": 6}
+{"task_id": "T9676d4a9f13f", "status": "labelled", "labels": 2, "minutes": 6}
+{"task_id": "T3d0b80baf50e", "status": "nosite", "rules": ["R-EXCL-7", "R-EXCL-1"], "minutes": 3, "notes": "g::EGraph indexed by an e-class id: lookup on a user graph type, not a sequence"}

@@ -192,3 +192,31 @@ and says so. "Open" marks a decision that the pilot is expected to revisit.
   the syntax-level (P1) records, stratified by repository and predicted class.
   Build status is `BUILD-OK`, `BUILD-FAIL`, or `BUILD-NA` where the full level was
   not attempted.
+
+## D-016 Independence audit of the pilot labellers; isolation required in the main study
+
+- **Finding.** The sixteen labelling runs shared one scratch folder for helper
+  scripts and drafts. Several wrote helpers under the same file names and overwrote
+  each other's; draft label batches of one labeller were readable by the labeller
+  of the same tasks; old analyzer outputs from earlier work were in the same folder.
+- **Audit** (run while eleven labellers were still working; to be repeated when all
+  finish). (a) Every labels file contains only records carrying its own labeller id,
+  no duplicate anchors and no record outside its own task set, so no helper wrote
+  into another labeller's output. (b) Each labeller's session log was searched for
+  references to scratch files it did not create, to the other labeller's output
+  directory, and to the forbidden inputs (manifests, analyzer records and runs,
+  build status). No labeller referenced a draft or output of the labeller working
+  on the same tasks. The forbidden inputs are named only in the instructions.
+  (c) Two labellers reported incidental exposure themselves: one saw the first
+  record of a leftover analyzer test file, and one renamed and restored another
+  labeller's helper script.
+- **Decision.** Pilot labels are kept. The audit result is reported with the
+  agreement figures, and the affected task ids are flagged. The labellers still
+  running were told to keep helpers in a private sub-folder and not to open files
+  they did not create.
+- **For the main study.** Each labeller gets an isolated working directory, the
+  shared folder is emptied first, and the audit in (a) and (b) is run on every
+  labelling batch as a standing check.
+- **Limit.** A search of session logs finds files opened by name. It would not
+  show a file read through a wildcard, so this is evidence against copying, not
+  proof.

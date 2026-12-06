@@ -44,3 +44,7 @@
 {"task_id": "T78065238ea1c", "status": "labelled", "labels": 1, "minutes": 3}
 {"task_id": "Tc43811915513", "status": "labelled", "labels": 1, "minutes": 5}
 {"task_id": "T148ba7ac4e31", "status": "labelled", "labels": 8, "minutes": 25, "notes": "int_size.(t) at 54 excluded: tuple of sizes may mix integers and other values (int_size(::Any) method), R-EXCL-4; ∉ keys(...) and dict indexing excluded R-EXCL-1"}
+{"task_id": "Tee98d380b422", "status": "nosite", "rules": ["R-EXCL-1"], "minutes": 3, "notes": "results[\"data\"] is a keyed lookup in the results dictionary"}
+{"task_id": "T927f313d92ac", "status": "labelled", "labels": 1, "minutes": 5}
+{"task_id": "Te190e317bec6", "status": "labelled", "labels": 3, "minutes": 12, "notes": "isempty(x)/isempty(y) at 103: values of keyed lookups not otherwise shown to be sequences (R-EXCL-7); all pa[...]/get/haskey are keyed (R-EXCL-1)"}
+{"task_id": "T291fea6e8e6e", "status": "labelled", "labels": 1, "minutes": 8}
