@@ -9,7 +9,8 @@ import PackageDescription
 
 /// Settings common to all Swift targets.
 let commonSwiftSettings: [SwiftSetting] = [
-  .unsafeFlags(["-warnings-as-errors"])
+  .unsafeFlags(["-warnings-as-errors"]),
+  .enableUpcomingFeature("MemberImportVisibility"),
 ]
 
 let package = Package(
@@ -24,9 +25,11 @@ let package = Package(
     .library(name: "HyloFrontEnd", targets: ["FrontEnd"]),
   ],
   dependencies: [
+    // A fork depending on FoundationEssentials rather than all of Foundation, until
+    // https://github.com/attaswift/BigInt/pull/144 is released.
     .package(
-      url: "https://github.com/attaswift/BigInt.git",
-      from: "6.0.1"),
+      url: "https://github.com/hylo-lang/BigInt.git",
+      revision: "ddf7f7e9680a8db0a039467a4ff9d88686b263cf"),
     .package(
       url: "https://github.com/kyouko-taiga/Archivist.git",
       from: "1.0.0"),
@@ -75,10 +78,15 @@ let package = Package(
     .executableTarget(
       name: "frontend-smoke-test",
       dependencies: [
-        .target(name: "FrontEnd"),
-        .target(name: "StandardLibrary"),
+        .target(name: "FrontEnd")
       ],
-      swiftSettings: commonSwiftSettings),
+      swiftSettings: commonSwiftSettings,
+      linkerSettings: [
+        // Increase the stack size for WASM builds (necessary for debug builds).
+        .unsafeFlags(
+          ["-Xlinker", "-z", "-Xlinker", "stack-size=8388608"],
+          .when(platforms: [.wasi]))
+      ]),
 
     .executableTarget(
       name: "hc-generate-stdlib",
