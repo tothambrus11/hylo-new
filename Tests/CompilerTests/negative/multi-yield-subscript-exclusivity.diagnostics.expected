@@ -1,0 +1,3 @@
+negative/multi-yield-subscript-exclusivity.hylo:17.3-9: error: illegal 'let' access
+  use(a)      // error: `a` is still projected by `p`, as `q` is alive
+  ~~~~~~

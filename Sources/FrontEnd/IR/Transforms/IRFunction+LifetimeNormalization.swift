@@ -132,6 +132,8 @@ private struct Transfer: AbstractTransferFunction {
         pc = interpret(f.castUnchecked(i, to: IRProject.self), from: &f)
       case IRProject.End.self:
         pc = interpret(f.castUnchecked(i, to: IRProject.End.self), from: &f)
+      case IRProjectedPart.self:
+        pc = interpret(f.castUnchecked(i, to: IRProjectedPart.self), from: &f)
       case IRProperty.self:
         pc = interpret(f.castUnchecked(i, to: IRProperty.self), from: &f)
       case IRReturn.self:
@@ -541,7 +543,20 @@ private struct Transfer: AbstractTransferFunction {
     let opener = f.at(f.start(of: i))
     let place = f.at(i).start
 
-    closeProjection(place, openedWith: opener.access, closedBy: i.erased, in: &f)
+    // If the projection yields multiple places, then each part is closed individually.
+    if program.types.multiProjectionParts(opener.projectee) != nil {
+      for u in f.uses[place, default: []] {
+        guard let p = f.cast(u.user, to: IRProjectedPart.self) else { continue }
+        let v = IRValue.register(p.erased)
+        if context.locals[v] == nil { continue }
+        closeProjection(v, openedWith: f.at(p).access, closedBy: i.erased, in: &f)
+        context.memory[v] = nil
+        context.locals[v] = nil
+        context.locals.removeAll(where: { (_, q) in q.place?.location.root == v })
+      }
+    } else {
+      closeProjection(place, openedWith: opener.access, closedBy: i.erased, in: &f)
+    }
 
     let t = f.result(of: opener.callee)!.type
     let u = program.types.seenAsTermAbstraction(t)!
@@ -552,6 +567,15 @@ private struct Transfer: AbstractTransferFunction {
     context.memory[place] = nil
     context.locals[place] = nil
     context.locals.removeAll(where: { (_, p) in p.place?.location.root == place })
+    return f.instruction(after: i.erased)
+  }
+
+  /// Interprets `i`, which is in `f`.
+  private mutating func interpret(
+    _ i: IRProjectedPart.ID, from f: inout IRFunction
+  ) -> AnyInstructionIdentity? {
+    // Each part of a multi-projection is a distinct place, initialized for `let` and `inout`.
+    context.declare(i.erased, from: f, initially: .initialized)
     return f.instruction(after: i.erased)
   }
 
@@ -683,8 +707,14 @@ private struct Transfer: AbstractTransferFunction {
   private mutating func interpret(
     _ i: IRYield.ID, from f: inout IRFunction
   ) -> AnyInstructionIdentity? {
-    let (k, _) = f.signature.output.remote!
-    passArgument(k, f.at(i).projectee, insertingDeinitializationBefore: i.erased, in: &f)
+    let (k, o) = f.signature.output.remote!
+    if let ps = program.types.multiProjectionParts(o) {
+      for (p, v) in zip(ps, f.at(i).projectees) {
+        passArgument(p.access, v, insertingDeinitializationBefore: i.erased, in: &f)
+      }
+    } else {
+      passArgument(k, f.at(i).projectee, insertingDeinitializationBefore: i.erased, in: &f)
+    }
     return f.instruction(after: i.erased)
   }
 
@@ -752,11 +782,8 @@ private struct Transfer: AbstractTransferFunction {
 
   /// Returns the introducer of the binding declared by `d`, if any.
   private func introducer(binding d: DeclarationIdentity) -> BindingPattern.Introducer? {
-    guard
-      let v = program.cast(d, to: VariableDeclaration.self),
-      let b = program.bindingDeclaration(containing: v)
-    else { return nil }
-    return program[program[b].pattern].introducer.value
+    guard let v = program.cast(d, to: VariableDeclaration.self) else { return nil }
+    return program.bindingIntroducer(of: v)
   }
 
   /// Returns the introducer of the binding associated with `v`, which computes the source of an
@@ -851,6 +878,8 @@ private struct Transfer: AbstractTransferFunction {
       return (f.at(i) as! IRPointerToPlace).access == .let
     case IRProject.self:
       return (f.at(i) as! IRProject).access == .let
+    case IRProjectedPart.self:
+      return (f.at(i) as! IRProjectedPart).access == .let
     case IRProperty.self:
       return isBoundImmutably(f.castUnchecked(i, to: IRProperty.self), in: f)
     case IRSubfield.self:

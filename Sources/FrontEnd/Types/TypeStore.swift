@@ -371,6 +371,23 @@ public struct TypeStore: Sendable {
     }
   }
 
+  /// Returns the parts of `t` iff it is the output type of a subscript yielding multiple places.
+  ///
+  /// The output of a subscript yielding multiple places, such as `subscript f() -> inout A, let B`,
+  /// is represented as a closed tuple of at least two remote types (e.g., `{inout A, let B}`).
+  public func multiProjectionParts(_ t: AnyTypeIdentity) -> [RemoteType]? {
+    guard let u = cast(t, to: Tuple.self) else { return nil }
+    let (ms, isOpenEnded) = members(of: u)
+    if isOpenEnded || (ms.count < 2) { return nil }
+
+    var result: [RemoteType] = []
+    for m in ms {
+      guard let r = self[m] as? RemoteType else { return nil }
+      result.append(r)
+    }
+    return result
+  }
+
   /// Returns `(types, isOpenEnded)` where `types` contains the members of `t` and `isOpenEnded` is
   /// `true` iff `t` is open-ended.
   ///

@@ -1,0 +1,23 @@
+//! exit-status:110
+
+/// A subscript whose slide modifies the value projected by its second (immutable) part.
+@inline(never)
+subscript f(x: inout Int32, y: inout Int32) -> inout Int32, let Int32 {
+  yield &x, y
+  &y = y + (100 as Int32)
+}
+
+fun main() -> Int32 {
+  var a: Int32 = 0
+  var b: Int32 = 5
+
+  (inout p, let q) = &f[&a, &b]
+  &p = 1  // Last use of `p`.
+
+  // `q` is still alive, so the slide must not have run yet.
+  let c = q + (0 as Int32)
+  // Lifetime of the projection ends here, after the last use of `q`.
+
+  precondition(a == (1 as Int32))
+  return c + b
+}

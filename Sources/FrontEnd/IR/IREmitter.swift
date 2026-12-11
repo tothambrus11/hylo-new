@@ -381,8 +381,16 @@ internal struct IREmitter {
     assert(program.isLocal(d))
     assert(program[binder].introducer.value == anyOf(.let, .set, .inout))
 
+    // Are we destructuring a projection yielding multiple places?
+    if
+      let rhs = program[d].initializer,
+      let ps = program.types.multiProjectionParts(program.type(assignedTo: rhs))
+    {
+      lower(multiProjectionBinding: d, of: ps, initializedWith: rhs)
+    }
+
     // Is there an initializer?
-    if let rhs = program[d].initializer {
+    else if let rhs = program[d].initializer {
       let request = AccessEffect(program[binder].introducer.value)
       let x0 = lowered(lvalue: rhs)
       let x1 = lowering(rhs, { (me) in  me._access([request], from: x0) })
@@ -394,6 +402,42 @@ internal struct IREmitter {
       let storage = lowering(d, { $0._alloca($0.program.type(assignedTo: d)) })
       declareBindings(in: program[binder].pattern, relativeTo: storage)
       report(program.missingBindingInitializer(d))
+    }
+  }
+
+  /// Generates the IR of `d`, which declares remote local bindings to the places described by
+  /// `ps` and yielded by the subscript applied in `rhs`.
+  ///
+  /// Each part of the projection is extracted with a `projected_part` instruction, which extends
+  /// the lifetime of the projection. Hence, the projection ends after the last use of any of the
+  /// bindings introduced by `d`.
+  private mutating func lower(
+    multiProjectionBinding d: BindingDeclaration.ID, of ps: [RemoteType],
+    initializedWith rhs: ExpressionIdentity
+  ) {
+    let binder = program[d].pattern
+    let outer = AccessEffect(program[binder].introducer.value)
+    let x0 = lowered(lvalue: rhs)
+
+    // The pattern of a multi-projection binding is a tuple pattern; see `Typer`.
+    let lhs = program.castUnchecked(program[binder].pattern, to: TuplePattern.self)
+    for (e, (i, p)) in zip(program[lhs].elements, ps.enumerated()) {
+      // Wildcards do not introduce any binding.
+      if program.tag(of: e) == WildcardLiteral.self { continue }
+
+      // Determine the capabilities of the binding.
+      let (k, q): (AccessEffect, PatternIdentity)
+      if let b = program.cast(e, to: BindingPattern.self) {
+        (k, q) = (AccessEffect(program[b].introducer.value), program[b].pattern)
+      } else {
+        (k, q) = (outer, e)
+      }
+
+      let x1 = lowering(e) { (me) in
+        let x = me._projected_part(i, of: x0, as: p.access, p.projectee)
+        return me._access([k], from: x)
+      }
+      declareBindings(in: q, relativeTo: x1)
     }
   }
 
@@ -1003,7 +1047,20 @@ internal struct IREmitter {
 
   /// Generates the IR of `s`.
   private mutating func lower(_ s: Yield.ID) -> ControlFlow {
-    let (k, _) = currentFunction.signature.output.remote!
+    let (k, o) = currentFunction.signature.output.remote!
+
+    // Are we yielding multiple places?
+    if let ps = program.types.multiProjectionParts(o) {
+      let t = program.castUnchecked(program[s].value, to: TupleLiteral.self)
+      var xs: [IRValue] = []
+      for (e, p) in zip(program[t].elements, ps) {
+        let v = lowered(lvalue: e)
+        xs.append(lowering(e, { (me) in me._access([p.access], from: v) }))
+      }
+      lowering(s, { (me) in me._yield(xs) })
+      return .next
+    }
+
     let v = lowered(lvalue: program[s].value)
     lowering(s) { (me) in
       let x = me._access([k], from: v)
@@ -2735,9 +2792,24 @@ internal struct IREmitter {
     return insert(s)!
   }
 
-  /// Inserts a `return` instruction.
+  /// Inserts a `yield` instruction.
   internal mutating func _yield(_ projectee: IRValue) {
     insert(IRYield(projectee: projectee, anchor: currentAnchor))
+  }
+
+  /// Inserts a `yield` instruction projecting multiple places.
+  internal mutating func _yield(_ projectees: [IRValue]) {
+    insert(IRYield(projectees: projectees, anchor: currentAnchor))
+  }
+
+  /// Inserts a `projected_part` instruction.
+  internal mutating func _projected_part(
+    _ i: Int, of whole: IRValue, as access: AccessEffect, _ target: AnyTypeIdentity
+  ) -> IRValue {
+    let t = program.types.dealiased(target)
+    let s = IRProjectedPart(
+      whole: whole, part: i, access: access, target: t, anchor: currentAnchor)
+    return insert(s)!
   }
 
   /// Returns the result of `action` applied with a projection of `self`, along with the identities

@@ -429,12 +429,43 @@ public struct Typer {
       checkUniqueDeclaration(v, of: program[v].identifier.value)
     }
 
+    checkMultiProjectionDestructuring(d, typed: t)
+
     // Declarations of implicits can only introduce a single binding.
     if program[d].isImplicit {
       let p = program[program[d].pattern].pattern
       if program.tag(of: p).value != VariableDeclaration.self {
         report(.error, "given declaration cannot introduce more than one binding", about: p)
       }
+    }
+  }
+
+  /// Checks that `d`, whose type is `t`, destructures a projection yielding multiple places iff it
+  /// uses per-element binding introducers.
+  private mutating func checkMultiProjectionDestructuring(
+    _ d: BindingDeclaration.ID, typed t: AnyTypeIdentity
+  ) {
+    let b = program[d].pattern
+    let p = program[b].pattern
+    let isMulti = program.types.multiProjectionParts(t) != nil
+
+    // Does the pattern specify introducers for its elements?
+    let hasInnerIntroducers = program.cast(p, to: TuplePattern.self).map { (q) in
+      program[q].elements.contains(where: { (e) in program.tag(of: e) == BindingPattern.self })
+    } ?? false
+
+    if isMulti {
+      if !program.isLocal(d) {
+        report(.error, "projection yielding multiple places can only be bound locally", about: d)
+      } else if program[b].introducesStoredBindings {
+        let m = "'\(program[b].introducer.value)' cannot bind a projection yielding multiple places"
+        report(.error, m, about: d)
+      } else if program.cast(p, to: TuplePattern.self) == nil {
+        report(.error, "projection yielding multiple places must be destructured", about: d)
+      }
+    } else if hasInnerIntroducers && (t != .error) {
+      let m = "per-element binding introducers require a subscript yielding multiple places"
+      report(.error, m, about: d)
     }
   }
 
@@ -638,11 +669,30 @@ public struct Typer {
 
     check(program[d].contextParameters)
     check(program[d].parameters)
+    checkMultiProjectionOutput(of: d, typed: a)
     check(body: program[d].body, of: .init(d), expectingOutputType: a.output)
     checkCaptures(of: d)
     checkExternCIndirect(d)
 
     // TODO: Redeclarations
+  }
+
+  /// Checks the invariants of `d`'s output iff `d` is a subscript yielding multiple places, which
+  /// is declared with type `a`.
+  private mutating func checkMultiProjectionOutput(of d: FunctionDeclaration.ID, typed a: Arrow) {
+    guard let ps = program.types.multiProjectionParts(a.output) else { return }
+    let site = program[d].output.map({ (o) in program[o].site }) ?? program[d].site
+
+    if program[d].introducer.value != .subscript {
+      report(.init(.error, "only subscripts can yield multiple places", at: site))
+      return
+    }
+
+    for p in ps where (p.access != .let) && (p.access != .inout) {
+      let m = "subscripts yielding multiple places only support 'let' and 'inout' projections"
+      report(.init(.error, m, at: site))
+      return
+    }
   }
 
   /// Checks invariants of `@extern_c_indirect` if the annotation is present.
@@ -1232,9 +1282,32 @@ public struct Typer {
     if convention == .parenthesized {
       let l = program.spanForDiagnostic(about: s)
       report(.init(.error, "yield statement can only occur in a subscript", at: l))
+    } else if let ps = program.types.multiProjectionParts(u) {
+      check(multipleYield: s, of: ps, typed: u)
     } else {
       check(program[s].value, requiring: u)
     }
+  }
+
+  /// Type checks `s`, which occurs in a subscript yielding places described by `ps`.
+  ///
+  /// `u` is the output type of the subscript, which is the tuple of the remote types in `ps`.
+  private mutating func check(multipleYield s: Yield.ID, of ps: [RemoteType], typed u: AnyTypeIdentity) {
+    let v = program[s].value
+    guard
+      let t = program.cast(v, to: TupleLiteral.self),
+      program[t].elements.count == ps.count
+    else {
+      let m = "subscript must yield \(ps.count) places"
+      report(.init(.error, m, at: program.spanForDiagnostic(about: s)))
+      program[v.module].setType(.error, for: v)
+      return
+    }
+
+    for (e, p) in zip(program[t].elements, ps) {
+      check(e, requiring: p.projectee)
+    }
+    program[v.module].setType(u, for: v)
   }
 
   /// Returns the declared type of `d` without type checking its contents.
@@ -1915,7 +1988,48 @@ public struct Typer {
 
     program[p.module].setType(t, for: p)
     for i in 0 ..< elements.count {
-      ascribe(k, elements[i], to: program[p].elements[i])
+      // Elements of remote types are parts of a projection yielding multiple places.
+      if let r = program.types[elements[i]] as? RemoteType {
+        ascribe(k, part: r, to: program[p].elements[i])
+      } else {
+        ascribe(k, elements[i], to: program[p].elements[i])
+      }
+    }
+  }
+
+  /// Configures `p` as a pattern binding `r`, which is one of the places yielded by a subscript
+  /// yielding multiple places, introducing open variables with capability `k`.
+  ///
+  /// If `p` is a binding pattern, then variables are introduced with the capability of that
+  /// pattern's introducer. An error is reported if this capability is not supported by `r`.
+  private mutating func ascribe(_ k: AccessEffect, part r: RemoteType, to p: PatternIdentity) {
+    switch program.tag(of: p) {
+    case BindingPattern.self:
+      let b = program.castUnchecked(p, to: BindingPattern.self)
+      let i = program[b].introducer.value
+      if (i == .var) || (i == .sinklet) {
+        let m = "'\(i)' cannot bind a part of a projection yielding multiple places"
+        report(.init(.error, m, at: program[b].introducer.site))
+      } else {
+        checkPartAccess(.init(i), of: r, at: program[b].introducer.site)
+      }
+      program[p.module].setType(r.projectee, for: b)
+      ascribe(.init(i), r.projectee, to: program[b].pattern)
+
+    case WildcardLiteral.self:
+      program[p.module].setType(r.projectee, for: p)
+
+    default:
+      checkPartAccess(k, of: r, at: program.spanForDiagnostic(about: p))
+      ascribe(k, r.projectee, to: p)
+    }
+  }
+
+  /// Reports an error iff a binding with capability `k` cannot be formed on `r`.
+  private mutating func checkPartAccess(_ k: AccessEffect, of r: RemoteType, at site: SourceSpan) {
+    if (k != .let) && (k != r.access) {
+      let m = "cannot form '\(k)' binding on a '\(r.access)' projection"
+      report(.init(.error, m, at: site))
     }
   }
 

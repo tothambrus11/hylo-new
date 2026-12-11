@@ -195,6 +195,8 @@ extension Program {
       return incorporate(ctx.ir.castUnchecked(i, to: IRPointerToPlace.self), in: &ctx)
     case IRProject.self:
       return incorporate(ctx.ir.castUnchecked(i, to: IRProject.self), in: &ctx)
+    case IRProjectedPart.self:
+      return incorporate(ctx.ir.castUnchecked(i, to: IRProjectedPart.self), in: &ctx)
     case IRProperty.self:
       return incorporate(ctx.ir.castUnchecked(i, to: IRProperty.self), in: &ctx)
     case IRReturn.self:
@@ -960,6 +962,29 @@ extension Program {
   }
 
   /// Generates the LLVM IR corresponding to `i`.
+  ///
+  /// The places projected by a subscript yielding multiple places are passed to the plateau of
+  /// the corresponding projection: the first is passed as the plateau's first parameter and the
+  /// others are passed after the four parameters common to all plateaus. Hence, the instruction
+  /// is compiled as a reference to one of the plateau's parameters.
+  internal mutating func incorporate(
+    _ i: IRProjectedPart.ID, in ctx: inout FunctionGenerationContext
+  ) -> AnyInstructionIdentity? {
+    let s = ctx.ir.at(i)
+    let ps = ctx.llvm.unsafe[].parameters
+
+    // The instruction is expected to occur in the plateau of the projection of which it extracts
+    // a part, where the value of that projection is the plateau's first parameter.
+    guard let w = ctx.value[s.whole], w == ps.first?.v else {
+      fatalError("unsupported: 'projected_part' outside of the plateau of its projection")
+    }
+
+    let v = (s.part == 0) ? w : ps[3 + s.part].v
+    ctx.value[.register(i.erased)] = v
+    return ctx.ir.instruction(after: i.erased)
+  }
+
+  /// Generates the LLVM IR corresponding to `i`.
   internal mutating func incorporate(
     _ i: IRYield.ID, in ctx: inout FunctionGenerationContext
   ) -> AnyInstructionIdentity? {
@@ -970,19 +995,20 @@ extension Program {
     let instruction = ctx.ir.at(i)
 
     let (plateau, environment) = ctx.insertExtractPlateau()
+    let arguments = [
+      // projected value
+      ctx.value[instruction.projectee]!,
+      // the plateau's environment
+      environment,
+      // the slide
+      slide.value.v,
+      // the slide's environment
+      captures.v,
+    ] + instruction.projectees.dropFirst().map({ (p) in ctx.value[p]! })  // other projected values
+
+    let t = ctx.module.plateauType(projecting: instruction.projectees.count)
     let control = ctx.module.llvm.insertCall(
-      plateau, typed: ctx.module.plateau.t,
-      on: [
-        // projected value
-        ctx.value[instruction.projectee]!,
-        // the plateau's environment
-        environment,
-        // the slide
-        slide.value.v,
-        // the slide's environment
-        captures.v,
-      ],
-      at: ctx.insertionPoint!)
+      plateau, typed: t.t, on: arguments, at: ctx.insertionPoint!)
 
     // Return from the ramp with the result of the plateau.
     ctx.module.llvm.insertReturn(control, at: ctx.insertionPoint!)

@@ -22,15 +22,30 @@ public struct IRYield: Instruction {
     self.anchor = anchor
   }
 
+  /// Creates an instance projecting each of `projectees`, which is not empty, in order.
+  ///
+  /// An instruction with more than one operand occurs in a subscript yielding multiple places,
+  /// whose output is a tuple of remote types.
+  public init(projectees: [IRValue], anchor: Anchor) {
+    precondition(!projectees.isEmpty)
+    self.operands = projectees
+    self.anchor = anchor
+  }
+
   /// Creates a copy of `other`, substituting its properties with `properties`.
   public init(_ other: Self, substituting properties: IRSubstitutionTable) {
-    self.operands = [properties[other.projectee]]
+    self.operands = other.operands.map({ (o) in properties[o] })
     self.anchor = properties.anchor(other)
   }
 
-  /// The value being projected.
+  /// The value being projected, or the first of the values being projected.
   public var projectee: IRValue {
     operands[0]
+  }
+
+  /// The values being projected.
+  public var projectees: [IRValue] {
+    operands
   }
 
 }
@@ -39,7 +54,7 @@ extension IRYield: Showable {
 
   /// Returns a textual representation of `self` using `printer`.
   public func show(using printer: inout TreePrinter) -> String {
-    "yield \(printer.show(projectee))"
+    "yield \(printer.show(projectees))"
   }
 
 }
