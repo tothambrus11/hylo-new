@@ -1,0 +1,25 @@
+//! exit-status:42
+
+/// A subscript projecting values that the caller must consume.
+subscript take(
+  x: sink Int32, y: sink Int32, z: sink Immovable
+) -> sink Int32, sink Int32, sink Immovable {
+  yield &x, &y, &z
+}
+
+struct Immovable is Deinitializable {
+  var x: Int32
+  memberwise init
+}
+
+fun main() -> Int32 {
+  var a = 40 as Int32
+  var b = 2 as Int32
+  var c = Immovable(x: 0 as Int32)
+
+  // Movable parts can be consumed by stored bindings. The immovable part is discarded, which
+  // deinitializes it.
+  (var m, sink let n, _) = take[a, b, c]
+  &m = m + n
+  return m
+}

@@ -1,0 +1,18 @@
+//! exit-status:42
+
+/// A subscript projecting an uninitialized place that the caller must initialize.
+@inline(never)
+subscript initializing(x: set Int32, y: inout Int32) -> set Int32, inout Int32 {
+  yield &x, &y
+}
+
+fun main() -> Int32 {
+  var a: Int32
+  var b: Int32 = 1
+
+  (set p, inout q) = initializing[&a, &b]
+  &p = 40
+  &q = q + (1 as Int32)
+
+  return a + b
+}

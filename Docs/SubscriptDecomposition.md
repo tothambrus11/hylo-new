@@ -177,6 +177,19 @@ fun main() {
 }
 ```
 
+Each part can be bound with its own introducer, provided that the part supports it:
+
+| binding ↓ / part → | `let` | `inout` | `set` | `sink` |
+|---|---|---|---|---|
+| `let` | ✓ | ✓ | | |
+| `inout` | | ✓ | | |
+| `set` | | | ✓ | |
+| `var` / `sink let` | | | | ✓ |
+
+A `sink` part must be consumed by the caller, either by a `var` or `sink let` binding, which moves it to new storage (requiring that the part's type be `Movable`), or by a wildcard, which deinitializes it.
+`let` and `inout` bindings cannot consume their source and therefore cannot bind a `sink` part.
+When the projection ends, `set` parts must be initialized.
+
 The output of such a subscript is represented as a tuple of remote types (e.g., `{inout Int, let Int}`) and the subscript's `yield` instruction has one operand per place.
 At the call site, each part of the projection is extracted with a `projected_part` instruction, which extends the lifetime of the `project` instruction it uses.
 Hence, the projection ends (and the slide runs) after the last use of *any* of its parts.

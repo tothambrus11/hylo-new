@@ -574,8 +574,9 @@ private struct Transfer: AbstractTransferFunction {
   private mutating func interpret(
     _ i: IRProjectedPart.ID, from f: inout IRFunction
   ) -> AnyInstructionIdentity? {
-    // Each part of a multi-projection is a distinct place, initialized for `let` and `inout`.
-    context.declare(i.erased, from: f, initially: .initialized)
+    // Each part of a multi-projection is a distinct place, uninitialized iff the part is `set`.
+    let v: Domain = (f.at(i).access == .set) ? .uninitialized : .initialized
+    context.declare(i.erased, from: f, initially: v)
     return f.instruction(after: i.erased)
   }
 

@@ -1,0 +1,17 @@
+struct Immovable is Deinitializable {
+  var x: Int32
+  memberwise init
+}
+
+subscript take(x: sink Int32, y: sink Immovable) -> sink Int32, sink Immovable {
+  yield &x, &y
+}
+
+fun main() -> Int32 {
+  var a = 40 as Int32
+  var b = Immovable(x: 2 as Int32)
+
+  // Attempt to move an immovable part to new storage.
+  (var m, sink let n) = take[a, b]
+  return m + n.x
+}

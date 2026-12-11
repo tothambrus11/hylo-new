@@ -688,8 +688,8 @@ public struct Typer {
       return
     }
 
-    for p in ps where (p.access != .let) && (p.access != .inout) {
-      let m = "subscripts yielding multiple places only support 'let' and 'inout' projections"
+    for p in ps where p.access == .auto {
+      let m = "subscripts yielding multiple places cannot yield 'auto' projections"
       report(.init(.error, m, at: site))
       return
     }
@@ -2007,12 +2007,7 @@ public struct Typer {
     case BindingPattern.self:
       let b = program.castUnchecked(p, to: BindingPattern.self)
       let i = program[b].introducer.value
-      if (i == .var) || (i == .sinklet) {
-        let m = "'\(i)' cannot bind a part of a projection yielding multiple places"
-        report(.init(.error, m, at: program[b].introducer.site))
-      } else {
-        checkPartAccess(.init(i), of: r, at: program[b].introducer.site)
-      }
+      checkPartAccess(.init(i), of: r, at: program[b].introducer.site)
       program[p.module].setType(r.projectee, for: b)
       ascribe(.init(i), r.projectee, to: program[b].pattern)
 
@@ -2026,8 +2021,15 @@ public struct Typer {
   }
 
   /// Reports an error iff a binding with capability `k` cannot be formed on `r`.
+  ///
+  /// A `let` binding can be formed on a `let` or `inout` part. Other bindings require a part with
+  /// the same capability. In particular, a `sink` part must be consumed, either by a `var` or
+  /// `sink let` binding (i.e., a `sink` binding) or by a wildcard, since neither `let` nor `inout`
+  /// bindings can consume their source.
   private mutating func checkPartAccess(_ k: AccessEffect, of r: RemoteType, at site: SourceSpan) {
-    if (k != .let) && (k != r.access) {
+    let isAllowed = (k == r.access) || ((k == .let) && (r.access == .inout))
+
+    if !isAllowed {
       let m = "cannot form '\(k)' binding on a '\(r.access)' projection"
       report(.init(.error, m, at: site))
     }

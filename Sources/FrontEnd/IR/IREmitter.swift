@@ -422,8 +422,16 @@ internal struct IREmitter {
     // The pattern of a multi-projection binding is a tuple pattern; see `Typer`.
     let lhs = program.castUnchecked(program[binder].pattern, to: TuplePattern.self)
     for (e, (i, p)) in zip(program[lhs].elements, ps.enumerated()) {
-      // Wildcards do not introduce any binding.
-      if program.tag(of: e) == WildcardLiteral.self { continue }
+      // Wildcards do not introduce any binding, but discard `sink` parts.
+      if program.tag(of: e) == WildcardLiteral.self {
+        if p.access == .sink {
+          lowering(e) { (me) in
+            let x = me._projected_part(i, of: x0, as: p.access, p.projectee)
+            _ = me._emitDeinitialize(x)
+          }
+        }
+        continue
+      }
 
       // Determine the capabilities of the binding.
       let (k, q): (AccessEffect, PatternIdentity)
@@ -433,11 +441,25 @@ internal struct IREmitter {
         (k, q) = (outer, e)
       }
 
-      let x1 = lowering(e) { (me) in
-        let x = me._projected_part(i, of: x0, as: p.access, p.projectee)
-        return me._access([k], from: x)
+      // Stored bindings (i.e., `var` and `sink let`) consume the part, which is `sink`.
+      if k == .sink {
+        let x1 = lowering(e) { (me) in
+          let s = me._alloca(p.projectee)
+          let x = me._projected_part(i, of: x0, as: p.access, p.projectee)
+          me._move(x, to: s)
+          return s
+        }
+        declareBindings(in: q, relativeTo: x1)
       }
-      declareBindings(in: q, relativeTo: x1)
+
+      // Other bindings are remote.
+      else {
+        let x1 = lowering(e) { (me) in
+          let x = me._projected_part(i, of: x0, as: p.access, p.projectee)
+          return me._access([k], from: x)
+        }
+        declareBindings(in: q, relativeTo: x1)
+      }
     }
   }
 

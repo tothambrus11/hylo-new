@@ -10,7 +10,7 @@ negative/multi-yield-subscript.hylo:16.13-18: error: cannot form 'inout' binding
 negative/multi-yield-subscript.hylo:19.3-6: error: projection yielding multiple places must be destructured
   let r = both[&a, 2 as Int32]
   ~~~
-negative/multi-yield-subscript.hylo:22.4-7: error: 'var' cannot bind a part of a projection yielding multiple places
+negative/multi-yield-subscript.hylo:22.4-7: error: cannot form 'sink' binding on a 'inout' projection
   (var s, let t) = both[&a, 2 as Int32]
    ~~~
 negative/multi-yield-subscript.hylo:25.3: error: per-element binding introducers require a subscript yielding multiple places
