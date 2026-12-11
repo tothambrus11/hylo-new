@@ -77,6 +77,7 @@ internal struct Solver {
     self = base
     self.typer = nil
     self.solutionsWithoutError = base.solutionsWithoutError.map({ (_) in [] })
+    if base.solutionsWithoutError != nil { self.best = self.best.ignoringPenalties }
   }
 
   /// The program containing the module being typed.
@@ -591,7 +592,8 @@ internal struct Solver {
         let subgoal = fork.insert(fresh: equality)
         fork.outcomes[g] = fork.delegate([subgoal])
         fork.bindings[k.name] = choice.reference
-        let s = fork.solution(betterThanOrEqualTo: me.best, using: &me.typer)
+        let limit = me.solutionsWithoutError == nil ? me.best : me.best.ignoringPenalties
+        let s = fork.solution(betterThanOrEqualTo: limit, using: &me.typer)
         if let ss = fork.solutionsWithoutError { me.solutionsWithoutError!.append(contentsOf: ss) }
         return s
       }
@@ -907,6 +909,11 @@ private struct SolutionScore {
 
   /// The worst possible score.
   fileprivate static var worst: SolutionScore { .init(rawValue: .max) }
+
+  /// A copy of `self` accepting any number of penalties.
+  fileprivate var ignoringPenalties: SolutionScore {
+    .init(rawValue: rawValue | UInt64(UInt32.max))
+  }
 
 }
 
