@@ -3585,14 +3585,24 @@ internal struct IREmitter {
       let t = program.dealiasedType(assignedTo: member, assuming: RemoteType.self)
       let u = program.types.substitute(a, in: program.types[t].projectee)
 
-      // Require a conformance to `Hylo.Copyable`.
+      let xs = _property(.init(member), of: source, as: u)
+      let xt = _property(.init(member), of: target, as: u)
+
+      // Machine types are always copied.
+      if program.types.tag(of: u) == MachineType.self {
+        let x0 = _access([.let], from: xs)
+        let x1 = _access([.set], from: xt)
+        _memory_copy(x0, to: x1)
+        _end(IRAccess.self, openedBy: x1)
+        _end(IRAccess.self, openedBy: x0)
+        return
+      }
+
+      // Other types require a conformance to `Hylo.Copyable`.
       guard let w = conformanceWitness(of: u, is: .copyable) else {
         _emitTrap()
         return
       }
-
-      let xs = _property(.init(member), of: source, as: u)
-      let xt = _property(.init(member), of: target, as: u)
 
       // Is the source trivially copyable?
       if program.isTransitivelySyntheticConformance(w) {

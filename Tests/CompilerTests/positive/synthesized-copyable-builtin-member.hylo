@@ -1,0 +1,41 @@
+// This test exercises the synthesis of `Copyable` for structs having members of a built-in type,
+// which are copied bitwise without requiring a conformance of their type to `Copyable`.
+
+@inline(never)
+fun copy<T is Copyable>(k: T) -> T {
+  return k.copy()
+}
+
+struct Bit is Deinitializable & Movable & Copyable {
+  var raw: Builtin.i1
+  memberwise init
+}
+
+struct Mixed is Deinitializable & Movable & Copyable {
+  var word: Builtin.i64
+  var scale: Builtin.float64
+  var bit: Builtin.i1
+  memberwise init
+}
+
+fun test_single_member() {
+  let s = Bit(raw: true.value)
+  let c = copy(s)
+  precondition(Bool(value: c.raw))
+  precondition(Bool(value: s.raw))
+}
+
+fun test_many_members() {
+  let s = Mixed(word: (42 as Int64).value, scale: (1.5 as Float64).value, bit: true.value)
+  let c = copy(s)
+
+  precondition(Int64(value: c.word) == (42 as Int64))
+  precondition(Float64(value: c.scale) == 1.5)
+  precondition(Bool(value: c.bit))
+  precondition(Int64(value: s.word) == (42 as Int64))
+}
+
+public fun main() {
+  test_single_member()
+  test_many_members()
+}
