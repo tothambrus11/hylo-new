@@ -9,7 +9,7 @@ fun main() -> Int32 {
   var a: Int32 = 1
 
   // Each part is bound with its own introducer.
-  (inout p, let q) = &both[&a, 41 as Int32]
+  (inout p, let q) = both[&a, 41 as Int32]
   &p = p + q
 
   return a

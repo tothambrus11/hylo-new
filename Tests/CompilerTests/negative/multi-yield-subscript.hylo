@@ -13,13 +13,13 @@ fun main() {
   var a: Int32 = 1
 
   // `inout` cannot be formed on a `let` part.
-  (inout p, inout q) = &both[&a, 2 as Int32]
+  (inout p, inout q) = both[&a, 2 as Int32]
 
   // Projections yielding multiple places must be destructured.
   let r = both[&a, 2 as Int32]
 
   // Stored bindings are not supported.
-  (var s, let t) = &both[&a, 2 as Int32]
+  (var s, let t) = both[&a, 2 as Int32]
 
   // Per-element introducers require a multi-projection.
   (let u, let v) = (a, a)

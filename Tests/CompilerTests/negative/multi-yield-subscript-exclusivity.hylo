@@ -11,7 +11,7 @@ public fun main() {
   var b: Int32 = 0
 
   // lifetime of the projection starts here
-  (inout p, let q) = &both[&a, &b]
+  (inout p, let q) = both[&a, &b]
 
   modify(&p)
   use(a)      // error: `a` is still projected by `p`, as `q` is alive

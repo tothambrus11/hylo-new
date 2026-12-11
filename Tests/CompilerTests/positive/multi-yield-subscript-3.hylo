@@ -16,7 +16,7 @@ fun main() -> Int32 {
   var c: Int32 = 0
 
   // Lifetime of the projection ends in two different branches.
-  (inout p, inout q) = &split[&a, &b]
+  (inout p, inout q) = split[&a, &b]
   if true {
     // A projection nested in the multi-projection, using one of its parts.
     inout r = &id[&q]

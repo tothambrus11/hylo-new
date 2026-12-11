@@ -172,7 +172,7 @@ subscript both(x: inout Int, y: Int) -> inout Int, let Int {
 
 fun main() {
   var a = 1
-  (inout p, let q) = &both[&a, 41]
+  (inout p, let q) = both[&a, 41]
   &p = p + q
 }
 ```
