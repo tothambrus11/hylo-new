@@ -121,6 +121,21 @@ internal struct ModuleGenerationContext: ~Copyable {
     self.opaqueTypeMetadata = .init(llvm: ptr, layout: l)
   }
 
+  /// Returns the type of a plateau encapsulating the uses of a subscript application that yields
+  /// `n` places, where `n` is greater than 0.
+  ///
+  /// The plateau of a subscript yielding a single place has type `plateau`. The plateau of a
+  /// subscript yielding `n > 1` places accepts the pointers to the `n - 1` last projected places
+  /// as additional parameters, after the four parameters of `plateau`. Hence, the positions of
+  /// these four parameters do not depend on the number of places being projected.
+  internal mutating func plateauType(projecting n: Int) -> SwiftyLLVM.FunctionType.UnsafeReference {
+    if n <= 1 { return plateau }
+    let fun = llvm.functionPointer.t
+    let ptr = llvm.ptr.t
+    let ps = [ptr, ptr, fun, ptr] + Array(repeating: ptr, count: n - 1)
+    return llvm.functionType(from: ps, to: llvm.i32.t)
+  }
+
   /// Returns the resources held by this instance.
   internal consuming func release() -> LLVMModule {
     llvm

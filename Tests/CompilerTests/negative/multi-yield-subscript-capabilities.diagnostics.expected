@@ -1,0 +1,21 @@
+negative/multi-yield-subscript-capabilities.hylo:18.4-9: error: cannot form 'inout' binding on a 'let' projection
+  (inout p1, inout q1, set r1, inout s1) = parts[a, &b, &c, d]
+   ~~~~~
+negative/multi-yield-subscript-capabilities.hylo:18.32-37: error: cannot form 'inout' binding on a 'sink' projection
+  (inout p1, inout q1, set r1, inout s1) = parts[a, &b, &c, d]
+                               ~~~~~
+negative/multi-yield-subscript-capabilities.hylo:21.20-23: error: cannot form 'let' binding on a 'set' projection
+  (let p2, let q2, let r2, let s2) = parts[a, &b, &c, d]
+                   ~~~
+negative/multi-yield-subscript-capabilities.hylo:21.28-31: error: cannot form 'let' binding on a 'sink' projection
+  (let p2, let q2, let r2, let s2) = parts[a, &b, &c, d]
+                           ~~~
+negative/multi-yield-subscript-capabilities.hylo:27.4-7: error: cannot form 'sink' binding on a 'let' projection
+  (var p3, sink let q3, var r3, sink let s3) = parts[a, &b, &c, d]
+   ~~~
+negative/multi-yield-subscript-capabilities.hylo:27.12-20: error: cannot form 'sink' binding on a 'inout' projection
+  (var p3, sink let q3, var r3, sink let s3) = parts[a, &b, &c, d]
+           ~~~~~~~~
+negative/multi-yield-subscript-capabilities.hylo:27.25-28: error: cannot form 'sink' binding on a 'set' projection
+  (var p3, sink let q3, var r3, sink let s3) = parts[a, &b, &c, d]
+                        ~~~

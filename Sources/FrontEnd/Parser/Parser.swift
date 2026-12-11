@@ -2030,13 +2030,29 @@ public struct Parser {
   ///
   ///     return-type-ascription ::=
   ///       '->' expression
+  ///       '->' remote-type-expression (',' remote-type-expression)+
   ///
+  /// The second form is only valid for subscripts, and declares a subscript yielding multiple
+  /// places (e.g., `subscript f() -> inout Int, let Bool`). Its output is represented as the
+  /// tuple type of the remote types in the list (e.g., `{inout Int, let Bool}`).
   private mutating func parseReturnTypeAscription(
     introducedBy head: FunctionDeclaration.Introducer,
     in file: inout Module.SourceContainer
   ) throws -> ExpressionIdentity? {
     if take(.arrow) != nil {
-      return try parseExpression(in: &file)
+      let first = try parseExpression(in: &file)
+      if (head != .subscript) || !next(is: .comma) { return first }
+
+      var elements = [first]
+      while take(.comma) != nil {
+        try elements.append(parseExpression(in: &file))
+      }
+      for e in elements where !(file[e] is RemoteTypeExpression) {
+        report(.init("expected access effect", at: .empty(at: file[e].site.start)))
+      }
+
+      let s = file[first].site.extended(upTo: position.index)
+      return .init(file.insert(TupleTypeExpression(elements: elements, ellipsis: nil, site: s)))
     }
 
     // Subscript declarations require a return type ascription.
@@ -2101,7 +2117,7 @@ public struct Parser {
     in file: inout Module.SourceContainer
   ) throws -> PatternIdentity {
     switch peek()?.tag {
-    case .inout, .let, .set, .sink:
+    case .inout, .let, .set, .sink, .var:
       return try .init(parseBindingPattern(in: &file, role: .unconditional))
     case .name:
       return try parseNameOrDeconstructingPattern(in: &file)
@@ -2305,9 +2321,49 @@ public struct Parser {
       return try .init(parseYieldStatement(in: &file))
     case _ where head.isDeclarationHead:
       return try .init(parseDeclaration(in: &file))
+    case .leftParenthesis where nextIsParenthesizedBindingPattern():
+      return try .init(DeclarationIdentity(parseDestructuringBindingDeclaration(in: &file)))
     default:
       return try parseAssignmentOrExpression(in: &file)
     }
+  }
+
+  /// Returns `true` iff the next token is a left parenthesis immediately followed by a binding
+  /// introducer, meaning that it starts a destructuring binding declaration.
+  private mutating func nextIsParenthesizedBindingPattern() -> Bool {
+    guard next(is: .leftParenthesis) else { return false }
+    var l = tokens
+    switch l.next()?.tag {
+    case .inout, .let, .set, .sink, .var:
+      return true
+    default:
+      return false
+    }
+  }
+
+  /// Parses a binding declaration destructuring the parts of a multi-projection.
+  ///
+  ///     destructuring-binding-declaration ::=
+  ///       tuple-pattern '=' expression
+  ///
+  /// Each element of the tuple pattern is a binding pattern specifying its own introducer, as in
+  /// `(inout a, let b) = f[]`. The declaration is represented as a binding declaration whose
+  /// (synthesized) outermost introducer is `let`.
+  private mutating func parseDestructuringBindingDeclaration(
+    in file: inout Module.SourceContainer
+  ) throws -> BindingDeclaration.ID {
+    let start = nextTokenStart()
+    let p = try parseTupleOrParenthesizedPattern(in: &file)
+    let i = try parseOptionalInitializerExpression(in: &file)
+    if i == nil { report(expected("'='")) }
+
+    let k = Parsed(BindingPattern.Introducer.let, at: .empty(at: start))
+    let b = file.insert(
+      BindingPattern(introducer: k, pattern: p, ascription: nil, site: file[p].site))
+    return file.insert(
+      BindingDeclaration(
+        modifiers: [], role: .unconditional, pattern: b, initializer: i,
+        site: span(from: start)))
   }
 
   /// Parses a discard statement.
@@ -2381,8 +2437,10 @@ public struct Parser {
   /// Parses a yield statement.
   ///
   ///     yield-statement ::=
-  ///       'yield' expression
+  ///       'yield' expression (',' expression)*
   ///
+  /// A yield statement with more than one expression occurs in a subscript yielding multiple
+  /// places. Its expressions are represented as the elements of a tuple literal.
   private mutating func parseYieldStatement(
     in file: inout Module.SourceContainer
   ) throws -> Yield.ID {
@@ -2394,7 +2452,17 @@ public struct Parser {
     }
 
     let v = try parseExpression(in: &file)
-    return file.insert(Yield(introducer: i, value: v, site: span(from: i)))
+    if !next(is: .comma) {
+      return file.insert(Yield(introducer: i, value: v, site: span(from: i)))
+    }
+
+    var elements = [v]
+    while take(.comma) != nil {
+      try elements.append(parseExpression(in: &file))
+    }
+    let s = file[v].site.extended(upTo: position.index)
+    let t = file.insert(TupleLiteral(elements: elements, site: s))
+    return file.insert(Yield(introducer: i, value: .init(t), site: span(from: i)))
   }
 
   /// Parses an assignment or an expression.

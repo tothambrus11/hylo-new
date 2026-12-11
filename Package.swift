@@ -9,7 +9,8 @@ import PackageDescription
 
 /// Settings common to all Swift targets.
 let commonSwiftSettings: [SwiftSetting] = [
-  .unsafeFlags(["-warnings-as-errors"])
+  .unsafeFlags(["-warnings-as-errors"]),
+  .enableUpcomingFeature("MemberImportVisibility"),
 ]
 
 let package = Package(
@@ -78,7 +79,13 @@ let package = Package(
         .target(name: "FrontEnd"),
         .target(name: "StandardLibrary"),
       ],
-      swiftSettings: commonSwiftSettings),
+      swiftSettings: commonSwiftSettings,
+      linkerSettings: [
+        // Increase the stack size for WASM builds (necessary for debug builds).
+        .unsafeFlags(
+          ["-Xlinker", "-z", "-Xlinker", "stack-size=8388608"],
+          .when(platforms: [.wasi]))
+      ]),
 
     .executableTarget(
       name: "hc-generate-stdlib",

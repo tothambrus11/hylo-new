@@ -60,6 +60,7 @@ public struct InstructionTag: Sendable {
     IRWitnessTable.self,
     IRWitnessTableCapture.self,
     IRYield.self,
+    IRProjectedPart.self,
   ]
 
   static let indices = Dictionary(

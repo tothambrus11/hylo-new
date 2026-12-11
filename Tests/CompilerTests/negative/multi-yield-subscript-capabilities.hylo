@@ -1,0 +1,28 @@
+//! stage:typing
+subscript parts(
+  x: let Int32, y: inout Int32, z: set Int32, w: sink Int32
+) -> let Int32, inout Int32, set Int32, sink Int32 {
+  yield x, &y, &z, &w
+}
+
+fun main() {
+  let a: Int32 = 0
+  var b: Int32 = 0
+  var c: Int32
+  let d: Int32 = 0
+
+  // OK.
+  (let p0, inout q0, set r0, var s0) = parts[a, &b, &c, d]
+
+  // `inout` requires an `inout` part.
+  (inout p1, inout q1, set r1, inout s1) = parts[a, &b, &c, d]
+
+  // `let` cannot bind an uninitialized part, nor consume a `sink` part.
+  (let p2, let q2, let r2, let s2) = parts[a, &b, &c, d]
+
+  // A `sink` part can be discarded.
+  (let p4, inout q4, set r4, _) = parts[a, &b, &c, d]
+
+  // Consuming bindings require a `sink` part.
+  (var p3, sink let q3, var r3, sink let s3) = parts[a, &b, &c, d]
+}

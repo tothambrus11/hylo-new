@@ -1,0 +1,6 @@
+negative/multi-yield-subscript-illegal-move.hylo:15.11-21: error: no given instance of 'Movable<Immovable>' in this scope
+  (var m, sink let n) = take[a, b]
+          ~~~~~~~~~~
+negative/multi-yield-subscript-illegal-move.hylo:16.9-17: error: use of uninitialized object
+  return m + n.x
+        ~~~~~~~~

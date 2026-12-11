@@ -1,0 +1,24 @@
+//! exit-status:7
+
+/// A member subscript projecting parts of `self` with different capabilities.
+struct Pair is Deinitializable {
+  var first: Int32
+  var second: Int32
+  memberwise init
+
+  subscript parts() inout -> inout Int32, let Int32 {
+    yield &self.first, self.second
+  }
+}
+
+fun main() -> Int32 {
+  var s = Pair(first: 1 as Int32, second: 2 as Int32)
+
+  // Parts can be ignored with a wildcard.
+  (inout x, _) = &s.parts[]
+  &x = 5
+
+  // The outer introducer applies to elements without their own introducer.
+  let (u, v) = s.parts[]
+  return u + v
+}

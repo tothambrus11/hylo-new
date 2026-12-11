@@ -1,0 +1,16 @@
+//! exit-status:42
+
+/// A subscript projecting two places with different capabilities.
+subscript both(x: inout Int32, y: Int32) -> inout Int32, let Int32 {
+  yield &x, y
+}
+
+fun main() -> Int32 {
+  var a: Int32 = 1
+
+  // Each part is bound with its own introducer.
+  (inout p, let q) = both[&a, 41 as Int32]
+  &p = p + q
+
+  return a
+}

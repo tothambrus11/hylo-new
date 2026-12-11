@@ -160,3 +160,42 @@ fun id(_:)(inout %p0: Int32) inout <: Int32 {
 
 The `yield` statement will be compiled as a call to a slide covering `%r7` through `%r11`.
 The environment of this slides captures `%p0`, `%r0`, `%r1`, `%r2`, and `%r5` (`%r3` and `%r4` do not define values) but only `%p0` and `%r0` need to be stored in the environment, since all other definitions can be recomputed in the slide.
+
+### Subscripts yielding multiple places
+
+A subscript may yield more than one place, each with its own capability:
+
+```hylo
+subscript both(x: inout Int, y: Int) -> inout Int, let Int {
+  yield &x, y
+}
+
+fun main() {
+  var a = 1
+  (inout p, let q) = both[&a, 41]
+  &p = p + q
+}
+```
+
+Each part can be bound with its own introducer, provided that the part supports it:
+
+| binding ↓ / part → | `let` | `inout` | `set` | `sink` |
+|---|---|---|---|---|
+| `let` | ✓ | ✓ | | |
+| `inout` | | ✓ | | |
+| `set` | | | ✓ | |
+| `var` / `sink let` | | | | ✓ |
+
+A `sink` part must be consumed by the caller, either by a `var` or `sink let` binding, which moves it to new storage (requiring that the part's type be `Movable`), or by a wildcard, which deinitializes it.
+`let` and `inout` bindings cannot consume their source and therefore cannot bind a `sink` part.
+When the projection ends, `set` parts must be initialized.
+
+The output of such a subscript is represented as a tuple of remote types (e.g., `{inout Int, let Int}`) and the subscript's `yield` instruction has one operand per place.
+At the call site, each part of the projection is extracted with a `projected_part` instruction, which extends the lifetime of the `project` instruction it uses.
+Hence, the projection ends (and the slide runs) after the last use of *any* of its parts.
+
+The places are passed to the plateau as additional parameters.
+The first place is passed as the first parameter, as for subscripts yielding a single place, and the others are passed after the four parameters common to all plateaus, so that the positions of these parameters do not depend on the number of places.
+For example, the plateau of `both` has type `(ptr, ptr, ptr, ptr, ptr) -> i32`, where the last parameter is the address of the place yielded for `let Int`.
+A `projected_part` instruction is compiled as a reference to the corresponding parameter of the plateau in which it occurs.
+Parts are captured like allocations when they are used in nested slides or plateaus.

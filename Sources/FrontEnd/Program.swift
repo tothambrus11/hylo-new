@@ -1,3 +1,4 @@
+import Algorithms
 import Archivist
 import OrderedCollections
 import Utilities
@@ -1230,6 +1231,37 @@ public struct Program: Sendable {
   public func bindingDeclaration(containing d: VariableDeclaration.ID) -> BindingDeclaration.ID? {
     assert(isScoped(d.file), "unscoped module")
     return self[d.file].variableToBinding[d.offset]
+  }
+
+  /// Returns the introducer of the innermost binding pattern containing `d`, if any.
+  ///
+  /// The result differs from the introducer of the binding declaration containing `d` iff `d` is
+  /// introduced by a nested binding pattern, as in `(inout a, let b) = f[]`.
+  ///
+  /// - Requires: The module containing `s` is scoped.
+  public func bindingIntroducer(of d: VariableDeclaration.ID) -> BindingPattern.Introducer? {
+    guard let b = bindingDeclaration(containing: d) else { return nil }
+
+    func visit(_ p: PatternIdentity, _ k: BindingPattern.Introducer) -> BindingPattern.Introducer? {
+      switch tag(of: p) {
+      case VariableDeclaration.self:
+        return (castUnchecked(p, to: VariableDeclaration.self) == d) ? k : nil
+      case BindingPattern.self:
+        let q = castUnchecked(p, to: BindingPattern.self)
+        return visit(self[q].pattern, self[q].introducer.value)
+      case TuplePattern.self:
+        for e in self[castUnchecked(p, to: TuplePattern.self)].elements {
+          if let r = visit(e, k) { return r }
+        }
+        return nil
+      default:
+        return nil
+      }
+    }
+
+    let outer = self[b].pattern
+    return visit(self[outer].pattern, self[outer].introducer.value)
+      ?? self[outer].introducer.value
   }
 
   /// Returns the declaration of the base type of `t` iff that is a struct or enum.

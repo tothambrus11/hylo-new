@@ -1,0 +1,18 @@
+negative/multi-yield-subscript.hylo:7.3: error: subscript must yield 2 places
+  yield x
+  ^
+negative/multi-yield-subscript.hylo:10.16-38: error: only subscripts can yield multiple places
+fun three() -> {let Int32, let Int32} { fatal_error() }
+               ~~~~~~~~~~~~~~~~~~~~~~
+negative/multi-yield-subscript.hylo:16.13-18: error: cannot form 'inout' binding on a 'let' projection
+  (inout p, inout q) = both[&a, 2 as Int32]
+            ~~~~~
+negative/multi-yield-subscript.hylo:19.3-6: error: projection yielding multiple places must be destructured
+  let r = both[&a, 2 as Int32]
+  ~~~
+negative/multi-yield-subscript.hylo:22.4-7: error: cannot form 'sink' binding on a 'inout' projection
+  (var s, let t) = both[&a, 2 as Int32]
+   ~~~
+negative/multi-yield-subscript.hylo:25.3: error: per-element binding introducers require a subscript yielding multiple places
+  (let u, let v) = (a, a)
+  ^

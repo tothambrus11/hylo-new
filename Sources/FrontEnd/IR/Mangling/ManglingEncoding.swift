@@ -1,3 +1,4 @@
+import Foundation
 import Utilities
 
 /// Hylo's mangling algorithm.
@@ -20,6 +21,40 @@ internal struct ManglingEncoding: Sendable {
   //
   // We also memoize strings. Repeated strings are encoded with a string-lookup token.
   // Some common symbols are reserved and encoded with dedicated reserved tokens.
+  //
+  // Declaration chains:
+  //
+  // The encoding of a qualified entity is called a declaration chain. It is a sequence of links,
+  // each introduced by an entity operator, going from the outermost qualification of the entity
+  // to the entity itself. For example, `M0.TU.A.B` is encoded as a chain of four links. A link is
+  // either the encoding of a single entity sans qualification or a token (i.e., a lookup, a
+  // relative lookup, or a reserved symbol) standing for a part of the chain that does not have to
+  // be spelled out.
+  //
+  // A chain has no length prefix. Instead, the demangler reads links for as long as the next
+  // token is an entity operator that can continue a chain. Hence, a chain ends at the end of the
+  // input, before an operator that can't continue a chain (see `endsDeclarationChain`), i.e., a
+  // non-entity operator or an operator that can only start a new chain (a module, a reserved
+  // symbol, or a relative lookup), or before anything that does not read as an operator. The
+  // mangler relies on the latter only for decimal digits, which can never start an operator.
+  //
+  // That rule is ambiguous when a chain is followed by something that reads as an operator
+  // continuing it, like another chain starting with a lookup, or a string or integer whose
+  // encoding starts with the spelling of an entity operator. In those cases we write a
+  // `declarationEnd` token after the chain, which the demangler consumes to stop reading links.
+  // The same goes for data whose encoding starts with the spelling of `declarationEnd` itself.
+  //
+  // `ManglingContext` keeps track of the chains that have just ended and decides whether to write
+  // the token from what comes next, conservatively:
+  // - before an operator, iff that operator can continue a chain;
+  // - before an integer, unless it is less than 10 and thus encoded as a decimal digit;
+  // - before a string or a base 64 digit, always.
+  // Hence, the token may be present even if the chain would be read correctly without it.
+  //
+  // Chains nest. For example, the name of an existentialized function is a link that wraps the
+  // chain encoding the name of another function, and can itself be followed by more data. Hence,
+  // several chains may end at the same position. Since reading each of them consumes exactly one
+  // `declarationEnd` token, we write one token for each of the chains ending at that position.
 
   /// The program defining the symbols being mangled.
   private let program: Program
@@ -76,13 +111,17 @@ internal struct ManglingEncoding: Sendable {
 
   /// Writes the mangled representation of `d` to `output`.
   private mutating func append(decl d: DeclarationIdentity, to output: inout ManglingContext) {
-    if output.addIf(reservedOrRecorded: .node(.init(d))) { return }
+    if output.addIf(reservedOrRecorded: .node(.init(d))) {
+      output.endDeclaration()
+      return
+    }
 
     // First add the qualification of the declaration.
     appendQualification(of: d, to: &output)
     // If this is a scope, then just add it as a scope and finish.
     if let s = program.castToScope(d) {
       append(scope: s, to: &output)
+      output.endDeclaration()
       return
     }
 
@@ -107,6 +146,86 @@ internal struct ManglingEncoding: Sendable {
     }
 
     output.record(symbol: .node(AnySyntaxIdentity(d)))
+    output.endDeclaration()
+  }
+
+  /// Demangles the link of a declaration chain introduced by `o` from `source`.
+  ///
+  /// The result is the entity introduced by `o` sans qualification, unless `o` is a lookup or a
+  /// reserved symbol, in which case it is the (possibly qualified) entity to which `o` refers.
+  /// Either way, qualifying the result with the links that come before it in the chain is the
+  /// responsibility of the caller. The result is `.error` if `o` does not introduce an entity.
+  private static func takeUnqualifiedDeclaration(
+    _ o: ManglingOperator, from source: inout DemanglingContext
+  ) -> DemangledEntity {
+    switch o {
+    case .lookup:
+      entityOrError(source.takeLookupReference())
+    case .lookupRelative:
+      .relative
+    case .reserved:
+      entityOrError(source.takeReserved())
+    case .associatedTypeDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .enumCaseDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .enumDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .bindingDeclaration:
+      takeBindingDeclaration(from: &source)
+    case .conformanceDeclaration:
+      takeConformanceDeclaration(from: &source)
+    case .extensionDeclaration:
+      takeExtensionDeclaration(from: &source)
+    case .functionDeclaration:
+      takeFunctionDeclaration(static: false, from: &source)
+    case .staticFunctionDeclaration:
+      takeFunctionDeclaration(static: true, from: &source)
+    case .functionBundleDeclaration:
+      takeFunctionBundleDeclaration(from: &source)
+    case .initializerDeclaration:
+      takeInitializerDeclaration(from: &source)
+    case .synthesizedFunctionDeclaration:
+      takeSynthesizedFunctionDeclaration(from: &source)
+    case .implementationDeclaration:
+      takeImplementationDeclaration(from: &source)
+    case .existentializedDeclaration:
+      takeExistentializedDeclaration(from: &source)
+    case .typeWitnessConstructorDeclaration:
+      takeTypeWitnessConstructorDeclaration(from: &source)
+    case .appliedDeclaration:
+      takeTaggedEntity(from: &source, { (e, i) in .applied(e, i) })
+    case .slideDeclaration:
+      takeTaggedEntity(from: &source, { (e, i) in .slide(e, i) })
+    case .plateauDeclaration:
+      takeTaggedEntity(from: &source, { (e, i) in .plateau(e, i) })
+    case .genericParameterDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .importDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .parameterDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .structDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .typeAliasDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .traitDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .variableDeclaration:
+      takeUnqualifiedEntity(from: &source)
+    case .variantDeclaration:
+      takeVariantDeclaration(from: &source)
+    case .anonymousScope:
+      takeAnonymousScope(from: &source)
+    case .module:
+      takeModule(from: &source)
+    case .sourceFile:
+      takeSourceFile(from: &source)
+    case .virtualSourceFile:
+      takeVirtualSourceFile(from: &source)
+    default:
+      .error
+    }
   }
 
   /// Demangles a (possibly qualified) entity from `source`.
@@ -116,98 +235,31 @@ internal struct ManglingEncoding: Sendable {
     var qualifiedEntity: DemangledEntity? = nil
 
     while let o = source.takeOperator() {
-      let demangled: DemangledEntity
+      let demangled = takeUnqualifiedDeclaration(o, from: &source)
+      if demangled == .error { return .error }
 
-      switch o {
-      case .lookup:
-        demangled = entityOrError(source.takeLookupReference())
-      case .lookupRelative:
-        demangled = .relative
-      case .reserved:
-        demangled = entityOrError(source.takeReserved())
-      case .associatedTypeDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .enumCaseDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .enumDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .bindingDeclaration:
-        demangled = takeBindingDeclaration(from: &source)
-      case .conformanceDeclaration:
-        demangled = takeConformanceDeclaration(from: &source)
-      case .extensionDeclaration:
-        demangled = takeExtensionDeclaration(from: &source)
-      case .functionDeclaration:
-        demangled = takeFunctionDeclaration(static: false, from: &source)
-      case .staticFunctionDeclaration:
-        demangled = takeFunctionDeclaration(static: true, from: &source)
-      case .functionBundleDeclaration:
-        demangled = takeFunctionBundleDeclaration(from: &source)
-      case .initializerDeclaration:
-        demangled = takeInitializerDeclaration(from: &source)
-      case .synthesizedFunctionDeclaration:
-        demangled = takeSynthesizedFunctionDeclaration(from: &source)
-      case .implementationDeclaration:
-        demangled = takeImplementationDeclaration(from: &source)
-      case .existentializedDeclaration:
-        demangled = takeExistentializedDeclaration(from: &source)
-      case .typeWitnessConstructorDeclaration:
-        demangled = takeTypeWitnessConstructorDeclaration(from: &source)
-      case .appliedDeclaration:
-        demangled = takeTaggedEntity(from: &source, { (e, i) in .applied(e, i) })
-      case .slideDeclaration:
-        demangled = takeTaggedEntity(from: &source, { (e, i) in .slide(e, i) })
-      case .plateauDeclaration:
-        demangled = takeTaggedEntity(from: &source, { (e, i) in .plateau(e, i) })
-      case .genericParameterDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .importDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .parameterDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .structDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .typeAliasDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .traitDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .variableDeclaration:
-        demangled = takeUnqualifiedEntity(from: &source)
-      case .variantDeclaration:
-        demangled = takeVariantDeclaration(from: &source)
-      case .anonymousScope:
-        demangled = takeAnonymousScope(from: &source)
-      case .module:
-        demangled = takeModule(from: &source)
-      case .sourceFile:
-        demangled = takeSourceFile(from: &source)
-      case .virtualSourceFile:
-        demangled = takeVirtualSourceFile(from: &source)
-      default:
-        demangled = .error
-        break
-      }
-
-      if qualifiedEntity != nil {
-        qualifiedEntity = .qualified(head: demangled, previous: qualifiedEntity!)
-      } else {
-        qualifiedEntity = demangled
-      }
+      qualifiedEntity =
+        if let q = qualifiedEntity {
+          .qualified(head: demangled, previous: q)
+        } else {
+          demangled
+        }
 
       // Record that we've seen `demangled`.
       if o != .lookup && o != .lookupRelative && o != .reserved {
         source.record(symbol: .entity(qualifiedEntity!))
       }
 
-      // Stop if we've encountered an error or reached the end.
-      if demangled == .error || source.isComplete {
+      // Stop if we can't continue, or if the next operator is surely not part of the current
+      // entity.
+      guard let n = source.peekOperator() else {
         break
       }
 
-      // Stop if we cannot continue, or if we need to continue with something that cannot be a
-      // scope or a declaration. Also consider the case that we start another declaration.
-      guard let n = source.peekOperator() else { break }
-      if n == .reserved || n == .module || n == .lookupRelative || !n.isEntityOperator {
+      if n == .declarationEnd {
+        _ = source.takeOperator()
+        break
+      } else if n.endsDeclarationChain {
         break
       }
     }
@@ -220,32 +272,25 @@ internal struct ManglingEncoding: Sendable {
     of n: T, to output: inout ManglingContext
   ) {
     // Find the prefix of the qualification that should be mangled as a reference.
-    var qs: [ScopeIdentity] = []
-    var earlyExit = false
     let p = program.parent(containing: n)
+
+    var qs: [ScopeIdentity] = []
+    var rootedAtExisting = false
     for s in program.scopes(from: p) {
-      if s.node != nil, output.addIf(reservedOrRecorded: .node(s.node!)) {
-        earlyExit = true
+      if output.addIf(referenceable: s) {
+        rootedAtExisting = true
         break
-      } else if output.addIf(reservedOrRecorded: s.asSymbol) {
-        earlyExit = true
-        break
-      } else if output.addIf(qualification: s) {
-        precondition(qs.isEmpty)
-        return
-      } else {
-        qs.append(s)
       }
+      qs.append(s)
     }
 
     // Write the mangled representation of the qualification's suffix.
-    if !earlyExit {
+    if !rootedAtExisting {
+      // Modules aren't scopes in the AST, so add it manually.
       append(module: p.module, to: &output)
-      output.record(symbol: .module(p.module))
     }
     for s in qs.reversed() {
       append(scope: s, to: &output)
-      output.record(symbol: s.asSymbol)
     }
   }
 
@@ -284,7 +329,7 @@ internal struct ManglingEncoding: Sendable {
   private static func takeUnqualifiedEntity(
     from source: inout DemanglingContext
   ) -> DemangledEntity {
-    source.takeString().map({ (s) in .scope(s) }) ?? .error
+    source.takeString().map { .scope($0) } ?? .error
   }
 
   /// Writes the mangled representation of `d` sans qualification to `output`.
@@ -316,6 +361,7 @@ internal struct ManglingEncoding: Sendable {
     if output.addIf(reservedOrRecorded: .module(m)) { return }
     output.add(operator: .module)
     output.add(string: program[m].name.description)
+    output.record(symbol: .module(m))
   }
 
   /// Demangles a module declaration from `source`.
@@ -541,32 +587,41 @@ internal struct ManglingEncoding: Sendable {
   ) {
     switch s {
     case .lowered(let d):
-      // Note: no symbol needed; we assume it's a lowered function.
+      // Note: no wrapping operator needed; demangling assumes that an entity without a wrapping
+      // operator is .lowered.
       append(decl: d, to: &output)
     case .initializer(let d):
       output.add(operator: .initializerDeclaration)
-      append(unqualified: d, to: &output)
+      append(decl: .init(d), to: &output)
+      output.endDeclaration()
     case .synthesized(let d, let a):
       output.add(operator: .synthesizedFunctionDeclaration)
       append(decl: d, to: &output)
       append(typeArguments: a, to: &output)
+      output.endDeclaration()
     case .implementation(let d, let c, let a):
       output.add(operator: .implementationDeclaration)
       append(decl: d, to: &output)
       append(conformance: c, to: &output)
       append(typeArguments: a, to: &output)
+      output.endDeclaration()
     case .existentialized(let s):
       output.add(operator: .existentializedDeclaration)
       append(function: s, to: &output)
+      output.endDeclaration()
     case .typeWitnessConstructor(let t):
       output.add(operator: .typeWitnessConstructorDeclaration)
       append(type: t.erased, to: &output)
+      output.endDeclaration()
     case .applied(let s, let n):
       append(.appliedDeclaration, tagging: s, with: n, to: &output)
+      output.endDeclaration()
     case .slide(let s, let n):
       append(.slideDeclaration, tagging: s, with: n, to: &output)
+      output.endDeclaration()
     case .plateau(let s, let n):
       append(.plateauDeclaration, tagging: s, with: n, to: &output)
+      output.endDeclaration()
     }
   }
 
@@ -604,6 +659,7 @@ internal struct ManglingEncoding: Sendable {
     from source: inout DemanglingContext
   ) -> DemangledEntity {
     let e = takeEntity(from: &source)
+    if source.takeOperator() != .conformanceDeclaration { return .error }
     let c = takeConformanceDeclaration(from: &source)
     if let a = takeTypeArguments(from: &source) {
       return .implementation(e, c, a)
@@ -1300,8 +1356,18 @@ extension ManglingEncoding {
 extension ScopeIdentity {
 
   /// The mangling symbol corresponding to `self`.
-  fileprivate var asSymbol: MangledSymbol {
+  internal var asSymbol: MangledSymbol {
     isFile ? .fileScope(self) : .node(node!)
+  }
+
+}
+
+extension ManglingOperator {
+
+  /// `true` iff a declaration chain surely ends before `self`.
+  internal var endsDeclarationChain: Bool {
+    self == .reserved || self == .module || self == .lookupRelative || self == .declarationEnd ||
+      !self.isEntityOperator
   }
 
 }

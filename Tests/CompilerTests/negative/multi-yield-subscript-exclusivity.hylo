@@ -1,0 +1,23 @@
+subscript both(x: inout Int32, y: inout Int32) -> inout Int32, let Int32 {
+  yield &x, y
+}
+
+fun use(x: Int32) {}
+
+fun modify(x: inout Int32) {}
+
+public fun main() {
+  var a: Int32 = 0
+  var b: Int32 = 0
+
+  // lifetime of the projection starts here
+  (inout p, let q) = both[&a, &b]
+
+  modify(&p)
+  use(a)      // error: `a` is still projected by `p`, as `q` is alive
+  use(q)
+  // lifetime of the projection ends here
+
+  use(a)      // OK
+  modify(&b)  // OK
+}

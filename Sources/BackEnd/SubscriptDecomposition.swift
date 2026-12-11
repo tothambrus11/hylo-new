@@ -1,5 +1,7 @@
 import FrontEnd
+import StableCollections
 import SwiftyLLVM
+import Utilities
 
 /// This file implements the bulk of the logic related to "subscript decomposition", which is a
 /// transformation governing the compilation of subscripts and subscript calls.
@@ -319,7 +321,9 @@ extension Program {
     dominatedBy y: IRProject.ID, in ctx: inout FunctionGenerationContext
   ) -> (FunctionMetadata, LLVMValue, IRBlockSet) {
     let n = mangled(IRFunction.Name.plateau(ctx.ir.name, y.erased.address.rawValue))
-    let f = ctx.module.llvm.declareFunction(n, ctx.module.plateau)
+    let o = ctx.ir.at(y).projectee
+    let arity = types.multiProjectionParts(o)?.count ?? 1
+    let f = ctx.module.llvm.declareFunction(n, ctx.module.plateauType(projecting: arity))
 
     let m = Prototype.Mapping(inputs: [], output: nil)
     let p = Prototype(signature: FunctionType.UnsafeReference(f.unsafe[].valueType)!, mapping: m)
@@ -600,6 +604,11 @@ extension IRFunction {
   fileprivate func relevanceInSlideOrPlateau(_ i: AnyInstructionIdentity) -> InstructionRelevance {
     switch tag(of: i) {
     case IRAlloca.self, IRProject.self, IRTypeWitness.self, IRWitnessTable.self:
+      return .captured
+
+    // The parts of a multi-projection are parameters of the plateau of that projection, which
+    // cannot be redefined in nested slides or plateaus.
+    case IRProjectedPart.self:
       return .captured
 
     case

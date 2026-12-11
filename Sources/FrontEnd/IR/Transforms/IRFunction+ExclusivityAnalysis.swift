@@ -1,3 +1,4 @@
+import StableCollections
 import Utilities
 
 extension IRFunction {
@@ -124,6 +125,8 @@ private struct Transfer: AbstractTransferFunction {
         pc = interpret(f.castUnchecked(i, to: IRProject.self), from: &f)
       case IRProject.End.self:
         pc = interpret(f.castUnchecked(i, to: IRProject.End.self), from: &f)
+      case IRProjectedPart.self:
+        pc = interpret(f.castUnchecked(i, to: IRProjectedPart.self), from: &f)
       case IRProperty.self:
         pc = interpret(f.castUnchecked(i, to: IRProperty.self), from: &f)
       case IRSubfield.self:
@@ -287,6 +290,16 @@ private struct Transfer: AbstractTransferFunction {
   ) -> AnyInstructionIdentity? {
     context.memory[f.at(i).start] = nil
     context.locals[f.at(i).start] = nil
+    return f.instruction(after: i.erased)
+  }
+
+  /// Interprets `i`, which is in `f`.
+  ///
+  /// Each part of a multi-projection is a distinct place, disjoint from the other parts.
+  private mutating func interpret(
+    _ i: IRProjectedPart.ID, from f: inout IRFunction
+  ) -> AnyInstructionIdentity? {
+    context.declare(i.erased, from: f, initially: .unique)
     return f.instruction(after: i.erased)
   }
 
