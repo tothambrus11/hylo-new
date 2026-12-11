@@ -1,0 +1,16 @@
+//! no-std
+
+// This test exercises the lowering of a conformance declaration in a program that does not load
+// the standard library.
+
+trait P {
+  fun f() -> Void
+}
+
+given Void is P {
+  fun f() -> Void {}
+}
+
+public fun main() {
+  ().f()
+}
