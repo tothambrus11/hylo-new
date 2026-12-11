@@ -3609,6 +3609,11 @@ internal struct IREmitter {
         let x0 = _access([.let], from: xs)
         let x1 = _access([.set], from: xt)
         _memory_copy(x0, to: x1)
+
+        // `memory_copy` consumes its source unless it is an instance of a built-in type. Here,
+        // the source is still initialized since copying its representation has no side effect.
+        insert(IRAssumeState(storage: x0, initialized: true, anchor: currentAnchor))
+
         _end(IRAccess.self, openedBy: x1)
         _end(IRAccess.self, openedBy: x0)
         return
