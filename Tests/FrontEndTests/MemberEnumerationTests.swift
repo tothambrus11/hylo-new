@@ -1,8 +1,31 @@
+@testable import FrontEnd
+import Utilities
 import XCTest
 
-@testable import FrontEnd
-
 final class MemberEnumerationTests: XCTestCase {
+
+  func testEnumerateMembersOfImportedMultiFileModule() {
+    var p = Program(forTesting: true)
+    let lib = p.demandModule("Lib")
+    _ = p[lib].addSource("public fun a() {}")
+    _ = p[lib].addSource("public fun b() {}")
+    _ = p[lib].addSource("public fun c() {}")
+    p.assignScopes(lib)
+    p.assignTypes(lib, loggingInferenceWhere: nil)
+
+    let main = p.demandModule("Main")
+    p[main].addDependency("Lib")
+    let f = p[main].addSource("import Lib\nfun f() {}").identity
+    p.assignScopes(main)
+    p.assignTypes(main, loggingInferenceWhere: nil)
+
+    let ns = p.types.demand(Namespace(identifier: .module(lib))).erased
+    let ms = p.members(of: ns, visibleFrom: .init(file: f))
+    let names = Set(ms.map(\.name.identifier))
+    XCTAssertTrue(names.contains("a"))
+    XCTAssertTrue(names.contains("b"))
+    XCTAssertTrue(names.contains("c"))
+  }
 
   func testEnumerateMembers() async throws {
     let source = """
