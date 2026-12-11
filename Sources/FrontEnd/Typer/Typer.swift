@@ -34,7 +34,15 @@ public struct Typer {
   ) {
     self.module = m
     self.program = p
-    self.cache = program.typingCache[m].take() ?? .init(typing: m, in: program)
+    let saved = program.typingCache[m].take()
+    if let c = saved,
+      c.moduleToIdentifierToDeclaration.count == program.modules.count,
+      c.sourceToImports.count == program[m].sources.count
+    {
+      self.cache = c
+    } else {
+      self.cache = .init(typing: m, in: program)
+    }
     self.declarationsOnStack = []
     self.isLoggingEnabled = isLoggingEnabled
   }
