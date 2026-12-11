@@ -4758,14 +4758,14 @@ public struct Typer {
   private mutating func extensions(
     visibleAtTopLevelOf f: SourceFile.ID
   ) -> [ExtensionDeclaration.ID] {
-    if let ds = cache.sourceToExtensions[f.offset] {
+    if f.module == module, let ds = cache.sourceToExtensions[f.offset] {
       return ds
     } else {
       var ds = Array(program.collectTopLevel(ExtensionDeclaration.self, of: f.module))
       for m in imports(of: f) {
         ds.append(contentsOf: program.collectTopLevel(ExtensionDeclaration.self, of: m))
       }
-      cache.sourceToExtensions[f.offset] = ds
+      if f.module == module { cache.sourceToExtensions[f.offset] = ds }
       return ds
     }
   }
@@ -4826,9 +4826,9 @@ public struct Typer {
     }
   }
 
-  /// Returns the modules that are imported by `f`, which is in the module being typed.
+  /// Returns the modules that are imported by `f`.
   private mutating func imports(of f: SourceFile.ID) -> [Module.ID] {
-    if let table = cache.sourceToImports[f.offset] {
+    if f.module == module, let table = cache.sourceToImports[f.offset] {
       return table
     } else {
       var table: [Module.ID] = []
@@ -4853,7 +4853,7 @@ public struct Typer {
         }
       }
 
-      cache.sourceToImports[f.offset] = table
+      if f.module == module { cache.sourceToImports[f.offset] = table }
       return table
     }
   }
