@@ -38,11 +38,17 @@ internal struct IREmitter {
 
   /// Generates the definitions of synthesized functions.
   internal mutating func implementSynthesizedFunctions() {
-    // TODO: Remove once the standard library compiles.
-    if program[module].isStandardLibrary { return }
-
     for f in program[module].ir.functions.values.indices {
       guard case .synthesized(let d, let a) =  program[module].ir[f].name else { continue }
+
+      // TODO: Synthesize implementations for generic enums.
+      // That requires the witnesses of the conformance's context (e.g., `T is Deinitializable`),
+      // which can't be resolved here, and a way to access the payload of an enum whose layout
+      // depends on generic parameters, which the back-end does not support yet.
+      if isSynthesizedForGenericEnum(f, instantiatedWith: a) {
+        implementTrap(f)
+        continue
+      }
 
       // `f` is the implementation a trait requirement. The first parameter of `f` witnesses the
       // conformance of the operation's receiver (i.e., `self` in sources) to the trait defining
@@ -59,6 +65,31 @@ internal struct IREmitter {
       default:
         continue // TODO
       }
+    }
+  }
+
+  /// Returns `true` iff `f` is a generic function named `.synthesized(_, a)`, where `a` maps the
+  /// `Self` parameter of a trait to an instance of an enum.
+  private func isSynthesizedForGenericEnum(
+    _ f: IRFunction.ID, instantiatedWith a: TypeArguments
+  ) -> Bool {
+    guard
+      !program[module].ir[f].signature.typeParameters.isEmpty,
+      let t = a.values.uniqueElement
+    else { return false }
+
+    let (base, _) = program.types.seenAsBaseTypeApplication(t)
+    return program.types.tag(of: base) == Enum.self
+  }
+
+  /// Generates a body for `f` that unconditionally traps.
+  private mutating func implementTrap(_ f: IRFunction.ID) {
+    // Nothing to do if the function has already been defined.
+    if program[module].ir[f].isDefined { return }
+
+    defining(f, at: program[module].ir[f].anchor) { (me) in
+      me._emitTrap()
+      me._unreachable()
     }
   }
 
@@ -366,6 +397,9 @@ internal struct IREmitter {
 
   /// Generates the IR of `d`.
   private mutating func lower(_ d: ConformanceDeclaration.ID) {
+    // Built-in conformances to literal traits have no witness table.
+    if isBuiltinLiteralConformance(d) { return }
+
     // Lower explicit requirement implementations first.
     if let ms = program[d].members {
       for m in ms { lower(m) }
@@ -375,6 +409,27 @@ internal struct IREmitter {
     defining(conformance, at: program.anchor(introducerOf: d)) { (me) in
       me.lowerDefinition(d)
     }
+  }
+
+  /// Returns `true` iff `d` declares a conformance to `Hylo.ExpressibleByIntegerLiteral` or
+  /// `Hylo.ExpressibleByFloatingPointLiteral` whose implementation is built-in.
+  ///
+  /// Conversions from literals to instances of types having such a conformance are lowered inline
+  /// (see `loweredBuiltinScalarLiteralConversion`) rather than by applying an initializer. That
+  /// initializer has no lowered form because its argument, which is an instance of a literal type,
+  /// has no run-time representation.
+  private func isBuiltinLiteralConformance(_ d: ConformanceDeclaration.ID) -> Bool {
+    if program.isRequirement(d) { return false }
+
+    let table = program.implementations(definedBy: d)
+    let concept = program.types[table.concept].declaration
+    let isLiteralTrait =
+      (concept == program.standardLibraryDeclaration(.expressibleByIntegerLiteral))
+      || (concept == program.standardLibraryDeclaration(.expressibleByFloatingPointLiteral))
+
+    return isLiteralTrait && program.requirements(of: table.concept).members.allSatisfy({ (r) in
+      table.member(implementing: r)?.isSynthetic ?? false
+    })
   }
 
   /// Generates the IR of the subscript that projects the witness declared by `d`, assuming the

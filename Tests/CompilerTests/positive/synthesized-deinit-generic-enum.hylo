@@ -1,0 +1,14 @@
+//! stage:llvm
+
+// This test exercises the lowering of a conformance to `Deinitializable` declared in a generic
+// context for an enum. The implementation of `deinit` can't be synthesized yet and is lowered as
+// a function that traps.
+
+public enum Opt<T> {
+  case some(value: T)
+  case none
+}
+
+public given <T is Deinitializable> => Opt<T> is Deinitializable {}
+
+public fun main() {}
