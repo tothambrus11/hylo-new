@@ -1,0 +1,58 @@
+// This test exercises the synthesis of `Copyable` for structs having members whose type is a
+// struct that is trivially copyable, which are copied bitwise and remain usable after the copy.
+
+@inline(never)
+fun copy<T is Copyable>(k: T) -> T {
+  return k.copy()
+}
+
+struct Empty is Deinitializable & Movable & Copyable {
+  memberwise init
+}
+
+struct Bit is Deinitializable & Movable & Copyable {
+  var raw: Builtin.i1
+  memberwise init
+}
+
+struct HoldingEmpty is Deinitializable & Movable & Copyable {
+  var e: Empty
+  memberwise init
+}
+
+struct HoldingMany is Deinitializable & Movable & Copyable {
+  var first: Bit
+  var e: Empty
+  var word: Builtin.i64
+  var last: Bit
+  memberwise init
+}
+
+fun test_empty_member() {
+  let s = HoldingEmpty(e: Empty())
+  let c = copy(s)
+  _ = copy(c)
+  _ = copy(s)
+}
+
+fun test_many_members() {
+  let s = HoldingMany(
+    first: Bit(raw: true.value), e: Empty(), word: (42 as Int64).value,
+    last: Bit(raw: false.value))
+  let c = copy(s)
+
+  precondition(Bool(value: c.first.raw))
+  precondition(Int64(value: c.word) == (42 as Int64))
+  precondition(!Bool(value: c.last.raw))
+
+  // The source is still usable.
+  precondition(Bool(value: s.first.raw))
+  precondition(!Bool(value: s.last.raw))
+  let d = copy(s)
+  precondition(Bool(value: d.first.raw))
+}
+
+public fun main() {
+  test_empty_member()
+  test_many_members()
+}
