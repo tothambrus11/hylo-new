@@ -1,0 +1,13 @@
+//! stage:typing no-std
+
+// The extendee of the first extension is only found through the second one. It must be resolved
+// even if member lookup reaches the second extension first, while resolving a name that the first
+// extension does not declare.
+
+struct Y { struct Foo {} }
+struct X { struct Inner {} }
+
+type Early = Y.Foo
+
+extension X.Inner.Foo { struct Inner {} }
+extension X.Inner { type Foo = X }
