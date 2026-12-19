@@ -120,6 +120,27 @@ final class MemberEnumerationTests: XCTestCase {
     XCTAssertEqual(ms.map(\.name.identifier), ["x"])
   }
 
+  func testEnumerateMembersNamed() async throws {
+    let source = """
+      trait P { init() }
+      struct A { public let a: Void ; public memberwise init ; public fun f() {} }
+      extension A { public init(x: Void) {} }
+      given A is P { public init() {} }
+      fun use() { let _ = A }
+      """
+    let (p, ms) = await members(of: "A", in: source)
+    var q = p
+    let e = Array(q.select(.tag(NameExpression.self))).last!
+    let (a, s) = (q.type(assignedTo: e), q.parent(containing: e))
+    let ns = q.withTyper(typing: e.module) { (t) in
+      t.members(named: "init", of: a, visibleFrom: s)
+    }
+    XCTAssertEqual(
+      Set(ns.compactMap(\.declaration.target)),
+      Set(ms.filter({ (m) in m.name.identifier == "init" }).compactMap(\.declaration.target)))
+    XCTAssertGreaterThanOrEqual(ns.count, 3)
+  }
+
   func testAgreementWithSelection() async {
     await assertHolds(selectionCounterexample(in:))
   }

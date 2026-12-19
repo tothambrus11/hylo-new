@@ -4173,7 +4173,7 @@ public struct Typer {
   /// - Complexity: O(i * s) table lookups, where i is the number of identifiers declared in the
   ///   scopes visited by unqualified name lookup from `scopeOfUse` and s is the number of these
   ///   scopes.
-  internal mutating func names(visibleFrom scopeOfUse: ScopeIdentity) -> [VisibleName] {
+  public mutating func names(visibleFrom scopeOfUse: ScopeIdentity) -> [VisibleName] {
     var result: [VisibleName] = []
     for i in identifiers(visibleFrom: scopeOfUse) {
       let n = Name(identifier: i)
@@ -4374,21 +4374,34 @@ public struct Typer {
   /// - Requires: `q` is not a unification variable.
   /// - Complexity: O(i * (e + t)) witness lookups, where i is the number of identifiers collected
   ///   and e and t are the numbers of extensions and traits visible from `scopeOfUse`.
-  internal mutating func members(
+  public mutating func members(
     of q: AnyTypeIdentity, visibleFrom scopeOfUse: ScopeIdentity
   ) -> [VisibleName] {
     if q == .error { return [] }
     if let s = program.types.cast(q, to: Namespace.self) { return members(of: s) }
+    return identifiers(ofMembersOf: q, visibleFrom: scopeOfUse).flatMap { (i) in
+      members(named: i, of: q, visibleFrom: scopeOfUse)
+    }
+  }
 
+  /// Returns the members with identifier `i` that can be selected on an instance of `q` in
+  /// `scopeOfUse`, in no particular order.
+  ///
+  /// The result contains the elements of `members(of: q, visibleFrom: scopeOfUse)` whose
+  /// identifier is `i`, at the cost of resolving `i` only.
+  ///
+  /// - Requires: `q` is not a unification variable or a namespace.
+  public mutating func members(
+    named i: String, of q: AnyTypeIdentity, visibleFrom scopeOfUse: ScopeIdentity
+  ) -> [VisibleName] {
+    if q == .error { return [] }
     var result: [VisibleName] = []
     var visited: Set<DeclarationIdentity> = []
-    for i in identifiers(ofMembersOf: q, visibleFrom: scopeOfUse) {
-      let cs = resolve(Name(identifier: i), memberOf: q, visibleFrom: scopeOfUse)
-      for c in cs where !isSynthesized(c.reference) {
-        let m = c.reference.target!
-        if visited.insert(m).inserted {
-          result.append(.init(name: program.name(of: m)!, declaration: c.reference, type: c.type))
-        }
+    for c in resolve(Name(identifier: i), memberOf: q, visibleFrom: scopeOfUse)
+    where !isSynthesized(c.reference) {
+      let m = c.reference.target!
+      if visited.insert(m).inserted {
+        result.append(.init(name: program.name(of: m)!, declaration: c.reference, type: c.type))
       }
     }
     return result
@@ -5097,7 +5110,7 @@ public struct Typer {
   }
 
   /// Returns the unique identity of a tree that is equal to `t`.
-  private mutating func demand<T: TypeTree>(_ t: T) -> T.ID {
+  public mutating func demand<T: TypeTree>(_ t: T) -> T.ID {
     program.types.demand(t)
   }
 
