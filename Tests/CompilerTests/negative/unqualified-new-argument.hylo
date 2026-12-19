@@ -1,0 +1,13 @@
+//! no-std stage:typing
+
+// A bare `new` passed as an argument is an undefined name rather than a constructor reference of
+// the parameter's type.
+
+struct A { public memberwise init }
+
+fun f(a: A) {}
+
+fun main() {
+  f(new)
+  f(new())
+}

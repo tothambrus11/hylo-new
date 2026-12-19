@@ -1,0 +1,75 @@
+negative/static-variable-via-instance.hylo:13.18-19: error: type 'A' has no member 'k'
+    let _ = self.k
+                 ^
+negative/static-variable-via-instance.hylo:14.18-19: error: type 'A' has no member 'l'
+    let _ = self.l
+                 ^
+negative/static-variable-via-instance.hylo:18.11-12: error: type 'A' has no member 'w'
+    &self.w = ()
+          ^
+negative/static-variable-via-instance.hylo:18.15-17: error: no coercion from 'Void' to '#!'
+    &self.w = ()
+              ~~
+negative/static-variable-via-instance.hylo:26.18-19: error: type 'A' has no member 'n'
+    let _ = self.n
+                 ^
+negative/static-variable-via-instance.hylo:27.18-19: error: type 'A' has no member 'k'
+    let _ = self.k
+                 ^
+negative/static-variable-via-instance.hylo:37.3-9: error: generic types cannot contain static stored properties
+  static let k: Void = ()
+  ~~~~~~
+negative/static-variable-via-instance.hylo:43.13-14: error: type 'A' has no member 'k'
+  let _ = a.k
+            ^
+negative/static-variable-via-instance.hylo:44.13-14: error: type 'A' has no member 'w'
+  let _ = a.w
+            ^
+negative/static-variable-via-instance.hylo:45.13-14: error: type 'A' has no member 'l'
+  let _ = a.l
+            ^
+negative/static-variable-via-instance.hylo:46.13-14: error: type 'A' has no member 'm'
+  let _ = a.m
+            ^
+negative/static-variable-via-instance.hylo:47.13-14: error: type 'A' has no member 'p'
+  let _ = a.p
+            ^
+negative/static-variable-via-instance.hylo:48.13-14: error: type 'A' has no member 'r'
+  let _ = a.r
+            ^
+negative/static-variable-via-instance.hylo:49.13-14: error: type 'A' has no member 'n'
+  let _ = a.n
+            ^
+negative/static-variable-via-instance.hylo:50.18-19: error: type 'A' has no member 'k'
+  let _ = make().k
+                 ^
+negative/static-variable-via-instance.hylo:51.13-14: error: type 'E' has no member 'k'
+  let _ = e.k
+            ^
+negative/static-variable-via-instance.hylo:52.13-14: error: type 'G<Void>' has no member 'k'
+  let _ = g.k
+            ^
+negative/static-variable-via-instance.hylo:56.6-7: error: type 'A' has no member 'w'
+  &a.w = ()
+     ^
+negative/static-variable-via-instance.hylo:56.10-12: error: no coercion from 'Void' to '#!'
+  &a.w = ()
+         ~~
+negative/static-variable-via-instance.hylo:57.6-7: error: type 'A' has no member 'q'
+  &a.q = ()
+     ^
+negative/static-variable-via-instance.hylo:57.10-12: error: no coercion from 'Void' to '#!'
+  &a.q = ()
+         ~~
+negative/static-variable-via-instance.hylo:61.13-14: error: type 'A' has no member 'k'
+  let _ = a.k
+            ^
+negative/static-variable-via-instance.hylo:75.3-9: error: generic types cannot contain static stored properties
+  static let t: Void = ()
+  ~~~~~~
+negative/static-variable-via-instance.hylo:79.13-14: error: type 'H<Void>' has no member 'j'
+  let _ = h.j
+            ^
+negative/static-variable-via-instance.hylo:80.13-14: error: type 'T' has no member 't'
+  let _ = x.t
+            ^
