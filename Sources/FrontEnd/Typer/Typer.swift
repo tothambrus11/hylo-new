@@ -114,7 +114,7 @@ public struct Typer {
     /// The cache of `Typer.canDeriveCoercion(_:applying:)`.
     fileprivate var canDeriveCoercion: [Given: [TypePair: UInt8]]
 
-    /// The cache of `Typer.applies(_:to:in:)`.
+    /// The cache of `Typer.applies(_:extending:to:in:)`.
     fileprivate var scopeToExtensionApplies: [ScopeIdentity: [ExtensionAndType: SummonResult]]
 
     /// Creates an instance for typing `m`, which is a module in `p`.
@@ -4361,16 +4361,17 @@ public struct Typer {
   ) -> [NameResolutionCandidate] {
     var candidates: [NameResolutionCandidate] = []
     for e in extensions where !declarationsOnStack.contains(.init(e)) {
-      // The type of the extendee is computed even if the extension is skipped below, so that the
-      // order in which extensions are typed does not depend on the name being resolved.
-      _ = extendeeType(e)
+      // The extendee is computed before the filter below, even for extensions that are skipped.
+      // Computing it resolves names while `e` is ignored, and the result is memoized; doing it
+      // only when `e` declares `n` would make the extendee depend on the name being resolved.
+      let u = extendeeType(e)
 
       // Deciding whether an extension applies may involve implicit resolution, which is costly.
       // There is no need to do it if the extension declares no member named `n`.
       let ms = declarations(lexicallyIn: .init(node: e))[n.identifier] ?? []
       if ms.isEmpty { continue }
 
-      if let a = applies(e, to: q, in: scopeOfUse) {
+      if let a = applies(e, extending: u, to: q, in: scopeOfUse) {
         let w = program.types.reify(
           a.witness, applying: a.substitutions, withVariables: .substitutedByError)
 
@@ -4623,18 +4624,19 @@ public struct Typer {
     }
   }
 
-  /// Returns how to match a value of type `t` to apply the members of `d` in `scopeOfUse`.
+  /// Returns how to match a value of type `t` to apply the members of `d`, which extends `u`, in
+  /// `scopeOfUse`.
   ///
-  /// - Requires: The context clause of `t`, if present, has no usings.
+  /// - Requires: `u` is `extendeeType(d)`. The context clause of `t`, if present, has no usings.
   private mutating func applies(
-    _ d: ExtensionDeclaration.ID, to t: AnyTypeIdentity, in scopeOfUse: ScopeIdentity
+    _ d: ExtensionDeclaration.ID, extending u: AnyTypeIdentity, to t: AnyTypeIdentity,
+    in scopeOfUse: ScopeIdentity
   ) -> SummonResult? {
     // If there aren't any givens in `scopeOfUse`, forward the query to the parent scope.
     if givens(lexicallyIn: scopeOfUse).isEmpty, let p = program.parent(containing: scopeOfUse) {
-      return applies(d, to: t, in: p)
+      return applies(d, extending: u, to: t, in: p)
     }
 
-    let u = extendeeType(d)
     let w = WitnessExpression(value: .reference(.init(d)), type: u)
 
     // Fast path: types are trivially equal.
