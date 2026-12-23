@@ -1862,7 +1862,8 @@ extension Program {
 
   /// Defines a "main" function calling `f`, which is the module's entry point.
   ///
-  /// This method creates a function named "main" acting as a program entry point. This function
+  /// This method creates a function acting as a program entry point, which is named "main" except
+  /// on WASI, where the startup code of the C library calls "__main_void" instead. This function
   /// wraps a call to `f`, which represents the entry point of an executable Hylo module, and
   /// returns the exit status of the program.
   ///
@@ -1874,7 +1875,8 @@ extension Program {
     calling f: FunctionMetadata, in ctx: inout ModuleGenerationContext
   ) {
     let i32 = ctx.llvm.i32
-    let m = ctx.llvm.declareFunction("main", ctx.llvm.functionType(from: [], to: i32.t))
+    let n = ctx.llvm.targetMachine.triple.contains("wasi") ? "__main_void" : "main"
+    let m = ctx.llvm.declareFunction(n, ctx.llvm.functionType(from: [], to: i32.t))
     let e = ctx.llvm.appendBlock(to: m)
     let p = ctx.llvm.endOf(e)
     let r = ctx.llvm.insertCall(f.value, on: [], at: p)

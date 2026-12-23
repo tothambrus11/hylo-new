@@ -60,6 +60,24 @@ final class SimpleFunctionEmitterTest: XCTestCase {
     XCTAssertEqual(output.trimming(while: \.isWhitespace), "")
   }
 
+  #if SWIFTY_LLVM_CROSS_COMPILATION_ENABLED
+    func testEntryPointOnWASI() async throws {
+      let t = try TargetSpecification(target: .init("wasm32-unknown-wasip1"))
+      var driver = Driver(targetSpecification: t)
+
+      let m = driver.program.demandModule("test")
+      driver.program[m].addSource("public fun main() {}")
+      await driver.assignScopes(of: m)
+      await driver.assignTypes(of: m)
+      await driver.lower(m)
+      await driver.applyTransformationPasses(m)
+      try driver.compileToLLVM(m)
+
+      XCTAssertFalse(driver.program.containsError)
+      XCTAssert(driver.llvmIR(of: m).containsOnce("define i32 @__main_void() {"))
+    }
+  #endif
+
 }
 
 extension StringProtocol {
