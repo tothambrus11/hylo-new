@@ -264,3 +264,42 @@ let package = Package(
         .target(name: "hc-generate-stdlib"),
       ]),
   ])
+
+// The compiler as a WebAssembly module. `Sources/WASM/build.sh` sets the variable to the path of an
+// LLVM built for WebAssembly, without which these targets can't be compiled.
+if let llvm = Context.environment["HYLO_WASM_LLVM"] {
+  package.targets += [
+    .executableTarget(
+      name: "hylo-wasm",
+      dependencies: [
+        .target(name: "BackEnd"),
+        .target(name: "FoundationShim"),
+        .target(name: "FrontEnd"),
+        .target(name: "WASMLinker"),
+        .product(name: "Archivist", package: "archivist"),
+        .product(name: "SwiftyLLVM", package: "Swifty-LLVM"),
+      ],
+      path: "Sources/WASM/hylo-wasm",
+      // A single file is otherwise compiled as a script, whose globals are initialized by a `main`
+      // function that is never called.
+      swiftSettings: commonSwiftSettings + [.unsafeFlags(["-parse-as-library"])],
+      linkerSettings: [
+        .unsafeFlags([
+          "-Xclang-linker", "-mexec-model=reactor",
+          "-Xlinker", "-z", "-Xlinker", "stack-size=8388608",
+          "-Xlinker", "-lwasi-emulated-mman",
+          // `build.sh` runs `wasm-opt` with the options we want.
+          "-Xclang-linker", "--no-wasm-opt",
+        ])
+      ]),
+
+    .target(
+      name: "WASMLinker",
+      path: "Sources/WASM/WASMLinker",
+      cxxSettings: [
+        .unsafeFlags([
+          "-I\(llvm)/include", "-I\(llvm)/libcxx-threads", "-std=c++20", "-fno-rtti",
+        ])
+      ]),
+  ]
+}

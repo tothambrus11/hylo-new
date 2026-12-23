@@ -1,0 +1,36 @@
+{
+  "name": "@hylo-lang/hylo-wasm",
+  "version": "0.0.11",
+  "description": "The Hylo compiler, for browsers and Node",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hylo-lang/hylo-new.git",
+    "directory": "Sources/WASM/js"
+  },
+  "files": [
+    "dist",
+    "lib"
+  ],
+  "type": "module",
+  "exports": {
+    "types": "./dist/index.d.ts",
+    "default": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "rolldown src/index.ts --dir dist --external @bjorn3/browser_wasi_shim && tsc -p tsconfig.build.json",
+    "check": "tsc && oxlint --deny-warnings && oxfmt --check",
+    "test": "vitest run --testTimeout 60000"
+  },
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "^0.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "rolldown": "^1.6.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
