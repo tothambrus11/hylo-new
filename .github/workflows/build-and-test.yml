@@ -124,3 +124,44 @@ jobs:
         run: |
           BIN=$(swift build --build-system native --swift-sdk swift-6.4.3-RELEASE_wasm --toolset foundation-essentials.toolset.json --show-bin-path)
           wasmtime run --dir "$BIN::$BIN" "$BIN/frontend-smoke-test.wasm" "$BIN"/Hylo_StandardLibrary.*
+
+  wasm-compiler:
+    name: "Compiler on WebAssembly"
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Set up Swift 6.3.2
+        # The version with which the LLVM package that we link was built.
+        uses: SwiftyLab/setup-swift@d60245579ea3836a3f2fa65ebbe1e8891d577c76 # v1.14.2
+        with:
+          swift-version: "6.3.2"
+
+      - name: Install the Swift SDK for WebAssembly
+        run: >
+          swift sdk install
+          https://download.swift.org/swift-6.3.2-release/wasm-sdk/swift-6.3.2-RELEASE/swift-6.3.2-RELEASE_wasm.artifactbundle.tar.gz
+          --checksum a61f0584c93283589f8b2f42db05c1f9a182b506c2957271402992655591dd7c
+
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v7.0.0
+        with:
+          node-version: "24.x"
+
+      - name: Build
+        run: Sources/WASM/build.sh
+
+      - name: Check and test
+        working-directory: Sources/WASM/js
+        run: npm run check && npm test
+
+      - name: Pack
+        working-directory: Sources/WASM/js
+        run: npm pack
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hylo-wasm
+          path: Sources/WASM/js/*.tgz
+          if-no-files-found: error

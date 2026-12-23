@@ -1299,10 +1299,8 @@ extension Program {
     ctx.llvm.setLinkage(.private, for: symbol)
 
     // Build the value of the witness.
-    let sizeAndAlignment = ctx.llvm.i64.unsafe[].constant(
-      UInt64((m.layout.size.fixed ?? 0) << 16) | UInt64(m.layout.alignment.bytes))
     let head = ctx.llvm.structConstant(
-      of: ctx.typeWitnessHeader, aggregating: [sizeAndAlignment.v])
+      of: ctx.typeWitnessHeader, aggregating: [ctx.sizeAndAlignment(m.layout).v])
     let tail = offsets.map({ (o) in int.unsafe[].constant(o).v })
 
     // Define the symbol.
@@ -1369,9 +1367,7 @@ extension Program {
 
       // Can we compute the layout at compile-time?
       if let layout = record(fields: rs, in: &ctx) {
-        let sizeAndAlignment = ctx.llvm.i64.unsafe[].constant(
-          UInt64((layout.size.fixed ?? 0) << 16) | UInt64(layout.alignment.bytes)).v
-        ctx.llvm.insertStore(sizeAndAlignment, to: receiver, at: p)
+        ctx.llvm.insertStore(ctx.sizeAndAlignment(layout).v, to: receiver, at: p)
 
         let d = ctx.llvm.structType(layout.fields, packed: true)
         for i in layout.propertyToField {
@@ -1862,7 +1858,8 @@ extension Program {
 
   /// Defines a "main" function calling `f`, which is the module's entry point.
   ///
-  /// This method creates a function named "main" acting as a program entry point. This function
+  /// This method creates a function acting as a program entry point, which is named "main" except
+  /// on WASI, where the startup code of the C library calls "__main_void" instead. This function
   /// wraps a call to `f`, which represents the entry point of an executable Hylo module, and
   /// returns the exit status of the program.
   ///
@@ -1874,7 +1871,8 @@ extension Program {
     calling f: FunctionMetadata, in ctx: inout ModuleGenerationContext
   ) {
     let i32 = ctx.llvm.i32
-    let m = ctx.llvm.declareFunction("main", ctx.llvm.functionType(from: [], to: i32.t))
+    let n = ctx.llvm.targetMachine.triple.contains("wasi") ? "__main_void" : "main"
+    let m = ctx.llvm.declareFunction(n, ctx.llvm.functionType(from: [], to: i32.t))
     let e = ctx.llvm.appendBlock(to: m)
     let p = ctx.llvm.endOf(e)
     let r = ctx.llvm.insertCall(f.value, on: [], at: p)
@@ -1989,11 +1987,7 @@ extension Program {
   ) -> LLVMValue {
     let u = metadata(t, in: &ctx)
     let t = IntegerType.UnsafeReference(u.llvm)!
-    if n == 0 {
-      return t.unsafe[].zero.v
-    } else {
-      return t.unsafe[].constant(words: n.words.map(UInt64.init(_:))).v
-    }
+    return ctx.constant(n, t).v
   }
 
   /// Returns a LLVM IR constant equivalent to `literal`, which is the textual representation of
