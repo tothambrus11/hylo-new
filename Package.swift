@@ -219,6 +219,7 @@ let package = Package(
         .target(name: "Driver"),
         .target(name: "HostUtilities"),
         .target(name: "Utilities"),
+        .product(name: "BigInt", package: "BigInt"),
       ],
       swiftSettings: commonSwiftSettings),
 
