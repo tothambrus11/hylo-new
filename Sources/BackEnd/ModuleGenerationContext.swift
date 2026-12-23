@@ -1,3 +1,4 @@
+import BigInt
 import FrontEnd
 import SwiftyLLVM
 
@@ -139,6 +140,26 @@ internal struct ModuleGenerationContext: ~Copyable {
     default:
       return llvm.i64
     }
+  }
+
+  /// Returns a constant of type `t` with value `n`, truncated if it is not representable.
+  internal func constant(
+    _ n: BigInt, _ t: SwiftyLLVM.IntegerType.UnsafeReference
+  ) -> SwiftyLLVM.IntegerConstant.UnsafeReference {
+    // LLVM expects 64-bit words whereas those of a `BigInt` have the size of the host's `Int`. The
+    // mask makes the value non-negative, as shifting a negative `BigInt` rounds toward zero.
+    let w = t.unsafe[].bitWidth
+    let bits = n & ((BigInt(1) << w) - 1)
+    return t.unsafe[].constant(
+      words: stride(from: 0, to: w, by: 64).map({ (i) in UInt64(truncatingIfNeeded: bits >> i) }))
+  }
+
+  /// Returns the contents of the header of a type witness describing a type with layout `l`.
+  internal func sizeAndAlignment(
+    _ l: ConcreteLayout
+  ) -> SwiftyLLVM.IntegerConstant.UnsafeReference {
+    llvm.i64.unsafe[].constant(
+      UInt64(l.size.fixed ?? 0) << 16 | UInt64(l.alignment.bytes))
   }
 
   /// Returns the default alignment of a dynamically sized alloca.

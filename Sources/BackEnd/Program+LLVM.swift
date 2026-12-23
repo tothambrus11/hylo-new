@@ -1299,10 +1299,8 @@ extension Program {
     ctx.llvm.setLinkage(.private, for: symbol)
 
     // Build the value of the witness.
-    let sizeAndAlignment = ctx.llvm.i64.unsafe[].constant(
-      UInt64((m.layout.size.fixed ?? 0) << 16) | UInt64(m.layout.alignment.bytes))
     let head = ctx.llvm.structConstant(
-      of: ctx.typeWitnessHeader, aggregating: [sizeAndAlignment.v])
+      of: ctx.typeWitnessHeader, aggregating: [ctx.sizeAndAlignment(m.layout).v])
     let tail = offsets.map({ (o) in int.unsafe[].constant(o).v })
 
     // Define the symbol.
@@ -1369,9 +1367,7 @@ extension Program {
 
       // Can we compute the layout at compile-time?
       if let layout = record(fields: rs, in: &ctx) {
-        let sizeAndAlignment = ctx.llvm.i64.unsafe[].constant(
-          UInt64((layout.size.fixed ?? 0) << 16) | UInt64(layout.alignment.bytes)).v
-        ctx.llvm.insertStore(sizeAndAlignment, to: receiver, at: p)
+        ctx.llvm.insertStore(ctx.sizeAndAlignment(layout).v, to: receiver, at: p)
 
         let d = ctx.llvm.structType(layout.fields, packed: true)
         for i in layout.propertyToField {
@@ -1989,11 +1985,7 @@ extension Program {
   ) -> LLVMValue {
     let u = metadata(t, in: &ctx)
     let t = IntegerType.UnsafeReference(u.llvm)!
-    if n == 0 {
-      return t.unsafe[].zero.v
-    } else {
-      return t.unsafe[].constant(words: n.words.map(UInt64.init(_:))).v
-    }
+    return ctx.constant(n, t).v
   }
 
   /// Returns a LLVM IR constant equivalent to `literal`, which is the textual representation of
