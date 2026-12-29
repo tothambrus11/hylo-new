@@ -22,6 +22,9 @@ internal struct ModuleGenerationContext: ~Copyable {
   /// The set of Hylo functions that have been compiled.
   internal var compiled: Set<FrontEnd.IRFunction.ID>
 
+  /// `true` iff the object file format of the target supports comdats.
+  private let targetSupportsComdats: Bool
+
   /// A zero-sized type.
   internal let empty: SwiftyLLVM.StructType.UnsafeReference
 
@@ -102,6 +105,9 @@ internal struct ModuleGenerationContext: ~Copyable {
     self.strings = [:]
     self.compiled = []
 
+    // The triple is known to be valid since it comes from an existing target machine.
+    self.targetSupportsComdats = try! Target(self.llvm.targetMachine.triple).supportsComdats
+
     let fun = self.llvm.functionPointer.t
     let ptr = self.llvm.ptr.t
     let i32 = self.llvm.i32.t
@@ -119,6 +125,28 @@ internal struct ModuleGenerationContext: ~Copyable {
       fields: [], propertyToField: [], size: .dynamic,
       alignment: .init(bytes: self.llvm.layout.preferredAlignment(of: ptr)))
     self.opaqueTypeMetadata = .init(llvm: ptr, layout: l)
+  }
+
+  /// Lets the linker merge the definition of `g` with those having the same name in other objects.
+  ///
+  /// If `isDiscardable` is `true`, `g` may be removed from the module being compiled if it is not
+  /// used there. This argument must be `false` if other modules may refer to `g` without defining
+  /// it themselves.
+  ///
+  /// `g` is added to a comdat iff the target supports them. Comdats are necessary to merge symbols
+  /// in COFF and let linkers get rid of duplicate definitions in ELF and WASM. They are illegal in
+  /// Mach-O, where the linkage of `g` is sufficient.
+  ///
+  /// - Requires: `g` is defined in the module being compiled and all definitions of a symbol named
+  ///   after `g` are equivalent.
+  internal mutating func setMergeable<G: Global>(
+    _ g: G.UnsafeReference, discardableIfUnused isDiscardable: Bool
+  ) {
+    llvm.setLinkage(isDiscardable ? .linkOnceODR : .weakODR, for: g)
+    if targetSupportsComdats {
+      let c = llvm.demandComdat(key: g.unsafe[].name)
+      llvm.setComdat(c, for: g)
+    }
   }
 
   /// Returns the resources held by this instance.
