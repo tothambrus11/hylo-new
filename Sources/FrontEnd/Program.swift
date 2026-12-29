@@ -573,6 +573,26 @@ public struct Program: Sendable {
     }
   }
 
+  /// Returns `true` iff every module using `f` may contain its own definition of `f`.
+  ///
+  /// The conformance of a structural type (i.e., a tuple) does not belong to any module. It is
+  /// synthesized under the same name in each module that needs it and all of its definitions are
+  /// equivalent, meaning that a linker can keep any of them.
+  ///
+  /// This property does not hold for synthesized implementations of trait requirements. The name of
+  /// such a function does not identify the conformance for which it was synthesized. Hence, two
+  /// modules may use the same name for different definitions.
+  public func isDefinedByEachUser(_ f: IRFunction.Name) -> Bool {
+    switch f {
+    case .synthesized(let d, _):
+      return !isRequirement(d)
+    case .existentialized(let g):
+      return isDefinedByEachUser(g)
+    default:
+      return false
+    }
+  }
+
   /// Returns `true` iff `n` is the "main" function of an executable module.
   ///
   /// The entry of a module is the first user-function being applied when that module is executed.

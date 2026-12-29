@@ -1219,6 +1219,9 @@ extension Program {
     if isPrivate(ir.name) {
       assert(ir.isDefined || externCName(of: ir.name) != nil)
       ctx.llvm.setLinkage(.private, for: g)
+    } else if ir.isDefined && isDefinedByEachUser(ir.name) {
+      // Modules that only refer to `g` as a result of inlining do not define it.
+      ctx.setMergeable(g, discardableIfUnused: false)
     }
   }
 
@@ -1341,7 +1344,7 @@ extension Program {
     let symbol = ctx.llvm.declareGlobalVariable(name, witnessType)
 
     ctx.llvm.setAlignment(ctx.typeWitnessAlignment().bytes, for: symbol)
-    ctx.llvm.setLinkage(.private, for: symbol)
+    ctx.setMergeable(symbol, discardableIfUnused: true)
 
     // Build the value of the witness.
     let sizeAndAlignment = ctx.llvm.i64.unsafe[].constant(
@@ -1378,25 +1381,13 @@ extension Program {
     // Declare the witness constructor.
     let constructor = ctx.llvm.declareFunction(name, ctx.typeWitnessConstructor)
 
-    // The linkage of the constructor depends on the type being witnessed. If it's struct or enum,
-    // then linkage depends on the visibility of its declaration. If it's structural, then we can
-    // assume all definitions are identical.
-    if let d = declaration(whereStructOrEnum: types[t].head) {
-      if isPrivate(d) {
-        ctx.llvm.setLinkage(.private, for: constructor)
-        assert(d.module == ctx.hylo)
-      } else {
-        ctx.llvm.setLinkage(.external, for: constructor)
-        if d.module != ctx.hylo { return constructor }
-      }
-    } else {
-      // Note: since witness constructors of structural types should all be identical, we may want
-      // to have them get eventually merged in final libraries.
-      ctx.llvm.setLinkage(.private, for: constructor)
-    }
+    // The constructor is defined in every module using it, regardless of where the type being
+    // witnessed is declared, because that type's module only knows about its own uses. All these
+    // definitions are identical since the layout of a type is visible from all modules. Note that
+    // the type may be private to another module if it is stored in a type exposed by that module.
+    // TODO: Resilience
+    ctx.setMergeable(constructor, discardableIfUnused: true)
 
-    // We're here because we must define the constructor, either because the type being witnessed
-    // is structural or because it is declared in the current module.
     let e = ctx.llvm.appendBlock(to: constructor)
     var p = ctx.llvm.endOf(e)
 
