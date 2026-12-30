@@ -1,0 +1,46 @@
+//! stage:typing no-std
+
+// Checks the diagnostics of implicitly qualified names that are not called and whose
+// qualification cannot be resolved from the type of the expression they head.
+
+struct A {
+  public memberwise init
+  public static let k: A = A()
+  public static let v: Void = ()
+  public static fun make() -> A { A() }
+  public fun m() -> A { A() }
+}
+
+struct B {
+  public memberwise init
+  public static let k: B = B()
+}
+
+trait P {}
+
+// Neither `A` nor `B` has a member `zz`, but `f(.zz)` reports only that `A` has none.
+fun f(x: A) {}
+fun f(x: B) {}
+
+fun g<T>(x: T) {}
+// Unlike `g(.k)`, `gb(.k)` is only reported as a failed coercion of the callee.
+fun gb<T is P>(x: T) {}
+
+fun h(x: A) {}
+
+fun i(x: [] () -> A) {}
+
+fun j(x: Void) {}
+
+public fun main() {
+  f(.k)
+  f(.zz)
+  g(.k)
+  gb(.k)
+  h(.v)
+  h(.zz)
+  h(.m)
+  i(.make)
+  j(.k.v)
+  let y = .k
+}

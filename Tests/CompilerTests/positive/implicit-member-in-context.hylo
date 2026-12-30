@@ -1,0 +1,30 @@
+//! stage:typing no-std
+
+// Checks uses of implicitly qualified names whose qualification was already inferred before
+// non-called names got their own rule: from an expected type, or from the type of a call whose
+// callee starts with the implicit qualification. These uses guard against regressions.
+
+struct A {
+  public memberwise init
+  public static let k: A = A()
+  public static fun make() -> A { A() }
+  public fun id() -> A { A() }
+  public fun infix+ (other: A) -> A { A() }
+}
+
+fun f(x: A) {}
+
+fun single() -> A { .k }
+
+fun multiple() -> A {
+  let _ = ()
+  return .k
+}
+
+public fun main() {
+  let _: A = .k
+  let _: A = .k + A()
+  f(.make())
+  f(.k.id())
+  f(.make().id())
+}

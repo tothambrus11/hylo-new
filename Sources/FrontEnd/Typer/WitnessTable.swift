@@ -64,8 +64,10 @@ public struct WitnessTable: Hashable, Sendable {
     associatedConformances[r.offset]
   }
 
-  /// Returns the member implementing the function or subscript requirement `r`.
-  internal func member(implementing r: DeclarationIdentity) -> DeclarationReference? {
+  /// Returns the member implementing the function or subscript requirement `r`, if any.
+  ///
+  /// - Requires: `r` is a requirement of `concept`.
+  public func member(implementing r: DeclarationIdentity) -> DeclarationReference? {
     members[r.offset]
   }
 

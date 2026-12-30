@@ -1,0 +1,33 @@
+negative/unresolved-implicit-member.hylo:36.3-4: error: ambiguous use of 'f'
+  f(.k)
+  ^
+negative/unresolved-implicit-member.hylo:37.3-4: error: ambiguous use of 'f'
+  f(.zz)
+  ^
+negative/unresolved-implicit-member.hylo:37.6-8: error: type 'A' has no static member 'zz'
+  f(.zz)
+     ~~
+negative/unresolved-implicit-member.hylo:38.5-7: error: not enough context to infer a type
+  g(.k)
+    ~~
+negative/unresolved-implicit-member.hylo:39.3-5: error: no coercion from '<T> P<T> ==> [Void](let T) let -> Void' to '[Void](let #!) let -> Void'
+  gb(.k)
+  ~~
+negative/unresolved-implicit-member.hylo:40.5-7: error: type 'Void' is not compatible with 'A'
+  h(.v)
+    ~~
+negative/unresolved-implicit-member.hylo:41.6-8: error: type 'A' has no static member 'zz'
+  h(.zz)
+     ~~
+negative/unresolved-implicit-member.hylo:42.5-7: error: type '[Void](self: let A) let -> A' is not compatible with 'A'
+  h(.m)
+    ~~
+negative/unresolved-implicit-member.hylo:43.6-10: error: type '[Void]() let -> A' has no static member 'make'
+  i(.make)
+     ~~~~
+negative/unresolved-implicit-member.hylo:44.5-7: error: not enough context to infer a type
+  j(.k.v)
+    ~~
+negative/unresolved-implicit-member.hylo:45.11-13: error: not enough context to infer a type
+  let y = .k
+          ~~

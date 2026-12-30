@@ -1,0 +1,6 @@
+negative/unqualified-new-call.hylo:12.3-6: error: undefined symbol 'new'
+  new()
+  ~~~
+negative/unqualified-new-call.hylo:13.14-17: error: undefined symbol 'new'
+  let _: A = new(x: ())
+             ~~~

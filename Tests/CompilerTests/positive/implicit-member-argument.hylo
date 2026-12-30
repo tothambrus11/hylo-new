@@ -1,0 +1,73 @@
+//! stage:typing no-std
+
+// Checks that an implicitly qualified name that is not called, such as `.k` in `f(.k)`, can be
+// passed as an argument, and that it is resolved as a member of the type of the parameter that
+// receives it in the selected overload.
+
+struct A {
+  public memberwise init
+  public static let k: A = A()
+}
+
+struct B {
+  public memberwise init
+  public static let k: Void = ()
+}
+
+enum E {
+  case a
+  case b(x: Void)
+}
+
+fun f(x: A) {}
+fun g(x: E) {}
+fun h(x: A, y: E) {}
+fun labeled(with x: A, and y: E) {}
+fun identity(x: A) -> A { x }
+
+// Overloads distinguished by the number of their parameters.
+fun p(x: A) {}
+fun p(x: E, y: Void) {}
+
+// Overloads distinguished by the type of their parameter: `.k` names a member of `A` only and `.a`
+// a member of `E` only.
+fun q(x: A) {}
+fun q(x: E) {}
+
+// Both `A` and `B` have a member `k`, but only `A.k` has the type of the parameter.
+fun r(x: A) {}
+fun r(x: B) {}
+
+fun two<T>(x: T, y: T) {}
+
+enum O<T> {
+  case none
+}
+
+// `.none` is resolved as `O<A>.none` once `T` is inferred from the other argument.
+fun o<T>(x: O<T>, y: T) {}
+
+fun consume(x: sink A) {}
+fun pair(x: {A, E}) {}
+subscript element(x: A) -> A { yield x }
+
+public fun main() {
+  f(.k)
+  g(.a)
+  h(.k, .a)
+  labeled(with: .k, and: .a)
+  p(.k)
+  p(.a, ())
+  q(.k)
+  q(.a)
+  r(.k)
+  two(.k, A())
+  two(A(), .k)
+  o(.none, A())
+  f(identity(.k))
+  consume(.k)
+  pair((.k, .a))
+  _ = element[.k]
+  let l = fun (x: A) -> Void { () }
+  l(.k)
+}

@@ -1,0 +1,13 @@
+//! no-std stage:typing
+
+// A local binding or a parameter can be named `new`, and a bare `new` then refers to it.
+
+fun check<T>(x: T) {}
+
+fun f(new: Void) -> Void { new }
+
+public fun main() {
+  let new = ()
+  check<Void>(new)
+  check<Void>(f(new))
+}

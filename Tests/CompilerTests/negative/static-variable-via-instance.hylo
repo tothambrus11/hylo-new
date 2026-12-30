@@ -1,0 +1,81 @@
+//! stage:typing no-std
+
+// Checks that variables introduced by static bindings can't be selected on an instance.
+
+struct A {
+  let v: Void
+  static let k: Void = ()
+  static var w: Void = ()
+  static let (l, m): {Void, Void} = ((), ())
+  static var ((p, q), r): {{Void, Void}, Void} = (((), ()), ())
+
+  fun f() {
+    let _ = self.k
+    let _ = self.l
+  }
+
+  fun g() inout {
+    &self.w = ()
+  }
+}
+
+extension A {
+  static let n: Void = ()
+
+  fun h() {
+    let _ = self.n
+    let _ = self.k
+  }
+}
+
+enum E {
+  case a
+  static let k: Void = ()
+}
+
+struct G<T> {
+  static let k: Void = ()
+}
+
+fun make() -> A { make() }
+
+fun use(a: A, e: E, g: G<Void>) {
+  let _ = a.k
+  let _ = a.w
+  let _ = a.l
+  let _ = a.m
+  let _ = a.p
+  let _ = a.r
+  let _ = a.n
+  let _ = make().k
+  let _ = e.k
+  let _ = g.k
+}
+
+fun assign(a: inout A) {
+  &a.w = ()
+  &a.q = ()
+}
+
+fun generic<T>(a: A, x: T) {
+  let _ = a.k
+}
+
+struct H<T> {
+  let v: Void
+}
+
+extension H {
+  static let j: Void = ()
+}
+
+trait P {}
+
+extension <T is P> T {
+  static let t: Void = ()
+}
+
+fun useExtensions<T is P>(h: H<Void>, x: T) {
+  let _ = h.j
+  let _ = x.t
+}

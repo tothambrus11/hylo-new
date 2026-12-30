@@ -1,0 +1,28 @@
+//! no-std stage:typing
+
+// Conformances of several shapes that the type checker rejects. Tools query the implementations
+// of the requirements of such conformances; see `ImplementationQueryTests` in FrontEndTests.
+
+trait P { type X; fun f(); fun g() }
+
+// The associated type is not implemented.
+given Void is P { fun f() {} }
+
+// The trait is undefined.
+given {Void} is Q { fun f() {} }
+
+// An abstract conformance outside of a trait.
+given {Void, Void} is P
+
+trait R { fun h(); fun k() }
+
+// Only some of the requirements are implemented.
+given Void is R { fun h() {} }
+
+// The implementation has a mismatched signature.
+struct B is R { fun h(x: Void) {}; fun k() {} }
+
+struct C<T> {}
+
+// A generic conformance whose associated type is not implemented.
+given <T> => C<T> is P { fun f() {} }

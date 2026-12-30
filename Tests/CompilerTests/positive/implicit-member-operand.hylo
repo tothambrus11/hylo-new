@@ -1,0 +1,25 @@
+//! stage:typing no-std
+
+// Checks that an implicitly qualified name that is not called can be the right operand of an
+// infix operator, and that it is resolved as a member of the type of the operator's parameter.
+
+struct A {
+  public memberwise init
+  public static let k: A = A()
+
+  public fun infix+ (other: A) -> A { A() }
+  public fun infix+ (other: E) -> E { .a }
+}
+
+enum E {
+  case a
+}
+
+fun f(x: A) {}
+fun g(x: E) {}
+
+public fun main() {
+  f(A() + .k)
+  g(A() + .a)
+  f(A() + .k + .k)
+}
